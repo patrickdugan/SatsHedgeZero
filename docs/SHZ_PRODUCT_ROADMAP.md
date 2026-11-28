@@ -27,6 +27,25 @@ Columns: **Live** runs on the testnet host today. **Simulated** is ledger-only o
 | **Security** | F-01..F-10 and F-14 fixed on `main`; deployed to the witness host: F-01 (re-key), F-03, F-05 coordinator authentication, F-14 | F-11, F-12, F-13 open (suspected, low). `FeeLedger::open` (`core.rs:271`) and `DurableTieredRouter::open` (`core.rs:249`, last argument `None`) run without a pinned tip, so a restored backup is not detected (F-08 fix is unused by the venue) | External review (G-SEC-1) | `docs/SHZ_HFT_06_SECURITY_REVIEW_FINDINGS.md`; `e6d011f` | Close F-11..F-13; pin both tips |
 | **Data and legal** | Public delayed data only (live feed unauthenticated) | None | Licensed Pyth Pro and Chainlink feeds; derivatives and fee counsel review | Ledger G-SRC-1, G-SRC-2, G-LEGAL-1 | Counsel review before any paid tier |
 
+## 1a. Progress on the ranked steps, 2026-11-29
+
+Each ranked step in section 2 scored against its exit evidence; the overall figure is the unweighted mean (48%).
+
+| # | Step | Done | Evidence | What is left |
+|---|---|---:|---|---|
+| 1 | Restore CI on `main` | 100% | `8713800`: `shz-rust-and-core-regtest` and `shz-mnr05-bitvm3-ln-dlc` green | none |
+| 2 | Pin the journal tips | 0% | none | pinned `open` variants and the truncation test |
+| 3 | Close F-11, F-12, F-13 | 67% | F-11 `6664807`, F-12 `87a971c` | F-13 (`public_release_us` floor) |
+| 4 | Breach path | 70% | scripted-mark drill on a local venue, F1-F3 fixed (`cc9a79b`, `f785f47`, `603e834`) | the same run on the live host, receipt in `ops/venue-bench/results/` |
+| 5 | Wallet connect with real wallets | 25% | NIP-07 and LNURL-auth built (`2095361`, `f4256d2`) | results table for Alby, nos2x, Phoenix, Zeus |
+| 6 | Real settlement, G-LN-1 | 40% | G-LN-1a and 1b on regtest (`shz-ldk`) | commitment evidence in venue acks, BOLT12 fee receipts, testnet4 |
+| 7 | Collateral on chain | 80% | testnet4 MVP: deposit `8f9ce386`, co-signed settlement `84c2f2f8` mined at 163,750, payouts = deposit + PnL (`d48c5e4`); operator liquidity `9c3f2827` | the live venue still runs on demo credit |
+| 8 | FROST on separate hosts with a DKG | 10% | all five members on the Rust binary | five hosts, DKG, key shares never co-located |
+| 9 | Route options | 90% | options live 2026-11-27 (call and USD put settled at the 06:00Z expiry); max-loss engine routed | USD collateral is a simulated ledger asset (RGB blocked upstream) |
+| 10 | Data, measurement, legal | 0% | none | G-SRC-1..4, G-NET-1, G-LEGAL-1, G-SEC-1 |
+
+Built since the snapshot and not on the ranked list: spot market (`SHZ-BTCUSDT-SPOT`, live), agent API with delegated grants (live), Nova clearing and TapSighash circuits with a testnet4 DLC demo (funding `e6bbb87d`, CET `cac6a1a5`), the DLC batcher with a MuSig2 A/B, and the ZKL-25..30 audit on PR #36.
+
 ## 2. Ranked next steps
 
 Correctness and real settlement come before features. Each step lists its exit evidence.
