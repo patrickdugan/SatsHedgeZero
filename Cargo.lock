@@ -1140,6 +1140,7 @@ dependencies = [
  "hex",
  "lightning",
  "lightning-net-tokio",
+ "serde",
  "serde_json",
  "sha2",
  "shz-dex",
