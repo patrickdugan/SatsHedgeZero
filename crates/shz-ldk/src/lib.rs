@@ -11,6 +11,7 @@
 //!
 //! Design and limits: `docs/SHZ_LDK_SETTLEMENT.md`.
 pub mod capability;
+pub mod durable_capability;
 pub mod adapter;
 pub mod journal;
 pub mod node;
