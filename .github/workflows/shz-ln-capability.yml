@@ -1,7 +1,7 @@
 name: Restricted Lightning capability gate
 on:
   pull_request:
-    paths: ['crates/shz-ldk/src/capability.rs', 'crates/shz-ldk/src/lib.rs', '.github/workflows/shz-ln-capability.yml']
+    paths: ['crates/shz-ldk/src/capability.rs', 'crates/shz-ldk/src/durable_capability.rs', 'crates/shz-ldk/Cargo.toml', 'crates/shz-ldk/src/lib.rs', '.github/workflows/shz-ln-capability.yml']
   workflow_dispatch:
 permissions:
   contents: read
