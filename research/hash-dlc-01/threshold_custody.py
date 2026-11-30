@@ -7,6 +7,7 @@ from itertools import combinations
 from dataclasses import dataclass, replace
 from secrets import randbelow, token_bytes
 from hash_dlc import bits, digest, key_id, verify
+from hash_agreement import Book
 
 P = 2**521 - 1
 
@@ -15,17 +16,17 @@ class Holder:
     identity: int
     public: tuple
     shares: tuple
-    binding: str | None = None
+    book: Book | None = None
 
     def enroll(self, book):
-        if self.binding is not None or key_id(self.public) != book.key:
+        if self.book is not None or type(book) is not Book or key_id(self.public) != book.key:
             raise ValueError('invalid enrollment')
-        return replace(self,binding=book.binding)
+        return replace(self,book=book)
 
-    def release(self, book, view, message, commits):
-        if key_id(self.public) != book.key or self.binding != book.binding:
-            raise ValueError('wrong custody key')
-        book.quorum(commits,view,'commit',message)
+    def release(self, view, message, commits):
+        if self.book is None or key_id(self.public) != self.book.key:
+            raise ValueError('wrong or unenrolled custody key')
+        self.book.quorum(commits,view,'commit',message)
         return self.identity,tuple(self.shares[i][b] for i,b in enumerate(bits(message)))
 
 
