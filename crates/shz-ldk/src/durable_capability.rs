@@ -597,8 +597,9 @@ mod tests {
         drop(g);
         let mut g = CheckpointedPaymentGate::open(&p, &s, anchor.clone()).unwrap();
         g.reserve("agent", 1, intent("a", 1, 600, 100)).unwrap();
+        let reserved_tip = g.tip();
         g.dispatch_once("agent", 2, "a", |_| {
-            assert_ne!(anchor.read_tip().unwrap(), [0; 32]);
+            assert_ne!(anchor.read_tip().unwrap(), reserved_tip);
             Ok::<_, ()>(())
         }).unwrap().unwrap();
         g.record_settlement("a", [1; 32], 600, 10).unwrap();
