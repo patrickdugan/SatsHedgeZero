@@ -184,6 +184,12 @@ pub struct MarkView{
  pub price_e8:Option<u64>,pub boundary_us:u64,pub public_release_us:u64,
 }
 impl MarkView{
+ /// Clamp a newly issued mark to the policy's Standard visibility boundary.
+ /// Historical journal events retain their original release field.
+ pub fn with_public_release_floor(mut self,policy:&ExecutionPolicy)->Self{
+  self.public_release_us=self.public_release_us.max(self.boundary_us.saturating_add(policy.feed_delay(FeedTier::Standard)));
+  self
+ }
  pub fn from_packet(p:&packets::Packet,boundary_us:u64,public_release_us:u64)->Self{
   Self{packet_digest:p.digest(),seq:p.seq,price_e8:p.price(),boundary_us,public_release_us}
  }

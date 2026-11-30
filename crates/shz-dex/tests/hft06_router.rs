@@ -367,3 +367,19 @@ fn tiered_batches_reuse_the_hft03_sealer(){
  assert_eq!((b2.sequence(),b2.previous()),(2,b.digest()));
  let payouts=b2.payouts_at_price(100_000).unwrap();assert_eq!(payouts.len(),2);
 }
+
+#[test]fn mvp02_early_release_is_floored_before_new_mark_enters_router(){
+ let (p,mut t)=setup(Arm::FeedOnly,TariffSchedule::default_candidate());
+ let m=mark(1,T0,T0+50_000,Some(PRICE)).with_public_release_floor(&ExecutionPolicy::defaults(Arm::FeedOnly));
+ assert_eq!(m.public_release_us,T0+200_000);
+ t.ingest_mark(m,T0).unwrap();
+ let (maker,em)=premium(&t,&p,1,1,Action::Post,OrderSide::Short,100,false);post(&mut t,maker,&em,T0);
+ let (take,et)=premium(&t,&p,2,1,Action::Take,OrderSide::Long,100,false);
+ t.submit(take,Some(&et),T0+199_999).unwrap();
+ assert!(matches!(run(&mut t,T0+199_999),TierOutcome::Rejected(TierReject::EarlyWindowProtected)));
+ let (take,et)=premium(&t,&p,2,2,Action::Take,OrderSide::Long,100,false);
+ t.submit(take,Some(&et),T0+200_000).unwrap();
+ assert!(matches!(run(&mut t,T0+200_000),TierOutcome::Filled(_)));
+ let m=mark(2,T0,T0+50_000,Some(PRICE)).with_public_release_floor(&ExecutionPolicy::defaults(Arm::SchedulerOnly));
+ assert_eq!(m.public_release_us,T0+50_000);
+}

@@ -68,7 +68,12 @@ async fn main() {
     let group = core::parse_key(a.get("group-key").map(String::as_str).unwrap_or(DEFAULT_GROUP_KEY)).expect("group key: 32-byte hex");
     let mempool = a.get("mempool-api").cloned().unwrap_or("https://mempool.space/testnet4/api".into());
 
-    let venue = match core::Venue::open(&state, group, relay.clone()) {
+    let opened = match a.get("journal-pin") {
+        Some(path) => core::JournalPins::from_file(std::path::Path::new(path), &state)
+            .and_then(|pins| core::Venue::open_pinned(&state, group, relay.clone(), Some(pins))),
+        None => core::Venue::open(&state, group, relay.clone()),
+    };
+    let venue = match opened {
         Ok(v) => Arc::new(Mutex::new(v)),
         Err(e) => {
             eprintln!("open venue: {e}");

@@ -10,7 +10,8 @@ use sha2::{Digest, Sha256};
 use shz_dex::routing::clearing::BatchClearing;
 use shz_dex::routing::durable::{ChannelAck, Head};
 use shz_dlc::{Bip340Signature, BtcOutPoint, tagged_hash};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use k256::elliptic_curve::rand_core::{OsRng, RngCore};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -193,6 +194,8 @@ pub struct LdkSettlement {
     done: BTreeMap<(u64, Outpoint), LaneSettlement>,
     state: PathBuf,
     salt: [u8; 32],
+    /// Sequence, exact clearing digest, all lanes moved. Persist before first payment.
+    active: Option<(u64, [u8; 32], bool)>,
     /// How long one lane may wait for its payment and for both monitors.
     pub timeout: Duration,
 }
@@ -200,18 +203,27 @@ pub struct LdkSettlement {
 impl LdkSettlement {
     pub fn new(venue: Arc<LdkNode>, state: PathBuf) -> Self {
         let mut salt = [0u8; 32];
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        salt.copy_from_slice(&tagged_hash(b"SHZ/HFT06/LDK-SALT/V1", &[&now.to_le_bytes()[..], venue.node_id().serialize().as_slice()].concat()));
-        Self { venue, lanes: BTreeMap::new(), done: BTreeMap::new(), state, salt, timeout: TIMEOUT }
+        OsRng.try_fill_bytes(&mut salt).expect("LDK settlement OS entropy unavailable");
+        Self { venue, lanes: BTreeMap::new(), done: BTreeMap::new(), state, salt, active: None, timeout: TIMEOUT }
     }
 
     /// Reloads a venue's adapter after a restart; `owners` are the (possibly restarted)
     /// account nodes, matched to lanes by node id.
     pub fn load(venue: Arc<LdkNode>, owners: &[Arc<LdkNode>], state: PathBuf) -> std::io::Result<Self> {
         let v: serde_json::Value = serde_json::from_slice(&std::fs::read(&state)?).map_err(std::io::Error::other)?;
+        if v["version"].as_u64() != Some(2) {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "legacy adapter state requires offline reconciliation; refusing automatic migration"));
+        }
         let h32 = |x: &serde_json::Value| -> [u8; 32] { hex::decode(x.as_str().unwrap()).unwrap().try_into().unwrap() };
         let mut s = Self::new(venue, state);
         s.salt = h32(&v["salt"]);
+        if !v["active"].is_null() {
+            let a = &v["active"];
+            let seq = a["sequence"].as_u64().ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "missing active sequence"))?;
+            let digest = a["digest"].as_str().and_then(|x| hex::decode(x).ok()).and_then(|x| x.try_into().ok()).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "missing active digest"))?;
+            let complete = a["complete"].as_bool().ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "missing active completion"))?;
+            s.active = Some((seq, digest, complete));
+        }
         for l in v["lanes"].as_array().unwrap() {
             let owner_id = l["owner"].as_str().unwrap();
             let owner = owners.iter().find(|o| hex::encode(o.node_id().serialize()) == owner_id).expect("owner node").clone();
@@ -248,14 +260,18 @@ impl LdkSettlement {
                 })
             })
             .collect();
-        let doc = serde_json::json!({ "salt": hex::encode(self.salt), "lanes": lanes });
+        let doc = serde_json::json!({ "version": 2, "salt": hex::encode(self.salt), "lanes": lanes,
+            "active": self.active.map(|(sequence,digest,complete)| serde_json::json!({"sequence":sequence,"digest":hex::encode(digest),"complete":complete})) });
         let tmp = self.state.with_extension("tmp");
         let write = || -> std::io::Result<()> {
             let mut f = std::fs::File::create(&tmp)?;
             std::io::Write::write_all(&mut f, &serde_json::to_vec(&doc).unwrap())?;
             f.sync_all()?;
             drop(f);
-            std::fs::rename(&tmp, &self.state)
+            std::fs::rename(&tmp, &self.state)?;
+            #[cfg(unix)]
+            std::fs::File::open(self.state.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new(".")))?.sync_all()?;
+            Ok(())
         };
         write().map_err(|e| SettleError::State(e.to_string()))
     }
@@ -273,6 +289,9 @@ impl LdkSettlement {
             txid: lightning::bitcoin::hashes::Hash::to_byte_array(funding.txid),
             vout: funding.index as u32,
         };
+        if self.active.is_some_and(|(_, _, complete)| !complete) || self.lanes.contains_key(&op(&channel)) {
+            return Err(SettleError::State("cannot rebind an existing lane or bind during partial settlement".into()));
+        }
         let cid = ch.channel_id.0;
         let (v, o) = settled_pair(&self.venue, &owner, &cid)
             .map_err(|reason| SettleError::Monitor { channel: channel.clone(), reason })?;
@@ -335,6 +354,27 @@ impl LdkSettlement {
     /// persisted balances. At the pre-batch balance the lane is paid (a new attempt); at the
     /// post-batch balance it already moved and is not paid again; any other balance is an error.
     pub fn settle(&mut self, sequence: u64, clearing: &BatchClearing) -> Result<Vec<LaneSettlement>, SettleError> {
+        let digest = clearing.digest();
+        if sequence == 0 || clearing.rows.is_empty() {
+            return Err(SettleError::State("empty or zero-sequence settlement".into()));
+        }
+        let mut seen = BTreeSet::new();
+        for row in &clearing.rows {
+            if !seen.insert(op(&row.channel)) || !self.lanes.contains_key(&op(&row.channel)) {
+                return Err(SettleError::State("duplicate or unknown clearing lane".into()));
+            }
+        }
+        match self.active {
+            Some((seq, old, _)) if sequence == seq && digest == old => {}
+            Some((seq, _, complete)) if sequence > seq && complete => {
+                self.active = Some((sequence, digest, false));
+                self.done.clear();
+            }
+            None => self.active = Some((sequence, digest, false)),
+            _ => return Err(SettleError::State("stale, substituted or overlapping clearing batch".into())),
+        }
+        // Persist the full obligation identity even on retry, before a payment can leave.
+        self.save()?;
         let mut out = Vec::with_capacity(clearing.rows.len());
         for row in &clearing.rows {
             let key = (sequence, op(&row.channel));
@@ -345,6 +385,11 @@ impl LdkSettlement {
             let s = self.settle_lane(sequence, &row.channel, row.net)?;
             self.done.insert(key, s.clone());
             out.push(s);
+        }
+        self.active = Some((sequence, digest, true));
+        if let Err(e) = self.save() {
+            self.active = Some((sequence, digest, false));
+            return Err(e);
         }
         Ok(out)
     }
@@ -364,7 +409,10 @@ impl LdkSettlement {
             }
             Ok((v as u64, o as u64))
         };
-        if lane.last_seq >= sequence {
+        if lane.last_seq > sequence {
+            return Err(SettleError::State("lane already advanced beyond this batch".into()));
+        }
+        if lane.last_seq == sequence {
             // Settled earlier (before a restart of this adapter).
             let (ve, oe) = at(lane.moved)?;
             let (v, o) = settled_pair(&venue, &owner, &cid).map_err(mon)?;
@@ -374,7 +422,8 @@ impl LdkSettlement {
             return Ok(LaneSettlement { sequence, channel: channel.clone(), net, payment_hash: lane.last_hash, venue: v, owner: o, venue_expected: ve, owner_expected: oe });
         }
         let pre = at(lane.moved)?;
-        let post = at(lane.moved + net)?;
+        let next_moved = lane.moved.checked_add(net).ok_or_else(|| SettleError::State("lane total overflow".into()))?;
+        let post = at(next_moved)?;
         // Quiescent: nothing in flight on the channel or in either node's outbound payments.
         let mut state = Err(String::new());
         wait_until(timeout, || {
@@ -390,16 +439,19 @@ impl LdkSettlement {
         let mut payment_hash = [0; 32];
         if net != 0 && now == post {
             // Moved before a crash: the in-flight record names the payment.
-            payment_hash = lane.inflight.filter(|f| f.0 == sequence).map(|f| f.2).unwrap_or([0; 32]);
+            payment_hash = lane.inflight.filter(|f| f.0 == sequence).map(|f| f.2).ok_or_else(|| SettleError::State("post-batch balance without persisted payment attempt".into()))?;
         } else if now != pre {
             return Err(mon(format!("balances {} / {} are neither pre-batch {pre:?} nor post-batch {post:?}", now.0, now.1)));
         } else if net != 0 {
-            let attempt = lane.attempts + 1;
+            let attempt = lane.attempts.checked_add(1).ok_or_else(|| SettleError::State("payment attempt overflow".into()))?;
+            let amount_msat = net.unsigned_abs().checked_mul(1000).ok_or_else(|| SettleError::State("payment amount overflow".into()))?;
             let mut b = Vec::with_capacity(80);
             b.extend(sequence.to_le_bytes());
             b.extend(channel.txid);
             b.extend(channel.vout.to_le_bytes());
             b.extend(attempt.to_le_bytes());
+            b.extend(self.active.expect("active settlement").1);
+            b.extend(net.to_le_bytes());
             let id = PaymentId(tagged_hash(PAYMENT_ID_TAG, &b));
             let preimage = PaymentPreimage(tagged_hash(PREIMAGE_TAG, &[&self.salt[..], &b].concat()));
             payment_hash = Sha256::digest(preimage.0).into();
@@ -409,7 +461,7 @@ impl LdkSettlement {
             self.save()?;
             let (payer, payee) = if net > 0 { (&venue, &owner) } else { (&owner, &venue) };
             let fail = |reason: String| SettleError::Payment { channel: channel.clone(), reason };
-            let hash = payer.pay(payee.node_id(), net.unsigned_abs() * 1000, id, preimage).map_err(fail)?;
+            let hash = payer.pay(payee.node_id(), amount_msat, id, preimage).map_err(fail)?;
             let mut outcome = None;
             wait_until(timeout, || {
                 outcome = payer.events().into_iter().find_map(|e| match e {
@@ -442,7 +494,7 @@ impl LdkSettlement {
         .map_err(|_| mon(last.clone().unwrap_err()))?;
         let (v, o) = last.unwrap();
         let lane = self.lanes.get_mut(&key).unwrap();
-        lane.moved += net;
+        lane.moved = next_moved;
         lane.last_seq = sequence;
         lane.last_hash = payment_hash;
         lane.inflight = None;
