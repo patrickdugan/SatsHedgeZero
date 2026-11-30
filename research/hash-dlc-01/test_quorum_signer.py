@@ -30,9 +30,19 @@ class QuorumTests(unittest.TestCase):
         sig = a.sign(b"A")
         restored = (Replica("0", ReservationAuthority(self.root / "fresh")),) + self.replicas[1:]
         b = DurableSigner(self.seed, self.authority(restored))
+        self.assertEqual(sig, b.sign(b"A"))
         with self.assertRaises(QuorumUnavailable):
             b.sign(b"B")
-        self.assertEqual(sig, b.sign(b"A"))
+
+    def test_rollback_then_conflict_can_block_recovery(self):
+        DurableSigner(self.seed, self.authority()).sign(b"A")
+        restored = (Replica("0", ReservationAuthority(self.root / "fresh")),) + self.replicas[1:]
+        b = DurableSigner(self.seed, self.authority(restored))
+        # The rolled-back replica and previously unused replica lock B.
+        # Neither outcome can now reach quorum; safety survives, liveness fails.
+        for msg in (b"B", b"A"):
+            with self.assertRaises(QuorumUnavailable):
+                b.sign(msg)
 
     def test_one_offline(self):
         r = (Replica("0", Offline()),) + self.replicas[1:]
