@@ -452,3 +452,307 @@ fn recovery_requires_independent_exact_head() {
         Err(Reject::Sequence)
     );
 }
+
+
+// CRR-08: test-only administrative recovery. A separately provisioned HMAC
+// key belongs to the trusted owner; an untrusted caller cannot choose it.
+// HMAC is symmetric, and the verifier can authorize rotations. This is not
+// public-key recovery, a Bitcoin spending rule, or a production key store.
+use hmac::{Hmac, Mac};
+use sha2::Sha256;
+
+type RecoveryMac = Hmac<Sha256>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct RotationIntent {
+    prior: Gate,
+    replacement: Policy,
+}
+
+impl RotationIntent {
+    fn body(&self) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&SCHEMA_V1.to_be_bytes());
+        bytes.extend_from_slice(&BIP340.to_be_bytes());
+        for p in [self.prior.policy, self.replacement] {
+            bytes.push(p.network);
+            bytes.extend_from_slice(&p.genesis);
+            bytes.extend_from_slice(&p.policy_id);
+            bytes.extend_from_slice(&p.epoch.to_be_bytes());
+            bytes.extend_from_slice(&p.signer);
+        }
+        bytes.extend_from_slice(&self.prior.next_sequence.to_be_bytes());
+        bytes
+    }
+
+    fn recovery_digest(&self) -> [u8; 32] {
+        tagged_hash(
+            b"SatsHedgeZero/CRR/RotationAuthority/experiment/v1",
+            &self.body(),
+        )
+    }
+
+    fn possession_digest(&self) -> [u8; 32] {
+        tagged_hash(
+            b"SatsHedgeZero/CRR/RotationPossession/experiment/v1",
+            &self.body(),
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RotationReject {
+    StaleHead,
+    Domain,
+    Epoch,
+    Replacement,
+    Authority,
+    Possession,
+    Persistence,
+}
+
+struct RotationOwner {
+    store: CheckpointModel,
+    recovery_secret: [u8; 32],
+}
+
+impl RotationOwner {
+    fn rotate(
+        &mut self,
+        worker: &mut Gate,
+        intent: &RotationIntent,
+        tag: &[u8; 32],
+        possession: &Bip340Signature,
+    ) -> Result<(), RotationReject> {
+        if *worker != self.store.head || intent.prior != self.store.head {
+            return Err(RotationReject::StaleHead);
+        }
+        let old = self.store.head.policy;
+        let new = intent.replacement;
+        if !matches!(old.network, REGTEST | TESTNET4)
+            || new.network != old.network
+            || new.genesis != old.genesis
+        {
+            return Err(RotationReject::Domain);
+        }
+        if old.epoch.checked_add(1) != Some(new.epoch) {
+            return Err(RotationReject::Epoch);
+        }
+        if new.policy_id == old.policy_id
+            || new.policy_id == [0; 32]
+            || new.signer == old.signer
+        {
+            return Err(RotationReject::Replacement);
+        }
+        let mut mac = RecoveryMac::new_from_slice(&self.recovery_secret)
+            .map_err(|_| RotationReject::Authority)?;
+        mac.update(&intent.recovery_digest());
+        mac.verify_slice(tag)
+            .map_err(|_| RotationReject::Authority)?;
+        bip340_verify(&new.signer, &intent.possession_digest(), possession)
+            .map_err(|_| RotationReject::Possession)?;
+
+        // A distinct policy epoch invalidates old observations. The trusted
+        // owner must durably commit the complete new head before publication.
+        // Here only the existing in-memory failure injection is exercised.
+        let candidate = Gate {
+            policy: new,
+            next_sequence: 0,
+        };
+        if std::mem::take(&mut self.store.fail_next_write) {
+            return Err(RotationReject::Persistence);
+        }
+        self.store.head = candidate;
+        *worker = candidate;
+        Ok(())
+    }
+}
+
+// Fixed public fixture keys, solely for regression tests.
+const RECOVERY_SECRET: [u8; 32] = [0xA5; 32];
+const NEXT_KEY: [u8; 32] = [0x24; 32];
+
+fn recovery_tag(intent: &RotationIntent, secret: &[u8; 32]) -> [u8; 32] {
+    let mut mac = RecoveryMac::new_from_slice(secret).unwrap();
+    mac.update(&intent.recovery_digest());
+    mac.finalize().into_bytes().into()
+}
+
+fn possession(intent: &RotationIntent, secret: &[u8; 32]) -> Bip340Signature {
+    bip340_sign(secret, &intent.possession_digest()).unwrap()
+}
+
+fn rotation_fixture(network: u8) -> (RotationOwner, Gate, RotationIntent) {
+    let (policy, _) = fixture(network);
+    let gate = Gate::new(policy, 7).unwrap();
+    let intent = RotationIntent {
+        prior: gate,
+        replacement: Policy {
+            epoch: policy.epoch + 1,
+            policy_id: [0x67; 32],
+            signer: pubkey_x_from_secret(&NEXT_KEY).unwrap(),
+            ..policy
+        },
+    };
+    let owner = RotationOwner {
+        store: CheckpointModel {
+            head: gate,
+            fail_next_write: false,
+        },
+        recovery_secret: RECOVERY_SECRET,
+    };
+    (owner, gate, intent)
+}
+
+#[test]
+fn recovery_rotates_without_old_key_and_invalidates_old_epoch() {
+    for network in [REGTEST, TESTNET4] {
+        let (mut owner, mut worker, intent) = rotation_fixture(network);
+        let (_, old_header) = fixture(network);
+        let tag = recovery_tag(&intent, &RECOVERY_SECRET);
+        let pop = possession(&intent, &NEXT_KEY);
+        owner.rotate(&mut worker, &intent, &tag, &pop).unwrap();
+        assert_eq!(worker.policy, intent.replacement);
+        assert_eq!(worker.next_sequence, 0);
+        assert_eq!(worker, owner.store.head);
+        assert_eq!(
+            worker.accept(&signed(old_header), OBSERVATION),
+            Err(Reject::Policy)
+        );
+        let new_header = Header {
+            epoch: worker.policy.epoch,
+            policy_id: worker.policy.policy_id,
+            signer: worker.policy.signer,
+            sequence: 0,
+            ..old_header
+        };
+        let new_envelope = Envelope {
+            header: new_header,
+            signature: bip340_sign(&NEXT_KEY, &new_header.digest()).unwrap(),
+        };
+        worker
+            .accept_checkpointed(&mut owner.store, &new_envelope, OBSERVATION)
+            .unwrap();
+        assert_eq!(worker.next_sequence, 1);
+        assert_eq!(worker, owner.store.head);
+    }
+}
+
+#[test]
+fn compromised_old_key_cannot_substitute_for_recovery_secret() {
+    let (mut owner, mut worker, intent) = rotation_fixture(TESTNET4);
+    let before = worker;
+    // Assume the caller knows the current signing key and their own new key.
+    let tag = recovery_tag(&intent, &KEY);
+    let pop = possession(&intent, &NEXT_KEY);
+    assert_eq!(
+        owner.rotate(&mut worker, &intent, &tag, &pop),
+        Err(RotationReject::Authority)
+    );
+    assert_eq!(worker, before);
+    assert_eq!(owner.store.head, before);
+}
+
+#[test]
+fn authorized_rotation_requires_replacement_possession() {
+    let (mut owner, mut worker, intent) = rotation_fixture(REGTEST);
+    let tag = recovery_tag(&intent, &RECOVERY_SECRET);
+    let wrong_pop = possession(&intent, &KEY);
+    assert_eq!(
+        owner.rotate(&mut worker, &intent, &tag, &wrong_pop),
+        Err(RotationReject::Possession)
+    );
+    assert_eq!(worker, intent.prior);
+    assert_eq!(owner.store.head, intent.prior);
+}
+
+#[test]
+fn authorized_intent_cannot_be_retargeted() {
+    let (mut owner, mut worker, intent) = rotation_fixture(TESTNET4);
+    let tag = recovery_tag(&intent, &RECOVERY_SECRET);
+    let changed = RotationIntent {
+        replacement: Policy {
+            policy_id: [0x68; 32],
+            ..intent.replacement
+        },
+        ..intent
+    };
+    let pop = possession(&changed, &NEXT_KEY);
+    assert_eq!(
+        owner.rotate(&mut worker, &changed, &tag, &pop),
+        Err(RotationReject::Authority)
+    );
+    assert_eq!(worker, intent.prior);
+    assert_eq!(owner.store.head, intent.prior);
+}
+
+#[test]
+fn signed_cross_domain_and_nonmonotone_rotations_are_rejected() {
+    let (mut owner, mut worker, intent) = rotation_fixture(TESTNET4);
+    let new = intent.replacement;
+    let cases = [
+        (Policy { network: REGTEST, ..new }, RotationReject::Domain),
+        (Policy { genesis: [0; 32], ..new }, RotationReject::Domain),
+        (Policy { epoch: new.epoch - 1, ..new }, RotationReject::Epoch),
+        (Policy { epoch: new.epoch + 1, ..new }, RotationReject::Epoch),
+        (Policy { policy_id: worker.policy.policy_id, ..new }, RotationReject::Replacement),
+        (Policy { policy_id: [0; 32], ..new }, RotationReject::Replacement),
+        (Policy { signer: worker.policy.signer, ..new }, RotationReject::Replacement),
+    ];
+    for (replacement, reason) in cases {
+        let changed = RotationIntent { replacement, ..intent };
+        let tag = recovery_tag(&changed, &RECOVERY_SECRET);
+        let pop = possession(&changed, &NEXT_KEY);
+        assert_eq!(owner.rotate(&mut worker, &changed, &tag, &pop), Err(reason));
+        assert_eq!(worker, intent.prior);
+        assert_eq!(owner.store.head, intent.prior);
+    }
+}
+
+#[test]
+fn rotation_is_bound_to_exact_head_and_cannot_replay() {
+    let (mut owner, mut worker, intent) = rotation_fixture(REGTEST);
+    let mut stale_worker = worker;
+    let (_, header) = fixture(REGTEST);
+    worker
+        .accept_checkpointed(&mut owner.store, &signed(header), OBSERVATION)
+        .unwrap();
+    let old_tag = recovery_tag(&intent, &RECOVERY_SECRET);
+    let old_pop = possession(&intent, &NEXT_KEY);
+    assert_eq!(
+        owner.rotate(&mut stale_worker, &intent, &old_tag, &old_pop),
+        Err(RotationReject::StaleHead)
+    );
+    assert_eq!(
+        owner.rotate(&mut worker, &intent, &old_tag, &old_pop),
+        Err(RotationReject::StaleHead)
+    );
+    let fresh = RotationIntent {
+        prior: worker,
+        ..intent
+    };
+    let tag = recovery_tag(&fresh, &RECOVERY_SECRET);
+    let pop = possession(&fresh, &NEXT_KEY);
+    owner.rotate(&mut worker, &fresh, &tag, &pop).unwrap();
+    assert_eq!(
+        owner.rotate(&mut worker, &fresh, &tag, &pop),
+        Err(RotationReject::StaleHead)
+    );
+    assert_eq!(worker, owner.store.head);
+}
+
+#[test]
+fn failed_rotation_persistence_does_not_publish_replacement() {
+    let (mut owner, mut worker, intent) = rotation_fixture(REGTEST);
+    let tag = recovery_tag(&intent, &RECOVERY_SECRET);
+    let pop = possession(&intent, &NEXT_KEY);
+    owner.store.fail_next_write = true;
+    assert_eq!(
+        owner.rotate(&mut worker, &intent, &tag, &pop),
+        Err(RotationReject::Persistence)
+    );
+    assert_eq!(worker, intent.prior);
+    assert_eq!(owner.store.head, intent.prior);
+    owner.rotate(&mut worker, &intent, &tag, &pop).unwrap();
+    assert_eq!(worker, owner.store.head);
+}
