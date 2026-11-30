@@ -58,3 +58,7 @@ Pin exact commit, lockfile, all proof/verifying key hashes and accepted statemen
 ## Verification status
 
 The bounded model ran in an ECMAScript isolate. Rust compilation, Clippy, new regression tests and physical Core/LDK qualification are pending hosted CI at creation. No live deployment or independent chain query. Keep this PR draft until those gates and deployment migration are reviewed.
+
+## Operator tools
+
+See [ops/mvp02](../ops/mvp02/README.md) for the independent, monotonic checkpoint publisher (both WAL frame chains verified; snapshot and external destination trust still operational) and the full-day campaign receipt structural/arithmetic validator. The latter passed 13 isolate negative controls. Neither replaces chain/monitor signature verification. Python unit tests and Node CLI replay remain CI gates.

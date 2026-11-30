@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'research/shz_mvp02/**'
+      - 'ops/mvp02/**'
       - 'crates/shz-venue/**'
       - 'crates/shz-ldk/**'
       - 'crates/shz-dex/**'
@@ -21,6 +22,8 @@ jobs:
         with:
           node-version: 20
       - run: node research/shz_mvp02/settlement_model.mjs
+      - run: python3 -m unittest discover -s ops/mvp02 -p 'test_checkpoint.py'
+      - run: node ops/mvp02/campaign_receipt.mjs --self-test
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 45
