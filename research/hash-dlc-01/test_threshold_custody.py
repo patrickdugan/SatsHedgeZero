@@ -11,6 +11,7 @@ class CustodyTests(unittest.TestCase):
         self.public,self.holders=deal()
         seeds=[bytes([i+1])*32 for i in range(4)]
         self.book=Book.fixture('test',key_id(self.public),1,seeds)
+        self.holders=tuple(h.enroll(self.book) for h in self.holders)
         self.members=[Member(self.book,i,s,Path(t.name)/str(i)) for i,s in enumerate(seeds)]
         c=tuple(m.vote(1,'change') for m in self.members[:3]); p=tuple(m.vote(1,'prepare',b'A',c) for m in self.members[:3]); self.commits=tuple(m.vote(1,'commit',b'A',p) for m in self.members[:3])
     def shares(self): return tuple(h.release(self.book,1,b'A',self.commits) for h in self.holders)
@@ -29,6 +30,10 @@ class CustodyTests(unittest.TestCase):
     def test_gate(self):
         for msg,q in ((b'B',self.commits),(b'A',self.commits[:2])):
             with self.assertRaises(ValueError): self.holders[0].release(self.book,1,msg,q)
+    def test_substitute_roster(self):
+        other=Book.fixture('test',key_id(self.public),1,[bytes([i+5])*32 for i in range(4)])
+        with self.assertRaises(ValueError): self.holders[0].release(other,1,b'A',self.commits)
+        with self.assertRaises(ValueError): self.holders[0].enroll(other)
     def test_wrong_key(self):
         _,other=deal()
         with self.assertRaises(ValueError): other[0].release(self.book,1,b'A',self.commits)
