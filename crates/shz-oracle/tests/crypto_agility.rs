@@ -276,7 +276,7 @@ fn sequence_exhaustion_is_atomic() {
 const ENVELOPE_LEN: usize = 213;
 
 impl Envelope {
-    fn to_wire(&self) -> Vec<u8> {
+    fn to_wire(self) -> Vec<u8> {
         let mut bytes = self.header.wire_body();
         bytes.extend_from_slice(&self.signature.to_bytes());
         bytes
