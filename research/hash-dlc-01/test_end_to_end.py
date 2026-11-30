@@ -20,7 +20,7 @@ class EndToEnd(unittest.TestCase):
                 book=Book.fixture('contract-oracle',key_id(pub),1,seeds)
                 nodes=[Member(book,j,s,Path(tmp)/f'{i}-{j}') for j,s in enumerate(seeds)]
                 ch=tuple(n.vote(1,'change') for n in nodes[:3]); pr=tuple(n.vote(1,'prepare',msg,ch) for n in nodes[:3]); cm=tuple(n.vote(1,'commit',msg,pr) for n in nodes[:3])
-                shares=tuple(h.enroll(book).release(book,1,msg,cm) for h in holders[:2]); votes.append((i,combine(pub,msg,shares)))
+                shares=tuple(h.enroll(book).release(1,msg,cm) for h in holders[:2]); votes.append((i,combine(pub,msg,shares)))
             votes=tuple(votes); tx=policy.template(110)
             self.assertTrue(certificate(c,110,votes))
             self.assertTrue(policy.accepts(tx,15,1100,110,votes))
