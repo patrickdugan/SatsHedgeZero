@@ -6,6 +6,7 @@ import json
 import sqlite3
 import hmac
 from contextlib import closing
+from dataclasses import dataclass
 from types import MappingProxyType
 from hash_dlc import LamportSigner, canonical, key_id, verify, digest
 
@@ -16,17 +17,25 @@ def slot_seed(seed, epoch, key, member, view, phase):
     return hmac.digest(seed, b'HDLC/consensus-slot/v1\0' + canonical([epoch,key,member,view,phase]), 'sha256')
 
 
+@dataclass(frozen=True,init=False,eq=False)
 class Book:
+    epoch: str
+    key: str
+    views: int
+    public: MappingProxyType
+    binding: str
+
     def __init__(self, epoch, key, views, public):
-        self.epoch, self.key, self.views = epoch, key, views
+        for name,value in (("epoch",epoch),("key",key),("views",views)):
+            object.__setattr__(self,name,value)
         slots = {(i,v,p) for i in range(4) for v in range(1,views+1) for p in PHASES}
         if not epoch or not key or not slots or set(public) != slots:
             raise ValueError('incomplete roster')
         ids = [key_id(public[s]) for s in sorted(slots)]
         if len(set(ids)) != len(ids):
             raise ValueError('reused authentication key')
-        self.public = MappingProxyType(dict(public))
-        self.binding = digest(b'HDLC/roster/v1', canonical([epoch,key,views,ids])).hex()
+        object.__setattr__(self,"public",MappingProxyType(dict(public)))
+        object.__setattr__(self,"binding",digest(b'HDLC/roster/v1', canonical([epoch,key,views,ids])).hex())
 
     @classmethod
     def fixture(cls, epoch, key, views, seeds):
