@@ -257,6 +257,10 @@ fn run(w: &mut World, b: Batch, receipt: &mut Vec<serde_json::Value>) {
     let plan = v.d.planned_clearing(seq).unwrap().expect("clearing active, batch prepared");
     let before: Vec<i64> = (1..=3).map(|n| v.realized(n)).collect();
     let settled = s.settle(seq, &plan).expect("lanes settle");
+    let mut substituted = plan.clone();
+    substituted.cash_after += 1;
+    assert!(s.settle(seq, &substituted).is_err(), "completed batch digest substitution");
+    assert_eq!(s.settle(seq, &plan).unwrap(), settled, "exact retry is idempotent");
     let mut channels = Vec::new();
     for (a, st) in b.accounts().iter().zip(&settled) {
         assert_eq!(a.channel, st.channel);
@@ -369,6 +373,10 @@ fn settle_until_crash(w: &mut World, node: &LdkNode, point: CrashPoint) -> u64 {
     assert!(node.stopped(), "{} crashed at {point:?}: {err}", node.name);
     node.kill();
     assert_eq!(w.v.d.batch(seq).unwrap().unwrap().1, Phase::Prepared, "nothing resolved");
+    let mut substituted = plan.clone();
+    substituted.cash_after += 1;
+    assert!(w.s.settle(seq, &substituted).is_err(), "partial batch digest substitution");
+    assert!(w.s.settle(seq + 1, &plan).is_err(), "overlapping batch while partial");
     seq
 }
 

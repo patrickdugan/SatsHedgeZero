@@ -1138,6 +1138,7 @@ name = "shz-ldk"
 version = "0.2.0"
 dependencies = [
  "hex",
+ "k256",
  "lightning",
  "lightning-net-tokio",
  "serde_json",

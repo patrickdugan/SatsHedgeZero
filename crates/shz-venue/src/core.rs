@@ -14,7 +14,7 @@ use shz_dex::{
     OrderSide,
     routing::{
         Action, Allocation, Balance, Batch, BatchApproval, Policy, Registry, Scope, Share,
-        durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, Lane, Phase},
+        durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, JournalTip, Lane, Phase},
         ln_fees::{FeeLedger, GroupCommit, RecipientPolicy},
         public,
         tiered::{
@@ -195,6 +195,7 @@ pub struct Venue {
     pub relay_url: String,
     router: DurableTieredRouter,
     ledger: FeeLedger,
+    fee_fault: Option<String>,
     pub accounts: BTreeMap<Key, AccountMeta>,
     drafts: BTreeMap<String, Draft>,
     pub intents: BTreeMap<Key, IntentRec>,
@@ -244,8 +245,39 @@ pub fn demo_outpoint(owner: &Key) -> BtcOutPoint {
     BtcOutPoint { txid: tagged_hash(b"SHZ/VENUE/DEMO-OUTPOINT/V1", owner), vout: 0 }
 }
 
+/// A minimum checkpoint captured independently of the venue journal volume.
+#[derive(Clone, Copy)]
+pub struct JournalPins {
+    router: JournalTip,
+    fees: (u64, Key),
+}
+impl JournalPins {
+    pub fn from_file(path: &Path, state: &Path) -> Result<Self, String> {
+        let path = path.canonicalize().map_err(|e| e.to_string())?;
+        let state = state.canonicalize().map_err(|e| e.to_string())?;
+        if path.starts_with(state) {
+            return Err("journal pin must reside outside venue state directory".into());
+        }
+        let v: Value = serde_json::from_slice(&std::fs::read(path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        let parse = |name: &str| -> Result<(u64, Key), String> {
+            let n = v[name]["records"].as_u64().filter(|n| *n > 0).ok_or("missing/zero pin records")?;
+            let digest = parse_key(v[name]["digest"].as_str().ok_or("missing pin digest")?)?;
+            Ok((n, digest))
+        };
+        let (records, digest) = parse("router")?;
+        Ok(Self { router: JournalTip { records, digest }, fees: parse("fees")? })
+    }
+}
+
 impl Venue {
     pub fn open(state: &Path, group_key: Key, relay_url: String) -> Result<Self, String> {
+        Self::open_pinned(state, group_key, relay_url, None)
+    }
+
+    pub fn open_pinned(state: &Path, group_key: Key, relay_url: String, pins: Option<JournalPins>) -> Result<Self, String> {
+        if pins.is_some() && ["venue.seed", "router.wal", "fees.wal"].iter().any(|p| !state.join(p).is_file()) {
+            return Err("pinned recovery requires existing seed and both journals".into());
+        }
         std::fs::create_dir_all(state).map_err(|e| e.to_string())?;
         let seed_path = state.join("venue.seed");
         if !seed_path.exists() {
@@ -268,9 +300,22 @@ impl Venue {
         let registry = Registry::new(scope, public(&keys.authority_sk), vec![]).map_err(|e| format!("{e:?}"))?;
         let jpath = state.join("router.wal");
         let mut router = if jpath.exists() {
-            DurableTieredRouter::open(&jpath, &registry, cfg.clone(), vec![], recipients, None).map_err(|e| format!("router journal: {e}"))?
+            DurableTieredRouter::open(&jpath, &registry, cfg.clone(), vec![], recipients, pins.map(|p| p.router)).map_err(|e| format!("router journal: {e}"))?
         } else {
             DurableTieredRouter::create(&jpath, &registry, cfg.clone(), vec![], recipients).map_err(|e| format!("router journal: {e}"))?
+        };
+        let rp = RecipientPolicy {
+            version: 1,
+            oracle_operators: (1..=5).map(|i| (public(&keys.named(&format!("oracle-op-{i}"))), 1)).collect(),
+            upkeep: (public(&keys.named("upkeep")), 1_000),
+            router: recipients.router,
+        };
+        let group = GroupCommit { max_obligations: 64, max_delay_us: 60_000_000 };
+        let lpath = state.join("fees.wal");
+        let ledger = if lpath.exists() {
+            FeeLedger::open_pinned(&lpath, ROUTER_ID, rp, group, pins.map(|p| p.fees)).map_err(|e| format!("fee ledger: {e:?}"))?
+        } else {
+            FeeLedger::create(&lpath, ROUTER_ID, rp, group).map_err(|e| format!("fee ledger: {e:?}"))?
         };
         // Margin release: journaled once. On a journal that predates it, positions are rebuilt
         // from every committed batch and the offset margin is released before anything else runs.
@@ -281,19 +326,6 @@ impl Venue {
         // Closing loans (journaled separately): a take that reduces the position borrows its leg
         // margin from the lots it closes, so an account with no free margin can still close.
         router.enable_closing_loans().map_err(|e| format!("closing loans: {e}"))?;
-        let rp = RecipientPolicy {
-            version: 1,
-            oracle_operators: (1..=5).map(|i| (public(&keys.named(&format!("oracle-op-{i}"))), 1)).collect(),
-            upkeep: (public(&keys.named("upkeep")), 1_000),
-            router: recipients.router,
-        };
-        let group = GroupCommit { max_obligations: 64, max_delay_us: 60_000_000 };
-        let lpath = state.join("fees.wal");
-        let ledger = if lpath.exists() {
-            FeeLedger::open(&lpath, ROUTER_ID, rp, group).map_err(|e| format!("fee ledger: {e:?}"))?
-        } else {
-            FeeLedger::create(&lpath, ROUTER_ID, rp, group).map_err(|e| format!("fee ledger: {e:?}"))?
-        };
         let vpath = state.join("venue.jsonl");
         let prior: Vec<Value> = if vpath.exists() {
             BufReader::new(File::open(&vpath).map_err(|e| e.to_string())?)
@@ -313,6 +345,7 @@ impl Venue {
             relay_url,
             router,
             ledger,
+            fee_fault: None,
             accounts: BTreeMap::new(),
             drafts: BTreeMap::new(),
             intents: BTreeMap::new(),
@@ -404,7 +437,11 @@ impl Venue {
                 c[3] = px;
                 c[4] += f.spec.usd_notional as f64 / px;
             }
-            self.on_batch(b);
+            self.on_batch(b)?;
+            if matches!(phase, Phase::Committed | Phase::Aborted) {
+                let ack = self.router.acknowledgement(seq).map_err(|e| e.to_string())?.cloned().ok_or("resolved batch missing ack")?;
+                self.record_fee_resolution(&ack, now)?;
+            }
             let new_phase = match phase {
                 Phase::Sealed => continue,
                 // Approvals are already journaled; advance_settlement regenerates the acks.
@@ -421,6 +458,9 @@ impl Venue {
                     rec.approvals.insert(k, ZERO_SIG);
                 }
             }
+        }
+        if !self.ledger.reconcile(&self.router).map_err(|e| format!("fee reconciliation: {e:?}"))?.clean() {
+            return Err("fee ledger reconciliation failed; operator recovery required".into());
         }
         self.trades.make_contiguous().sort_by_key(|t| std::cmp::Reverse(t.ts_us));
         self.advance_settlement(now)?;
@@ -485,7 +525,7 @@ impl Venue {
             price_e8: p.median_e8,
             boundary_us: p.slot_us.min(now),
             public_release_us: p.slot_us.min(now),
-        };
+        }.with_public_release_floor(&self.cfg.execution);
         self.router.ingest_mark(mv, now).map_err(|e| format!("mark: {e}"))?;
         if let Some(m) = p.median_e8 {
             let minute = p.slot_us / 60_000_000 * 60_000;
@@ -715,6 +755,7 @@ impl Venue {
 
     /// `submit`, signed by the owner (`grant == None`) or by the agent of `grant` (router agent path).
     pub fn submit_with(&mut self, i: IntentV6, grant: Option<Key>) -> Result<Value, String> {
+        self.fee_ready()?;
         self.wallet_check(&i.owner)?;
         if i.action != Action::Cancel {
             self.collateral_gate(&i.owner)?;
@@ -758,6 +799,7 @@ impl Venue {
 
     /// Process everything due, seal batches, advance settlement.
     pub fn tick(&mut self) -> Result<(), String> {
+        self.fee_ready()?;
         // Every router call is journaled and fsync'd, so call only when there is work:
         // a due intent, a resting quote to expire, or an elapsed batch window.
         let now = now_us().max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
@@ -796,7 +838,7 @@ impl Venue {
                     while self.unsealed.front().is_some_and(|&t| t < end) {
                         self.unsealed.pop_front();
                     }
-                    self.on_batch(b);
+                    self.on_batch(b)?;
                 }
                 None => break,
             }
@@ -894,7 +936,26 @@ impl Venue {
     }
 
     // ------------------------------------------------------- settlement ----
-    fn on_batch(&mut self, b: Batch) {
+    fn fee_ready(&self) -> Result<(), String> {
+        if let Some(e) = &self.fee_fault { return Err(e.clone()); }
+        Ok(())
+    }
+    fn record_fee_resolution(&mut self, bundle: &AckBundle, now: u64) -> Result<(), String> {
+        self.fee_ready()?;
+        if let Err(e) = self.ledger.observe_resolution(&self.router, bundle, now) {
+            let msg = format!("fee resolution failed; restart and reconcile: {e:?}");
+            self.fee_fault = Some(msg.clone());
+            return Err(msg);
+        }
+        Ok(())
+    }
+    fn on_batch(&mut self, b: Batch) -> Result<(), String> {
+        self.fee_ready()?;
+        if let Err(e) = self.ledger.observe_batch(&b) {
+            let msg = format!("fee accrual failed; restart and reconcile: {e:?}");
+            self.fee_fault = Some(msg.clone());
+            return Err(msg);
+        }
         let seq = b.sequence();
         let legs: Vec<Key> = b.legs().iter().map(|f| f.taker_id).collect();
         for t in self.trades.iter_mut().filter(|t| legs.contains(&t.id)) {
@@ -907,7 +968,6 @@ impl Venue {
             self.pending.insert(id.clone(), PendingSig { id, owner: *owner, kind: "batch_approval".into(), message: msg,
                 context: json!({"batch_seq": seq, "batch_digest": h(&b.digest()), "channel": outpoint_json(c)}) });
         }
-        let _ = self.ledger.observe_batch(&b);
         self.batches.insert(seq, BatchRec {
             seq,
             digest: b.digest(),
@@ -927,9 +987,11 @@ impl Venue {
         });
         self.emit(json!({"type": "batch", "seq": seq, "phase": "sealed"}));
         self.emit(json!({"type": "account"})); // approvals are now pending
+        Ok(())
     }
 
     pub fn add_signatures(&mut self, owner: Key, items: &[(String, Bip340Signature)]) -> Result<usize, String> {
+        self.fee_ready()?;
         self.wallet_check(&owner)?;
         let mut n = 0;
         for (id, sig) in items {
@@ -972,6 +1034,7 @@ impl Venue {
     /// channel acks (peer + monitor signed by the venue adapter, owner by the
     /// client) -> resolve(Commit) -> fee ledger.
     fn advance_settlement(&mut self, now: u64) -> Result<(), String> {
+        self.fee_ready()?;
         loop {
             let next = self.router.next_resolution().map_err(|e| e.to_string())?;
             let Some(b) = self.batches.get(&next) else { return Ok(()) };
@@ -1040,7 +1103,7 @@ impl Venue {
                         }
                         return Err(format!("resolve: {e}"));
                     }
-                    let _ = self.ledger.observe_resolution(&self.router, &bundle, now);
+                    self.record_fee_resolution(&bundle, now)?;
                     let b = self.batches.get_mut(&next).unwrap();
                     b.phase = "committed".into();
                     b.committed_us = Some(now_us());
@@ -1128,7 +1191,7 @@ impl Venue {
         }
         let bundle = AckBundle { sequence: next, batch: digest, disposition: Disposition::FencedAbort, channels };
         self.router.expire(bundle.clone()).map_err(|e| format!("deadline abort: {e}"))?;
-        let _ = self.ledger.observe_resolution(&self.router, &bundle, now);
+        self.record_fee_resolution(&bundle, now)?;
         self.pending.retain(|_, p| p.context["batch_seq"].as_u64() != Some(next));
         let makers: Vec<Key> = self.trades.iter().filter(|t| t.batch_seq == Some(next)).map(|t| t.maker_id).collect();
         for m in makers {
@@ -1247,6 +1310,11 @@ impl Venue {
             "router": r.map(|r| json!({"clock_us": r.clock_us(), "resting": r.resting(), "batch_sequence": r.batch_sequence(), "fills": r.fill_count()})),
             "accounts": self.accounts.len(),
             "journal": tip.map(|t| json!({"records": t.records, "digest": h(&t.digest)})),
+            "journal_checkpoint": if self.fee_fault.is_none() { tip.map(|t| {
+                let (records, digest) = self.ledger.tip();
+                json!({"router": {"records": t.records, "digest": h(&t.digest)}, "fees": {"records": records, "digest": h(&digest)}})
+            }) } else { None },
+            "fee_fault": self.fee_fault,
             "margin_release": self.router.margin_release_active().unwrap_or(false),
             "clearing": self.router.clearing_summary().ok().flatten(),
             "closing_loans": self.router.closing_loans_active().unwrap_or(false),
@@ -1376,4 +1444,54 @@ pub(crate) fn getrandom(buf: &mut [u8]) -> Result<(), String> {
     // read the OS RNG through a fresh SigningKey's entropy path.
     use k256::elliptic_curve::rand_core::{OsRng, RngCore};
     OsRng.try_fill_bytes(buf).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod mvp02_tests {
+    use super::*;
+    #[test]
+    fn pinned_recovery_rejects_missing_or_forged_tips() {
+        let root = std::env::temp_dir().join(format!("shz-mvp02-{}-{}", std::process::id(), now_us()));
+        let state = root.join("state");
+        let pin = root.join("pin.json");
+        let group = public(&[3; 32]);
+        let v = Venue::open(&state, group, String::new()).unwrap();
+        let checkpoint = v.status()["journal_checkpoint"].clone();
+        drop(v);
+        std::fs::write(&pin, serde_json::to_vec(&checkpoint).unwrap()).unwrap();
+        let pins = JournalPins::from_file(&pin, &state).unwrap();
+        drop(Venue::open_pinned(&state, group, String::new(), Some(pins)).unwrap());
+        let mut wrong = checkpoint.clone();
+        wrong["router"]["digest"] = json!(h(&[9; 32]));
+        std::fs::write(&pin, serde_json::to_vec(&wrong).unwrap()).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(JournalPins::from_file(&pin, &state).unwrap())).is_err());
+        let mut wrong = checkpoint;
+        wrong["fees"]["digest"] = json!(h(&[8; 32]));
+        std::fs::write(&pin, serde_json::to_vec(&wrong).unwrap()).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(JournalPins::from_file(&pin, &state).unwrap())).is_err());
+        // Valid-prefix rollback: both files are syntactically valid at their prior lengths.
+        let mut v = Venue::open(&state, group, String::new()).unwrap();
+        let router_path = state.join("router.wal");
+        let router_len = std::fs::metadata(&router_path).unwrap().len();
+        v.router.set_emergency_hold(true).unwrap();
+        let checkpoint = v.status()["journal_checkpoint"].clone();
+        drop(v);
+        std::fs::write(&pin, serde_json::to_vec(&checkpoint).unwrap()).unwrap();
+        let later = JournalPins::from_file(&pin, &state).unwrap();
+        OpenOptions::new().write(true).open(&router_path).unwrap().set_len(router_len).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(later)).is_err());
+        let mut v = Venue::open(&state, group, String::new()).unwrap();
+        let fee_path = state.join("fees.wal");
+        let fee_len = std::fs::metadata(&fee_path).unwrap().len();
+        v.ledger.record(shz_dex::routing::ln_fees::LedgerEvent::Accrue { sequence: 1, digest: [4;32], oracle_due: 0, router_due: 0 }).unwrap();
+        let checkpoint = v.status()["journal_checkpoint"].clone();
+        drop(v);
+        std::fs::write(&pin, serde_json::to_vec(&checkpoint).unwrap()).unwrap();
+        let later = JournalPins::from_file(&pin, &state).unwrap();
+        OpenOptions::new().write(true).open(&fee_path).unwrap().set_len(fee_len).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(later)).is_err());
+        std::fs::remove_file(state.join("fees.wal")).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(pins)).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

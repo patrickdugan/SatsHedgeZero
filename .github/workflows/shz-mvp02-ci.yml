@@ -1,0 +1,42 @@
+name: shz-mvp02-fenced-settlement
+on:
+  pull_request:
+    paths:
+      - 'research/shz_mvp02/**'
+      - 'ops/mvp02/**'
+      - 'crates/shz-venue/**'
+      - 'crates/shz-ldk/**'
+      - 'crates/shz-dex/**'
+      - 'Cargo.lock'
+      - '.github/workflows/shz-mvp02-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node research/shz_mvp02/settlement_model.mjs
+      - run: python3 -m unittest discover -s ops/mvp02 -p 'test_checkpoint.py'
+      - run: node ops/mvp02/campaign_receipt.mjs --self-test
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked -p shz-venue mvp02_tests
+      - run: cargo test --locked -p shz-dex --test hft06_router
+      - run: cargo test --locked -p shz-dex --test hft06_tiered_durable
+      - run: cargo clippy --locked -p shz-venue -p shz-ldk -p shz-dex --all-targets -- -D warnings
+      - name: Pinned Core regtest
+        run: |
+          curl -fsSL -o /tmp/bitcoin-31.1.tar.gz https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
+          echo 'b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  /tmp/bitcoin-31.1.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/bitcoin-31.1.tar.gz -C /tmp
+          SHZ_BITCOIND=/tmp/bitcoin-31.1/bin/bitcoind cargo test --locked -p shz-ldk -- --ignored --nocapture

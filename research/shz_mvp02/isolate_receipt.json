@@ -1,0 +1,14 @@
+{
+  "base": "ea500ec91d9e4127231dd2dde6e465448e5f1ed8",
+  "execution": "ECMAScript isolate, same function bodies emitted to settlement_model.mjs",
+  "states": 45,
+  "accepted": 149,
+  "rejected": 706,
+  "committed": 1,
+  "aborted": 1,
+  "negativeControls": 17,
+  "production_ready": false,
+  "live_funds": false,
+  "physical_nodes": false,
+  "rust_compiled": false
+}
