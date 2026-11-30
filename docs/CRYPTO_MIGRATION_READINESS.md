@@ -1,0 +1,28 @@
+# CRR-04/05: Oracle authorization agility and test-network readiness
+2026-11-30. Initial source inspection; isolated test harness, not a production or chain upgrade.
+
+| Surface | Source Git blob | Current assumption |
+| --- | --- | --- |
+| crates/shz-dlc/src/lib.rs | 78b1bdc7b6cdb8befde55312b855205282f53c5a | BIP-340 64-byte signatures, 65-byte adaptor signatures, secp256k1 arithmetic and DLC/Taproot semantics |
+| crates/shz-oracle/src/frost.rs | 37d208e660c7453d988bc47ced86010f10b5971a | FROST threshold group signatures, per-event nonce state and threshold attestation |
+| crates/shz-oracle/src/pyth_near_relay.rs | 578586521e3b688dbcfcccbb501244daaeca96ab | BIP-340 feed observation verification and policy-controlled relay quorum |
+| crates/shz-dex/src/lib.rs | 4ebcbff0f72164a04cdddd58aedfad2c58896b63 | BIP-340 signed order intent and v0 tagged order IDs |
+| crates/shz-utxoref/src/lib.rs | ddb3f1777df22f497b1f041d8b1e8fadf5141cb5 | Taproot funding and sighash, signing reservation and watchtower surfaces |
+| crates/shz-nova-bitvm/src/lib.rs | e577cdc8a3944b9a7bfc5d169365f07de126ea1a | Nova signed-row transcript, Secq BIP-340 claim, Groth16 settlement boundary; explicit verification honesty flags |
+| crates/shz-frost-member/src/lib.rs | e457208929312baebfd6f4d0bd96b19d97c73ae3 | Member wire and persisted share/nonce/DLC/coordinator authentication state |
+| crates/shz-wasm-sign/src/lib.rs | efc092003a869e3a7bd51df2ed3fc045fb8bc32b | Browser WASM key and signing interface; JS verification/hashing |
+| Cargo.toml | b4997b94f19a370e4ba24c79d357cf32f911d108 | k256, ed25519-dalek, HMAC and hash dependencies; full caller inventory outstanding |
+
+Changing an oracle signature envelope alone cannot replace the adaptor-signature relation, existing UTXO script rules, Lightning commitment funding, or proof-system assumptions. FROST is a threshold protocol on the underlying group, not an independent hardness assumption.
+
+## Test-only authorization experiment
+The integration test crates/shz-oracle/tests/crypto_agility.rs exercises a separate fixed-width, tagged digest domain. It binds an explicit version, algorithm code, test network, genesis, policy epoch, monotone sequence, approved signer and observation commitment. Only BIP-340 is implemented; unknown and unsupported codes fail closed. The gate accepts explicit expected observation and trusted policy parameters. It advances state only after actual existing BIP-340 verification. It uses generated fixture material and synthetic chain identities; it neither connects to a node nor changes current relay wire formats.
+
+This is an in-memory prototype. Durable sequence persistence, threshold quorum, canonical production wire parser, authenticated key rotation, actual testnet4/regtest node exercise, and recovery/rollback policy are separate requirements. Do not use the prototype for real authorization. No new PQ signature or adaptor protocol is claimed.
+
+## Migration gates
+- Inventory provider and key policy per role, including historical recovery and externally verified proof dependencies.
+- Pin reviewed algorithm implementations and wire schemas; test downgrade, wrong chain/genesis, wrong policy, replay, malformed inputs, and explicit legacy isolation.
+- Stage separate approved post-quantum application authorization where appropriate; do not conflate it with Bitcoin spend authorization.
+- Use a dedicated testnet-only or regtest environment with no production keys, no mainnet endpoints, and recorded node chain identity. Keep existing signed contracts recoverable under the agreed protocol rules.
+- Require independent security review and a measured compatibility exercise before production migration.
