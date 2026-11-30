@@ -22,7 +22,7 @@ struct Header {
 }
 
 impl Header {
-    fn digest(&self) -> [u8; 32] {
+    fn wire_body(&self) -> Vec<u8> {
         let mut bytes = Vec::with_capacity(149);
         bytes.extend_from_slice(&self.version.to_be_bytes());
         bytes.extend_from_slice(&self.algorithm.to_be_bytes());
@@ -33,7 +33,14 @@ impl Header {
         bytes.extend_from_slice(&self.sequence.to_be_bytes());
         bytes.extend_from_slice(&self.signer);
         bytes.extend_from_slice(&self.observation);
-        tagged_hash(b"SatsHedgeZero/CRR/OracleAuthorization/experiment/v1", &bytes)
+        bytes
+    }
+
+    fn digest(&self) -> [u8; 32] {
+        tagged_hash(
+            b"SatsHedgeZero/CRR/OracleAuthorization/experiment/v1",
+            &self.wire_body(),
+        )
     }
 }
 
@@ -61,9 +68,12 @@ enum Reject {
     Observation,
     Sequence,
     Signature,
+    Wire,
+    Recovery,
+    Persistence,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Gate {
     policy: Policy,
     next_sequence: u64,
@@ -261,4 +271,184 @@ fn sequence_exhaustion_is_atomic() {
     };
     assert_eq!(gate.accept(&signed(h), OBSERVATION), Err(Reject::Sequence));
     assert_eq!(gate.next_sequence, u64::MAX);
+}
+
+const ENVELOPE_LEN: usize = 213;
+
+impl Envelope {
+    fn to_wire(&self) -> Vec<u8> {
+        let mut bytes = self.header.wire_body();
+        bytes.extend_from_slice(&self.signature.to_bytes());
+        bytes
+    }
+
+    // All fields have fixed canonical widths. Parsing establishes shape only.
+    fn from_wire(bytes: &[u8]) -> Result<Self, Reject> {
+        if bytes.len() != ENVELOPE_LEN {
+            return Err(Reject::Wire);
+        }
+        let header = Header {
+            version: u16::from_be_bytes(bytes[0..2].try_into().unwrap()),
+            algorithm: u16::from_be_bytes(bytes[2..4].try_into().unwrap()),
+            network: bytes[4],
+            genesis: bytes[5..37].try_into().unwrap(),
+            policy_id: bytes[37..69].try_into().unwrap(),
+            epoch: u64::from_be_bytes(bytes[69..77].try_into().unwrap()),
+            sequence: u64::from_be_bytes(bytes[77..85].try_into().unwrap()),
+            signer: bytes[85..117].try_into().unwrap(),
+            observation: bytes[117..149].try_into().unwrap(),
+        };
+        let signature = Bip340Signature {
+            r_x: bytes[149..181].try_into().unwrap(),
+            s: bytes[181..213].try_into().unwrap(),
+        };
+        Ok(Self { header, signature })
+    }
+}
+
+// A test double for a trusted compare-and-swap checkpoint owner. Neither
+// filesystem durability nor authenticated storage is implemented here.
+struct CheckpointModel {
+    head: Gate,
+    fail_next_write: bool,
+}
+
+impl CheckpointModel {
+    fn advance(&mut self, prior: Gate, next: Gate) -> Result<(), Reject> {
+        if self.head != prior
+            || next.policy != prior.policy
+            || prior.next_sequence.checked_add(1) != Some(next.next_sequence)
+        {
+            return Err(Reject::Recovery);
+        }
+        if std::mem::take(&mut self.fail_next_write) {
+            return Err(Reject::Persistence);
+        }
+        self.head = next;
+        Ok(())
+    }
+}
+
+impl Gate {
+    // The candidate is published only after verification and successful CAS.
+    fn accept_checkpointed(
+        &mut self,
+        store: &mut CheckpointModel,
+        envelope: &Envelope,
+        expected_observation: [u8; 32],
+    ) -> Result<(), Reject> {
+        let mut candidate = *self;
+        candidate.accept(envelope, expected_observation)?;
+        store.advance(*self, candidate)?;
+        *self = candidate;
+        Ok(())
+    }
+}
+
+fn recover(candidate: Gate, trusted: Gate) -> Result<Gate, Reject> {
+    if candidate != trusted || !matches!(trusted.policy.network, REGTEST | TESTNET4) {
+        return Err(Reject::Recovery);
+    }
+    Ok(candidate)
+}
+
+#[test]
+fn canonical_envelope_roundtrip_and_exact_length() {
+    let (policy, h) = fixture(TESTNET4);
+    let wire = signed(h).to_wire();
+    assert_eq!(wire.len(), ENVELOPE_LEN);
+    let decoded = Envelope::from_wire(&wire).unwrap();
+    assert_eq!(decoded.header, h);
+    assert_eq!(decoded.to_wire(), wire);
+    let mut gate = Gate::new(policy, 7).unwrap();
+    assert_eq!(gate.accept(&decoded, OBSERVATION), Ok(()));
+    for len in 0..ENVELOPE_LEN {
+        assert!(matches!(Envelope::from_wire(&wire[..len]), Err(Reject::Wire)));
+    }
+    let mut extended = wire;
+    extended.push(0);
+    assert!(matches!(Envelope::from_wire(&extended), Err(Reject::Wire)));
+}
+
+#[test]
+fn wire_metadata_and_signature_mutations_fail_closed() {
+    let (policy, h) = fixture(REGTEST);
+    let wire = signed(h).to_wire();
+    // Flip each individual byte once; no mutation is silently normalized.
+    for index in 0..wire.len() {
+        let mut changed = wire.clone();
+        changed[index] ^= 1;
+        let decoded = Envelope::from_wire(&changed).unwrap();
+        let mut gate = Gate::new(policy, 7).unwrap();
+        assert!(gate.accept(&decoded, OBSERVATION).is_err(), "byte {index}");
+        assert_eq!(gate.next_sequence, 7);
+    }
+}
+
+#[test]
+fn checkpoint_failure_and_retry_are_atomic() {
+    let (policy, h) = fixture(TESTNET4);
+    let mut gate = Gate::new(policy, 7).unwrap();
+    let original = gate;
+    let mut store = CheckpointModel {
+        head: original,
+        fail_next_write: true,
+    };
+    let env = signed(h);
+    assert_eq!(
+        gate.accept_checkpointed(&mut store, &env, OBSERVATION),
+        Err(Reject::Persistence)
+    );
+    assert_eq!(gate, original);
+    assert_eq!(store.head, original);
+    assert_eq!(
+        gate.accept_checkpointed(&mut store, &env, OBSERVATION),
+        Ok(())
+    );
+    assert_eq!(gate, store.head);
+    assert_eq!(gate.next_sequence, 8);
+}
+
+#[test]
+fn stale_worker_cannot_republish_an_accepted_sequence() {
+    let (policy, h) = fixture(REGTEST);
+    let mut first = Gate::new(policy, 7).unwrap();
+    let mut stale = first;
+    let mut store = CheckpointModel {
+        head: first,
+        fail_next_write: false,
+    };
+    let env = signed(h);
+    first
+        .accept_checkpointed(&mut store, &env, OBSERVATION)
+        .unwrap();
+    assert_eq!(
+        stale.accept_checkpointed(&mut store, &env, OBSERVATION),
+        Err(Reject::Recovery)
+    );
+    assert_eq!(stale.next_sequence, 7);
+    assert_eq!(store.head, first);
+}
+
+#[test]
+fn recovery_requires_independent_exact_head() {
+    let (policy, h) = fixture(TESTNET4);
+    let before = Gate::new(policy, 7).unwrap();
+    let mut after = before;
+    after.accept(&signed(h), OBSERVATION).unwrap();
+    assert_eq!(recover(before, after), Err(Reject::Recovery));
+    assert_eq!(recover(after, after), Ok(after));
+    let wrong_policy = Gate {
+        policy: Policy {
+            epoch: policy.epoch + 1,
+            ..policy
+        },
+        ..after
+    };
+    assert_eq!(recover(wrong_policy, after), Err(Reject::Recovery));
+    let mut recovered = recover(after, after).unwrap();
+    assert_eq!(
+        recovered.accept(&signed(h), OBSERVATION),
+        Err(Reject::Sequence)
+    );
 }
