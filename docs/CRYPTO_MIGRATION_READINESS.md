@@ -18,7 +18,9 @@ Changing an oracle signature envelope alone cannot replace the adaptor-signature
 ## Test-only authorization experiment
 The integration test crates/shz-oracle/tests/crypto_agility.rs exercises a separate fixed-width, tagged digest domain. It binds an explicit version, algorithm code, test network, genesis, policy epoch, monotone sequence, approved signer and observation commitment. Only BIP-340 is implemented; unknown and unsupported codes fail closed. The gate accepts explicit expected observation and trusted policy parameters. It advances state only after actual existing BIP-340 verification. It uses generated fixture material and synthetic chain identities; it neither connects to a node nor changes current relay wire formats.
 
-This is an in-memory prototype. Durable sequence persistence, threshold quorum, canonical production wire parser, authenticated key rotation, actual testnet4/regtest node exercise, and recovery/rollback policy are separate requirements. Do not use the prototype for real authorization. No new PQ signature or adaptor protocol is claimed.
+The experimental wire is exactly 213 bytes (149 signed header bytes and a 64-byte signature). The tests cover every truncated length, a trailing byte, one single-bit mutation at each byte position, failed checkpoint writes, stale concurrent workers, and recovery against an independently trusted complete head. The compare-and-swap checkpoint owner is an in-memory test double: verification and a successful modeled write must precede publication. It does not implement authenticated storage, actual crash durability or safe rollback without an independent trusted head.
+
+Durable sequence persistence, threshold quorum, canonical production wire parser, authenticated key rotation, actual testnet4/regtest node exercise, and recovery/rollback policy remain separate requirements. Do not use the prototype for real authorization. No new PQ signature or adaptor protocol is claimed.
 
 ## Migration gates
 - Inventory provider and key policy per role, including historical recovery and externally verified proof dependencies.
