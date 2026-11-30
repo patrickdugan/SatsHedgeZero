@@ -53,3 +53,23 @@ agent payments, and test real process-kill recovery in regtest.
 ```bash
 cargo test -p shz-ldk --lib durable_capability
 ```
+
+## SHZ-LNCAP-03 regtest recovery coverage
+
+The test-only direct LDK lane now exercises the durable authority journal
+with a real isolated Bitcoin Core regtest payment. The caller loses the
+successful transport reply, reopens the claimed journal, rejects a duplicate
+dispatch, and records settlement only after verifying the terminal payment
+ID/hash and exact balance changes in both current persisted monitors. A
+separate child-process fixture exits without destructors before or after
+claim, verifies stale-lock refusal, and reopens only after the child exits.
+These are two distinct tests, not a claim of killing a live LDK node during
+a journal-authorized payment. The public venue and invoice RPC remain
+unchanged. Scope authentication, external anti-rollback checkpoints,
+node/wallet identity binding and cross-grant replay protection remain
+production host requirements.
+
+```bash
+cargo test --locked -p shz-ldk --test capability_process_crash
+SHZ_BITCOIND=/path/to/bitcoind cargo test --locked -p shz-ldk --test regtest_settlement ldk_capability_reconciles_lost_response_from_durable_monitors -- --ignored --nocapture
+```

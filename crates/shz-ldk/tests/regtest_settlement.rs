@@ -430,3 +430,124 @@ fn ldk_batches_survive_node_crashes_mid_settlement() {
     }
     finish(w, receipt, "SHZ_LDK_CRASH_RECEIPT", serde_json::Value::Array(restarts));
 }
+
+
+/// Independent authorization journal around one real, isolated regtest lane
+/// payment. This does not change the normal clearing adapter or expose RPC.
+#[test]
+#[ignore = "needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>"]
+fn ldk_capability_reconciles_lost_response_from_durable_monitors() {
+    use lightning::events::Event;
+    use lightning::ln::channelmanager::PaymentId;
+    use lightning::ln::types::ChannelId;
+    use lightning::types::payment::PaymentPreimage;
+    use sha2::{Digest, Sha256};
+    use shz_ldk::durable_capability::{DurablePaymentGate, JournalError, PaymentIntent, PaymentScope, Status};
+    use shz_ldk::LaneJournal;
+
+    let dir = scratch("capability-lost-response");
+    let net = network(&dir);
+    let receiver = &net.owners[0];
+    let cid = net.venue.channel_with(&receiver.node_id()).unwrap().channel_id.0;
+
+    // Require quiescent, current, durable monitor evidence on both peers.
+    let balances = || -> Option<(u64, u64)> {
+        let mut sats = [0u64; 2];
+        for (i, (node, peer)) in [(&net.venue, receiver), (receiver, &net.venue)].into_iter().enumerate() {
+            let channel = node.channel_with(&peer.node_id())?;
+            if !channel.pending_inbound_htlcs.is_empty() || !channel.pending_outbound_htlcs.is_empty() {
+                return None;
+            }
+            let records = LaneJournal::read(node.persister.journal_path()).ok()?;
+            let rec = records.iter().rev().find(|r| r.channel_id == cid)?;
+            if !rec.settled() ||
+                node.chain_monitor.get_monitor(ChannelId(cid)).map(|m| m.get_latest_update_id()) != Ok(rec.update_id) {
+                return None;
+            }
+            sats[i] = rec.holder_sats;
+        }
+        Some((sats[0], sats[1]))
+    };
+
+    let mut pre = None;
+    wait_until(Duration::from_secs(60), || {
+        pre = balances();
+        pre.is_some()
+    }).expect("settled pre-payment balances");
+    let (venue_before, owner_before) = pre.unwrap();
+    let amount_sats = 1000u64;
+    let amount_msat = amount_sats * 1000;
+    let id_bytes = [43u8; 32];
+    let preimage_bytes = [44u8; 32];
+    let expected_hash: [u8; 32] = Sha256::digest(preimage_bytes).into();
+    let scope = PaymentScope {
+        principal: "regtest-owner".into(), agent: "regtest-agent".into(),
+        grant_id: "regtest-grant".into(), payee: hex::encode(receiver.node_id().serialize()),
+        expires_at: 100, max_total_msat: amount_msat,
+    };
+    let path = dir.join("authority.journal");
+    let mut gate = DurablePaymentGate::create(&path, scope.clone()).unwrap();
+    gate.reserve("regtest-agent", 1, PaymentIntent {
+        attempt_id: "a".into(), payment_hash: expected_hash, payee: scope.payee.clone(),
+        amount_msat, max_fee_msat: 0,
+    }).unwrap();
+
+    // Submit to the real LDK regtest node, then deliberately lose the
+    // transport's successful response. The application only sees an error.
+    let reply = gate.dispatch_once("regtest-agent", 2, "a", |intent| {
+        assert_eq!(intent.payee, hex::encode(receiver.node_id().serialize()));
+        assert_eq!(intent.amount_msat, amount_msat);
+        assert_eq!(intent.payment_hash, expected_hash);
+        let sent = net.venue.pay(receiver.node_id(), intent.amount_msat,
+                                PaymentId(id_bytes), PaymentPreimage(preimage_bytes)).expect("keysend submitted");
+        assert_eq!(sent.0, expected_hash);
+        Err::<(), _>("simulated lost response after node accepted payment")
+    }).unwrap();
+    assert!(reply.is_err());
+    drop(gate);
+
+    let mut gate = DurablePaymentGate::open(&path, &scope).unwrap();
+    assert_eq!(gate.status("a"), Some(Status::Claimed));
+    assert_eq!(gate.held_msat(), u128::from(amount_msat));
+    assert!(matches!(gate.dispatch_once::<(), ()>("regtest-agent", 3, "a", |_| panic!("duplicate payment")), Err(JournalError::Transition)));
+    assert!(matches!(gate.cancel_reserved("a"), Err(JournalError::Transition)));
+
+    // Independent terminal event AND the exact delta of both durable monitor
+    // balances. The known keysend preimage alone is not accepted as evidence.
+    wait_until(Duration::from_secs(60), || {
+        let terminal = net.venue.events().into_iter().any(|event| match event {
+            Event::PaymentSent { payment_id: Some(id), payment_hash, payment_preimage, .. } =>
+                id.0 == id_bytes && payment_hash.0 == expected_hash
+                    && <[u8; 32]>::from(Sha256::digest(payment_preimage.0)) == expected_hash,
+            _ => false,
+        });
+        terminal && balances() == Some((venue_before - amount_sats, owner_before + amount_sats))
+    }).expect("independently reconciled terminal payment and both durable balances");
+    gate.record_settlement("a", expected_hash, amount_msat, 0).unwrap();
+    assert_eq!(gate.status("a"), Some(Status::Settled { amount_msat, fee_msat: 0 }));
+    assert_eq!(gate.held_msat(), 0);
+    assert_eq!(gate.spent_msat(), u128::from(amount_msat));
+    let tip = gate.tip();
+    drop(gate);
+
+    let gate = DurablePaymentGate::open(&path, &scope).unwrap();
+    assert_eq!(gate.tip(), tip);
+    assert_eq!(gate.spent_msat(), u128::from(amount_msat));
+    assert_eq!(balances(), Some((venue_before - amount_sats, owner_before + amount_sats)));
+    let receipt = serde_json::json!({
+        "schema": "shz.ldk.capability.regtest.v1",
+        "submitted_msat": amount_msat, "recorded_spent_msat": amount_msat,
+        "fee_msat": 0, "duplicate_dispatch_blocked": true,
+        "lost_response_after_submit": true, "journal_reopened": true,
+        "terminal_event_verified": true, "durable_monitor_delta_sats": amount_sats,
+        "journal_tip": hex::encode(tip),
+        "network": "regtest", "production_payment": false
+    });
+    if let Some(p) = std::env::var_os("SHZ_LDK_CAPABILITY_RECEIPT") {
+        std::fs::write(p, serde_json::to_vec_pretty(&receipt).unwrap()).unwrap();
+    }
+    eprintln!("SHZ_LNCAP_REGTEST {}", receipt);
+    drop(gate);
+    drop(net);
+    let _ = std::fs::remove_dir_all(&dir);
+}
