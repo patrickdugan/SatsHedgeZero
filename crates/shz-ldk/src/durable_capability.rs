@@ -67,6 +67,10 @@ pub enum JournalError {
     Corrupt,
     #[error("journal scope mismatch")]
     ScopeMismatch,
+    #[error("journal tip does not match the independent checkpoint")]
+    CheckpointMismatch,
+    #[error("independent checkpoint unavailable: {0}")]
+    Checkpoint(#[source] io::Error),
     #[error("invalid scope or intent")]
     Invalid,
     #[error("grant is expired, revoked, or frozen")]
@@ -292,6 +296,14 @@ impl DurablePaymentGate {
         Ok(Self { file, scope, state, tip, poisoned: false, _writer: writer })
     }
 
+    /// Fail closed against a tip obtained from an independently trusted store.
+    /// The caller must never take expected_tip from the journal being opened.
+    pub fn open_checkpointed(path: &Path, expected: &PaymentScope, expected_tip: [u8; 32]) -> Result<Self, JournalError> {
+        let gate = Self::open(path, expected)?;
+        if gate.tip != expected_tip { return Err(JournalError::CheckpointMismatch); }
+        Ok(gate)
+    }
+
     fn commit(&mut self, event: Event) -> Result<(), JournalError> {
         if self.poisoned { return Err(JournalError::Poisoned); }
         let mut next = self.state.clone();
@@ -360,6 +372,85 @@ impl DurablePaymentGate {
     pub fn frozen(&self) -> bool { self.state.frozen }
     pub fn tip(&self) -> [u8; 32] { self.tip }
 }
+
+
+/** Host-owned independent checkpoint service. CAS must compare the current
+ * durable tip and atomically publish next. The backing service MUST have
+ * rollback resistance independent of the local journal filesystem.
+ * This trait deliberately has no default local-file implementation.
+ */
+pub trait IndependentTipStore {
+    fn read_tip(&mut self) -> io::Result<[u8; 32]>;
+    fn compare_and_swap(&mut self, previous: [u8; 32], next: [u8; 32]) -> io::Result<()>;
+}
+
+/// All successful authority transitions advance the independently stored
+/// checkpoint before they return. A failed advancement leaves the journal
+/// ahead of the checkpoint and requires operator reconciliation; no transport
+/// may be invoked in that state. Provision the genesis checkpoint separately.
+pub struct CheckpointedPaymentGate<C: IndependentTipStore> {
+    gate: DurablePaymentGate,
+    checkpoint: C,
+    blocked: bool,
+}
+
+impl<C: IndependentTipStore> CheckpointedPaymentGate<C> {
+    pub fn open(path: &Path, expected: &PaymentScope, mut checkpoint: C) -> Result<Self, JournalError> {
+        let tip = checkpoint.read_tip().map_err(JournalError::Checkpoint)?;
+        let gate = DurablePaymentGate::open_checkpointed(path, expected, tip)?;
+        Ok(Self { gate, checkpoint, blocked: false })
+    }
+
+    fn transition<T>(&mut self, apply: impl FnOnce(&mut DurablePaymentGate) -> Result<T, JournalError>) -> Result<T, JournalError> {
+        if self.blocked { return Err(JournalError::Poisoned); }
+        let previous = self.gate.tip();
+        match self.checkpoint.read_tip() {
+            Ok(tip) if tip == previous => {},
+            Ok(_) => { self.blocked = true; return Err(JournalError::CheckpointMismatch); },
+            Err(err) => { self.blocked = true; return Err(JournalError::Checkpoint(err)); },
+        }
+        let result = apply(&mut self.gate)?;
+        let next = self.gate.tip();
+        if let Err(err) = self.checkpoint.compare_and_swap(previous, next) {
+            self.blocked = true;
+            return Err(JournalError::Checkpoint(err));
+        }
+        Ok(result)
+    }
+
+    pub fn reserve(&mut self, agent: &str, now: u64, intent: PaymentIntent) -> Result<(), JournalError> {
+        self.transition(|g| g.reserve(agent, now, intent))
+    }
+
+    /// Anchor the claimed payment before handing the intent to the trusted
+    /// transport. A failed anchor or CAS is a hard stop, not a retry signal.
+    pub fn dispatch_once<T, E>(
+        &mut self, agent: &str, now: u64, id: &str,
+        submit: impl FnOnce(&PaymentIntent) -> Result<T, E>,
+    ) -> Result<Result<T, E>, JournalError> {
+        let intent = self.transition(|g| g.claim(agent, now, id))?;
+        Ok(submit(&intent))
+    }
+
+    pub fn cancel_reserved(&mut self, id: &str) -> Result<(), JournalError> {
+        self.transition(|g| g.cancel_reserved(id))
+    }
+    /// Caller supplies independently authenticated terminal node evidence.
+    pub fn record_confirmed_failure(&mut self, id: &str, hash: [u8; 32]) -> Result<(), JournalError> {
+        self.transition(|g| g.record_confirmed_failure(id, hash))
+    }
+    /// Caller supplies independently authenticated terminal node evidence.
+    pub fn record_settlement(&mut self, id: &str, hash: [u8; 32], amount: u64, fee: u64) -> Result<(), JournalError> {
+        self.transition(|g| g.record_settlement(id, hash, amount, fee))
+    }
+    pub fn revoke(&mut self) -> Result<(), JournalError> { self.transition(DurablePaymentGate::revoke) }
+    pub fn status(&self, id: &str) -> Option<Status> { self.gate.status(id) }
+    pub fn held_msat(&self) -> u128 { self.gate.held_msat() }
+    pub fn spent_msat(&self) -> u128 { self.gate.spent_msat() }
+    pub fn tip(&self) -> [u8; 32] { self.gate.tip() }
+    pub fn blocked(&self) -> bool { self.blocked }
+}
+
 
 #[cfg(test)]
 mod tests {
@@ -472,5 +563,75 @@ mod tests {
         assert!(matches!(DurablePaymentGate::open(&p, &changed), Err(JournalError::ScopeMismatch)));
         OpenOptions::new().append(true).open(&p).unwrap().write_all(&[1]).unwrap();
         assert!(matches!(DurablePaymentGate::open(&p, &s), Err(JournalError::Corrupt)));
+    }
+
+    #[derive(Clone)]
+    struct Anchor {
+        tip: std::sync::Arc<std::sync::Mutex<[u8; 32]>>,
+        fail_next: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    }
+    impl Anchor {
+        fn new(tip: [u8; 32]) -> Self {
+            Self { tip: std::sync::Arc::new(std::sync::Mutex::new(tip)),
+                   fail_next: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)) }
+        }
+    }
+    impl IndependentTipStore for Anchor {
+        fn read_tip(&mut self) -> io::Result<[u8; 32]> { Ok(*self.tip.lock().unwrap()) }
+        fn compare_and_swap(&mut self, previous: [u8; 32], next: [u8; 32]) -> io::Result<()> {
+            if self.fail_next.swap(false, Ordering::SeqCst) { return Err(io::Error::other("anchor unavailable")); }
+            let mut tip = self.tip.lock().unwrap();
+            if *tip != previous { return Err(io::Error::other("stale checkpoint")); }
+            *tip = next;
+            Ok(())
+        }
+    }
+    #[test]
+    fn checkpoint_rejects_valid_prefix_rollback() {
+        let f = Fixture::new();
+        let p = f.journal();
+        let s = scope();
+        let g = DurablePaymentGate::create(&p, s.clone()).unwrap();
+        let mut anchor = Anchor::new(g.tip());
+        let prefix = fs::read(&p).unwrap();
+        drop(g);
+        let mut g = CheckpointedPaymentGate::open(&p, &s, anchor.clone()).unwrap();
+        g.reserve("agent", 1, intent("a", 1, 600, 100)).unwrap();
+        g.dispatch_once("agent", 2, "a", |_| {
+            assert_ne!(anchor.read_tip().unwrap(), [0; 32]);
+            Ok::<_, ()>(())
+        }).unwrap().unwrap();
+        g.record_settlement("a", [1; 32], 600, 10).unwrap();
+        g.revoke().unwrap();
+        let last = g.tip();
+        assert_eq!(anchor.read_tip().unwrap(), last);
+        drop(g);
+        let g = CheckpointedPaymentGate::open(&p, &s, anchor.clone()).unwrap();
+        assert_eq!(g.spent_msat(), 610);
+        drop(g);
+        fs::write(&p, prefix).unwrap();
+        // Ordinary verification accepts this cryptographically valid prefix.
+        assert!(DurablePaymentGate::open(&p, &s).is_ok());
+        // The independently anchored latest state rejects it.
+        assert!(matches!(CheckpointedPaymentGate::open(&p, &s, anchor), Err(JournalError::CheckpointMismatch)));
+    }
+    #[test]
+    fn checkpoint_failure_never_invokes_transport_or_reopens_ambiguous_claim() {
+        let f = Fixture::new();
+        let p = f.journal();
+        let s = scope();
+        let g = DurablePaymentGate::create(&p, s.clone()).unwrap();
+        let anchor = Anchor::new(g.tip());
+        drop(g);
+        let mut g = CheckpointedPaymentGate::open(&p, &s, anchor.clone()).unwrap();
+        g.reserve("agent", 1, intent("a", 1, 600, 100)).unwrap();
+        anchor.fail_next.store(true, Ordering::SeqCst);
+        assert!(matches!(g.dispatch_once::<(), ()>("agent", 2, "a", |_| panic!("unanchored dispatch")), Err(JournalError::Checkpoint(_))));
+        assert!(g.blocked());
+        assert_eq!(g.status("a"), Some(Status::Claimed));
+        assert_eq!(g.held_msat(), 700);
+        assert!(matches!(g.cancel_reserved("a"), Err(JournalError::Poisoned)));
+        drop(g);
+        assert!(matches!(CheckpointedPaymentGate::open(&p, &s, anchor), Err(JournalError::CheckpointMismatch)));
     }
 }
