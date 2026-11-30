@@ -1,0 +1,14 @@
+name: Restricted Lightning capability gate
+on:
+  pull_request:
+    paths: ['crates/shz-ldk/src/capability.rs', 'crates/shz-ldk/src/lib.rs', '.github/workflows/shz-ln-capability.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p shz-ldk --lib capability
