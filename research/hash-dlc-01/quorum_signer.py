@@ -6,6 +6,7 @@ A caller must not bypass reservation to access the raw signing seed.
 This is a safety protocol, not Byzantine consensus: split locks can deadlock.
 No network, membership changes, or distributed key custody are implemented.
 """
+import sqlite3
 from dataclasses import dataclass
 from durable_signer import ReservationAuthority
 
@@ -36,7 +37,7 @@ class QuorumAuthority:
         for replica in self.replicas:
             try:
                 replica.authority.reserve(kid, message)
-            except (ValueError, OSError, RuntimeError, __import__("sqlite3").Error):
+            except (ValueError, OSError, RuntimeError, sqlite3.Error):
                 continue
             accepted.append(replica.identity)
             if len(accepted) == self.quorum:
