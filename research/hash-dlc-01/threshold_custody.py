@@ -4,7 +4,7 @@ fixed roster and independent honest certificate verification are assumptions.
 No distributed key generation, refresh, or side-channel protections.
 """
 from itertools import combinations
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from secrets import randbelow, token_bytes
 from hash_dlc import bits, digest, key_id, verify
 
@@ -15,9 +15,15 @@ class Holder:
     identity: int
     public: tuple
     shares: tuple
+    binding: str | None = None
+
+    def enroll(self, book):
+        if self.binding is not None or key_id(self.public) != book.key:
+            raise ValueError('invalid enrollment')
+        return replace(self,binding=book.binding)
 
     def release(self, book, view, message, commits):
-        if key_id(self.public) != book.key:
+        if key_id(self.public) != book.key or self.binding != book.binding:
             raise ValueError('wrong custody key')
         book.quorum(commits,view,'commit',message)
         return self.identity,tuple(self.shares[i][b] for i,b in enumerate(bits(message)))
