@@ -205,14 +205,15 @@ fn append(file: &mut File, previous: &[u8; 32], bytes: &[u8]) -> Result<[u8; 32]
 }
 
 fn frame<'a>(input: &mut &'a [u8], previous: &[u8; 32]) -> Result<(&'a [u8], [u8; 32]), JournalError> {
-    let len = input.get(..4).ok_or(JournalError::Corrupt)?;
+    let data = *input;
+    let len = data.get(..4).ok_or(JournalError::Corrupt)?;
     let len = u32::from_le_bytes(len.try_into().map_err(|_| JournalError::Corrupt)?) as usize;
     if len == 0 || len > MAX_FRAME { return Err(JournalError::Corrupt); }
-    let bytes = input.get(4..4 + len).ok_or(JournalError::Corrupt)?;
-    let recorded: [u8; 32] = input.get(4 + len..4 + len + 32).ok_or(JournalError::Corrupt)?
+    let bytes = data.get(4..4 + len).ok_or(JournalError::Corrupt)?;
+    let recorded: [u8; 32] = data.get(4 + len..4 + len + 32).ok_or(JournalError::Corrupt)?
         .try_into().map_err(|_| JournalError::Corrupt)?;
     if recorded != digest(previous, bytes) { return Err(JournalError::Corrupt); }
-    *input = &input[4 + len + 32..];
+    *input = &data[4 + len + 32..];
     Ok((bytes, recorded))
 }
 
@@ -321,6 +322,17 @@ impl DurablePaymentGate {
         Ok(self.state.attempts.get(id).ok_or(JournalError::Transition)?.0.clone())
     }
 
+    /// Host transport hook. The claim is durable before the callback runs.
+    /// A transport error/timeout is an unknown outcome: keep the full hold,
+    /// even across process restarts. The callback is invoked at most once.
+    pub fn dispatch_once<T, E>(
+        &mut self, agent: &str, now: u64, id: &str,
+        submit: impl FnOnce(&PaymentIntent) -> Result<T, E>,
+    ) -> Result<Result<T, E>, JournalError> {
+        let intent = self.claim(agent, now, id)?;
+        Ok(submit(&intent))
+    }
+
     /// Cancellation before dispatch only.
     pub fn cancel_reserved(&mut self, id: &str) -> Result<(), JournalError> {
         self.commit(Event::Cancel { id: id.into() })
@@ -402,6 +414,21 @@ mod tests {
         assert_eq!(g.tip(), tip);
         assert_eq!(g.spent_msat(), 612);
         assert_eq!(g.held_msat(), 388);
+    }
+    #[test]
+    fn failed_transport_response_never_releases_or_retries_claim() {
+        let f = Fixture::new();
+        let p = f.journal();
+        let s = scope();
+        let mut g = DurablePaymentGate::create(&p, s.clone()).unwrap();
+        g.reserve("agent", 1, intent("timeout", 3, 700, 10)).unwrap();
+        let response = g.dispatch_once("agent", 2, "timeout", |_| Err::<(), _>("RPC timeout")).unwrap();
+        assert_eq!(response, Err("RPC timeout"));
+        assert_eq!(g.held_msat(), 710);
+        drop(g);
+        let mut g = DurablePaymentGate::open(&p, &s).unwrap();
+        assert!(matches!(g.dispatch_once::<(), ()>("agent", 3, "timeout", |_| panic!("duplicate dispatch")), Err(JournalError::Transition)));
+        assert_eq!(g.held_msat(), 710);
     }
     #[test]
     fn revocation_and_real_breaches_persist() {
