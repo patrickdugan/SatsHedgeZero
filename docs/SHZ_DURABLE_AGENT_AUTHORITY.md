@@ -73,3 +73,24 @@ production host requirements.
 cargo test --locked -p shz-ldk --test capability_process_crash
 SHZ_BITCOIND=/path/to/bitcoind cargo test --locked -p shz-ldk --test regtest_settlement ldk_capability_reconciles_lost_response_from_durable_monitors -- --ignored --nocapture
 ```
+
+## SHZ-LNCAP-04: independent checkpoint boundary
+
+`CheckpointedPaymentGate` wraps the journal with an operator-supplied
+`IndependentTipStore`. Provision the genesis tip in an independently durable,
+rollback-resistant store, keyed by the authenticated immutable grant scope.
+Opening requires equality with its current tip. Each successful reserve,
+claim, cancel, terminal observation and revocation advances the checkpoint
+by compare-and-swap before returning success. The transport callback runs
+only after the claimed state is both fsynced and independently anchored.
+
+If either store disagrees or the external CAS fails, stop. The journal can
+be ahead of the checkpoint (including an ambiguous external write result);
+never auto-truncate it or replace the independent checkpoint with the local
+tip. Reconcile against the independent service and trusted payment evidence
+before any further dispatch. There is no automatic recovery, external store
+implementation, network endpoint or signing change. The ordinary journal
+API remains available for offline tests; a production host must use the
+checkpointed API consistently, enforce one journal per authenticated grant,
+and bind executing wallet and node identity separately. A mock independent
+store validates the boundary, not the durability of a real external service.
