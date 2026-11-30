@@ -10,6 +10,7 @@
 //!   check each signer runs on its own journal before signing.
 //!
 //! Design and limits: `docs/SHZ_LDK_SETTLEMENT.md`.
+pub mod capability;
 pub mod adapter;
 pub mod journal;
 pub mod node;
