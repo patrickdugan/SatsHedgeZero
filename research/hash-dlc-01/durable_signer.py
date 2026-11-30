@@ -5,12 +5,13 @@ All copies of a key MUST use the same authority. Restoring the authority or
 using the raw seed outside this interface defeats the guarantee.
 """
 import sqlite3
+from contextlib import closing
 from hash_dlc import LamportSigner, key_id
 
 class ReservationAuthority:
     def __init__(self, path):
         self.path = str(path)
-        with self.connect() as db:
+        with closing(self.connect()) as db:
             db.execute("CREATE TABLE IF NOT EXISTS reservations (kid TEXT PRIMARY KEY, message BLOB NOT NULL)")
 
     def connect(self):
