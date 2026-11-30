@@ -1469,6 +1469,27 @@ mod mvp02_tests {
         wrong["fees"]["digest"] = json!(h(&[8; 32]));
         std::fs::write(&pin, serde_json::to_vec(&wrong).unwrap()).unwrap();
         assert!(Venue::open_pinned(&state, group, String::new(), Some(JournalPins::from_file(&pin, &state).unwrap())).is_err());
+        // Valid-prefix rollback: both files are syntactically valid at their prior lengths.
+        let mut v = Venue::open(&state, group, String::new()).unwrap();
+        let router_path = state.join("router.wal");
+        let router_len = std::fs::metadata(&router_path).unwrap().len();
+        v.router.set_emergency_hold(true).unwrap();
+        let checkpoint = v.status()["journal_checkpoint"].clone();
+        drop(v);
+        std::fs::write(&pin, serde_json::to_vec(&checkpoint).unwrap()).unwrap();
+        let later = JournalPins::from_file(&pin, &state).unwrap();
+        OpenOptions::new().write(true).open(&router_path).unwrap().set_len(router_len).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(later)).is_err());
+        let mut v = Venue::open(&state, group, String::new()).unwrap();
+        let fee_path = state.join("fees.wal");
+        let fee_len = std::fs::metadata(&fee_path).unwrap().len();
+        v.ledger.record(shz_dex::routing::ln_fees::LedgerEvent::Accrue { sequence: 1, digest: [4;32], oracle_due: 0, router_due: 0 }).unwrap();
+        let checkpoint = v.status()["journal_checkpoint"].clone();
+        drop(v);
+        std::fs::write(&pin, serde_json::to_vec(&checkpoint).unwrap()).unwrap();
+        let later = JournalPins::from_file(&pin, &state).unwrap();
+        OpenOptions::new().write(true).open(&fee_path).unwrap().set_len(fee_len).unwrap();
+        assert!(Venue::open_pinned(&state, group, String::new(), Some(later)).is_err());
         std::fs::remove_file(state.join("fees.wal")).unwrap();
         assert!(Venue::open_pinned(&state, group, String::new(), Some(pins)).is_err());
         std::fs::remove_dir_all(root).unwrap();
