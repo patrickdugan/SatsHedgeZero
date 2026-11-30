@@ -6,6 +6,7 @@ import json
 import sqlite3
 import hmac
 from contextlib import closing
+from types import MappingProxyType
 from hash_dlc import LamportSigner, canonical, key_id, verify, digest
 
 PHASES = ('change', 'prepare', 'commit')
@@ -24,7 +25,7 @@ class Book:
         ids = [key_id(public[s]) for s in sorted(slots)]
         if len(set(ids)) != len(ids):
             raise ValueError('reused authentication key')
-        self.public = dict(public)
+        self.public = MappingProxyType(dict(public))
         self.binding = digest(b'HDLC/roster/v1', canonical([epoch,key,views,ids])).hex()
 
     @classmethod
@@ -40,9 +41,9 @@ class Book:
             envelope = json.loads(wire)
             b = envelope['body']
             i,v,p = b['member'],b['view'],b['phase']
-            if set(envelope) != {'body','sig'} or set(b) != {'member','epoch','key','view','phase','value','proof'}:
+            if set(envelope) != {'body','sig'} or set(b) != {'member','epoch','key','view','phase','value','proof','roster'}:
                 raise ValueError('fields')
-            if type(i) is not int or type(v) is not int or (i,v,p) not in self.public or (b['epoch'],b['key']) != (self.epoch,self.key):
+            if type(i) is not int or type(v) is not int or (i,v,p) not in self.public or (b['epoch'],b['key'],b['roster']) != (self.epoch,self.key,self.binding):
                 raise ValueError('context')
             x = bytes.fromhex(b['value'])
             if x.hex() != b['value'] or not isinstance(b['proof'],list) or len(b['proof'])>4 or any(not isinstance(w,str) for w in b['proof']):
@@ -125,7 +126,7 @@ class Member:
                 if phase=='commit':
                     row=db.execute("SELECT body FROM votes WHERE v=? AND p='prepare'",(view,)).fetchone()
                     if not row or json.loads(row[0])['value']!=value.hex(): raise ValueError('own prepare required')
-                body=dict(member=self.identity,epoch=self.book.epoch,key=self.book.key,view=view,phase=phase,value=value.hex(),proof=proof)
+                body=dict(member=self.identity,epoch=self.book.epoch,key=self.book.key,view=view,phase=phase,value=value.hex(),proof=proof,roster=self.book.binding)
                 db.execute('INSERT INTO votes VALUES (?,?,?,?)',(view,phase,canonical(body).decode(),json.dumps(list(evidence))))
             db.execute('COMMIT')
         if after_commit: after_commit()
