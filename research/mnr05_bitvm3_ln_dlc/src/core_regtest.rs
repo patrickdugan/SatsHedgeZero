@@ -821,6 +821,5 @@ pub fn run_mnr05_core_regtest_drills(
 }
 
 #[cfg(test)]
-mod lightinger_route_tests {
-    include!("lightinger_route_tests.rs");
-}
+#[path = "lightinger_route_tests.rs"]
+mod lightinger_route_tests;
