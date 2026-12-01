@@ -2,7 +2,7 @@
 //! Only disposable keys. This is a boundary-commitment connector, not a complete BitVM verifier.
 use super::{IsolatedCoreNode,p2tr_spk_from_seed};
 use crate::{
-    bitvm3_taproot::{BitVm3AssertionTree,derive_wire_connector_pair,encode_boundary_preimage},
+    bitvm3_taproot::{BitVm3AssertionTree,derive_wire_connector_pair},
     lightinger_route::{hash,Policy,RouteStep,CSV,BOND,TX_LEN,prove_fixture},
 };
 use ed25519_dalek::{Signer,SigningKey};
@@ -35,9 +35,16 @@ fn policy(outpoints:[[u8;36];2])->Policy{
         out_scripts:std::array::from_fn(|i|p2tr_spk_from_seed(0x60+i as u8).try_into().unwrap()),
     }
 }
+fn route_boundary(policy:&[u8;32],plan:&[u8;32])->[u8;72]{
+    let mut out=[0u8;72];
+    out[..8].copy_from_slice(b"LGRBND01");
+    out[8..40].copy_from_slice(policy);
+    out[40..].copy_from_slice(plan);
+    out
+}
 fn assert_tree(p:&Policy,claimed_plan:[u8;32])->BitVm3AssertionTree{
-    let canonical=encode_boundary_preimage(&p.digest(),&p.plan_digest(&X));
-    let claimed=encode_boundary_preimage(&p.digest(),&claimed_plan);
+    let canonical=route_boundary(&p.digest(),&p.plan_digest(&X));
+    let claimed=route_boundary(&p.digest(),&claimed_plan);
     let (_,_,w0,w1)=derive_wire_connector_pair(&p.digest(),0);
     BitVm3AssertionTree::build(pubkey_x_from_secret(&OP).unwrap(),pubkey_x_from_secret(&CH).unwrap(),
         CSV,hash(&canonical),hash(&claimed),w0,w1).unwrap()
@@ -79,6 +86,10 @@ fn satisfied(step:&RouteStep,z:&[F])->bool{
 fn lightinger_route_native_and_r1cs(){
     let good=static_step();
     assert_eq!(good.stripped.len(),TX_LEN);
+    let golden:serde_json::Value=serde_json::from_str(include_str!("../artifacts/lightinger_reference.json")).unwrap();
+    assert_eq!(hex::encode(good.policy.digest()),golden["policy_digest"].as_str().unwrap());
+    assert_eq!(hex::encode(good.policy.plan_digest(&X)),golden["plan_digest"].as_str().unwrap());
+    assert_eq!(hex::encode(hash(&hash(&good.stripped))),golden["tx_sha256d_wire"].as_str().unwrap());
     let signer=SigningKey::from_bytes(&[0x71;32]);
     let pin=good.policy.digest();let sig=signer.sign(&pin);
     good.policy.verify_pin(&pin,&signer.verifying_key(),&sig).unwrap();
@@ -176,7 +187,7 @@ fn lightinger_route_funded_nova_connector(){
     let raw=hex::encode(tx.serialize_segwit());
     let (early,reason)=node.test_mempool_accept(&raw);
     assert!(!early&&reason.contains("non-BIP68-final"),"{reason}");
-    let pre=encode_boundary_preimage(&ppin,&plan);
+    let pre=route_boundary(&ppin,&plan);
     let grief=tree.sign_disprove_boundary_tx(&id,v,BOND,500,&CH,p2tr_spk_from_seed(0x75),&pre).unwrap();
     assert!(!node.test_mempool_accept(&hex::encode(grief.serialize_segwit())).0);
     let d=node.cli_json(&["decoderawtransaction",&raw]).unwrap();
@@ -218,8 +229,8 @@ fn lightinger_route_funded_nova_connector(){
     let (badid,badv,badconn)=funded_connector(&node,&addr,&badtree);
     assert_ne!(badtree.script_pubkey,assert_tree(&p2,canonical).script_pubkey);
     let pending=sign(p2.tx(&X,badconn).unwrap(),&badtree);
-    let badpre=encode_boundary_preimage(&p2.digest(),&bad);
-    let wrongpre=encode_boundary_preimage(&p2.digest(),&canonical);
+    let badpre=route_boundary(&p2.digest(),&bad);
+    let wrongpre=route_boundary(&p2.digest(),&canonical);
     let slash=|pre:&[u8]|badtree.sign_disprove_boundary_tx(&badid,badv,BOND,500,&CH,p2tr_spk_from_seed(0x75),pre).unwrap();
     assert!(!node.test_mempool_accept(&hex::encode(slash(&wrongpre).serialize_segwit())).0);
     let slash_hex=hex::encode(slash(&badpre).serialize_segwit());
