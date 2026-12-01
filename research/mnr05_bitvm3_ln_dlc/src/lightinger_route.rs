@@ -98,6 +98,13 @@ impl Policy {
         }
         Ok(res)
     }
+    pub fn verify_stripped(&self,x:&[u32;8],connector:&SegwitTxIn,raw:&[u8],
+                           plan_pin:&[u8;32])->Result<(),String>{
+        if &self.plan_digest(x)!=plan_pin || self.tx(x,connector.clone())?.serialize_unsigned()!=raw{
+            return Err("exact route/transaction mismatch".into());
+        }
+        Ok(())
+    }
     pub fn tx(&self, x: &[u32;8], connector: SegwitTxIn) -> Result<SegwitTx,String> {
         let r = self.residuals(x)?;
         if connector.sequence != u32::from(CSV) || connector.prevout_value_sats != BOND
@@ -165,7 +172,7 @@ fn lc_be<CS: ConstraintSystem<F>>(bits: &[Boolean]) -> LinearCombination<F> {
     for b in bits.iter().rev() {l=l+&b.lc(CS::one(),w); w=w.double();} l
 }
 fn eq<CS:ConstraintSystem<F>>(mut cs:CS,a:LinearCombination<F>,b:LinearCombination<F>){
-    cs.enforce(||"equal",|_|a-b,|l|l+CS::one(),|l|l);
+    cs.enforce(||"equal",|_|a-&b,|l|l+CS::one(),|l|l);
 }
 fn equal_bytes<CS:ConstraintSystem<F>>(mut cs:CS,a:&[Boolean],b:&[Boolean]){
     assert_eq!(a.len(),b.len());
