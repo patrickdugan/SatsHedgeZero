@@ -11,3 +11,4 @@ pub mod progress;
 pub mod ptlc_lightning;
 pub mod secq_schnorr_circuit;
 pub mod unified_batch_circuit;
+pub mod lightinger_route;
