@@ -1,0 +1,45 @@
+name: LGTR-01 route statement qualification
+on:
+  push:
+    branches: ['research/lightinger-route-binding-20261202']
+    paths:
+      - 'research/mnr05_bitvm3_ln_dlc/**'
+      - '.github/workflows/lightinger-route-binding.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Independent wire encoder
+        run: |
+          node research/mnr05_bitvm3_ln_dlc/lightinger_reference.mjs > "$RUNNER_TEMP/lgtr-static.json"
+          diff -u research/mnr05_bitvm3_ln_dlc/artifacts/lightinger_reference.json "$RUNNER_TEMP/lgtr-static.json"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Pinned Bitcoin Core 31.1
+        run: |
+          curl -fsSL -o /tmp/bitcoin-31.1.tar.gz https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  /tmp/bitcoin-31.1.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/bitcoin-31.1.tar.gz -C /tmp
+      - name: Native and R1CS differential controls
+        run: cargo test --release --locked --manifest-path research/mnr05_bitvm3_ln_dlc/Cargo.toml lightinger_route_native_and_r1cs -- --nocapture --test-threads=1
+      - name: Funded connector plus one-fold compressed Nova
+        env:
+          SHZ_BITCOIND: /tmp/bitcoin-31.1/bin/bitcoind
+          LGTR_ARTIFACT_DIR: ${{ runner.temp }}/lgtr-proof
+          LGTR_RECEIPT_PATH: ${{ runner.temp }}/lgtr-proof/receipt.json
+        run: |
+          mkdir -p "$LGTR_ARTIFACT_DIR"
+          cargo test --release --locked --manifest-path research/mnr05_bitvm3_ln_dlc/Cargo.toml lightinger_route_funded_nova_connector -- --ignored --nocapture --test-threads=1
+          test -s "$LGTR_RECEIPT_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lgtr01-isolated-proof-and-core
+          path: ${{ runner.temp }}/lgtr-proof/
+          if-no-files-found: error

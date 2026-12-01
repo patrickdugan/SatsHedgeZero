@@ -819,3 +819,7 @@ pub fn run_mnr05_core_regtest_drills(
         regtest_genesis,
     ))
 }
+
+#[cfg(test)]
+#[path = "lightinger_route_tests.rs"]
+mod lightinger_route_tests;

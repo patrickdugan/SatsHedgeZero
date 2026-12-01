@@ -1,0 +1,18 @@
+{
+  "profile": "LGTR-01",
+  "scope": "independent static wire encoder, no proof or network",
+  "policy_bytes": 494,
+  "tx_bytes": 348,
+  "policy_digest": "715681dbec364591d7cf790c1f51942c9381d7d0bf677fa9505fb527317f1fb6",
+  "plan_digest": "1258beb799582c51d6a602c25445cf73bd181c4fb3b16c4abde561651ede6023",
+  "tx_sha256d_wire": "8e1f4c18d9f8ed72694da8d5507449c3946698b925bca706893c8c18a7e4725e",
+  "txid": "5e72e4a7188c3c8906a7bc25b9986694c3497450d5a84d6972edf8d9184c1f8e",
+  "output_sats": [
+    20000,
+    25000,
+    79500,
+    94500,
+    10000
+  ],
+  "fees_sats": 1000
+}
