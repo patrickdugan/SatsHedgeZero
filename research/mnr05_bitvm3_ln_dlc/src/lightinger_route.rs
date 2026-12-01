@@ -100,7 +100,7 @@ impl Policy {
     }
     pub fn verify_stripped(&self,x:&[u32;8],connector:&SegwitTxIn,raw:&[u8],
                            plan_pin:&[u8;32])->Result<(),String>{
-        if &self.plan_digest(x)!=plan_pin || self.tx(x,connector.clone())?.serialize_unsigned()!=raw{
+        if &self.plan_digest(x)!=plan_pin || self.tx(x,connector.clone())?.serialize_unsigned().as_slice()!=raw{
             return Err("exact route/transaction mismatch".into());
         }
         Ok(())
@@ -283,6 +283,14 @@ pub fn prove_fixture(step:&RouteStep,policy_pin:[u8;32],plan_pin:[u8;32],
     let proof_bytes=bincode::serialize(&proof).map_err(|e|e.to_string())?;
     let decoded:CompressedSNARK<E1,E2,RouteStep,S1,S2>=bincode::deserialize(&proof_bytes).map_err(|e|e.to_string())?;
     let vk_bytes=bincode::serialize(&vk).map_err(|e|e.to_string())?;
+    if let Ok(dir)=std::env::var("LGTR_ARTIFACT_DIR"){
+        let p=std::path::Path::new(&dir);
+        std::fs::create_dir_all(p).map_err(|e|e.to_string())?;
+        std::fs::write(p.join("proof.bin"),&proof_bytes).map_err(|e|e.to_string())?;
+        std::fs::write(p.join("vk.bin"),&vk_bytes).map_err(|e|e.to_string())?;
+        std::fs::write(p.join("policy.bin"),step.policy.encode()).map_err(|e|e.to_string())?;
+        std::fs::write(p.join("stripped_tx.bin"),&step.stripped).map_err(|e|e.to_string())?;
+    }
     if decoded.verify(&vk,1,&z).map_err(|e|format!("{e:?}"))?!=expected{return Err("compressed output".into());}
     for i in [0usize,2,4,6] {
         let mut bad=z.clone();bad[i]+=F::ONE;
