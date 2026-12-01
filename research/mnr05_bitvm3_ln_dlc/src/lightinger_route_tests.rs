@@ -170,7 +170,8 @@ fn lightinger_route_funded_nova_connector(){
     let tree=assert_tree(&p,plan);
     let (id,v,connector)=funded_connector(&node,&addr,&tree);
     check_assertion_pin(&p,&tree,&connector);
-    let tx=sign(p.tx(&X,connector).unwrap(),&tree);
+    let tx=sign(p.tx(&X,connector.clone()).unwrap(),&tree);
+    p.verify_stripped(&X,&connector,&tx.serialize_unsigned(),&plan).unwrap();
     for i in &tx.inputs{check_prevout(&node,i);}
     let raw=hex::encode(tx.serialize_segwit());
     let (early,reason)=node.test_mempool_accept(&raw);
@@ -195,6 +196,7 @@ fn lightinger_route_funded_nova_connector(){
     let wrong_signed=sign(wrong,&tree);
     let core_accepts_without_proof=node.test_mempool_accept(&hex::encode(wrong_signed.serialize_segwit())).0;
     assert!(core_accepts_without_proof,"control requires explicit consensus boundary");
+    assert!(p.verify_stripped(&X,&connector,&wrong_signed.serialize_unsigned(),&plan).is_err());
     let wrong_step=RouteStep{policy:p.clone(),x:X,stripped:wrong_signed.serialize_unsigned()};
     assert!(!satisfied(&wrong_step,&wrong_step.z0()));
 
@@ -226,7 +228,8 @@ fn lightinger_route_funded_nova_connector(){
     node.mine_blocks(u64::from(CSV),&addr);
     assert!(!node.test_mempool_accept(&hex::encode(pending.serialize_segwit())).0);
     for i in &pending.inputs[..2]{check_prevout(&node,i);}
-    assert!(node.cli_json(&["gettxout",&badid,&badv.to_string(),"true"]).unwrap().is_null());
+    let spent=node.cli_raw(&["gettxout",&badid,&badv.to_string(),"true"]).unwrap();
+    assert!(spent.is_empty()||spent=="null");
     assert_eq!(node.cli_json(&["getnetworkinfo"]).unwrap()["connections"].as_u64(),Some(0));
     let receipt=serde_json::json!({
         "profile":"LGTR-01","production_ready":false,"full_bitvm_verifier":false,
