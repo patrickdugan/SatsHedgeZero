@@ -2,6 +2,7 @@
 //! Snapshot authentication, UTXO checks, exclusive parent fencing, and the
 //! funded connector are external to the circuit. No production use.
 #![forbid(unsafe_code)]
+#![allow(clippy::needless_range_loop)] // fixed-profile circuit offsets
 use ed25519_dalek::{Signature, VerifyingKey};
 use ff::{Field, PrimeField};
 use halo2curves::bn256::Fr as F;
@@ -99,6 +100,12 @@ impl Policy {
     }
     pub fn tx(&self, x: &[u32;8], connector: SegwitTxIn) -> Result<SegwitTx,String> {
         let r = self.residuals(x)?;
+        if connector.sequence != u32::from(CSV) || connector.prevout_value_sats != BOND
+            || self.outpoints.contains(&connector.outpoint)
+            || connector.prevout_script_pubkey.len() != 34
+            || connector.prevout_script_pubkey[..2] != [0x51,0x20] {
+            return Err("connector shape".into());
+        }
         let mut ins = Vec::new();
         for k in 0..2 {
             let mut t = self.outpoints[k][..32].to_vec(); t.reverse();
@@ -127,6 +134,9 @@ impl RouteStep {
     pub fn z0(&self) -> Vec<F> {
         let p=self.policy.digest(); let a=self.policy.plan_digest(&self.x);
         let t=hash(&hash(&self.stripped)); // raw SHA256d, reverse for Core display txid
+        Self::z_from_pins(&p,&a,&t)
+    }
+    pub fn z_from_pins(p:&[u8;32],a:&[u8;32],t:&[u8;32])->Vec<F>{
         vec![limb(&p[..16]),limb(&p[16..]),limb(&a[..16]),limb(&a[16..]),
              limb(&t[..16]),limb(&t[16..]),F::ZERO]
     }
@@ -251,24 +261,29 @@ impl StepCircuit<F> for RouteStep {
 
 /// One actual recursive fold and compressed proof, with independent public-pin mutations.
 /// The caller must reconstruct z0 from independently authenticated public pins in deployment.
-pub fn prove_fixture(step:&RouteStep)->Result<serde_json::Value,String>{
+pub fn prove_fixture(step:&RouteStep,policy_pin:[u8;32],plan_pin:[u8;32],
+                     tx_wire_pin:[u8;32])->Result<serde_json::Value,String>{
+    let z=RouteStep::z_from_pins(&policy_pin,&plan_pin,&tx_wire_pin);
+    if z!=step.z0(){return Err("external public pins mismatch".into());}
     let start=std::time::Instant::now();
     let pp=PublicParams::<E1,E2,RouteStep>::setup(step,&*S1::ck_floor(),&*S2::ck_floor()).map_err(|e|format!("{e:?}"))?;
     let (pk,vk)=CompressedSNARK::<E1,E2,RouteStep,S1,S2>::setup(&pp).map_err(|e|format!("{e:?}"))?;
-    let z=step.z0();let mut expected=z.clone();expected[6]=F::ONE;
+    let mut expected=z.clone();expected[6]=F::ONE;
     let mut rec=RecursiveSNARK::new(&pp,step,&z).map_err(|e|format!("{e:?}"))?;
     rec.prove_step(&pp,step).map_err(|e|format!("{e:?}"))?;
     if rec.verify(&pp,1,&z).map_err(|e|format!("{e:?}"))?!=expected{return Err("recursive output".into());}
     let proof=CompressedSNARK::<E1,E2,RouteStep,S1,S2>::prove(&pp,&pk,&rec).map_err(|e|format!("{e:?}"))?;
     let proof_bytes=bincode::serialize(&proof).map_err(|e|e.to_string())?;
     let decoded:CompressedSNARK<E1,E2,RouteStep,S1,S2>=bincode::deserialize(&proof_bytes).map_err(|e|e.to_string())?;
+    let vk_bytes=bincode::serialize(&vk).map_err(|e|e.to_string())?;
     if decoded.verify(&vk,1,&z).map_err(|e|format!("{e:?}"))?!=expected{return Err("compressed output".into());}
     for i in [0usize,2,4,6] {
         let mut bad=z.clone();bad[i]+=F::ONE;
         if decoded.verify(&vk,1,&bad).is_ok(){return Err(format!("accepted mutated public limb {i}"));}
     }
     Ok(serde_json::json!({"constraints":pp.num_constraints(),"proof_bytes":proof_bytes.len(),
-        "proof_sha256":hex::encode(hash(&proof_bytes)),"seconds":start.elapsed().as_secs_f64(),
+        "proof_sha256":hex::encode(hash(&proof_bytes)),"vk_sha256":hex::encode(hash(&vk_bytes)),
+        "seconds":start.elapsed().as_secs_f64(),
         "policy_digest":hex::encode(step.policy.digest()),"plan_digest":hex::encode(step.policy.plan_digest(&step.x)),
         "tx_sha256d_wire":hex::encode(hash(&hash(&step.stripped))),"public_mutations_rejected":4,
         "proof_verified":true,"full_bitvm_verifier":false,"production_ready":false}))
