@@ -133,7 +133,7 @@ pub struct RouteStep { pub policy: Policy, pub x: [u32;8], pub stripped: Vec<u8>
 
 fn limb(b: &[u8]) -> F {
     let mut le = [0u8;32];
-    for (i,v) in b.iter().rev().enumerate() { le[i]=*v; }
+    for (i,v) in b.iter().rev().enumerate() { le[i] = *v; }
     F::from_repr(le.into()).unwrap()
 }
 
@@ -163,7 +163,7 @@ fn constants(b: &[u8]) -> Vec<Boolean> {
 fn part(bits: &[Boolean], off: usize, len: usize) -> &[Boolean] { &bits[off*8..(off+len)*8] }
 fn lc_le<CS: ConstraintSystem<F>>(bits: &[Boolean]) -> LinearCombination<F> {
     let mut l=LinearCombination::zero(); let mut w=F::ONE;
-    for byte in bits.chunks_exact(8) {
+    for byte in bits.as_chunks::<8>().0 {
         for b in byte.iter().rev() { l=l+&b.lc(CS::one(),w); w=w.double(); }
     } l
 }
@@ -176,7 +176,7 @@ fn eq<CS:ConstraintSystem<F>>(mut cs:CS,a:LinearCombination<F>,b:LinearCombinati
 }
 fn equal_bytes<CS:ConstraintSystem<F>>(mut cs:CS,a:&[Boolean],b:&[Boolean]){
     assert_eq!(a.len(),b.len());
-    for (i,(x,y)) in a.chunks_exact(8).zip(b.chunks_exact(8)).enumerate(){
+    for (i,(x,y)) in a.as_chunks::<8>().0.iter().zip(b.as_chunks::<8>().0.iter()).enumerate(){
         eq(cs.namespace(||format!("byte{i}")),lc_le::<CS>(x),lc_le::<CS>(y));
     }
 }
