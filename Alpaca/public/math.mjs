@@ -1,0 +1,4 @@
+export function cdf(x){let z=Math.abs(x),t=1/(1+.2316419*z),a=1-Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*(.31938153*t-.356563782*t*t+1.781477937*t**3-1.821255978*t**4+1.330274429*t**5);return x>=0?a:1-a;}
+export function bs(S,K,T,v,r,type){if(T<=0||v<=0){let f=S-K*Math.exp(-r*Math.max(0,T));return type==='C'?Math.max(0,f):Math.max(0,-f);}let d=(Math.log(S/K)+(r+v*v/2)*T)/(v*Math.sqrt(T)),b=d-v*Math.sqrt(T);return type==='C'?S*cdf(d)-K*Math.exp(-r*T)*cdf(b):K*Math.exp(-r*T)*cdf(-b)-S*cdf(-d);}
+export function risk(S,K,T,v,r,type){if(T<=0||v<=0)return {delta:type==='C'?(S>K?1:0):(S<K?-1:0),gamma:0,vega:0,theta:0};const h=Math.max(.001,S*.0001),p=bs(S,K,T,v,r,type);return {delta:(bs(S+h,K,T,v,r,type)-bs(S-h,K,T,v,r,type))/(2*h),gamma:(bs(S+h,K,T,v,r,type)+bs(S-h,K,T,v,r,type)-2*p)/(h*h),vega:bs(S,K,T,v+.01,r,type)-p,theta:bs(S,K,Math.max(0,T-1/365),v,r,type)-p};}
+export function years(expiry,now){return Math.max(0,(Date.parse(expiry+'T21:00:00Z')-now)/(365*86400000));}

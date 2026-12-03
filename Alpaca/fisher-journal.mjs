@@ -1,0 +1,3 @@
+import {readFileSync,writeFileSync,renameSync,unlinkSync,openSync,fsyncSync,closeSync} from 'node:fs';
+// Never persist keys. The journal is a lock/recovery hint, not the authoritative order ledger.
+export function journal(path){return {load(){try{const r=JSON.parse(readFileSync(path,'utf8'));if(!r?.accountId||!r?.clientId||!r?.cfg||!['paper','live'].includes(r.mode))throw Error('Invalid execution journal. Inspect broker orders before repairing it.');return r;}catch(e){if(e.code==='ENOENT')return null;throw e;}},save(r){if(!r){try{unlinkSync(path);}catch(e){if(e.code!=='ENOENT')throw e;}return;}const tmp=path+'.tmp';writeFileSync(tmp,JSON.stringify(r,null,2),{mode:0o600});const fd=openSync(tmp,'r+');try{fsyncSync(fd);}finally{closeSync(fd);}renameSync(tmp,path);}};}

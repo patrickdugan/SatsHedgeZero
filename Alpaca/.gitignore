@@ -1,0 +1,7 @@
+# Local-only account/order recovery state and credentials
+.fish-recovery.json
+.fish-recovery.json.tmp
+.env
+.env.*
+node_modules/
+*.log
