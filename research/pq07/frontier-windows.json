@@ -1,0 +1,278 @@
+[
+  {
+    "mode": "fixed-root",
+    "node_bytes": 16,
+    "enforced_budget": 16,
+    "frontier": [
+      {
+        "signature_bytes": 626,
+        "verify_median_ns": 44650.0,
+        "sign_with_reservation_median_ns": 1281450.0,
+        "radix_bits": 4,
+        "depth": 4
+      },
+      {
+        "signature_bytes": 354,
+        "verify_median_ns": 393300.0,
+        "sign_with_reservation_median_ns": 1695550.0,
+        "radix_bits": 8,
+        "depth": 4
+      },
+      {
+        "signature_bytes": 274,
+        "verify_median_ns": 4198300.0,
+        "sign_with_reservation_median_ns": 5837300.0,
+        "radix_bits": 12,
+        "depth": 4
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "fixed-root",
+    "node_bytes": 24,
+    "enforced_budget": 1,
+    "frontier": [
+      {
+        "signature_bytes": 434,
+        "verify_median_ns": 4874500,
+        "sign_with_reservation_median_ns": 7441200,
+        "radix_bits": 12,
+        "depth": 0
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "fixed-root",
+    "node_bytes": 24,
+    "enforced_budget": 16,
+    "frontier": [
+      {
+        "signature_bytes": 1322,
+        "verify_median_ns": 61650.0,
+        "sign_with_reservation_median_ns": 1331950.0,
+        "radix_bits": 4,
+        "depth": 4
+      },
+      {
+        "signature_bytes": 722,
+        "verify_median_ns": 560350.0,
+        "sign_with_reservation_median_ns": 1548650.0,
+        "radix_bits": 8,
+        "depth": 4
+      },
+      {
+        "signature_bytes": 530,
+        "verify_median_ns": 6271000.0,
+        "sign_with_reservation_median_ns": 7792550.0,
+        "radix_bits": 12,
+        "depth": 4
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "fixed-root",
+    "node_bytes": 24,
+    "enforced_budget": 64,
+    "frontier": [
+      {
+        "signature_bytes": 578,
+        "verify_median_ns": 6175250.0,
+        "sign_with_reservation_median_ns": 7874650.0,
+        "radix_bits": 12,
+        "depth": 6
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "fixed-root",
+    "node_bytes": 32,
+    "enforced_budget": 16,
+    "frontier": [
+      {
+        "signature_bytes": 2274,
+        "verify_median_ns": 81150.0,
+        "sign_with_reservation_median_ns": 1344350.0,
+        "radix_bits": 4,
+        "depth": 4
+      },
+      {
+        "signature_bytes": 1218,
+        "verify_median_ns": 695050.0,
+        "sign_with_reservation_median_ns": 1956100.0,
+        "radix_bits": 8,
+        "depth": 4
+      },
+      {
+        "signature_bytes": 898,
+        "verify_median_ns": 7331350.0,
+        "sign_with_reservation_median_ns": 9370300.0,
+        "radix_bits": 12,
+        "depth": 4
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "rolling-channel",
+    "node_bytes": 16,
+    "enforced_budget": 4096,
+    "frontier": [
+      {
+        "signature_bytes": 577,
+        "verify_median_ns": 49200.0,
+        "sign_with_reservation_median_ns": 1633950.0,
+        "radix_bits": 4,
+        "bilateral_amortized_ns": 3976025.0
+      },
+      {
+        "signature_bytes": 305,
+        "verify_median_ns": 339450.0,
+        "sign_with_reservation_median_ns": 3081150.0,
+        "radix_bits": 8,
+        "bilateral_amortized_ns": 7537150.0
+      },
+      {
+        "signature_bytes": 225,
+        "verify_median_ns": 4061600.0,
+        "sign_with_reservation_median_ns": 21395850.0,
+        "radix_bits": 12,
+        "bilateral_amortized_ns": 54709225.0
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "rolling-channel",
+    "node_bytes": 24,
+    "enforced_budget": 4096,
+    "frontier": [
+      {
+        "signature_bytes": 1249,
+        "verify_median_ns": 62150.0,
+        "sign_with_reservation_median_ns": 1584850.0,
+        "radix_bits": 4,
+        "bilateral_amortized_ns": 4051700.0
+      },
+      {
+        "signature_bytes": 649,
+        "verify_median_ns": 499200.0,
+        "sign_with_reservation_median_ns": 3647650.0,
+        "radix_bits": 8,
+        "bilateral_amortized_ns": 9177350.0
+      },
+      {
+        "signature_bytes": 457,
+        "verify_median_ns": 5562650.0,
+        "sign_with_reservation_median_ns": 29370400.0,
+        "radix_bits": 12,
+        "bilateral_amortized_ns": 73906975.0
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "rolling-channel",
+    "node_bytes": 32,
+    "enforced_budget": 4096,
+    "frontier": [
+      {
+        "signature_bytes": 2177,
+        "verify_median_ns": 80050.0,
+        "sign_with_reservation_median_ns": 1635600.0,
+        "radix_bits": 4,
+        "bilateral_amortized_ns": 4018225.0
+      },
+      {
+        "signature_bytes": 1121,
+        "verify_median_ns": 641050.0,
+        "sign_with_reservation_median_ns": 4508200.0,
+        "radix_bits": 8,
+        "bilateral_amortized_ns": 11324525.0
+      },
+      {
+        "signature_bytes": 801,
+        "verify_median_ns": 7534800.0,
+        "sign_with_reservation_median_ns": 37522350.0,
+        "radix_bits": 12,
+        "bilateral_amortized_ns": 95369725.0
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "stateless-forest",
+    "node_bytes": 16,
+    "enforced_budget": null,
+    "frontier": [
+      {
+        "signature_bytes": 913,
+        "verify_median_ns": 15450.0,
+        "sign_with_reservation_median_ns": 6850.0,
+        "height": 6,
+        "trees": 8,
+        "coverage_exponent_q16": 16.0
+      },
+      {
+        "signature_bytes": 1457,
+        "verify_median_ns": 23650.0,
+        "sign_with_reservation_median_ns": 8400.0,
+        "height": 8,
+        "trees": 10,
+        "coverage_exponent_q16": 40.0
+      },
+      {
+        "signature_bytes": 2929,
+        "verify_median_ns": 52250.0,
+        "sign_with_reservation_median_ns": 17550.0,
+        "height": 12,
+        "trees": 14,
+        "coverage_exponent_q16": 112.0
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "stateless-forest",
+    "node_bytes": 24,
+    "enforced_budget": null,
+    "frontier": [
+      {
+        "signature_bytes": 2713,
+        "verify_median_ns": 33400.0,
+        "sign_with_reservation_median_ns": 12900.0,
+        "height": 7,
+        "trees": 14,
+        "coverage_exponent_q16": 42.0
+      },
+      {
+        "signature_bytes": 4393,
+        "verify_median_ns": 51200.0,
+        "sign_with_reservation_median_ns": 15800.0,
+        "height": 12,
+        "trees": 14,
+        "coverage_exponent_q16": 112.0
+      }
+    ],
+    "dominated": []
+  },
+  {
+    "mode": "stateless-forest",
+    "node_bytes": 32,
+    "enforced_budget": null,
+    "frontier": [
+      {
+        "signature_bytes": 5857,
+        "verify_median_ns": 67250.0,
+        "sign_with_reservation_median_ns": 13750.0,
+        "height": 12,
+        "trees": 14,
+        "coverage_exponent_q16": 112.0
+      }
+    ],
+    "dominated": []
+  }
+]

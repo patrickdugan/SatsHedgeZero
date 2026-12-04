@@ -1,0 +1,75 @@
+{
+  "schema": "shz-pq-06-shrincs/v1",
+  "source_commit": "ab78e53e09736576adc53a76a0e6aa0efbc8b6b7",
+  "source_url": "https://github.com/SHRINCS/shrincs-bip",
+  "source_file_sha256": "d8667220c12ebc861b8c3c0711ac366c7ed8417e743dfb8349d86422763c0995",
+  "source_execution": "compile/exec of exact pinned Git blob; bytecode cache bypassed",
+  "public_key_bytes": 48,
+  "keygen_seconds": 1.2163876659997186,
+  "burned_crash_counter": 0,
+  "records": [
+    {
+      "action": "fund",
+      "sequence": 0,
+      "counter": 1,
+      "path": "stateful",
+      "signature_bytes": 564,
+      "message_sha256": "5b798fec5a519901ffb1cac78e237c0d23eb0e401aaf4b574befea7e5a56136b",
+      "signature_sha256": "ee9e29f5e09c1c100c6c1226b8a9cfbeef1113ff964e7b030a2cf70b3a577173",
+      "sign_seconds": 0.02039512100054708,
+      "verify_seconds": 0.0019419549989834195
+    },
+    {
+      "action": "update",
+      "sequence": 1,
+      "counter": 2,
+      "path": "stateful",
+      "signature_bytes": 564,
+      "message_sha256": "ea78698e5bcdc0019ff0bd31fe136f522459a9fd5334043cb80298e0efde3c92",
+      "signature_sha256": "eab8388cb3cd6abc1bbc8928bd02d471a471d9ec757e4e4a99433cd4fa744af0",
+      "sign_seconds": 0.01605695100079174,
+      "verify_seconds": 0.002359591999265831
+    },
+    {
+      "action": "splice",
+      "sequence": 2,
+      "counter": null,
+      "path": "stateless",
+      "signature_bytes": 5777,
+      "message_sha256": "e1fbeaf692e6d8e96ab163ca0266b99240221beb9b5c6bb9d1658e878437292c",
+      "signature_sha256": "a4c7114929ac8313be44e6ebba2847844035721a3b8564eca3ade9cbdfb1d93f",
+      "sign_seconds": 8.427560853999239,
+      "verify_seconds": 0.014448621001065476
+    },
+    {
+      "action": "force_close",
+      "sequence": 3,
+      "counter": null,
+      "path": "stateless",
+      "signature_bytes": 5777,
+      "message_sha256": "4a6b7487c6ff692dffcd8ad459282ac2ac24871624a7118c80a0cbc7bf598c24",
+      "signature_sha256": "4a32579aba1d20511cd714676afd6ba45c3e405348b3191c3feef721b66291ec",
+      "sign_seconds": 7.6747778770004516,
+      "verify_seconds": 0.006167761999677168
+    },
+    {
+      "action": "recover",
+      "sequence": 4,
+      "counter": null,
+      "path": "stateless",
+      "signature_bytes": 5777,
+      "message_sha256": "5d0221739aa183fa980902fffb75b0061b8453293acb5ae7df42e7143368ecf1",
+      "signature_sha256": "5fc9def377941889a326c7c2f25df187f197a15a7f3a1fcc898ff0f63b04e367",
+      "sign_seconds": 8.355567742000858,
+      "verify_seconds": 0.005777849999503815
+    }
+  ],
+  "negative_controls_rejected": 25,
+  "scope": "real reference signatures over lab channel messages",
+  "bitcoin_pq_consensus_verified": false,
+  "lightning_interop_verified": false,
+  "production_enabled": false,
+  "public_test_seed_only": true,
+  "state_rollback_requires_external_floor": true,
+  "external_floor_persistence": "in-memory public-fixture harness; deployment adapter required"
+}

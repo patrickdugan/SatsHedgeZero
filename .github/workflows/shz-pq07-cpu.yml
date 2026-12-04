@@ -1,0 +1,62 @@
+name: shz-pq07-cpu
+
+on:
+  push:
+    branches: [research/shz-pq-07-compact-signatures]
+    paths:
+      - "crates/shz-pq-signatures/**"
+      - "research/pq07/**"
+      - "docs/SHZ_PQ_07.md"
+      - ".github/workflows/shz-pq07-cpu.yml"
+  pull_request:
+    paths:
+      - "crates/shz-pq-signatures/**"
+      - "research/pq07/**"
+      - "docs/SHZ_PQ_07.md"
+      - ".github/workflows/shz-pq07-cpu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify-compact-signatures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MANIFEST: crates/shz-pq-signatures/Cargo.toml
+      SHRINCS: ab78e53e09736576adc53a76a0e6aa0efbc8b6b7
+      SHRINCS_PLUS: 7ba1e4bbf80913d835c2c1d3d56ee5643ed823ed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.96.1"
+          components: rustfmt, clippy
+      - name: Check the isolated crate
+        run: |
+          cargo fmt --manifest-path "$MANIFEST" --all --check
+          cargo clippy --manifest-path "$MANIFEST" --locked --all-targets -- -D warnings
+          cargo test --manifest-path "$MANIFEST" --locked --release
+      - name: Run native measurements and compute the Pareto frontiers
+        run: |
+          mkdir -p "$RUNNER_TEMP/pq07"
+          git rev-parse HEAD > "$RUNNER_TEMP/pq07/revision.txt"
+          rustc --version --verbose > "$RUNNER_TEMP/pq07/rustc.txt"
+          cpu=$(lscpu | awk -F: '/Model name/{sub(/^[ \t]+/, "", $2); print $2; exit}')
+          cargo run --manifest-path "$MANIFEST" --release --locked --example sweep -- "$cpu" > "$RUNNER_TEMP/pq07/sweep.json"
+          python3 research/pq07/frontier.py "$RUNNER_TEMP/pq07/sweep.json" > "$RUNNER_TEMP/pq07/frontier.json"
+      - name: Reproduce pinned SHRINCS and SHRINCS+ fixtures
+        run: |
+          git init "$RUNNER_TEMP/shrincs"
+          git -C "$RUNNER_TEMP/shrincs" fetch --no-tags --depth=1 https://github.com/SHRINCS/shrincs-bip.git "$SHRINCS"
+          git -C "$RUNNER_TEMP/shrincs" checkout --detach FETCH_HEAD
+          python3 research/pq_migration/run_shrincs.py --source "$RUNNER_TEMP/shrincs" --receipt "$RUNNER_TEMP/pq07/shrincs.json"
+          git init "$RUNNER_TEMP/shrincs-plus"
+          git -C "$RUNNER_TEMP/shrincs-plus" fetch --no-tags --depth=1 https://github.com/Layr-Labs/shrincs.golf.git "$SHRINCS_PLUS"
+          python3 research/pq07/competition/reproduce.py "$RUNNER_TEMP/shrincs-plus" --samples 1 > "$RUNNER_TEMP/pq07/shrincs-plus.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shz-pq07-${{ github.sha }}
+          path: ${{ runner.temp }}/pq07
+          if-no-files-found: error

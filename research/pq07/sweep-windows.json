@@ -1,0 +1,4020 @@
+{
+  "arch": "x86_64",
+  "cpu": "AMD Ryzen AI 9 365",
+  "hash_count_scope": "instrumented scheme SHA-256 and HMAC calls, excluding journal, context preprocessing and SLH-DSA internals",
+  "os": "windows",
+  "pin_storage": "synthetic in-memory checkpoint publication",
+  "production_authorization": false,
+  "profiles": [
+    {
+      "budget": 16,
+      "chains": 35,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 3873400,
+        "hmac_calls": 561,
+        "sha256_calls": 8431
+      },
+      "mode": "fixed-root",
+      "node_bytes": 16,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 52,
+      "radix_bits": 4,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1277600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 66500,
+            "hmac_calls": 35,
+            "sha256_calls": 226
+          },
+          "verify": {
+            "elapsed_ns": 49200,
+            "hmac_calls": 0,
+            "sha256_calls": 306
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1256900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 64100,
+            "hmac_calls": 35,
+            "sha256_calls": 301
+          },
+          "verify": {
+            "elapsed_ns": 37300,
+            "hmac_calls": 0,
+            "sha256_calls": 231
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1115200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 58500,
+            "hmac_calls": 35,
+            "sha256_calls": 256
+          },
+          "verify": {
+            "elapsed_ns": 44600,
+            "hmac_calls": 0,
+            "sha256_calls": 276
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1243100,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 59000,
+            "hmac_calls": 35,
+            "sha256_calls": 256
+          },
+          "verify": {
+            "elapsed_ns": 44600,
+            "hmac_calls": 0,
+            "sha256_calls": 276
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1095800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 59700,
+            "hmac_calls": 35,
+            "sha256_calls": 286
+          },
+          "verify": {
+            "elapsed_ns": 39600,
+            "hmac_calls": 0,
+            "sha256_calls": 246
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1159600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 101200,
+            "hmac_calls": 35,
+            "sha256_calls": 271
+          },
+          "verify": {
+            "elapsed_ns": 61900,
+            "hmac_calls": 0,
+            "sha256_calls": 261
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1635300,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 62200,
+            "hmac_calls": 35,
+            "sha256_calls": 256
+          },
+          "verify": {
+            "elapsed_ns": 44900,
+            "hmac_calls": 0,
+            "sha256_calls": 276
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1173200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 59300,
+            "hmac_calls": 35,
+            "sha256_calls": 256
+          },
+          "verify": {
+            "elapsed_ns": 44700,
+            "hmac_calls": 0,
+            "sha256_calls": 276
+          }
+        }
+      ],
+      "signature_bytes": 626,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 8,
+        "eighty_byte_items_weight_without_stack_count": 634,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1767,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 629
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 35,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 2063000,
+        "hmac_calls": 36,
+        "sha256_calls": 526
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 16,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 16,
+      "radix_bits": 4,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1593400,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 52500,
+            "hmac_calls": 35,
+            "sha256_calls": 225
+          },
+          "total_one_party_ns": 1695900,
+          "verify": {
+            "elapsed_ns": 50000,
+            "hmac_calls": 0,
+            "sha256_calls": 302
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1981400,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 56700,
+            "hmac_calls": 35,
+            "sha256_calls": 255
+          },
+          "total_one_party_ns": 2083300,
+          "verify": {
+            "elapsed_ns": 45200,
+            "hmac_calls": 0,
+            "sha256_calls": 272
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1549700,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 61000,
+            "hmac_calls": 35,
+            "sha256_calls": 285
+          },
+          "total_one_party_ns": 1650800,
+          "verify": {
+            "elapsed_ns": 40100,
+            "hmac_calls": 0,
+            "sha256_calls": 242
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1616700,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 49200,
+            "hmac_calls": 35,
+            "sha256_calls": 210
+          },
+          "total_one_party_ns": 1717400,
+          "verify": {
+            "elapsed_ns": 51500,
+            "hmac_calls": 0,
+            "sha256_calls": 317
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1477400,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 59700,
+            "hmac_calls": 35,
+            "sha256_calls": 285
+          },
+          "total_one_party_ns": 1577300,
+          "verify": {
+            "elapsed_ns": 40200,
+            "hmac_calls": 0,
+            "sha256_calls": 242
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1569000,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 53000,
+            "hmac_calls": 35,
+            "sha256_calls": 225
+          },
+          "total_one_party_ns": 1671200,
+          "verify": {
+            "elapsed_ns": 49200,
+            "hmac_calls": 0,
+            "sha256_calls": 302
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1674400,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 52200,
+            "hmac_calls": 35,
+            "sha256_calls": 225
+          },
+          "total_one_party_ns": 1775800,
+          "verify": {
+            "elapsed_ns": 49200,
+            "hmac_calls": 0,
+            "sha256_calls": 302
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1488900,
+            "hmac_calls": 70,
+            "sha256_calls": 1053
+          },
+          "sign": {
+            "elapsed_ns": 89000,
+            "hmac_calls": 35,
+            "sha256_calls": 225
+          },
+          "total_one_party_ns": 1669400,
+          "verify": {
+            "elapsed_ns": 91500,
+            "hmac_calls": 0,
+            "sha256_calls": 302
+          }
+        }
+      ],
+      "signature_bytes": 577,
+      "trusted_head_bytes_per_party": 123,
+      "two_party_signature_bytes_per_update": 1154
+    },
+    {
+      "budget": 16,
+      "chains": 18,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 12982200,
+        "hmac_calls": 289,
+        "sha256_calls": 73471
+      },
+      "mode": "fixed-root",
+      "node_bytes": 16,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 52,
+      "radix_bits": 8,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 2111400,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 341000,
+            "hmac_calls": 18,
+            "sha256_calls": 2041
+          },
+          "verify": {
+            "elapsed_ns": 398000,
+            "hmac_calls": 0,
+            "sha256_calls": 2556
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1583600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 488900,
+            "hmac_calls": 18,
+            "sha256_calls": 2296
+          },
+          "verify": {
+            "elapsed_ns": 392000,
+            "hmac_calls": 0,
+            "sha256_calls": 2301
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1319500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 338300,
+            "hmac_calls": 18,
+            "sha256_calls": 2041
+          },
+          "verify": {
+            "elapsed_ns": 395500,
+            "hmac_calls": 0,
+            "sha256_calls": 2556
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1296300,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 377700,
+            "hmac_calls": 18,
+            "sha256_calls": 2296
+          },
+          "verify": {
+            "elapsed_ns": 379700,
+            "hmac_calls": 0,
+            "sha256_calls": 2301
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1306100,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 378500,
+            "hmac_calls": 18,
+            "sha256_calls": 2296
+          },
+          "verify": {
+            "elapsed_ns": 354200,
+            "hmac_calls": 0,
+            "sha256_calls": 2301
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1475900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 336100,
+            "hmac_calls": 18,
+            "sha256_calls": 2041
+          },
+          "verify": {
+            "elapsed_ns": 394600,
+            "hmac_calls": 0,
+            "sha256_calls": 2556
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1297700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 390900,
+            "hmac_calls": 18,
+            "sha256_calls": 2296
+          },
+          "verify": {
+            "elapsed_ns": 355300,
+            "hmac_calls": 0,
+            "sha256_calls": 2301
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1370700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 331800,
+            "hmac_calls": 18,
+            "sha256_calls": 1786
+          },
+          "verify": {
+            "elapsed_ns": 432500,
+            "hmac_calls": 0,
+            "sha256_calls": 2811
+          }
+        }
+      ],
+      "signature_bytes": 354,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 5,
+        "eighty_byte_items_weight_without_stack_count": 359,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1223,
+        "one_item_fits_bitcoin_520_byte_limit": true,
+        "one_item_weight_without_stack_count": 357
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 18,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 2570800,
+        "hmac_calls": 19,
+        "sha256_calls": 4591
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 16,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 16,
+      "radix_bits": 8,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 2752600,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 347900,
+            "hmac_calls": 18,
+            "sha256_calls": 2040
+          },
+          "total_one_party_ns": 3498800,
+          "verify": {
+            "elapsed_ns": 398300,
+            "hmac_calls": 0,
+            "sha256_calls": 2552
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2665400,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 402200,
+            "hmac_calls": 18,
+            "sha256_calls": 2550
+          },
+          "total_one_party_ns": 3386600,
+          "verify": {
+            "elapsed_ns": 319000,
+            "hmac_calls": 0,
+            "sha256_calls": 2042
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2815400,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 247000,
+            "hmac_calls": 18,
+            "sha256_calls": 1530
+          },
+          "total_one_party_ns": 3537300,
+          "verify": {
+            "elapsed_ns": 474900,
+            "hmac_calls": 0,
+            "sha256_calls": 3062
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2663400,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 436000,
+            "hmac_calls": 18,
+            "sha256_calls": 2805
+          },
+          "total_one_party_ns": 3376100,
+          "verify": {
+            "elapsed_ns": 276700,
+            "hmac_calls": 0,
+            "sha256_calls": 1787
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2774800,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 319900,
+            "hmac_calls": 18,
+            "sha256_calls": 2040
+          },
+          "total_one_party_ns": 3490000,
+          "verify": {
+            "elapsed_ns": 395300,
+            "hmac_calls": 0,
+            "sha256_calls": 2552
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2688300,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 365300,
+            "hmac_calls": 18,
+            "sha256_calls": 2295
+          },
+          "total_one_party_ns": 3413500,
+          "verify": {
+            "elapsed_ns": 359900,
+            "hmac_calls": 0,
+            "sha256_calls": 2297
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2773500,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 440200,
+            "hmac_calls": 18,
+            "sha256_calls": 2805
+          },
+          "total_one_party_ns": 3493100,
+          "verify": {
+            "elapsed_ns": 279400,
+            "hmac_calls": 0,
+            "sha256_calls": 1787
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2664300,
+            "hmac_calls": 36,
+            "sha256_calls": 9183
+          },
+          "sign": {
+            "elapsed_ns": 400300,
+            "hmac_calls": 18,
+            "sha256_calls": 2550
+          },
+          "total_one_party_ns": 3382400,
+          "verify": {
+            "elapsed_ns": 317800,
+            "hmac_calls": 0,
+            "sha256_calls": 2042
+          }
+        }
+      ],
+      "signature_bytes": 305,
+      "trusted_head_bytes_per_party": 123,
+      "two_party_signature_bytes_per_update": 610
+    },
+    {
+      "budget": 16,
+      "chains": 13,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 130450800,
+        "hmac_calls": 209,
+        "sha256_calls": 851791
+      },
+      "mode": "fixed-root",
+      "node_bytes": 16,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 52,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1810300,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4532900,
+            "hmac_calls": 13,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 3751800,
+            "hmac_calls": 0,
+            "sha256_calls": 24576
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1302100,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 3270900,
+            "hmac_calls": 13,
+            "sha256_calls": 20476
+          },
+          "verify": {
+            "elapsed_ns": 5116500,
+            "hmac_calls": 0,
+            "sha256_calls": 32766
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1330500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4656200,
+            "hmac_calls": 13,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 3842600,
+            "hmac_calls": 0,
+            "sha256_calls": 24576
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1546500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4642700,
+            "hmac_calls": 13,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 3833300,
+            "hmac_calls": 0,
+            "sha256_calls": 24576
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1398900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 3322900,
+            "hmac_calls": 13,
+            "sha256_calls": 20476
+          },
+          "verify": {
+            "elapsed_ns": 5103900,
+            "hmac_calls": 0,
+            "sha256_calls": 32766
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1340800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4011500,
+            "hmac_calls": 13,
+            "sha256_calls": 24571
+          },
+          "verify": {
+            "elapsed_ns": 4575300,
+            "hmac_calls": 0,
+            "sha256_calls": 28671
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1304500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4720100,
+            "hmac_calls": 13,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 3878400,
+            "hmac_calls": 0,
+            "sha256_calls": 24576
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1672800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4015100,
+            "hmac_calls": 13,
+            "sha256_calls": 24571
+          },
+          "verify": {
+            "elapsed_ns": 4518200,
+            "hmac_calls": 0,
+            "sha256_calls": 28671
+          }
+        }
+      ],
+      "signature_bytes": 274,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 4,
+        "eighty_byte_items_weight_without_stack_count": 278,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1063,
+        "one_item_fits_bitcoin_520_byte_limit": true,
+        "one_item_weight_without_stack_count": 277
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 13,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 13492900,
+        "hmac_calls": 14,
+        "sha256_calls": 53236
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 16,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 16,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 18467500,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 4436600,
+            "hmac_calls": 13,
+            "sha256_calls": 28665
+          },
+          "total_one_party_ns": 26722100,
+          "verify": {
+            "elapsed_ns": 3818000,
+            "hmac_calls": 0,
+            "sha256_calls": 24572
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17649600,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 3062300,
+            "hmac_calls": 13,
+            "sha256_calls": 20475
+          },
+          "total_one_party_ns": 25665200,
+          "verify": {
+            "elapsed_ns": 4953300,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17447300,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 3048800,
+            "hmac_calls": 13,
+            "sha256_calls": 20475
+          },
+          "total_one_party_ns": 25435000,
+          "verify": {
+            "elapsed_ns": 4938900,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17432700,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 3203800,
+            "hmac_calls": 13,
+            "sha256_calls": 20475
+          },
+          "total_one_party_ns": 25557200,
+          "verify": {
+            "elapsed_ns": 4920700,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17406800,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 3647200,
+            "hmac_calls": 13,
+            "sha256_calls": 24570
+          },
+          "total_one_party_ns": 25359200,
+          "verify": {
+            "elapsed_ns": 4305200,
+            "hmac_calls": 0,
+            "sha256_calls": 28667
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17409500,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 4328200,
+            "hmac_calls": 13,
+            "sha256_calls": 28665
+          },
+          "total_one_party_ns": 25446700,
+          "verify": {
+            "elapsed_ns": 3709000,
+            "hmac_calls": 0,
+            "sha256_calls": 24572
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17626100,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 4228500,
+            "hmac_calls": 13,
+            "sha256_calls": 28665
+          },
+          "total_one_party_ns": 25565400,
+          "verify": {
+            "elapsed_ns": 3710800,
+            "hmac_calls": 0,
+            "sha256_calls": 24572
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 17587600,
+            "hmac_calls": 26,
+            "sha256_calls": 106473
+          },
+          "sign": {
+            "elapsed_ns": 4887800,
+            "hmac_calls": 13,
+            "sha256_calls": 32760
+          },
+          "total_one_party_ns": 25593200,
+          "verify": {
+            "elapsed_ns": 3117800,
+            "hmac_calls": 0,
+            "sha256_calls": 20477
+          }
+        }
+      ],
+      "signature_bytes": 225,
+      "trusted_head_bytes_per_party": 123,
+      "two_party_signature_bytes_per_update": 450
+    },
+    {
+      "budget": 16,
+      "chains": 51,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 4270100,
+        "hmac_calls": 817,
+        "sha256_calls": 12271
+      },
+      "mode": "fixed-root",
+      "node_bytes": 24,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 60,
+      "radix_bits": 4,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1316300,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 87200,
+            "hmac_calls": 51,
+            "sha256_calls": 406
+          },
+          "verify": {
+            "elapsed_ns": 58300,
+            "hmac_calls": 0,
+            "sha256_calls": 366
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1221200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 79700,
+            "hmac_calls": 51,
+            "sha256_calls": 376
+          },
+          "verify": {
+            "elapsed_ns": 61700,
+            "hmac_calls": 0,
+            "sha256_calls": 396
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1328600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 75300,
+            "hmac_calls": 51,
+            "sha256_calls": 331
+          },
+          "verify": {
+            "elapsed_ns": 69000,
+            "hmac_calls": 0,
+            "sha256_calls": 441
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1303100,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 84700,
+            "hmac_calls": 51,
+            "sha256_calls": 391
+          },
+          "verify": {
+            "elapsed_ns": 60800,
+            "hmac_calls": 0,
+            "sha256_calls": 381
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1145300,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 83500,
+            "hmac_calls": 51,
+            "sha256_calls": 391
+          },
+          "verify": {
+            "elapsed_ns": 60500,
+            "hmac_calls": 0,
+            "sha256_calls": 381
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1280700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 82300,
+            "hmac_calls": 51,
+            "sha256_calls": 376
+          },
+          "verify": {
+            "elapsed_ns": 86500,
+            "hmac_calls": 0,
+            "sha256_calls": 396
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1198500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 77100,
+            "hmac_calls": 51,
+            "sha256_calls": 346
+          },
+          "verify": {
+            "elapsed_ns": 67000,
+            "hmac_calls": 0,
+            "sha256_calls": 426
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1124800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 79900,
+            "hmac_calls": 51,
+            "sha256_calls": 376
+          },
+          "verify": {
+            "elapsed_ns": 61600,
+            "hmac_calls": 0,
+            "sha256_calls": 396
+          }
+        }
+      ],
+      "signature_bytes": 1322,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 17,
+        "eighty_byte_items_weight_without_stack_count": 1339,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 3159,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 1325
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 51,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 1871900,
+        "hmac_calls": 52,
+        "sha256_calls": 766
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 24,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 24,
+      "radix_bits": 4,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 2402900,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 80900,
+            "hmac_calls": 51,
+            "sha256_calls": 390
+          },
+          "total_one_party_ns": 2545800,
+          "verify": {
+            "elapsed_ns": 62000,
+            "hmac_calls": 0,
+            "sha256_calls": 377
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1506100,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 83000,
+            "hmac_calls": 51,
+            "sha256_calls": 405
+          },
+          "total_one_party_ns": 1647000,
+          "verify": {
+            "elapsed_ns": 57900,
+            "hmac_calls": 0,
+            "sha256_calls": 362
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2011400,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 79800,
+            "hmac_calls": 51,
+            "sha256_calls": 390
+          },
+          "total_one_party_ns": 2150500,
+          "verify": {
+            "elapsed_ns": 59300,
+            "hmac_calls": 0,
+            "sha256_calls": 377
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1530800,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 76600,
+            "hmac_calls": 51,
+            "sha256_calls": 360
+          },
+          "total_one_party_ns": 1672600,
+          "verify": {
+            "elapsed_ns": 65200,
+            "hmac_calls": 0,
+            "sha256_calls": 407
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1503300,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 77300,
+            "hmac_calls": 51,
+            "sha256_calls": 375
+          },
+          "total_one_party_ns": 1642900,
+          "verify": {
+            "elapsed_ns": 62300,
+            "hmac_calls": 0,
+            "sha256_calls": 392
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1450900,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 78700,
+            "hmac_calls": 51,
+            "sha256_calls": 375
+          },
+          "total_one_party_ns": 1592200,
+          "verify": {
+            "elapsed_ns": 62600,
+            "hmac_calls": 0,
+            "sha256_calls": 392
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1500900,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 68400,
+            "hmac_calls": 51,
+            "sha256_calls": 330
+          },
+          "total_one_party_ns": 1637200,
+          "verify": {
+            "elapsed_ns": 67900,
+            "hmac_calls": 0,
+            "sha256_calls": 437
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1306900,
+            "hmac_calls": 102,
+            "sha256_calls": 1533
+          },
+          "sign": {
+            "elapsed_ns": 78000,
+            "hmac_calls": 51,
+            "sha256_calls": 375
+          },
+          "total_one_party_ns": 1446700,
+          "verify": {
+            "elapsed_ns": 61800,
+            "hmac_calls": 0,
+            "sha256_calls": 392
+          }
+        }
+      ],
+      "signature_bytes": 1249,
+      "trusted_head_bytes_per_party": 131,
+      "two_party_signature_bytes_per_update": 2498
+    },
+    {
+      "budget": 16,
+      "chains": 26,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 17360500,
+        "hmac_calls": 417,
+        "sha256_calls": 106111
+      },
+      "mode": "fixed-root",
+      "node_bytes": 24,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 60,
+      "radix_bits": 8,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1813500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 579000,
+            "hmac_calls": 26,
+            "sha256_calls": 3571
+          },
+          "verify": {
+            "elapsed_ns": 460800,
+            "hmac_calls": 0,
+            "sha256_calls": 3066
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1272800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 411400,
+            "hmac_calls": 26,
+            "sha256_calls": 2551
+          },
+          "verify": {
+            "elapsed_ns": 640900,
+            "hmac_calls": 0,
+            "sha256_calls": 4086
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1101000,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 526600,
+            "hmac_calls": 26,
+            "sha256_calls": 3316
+          },
+          "verify": {
+            "elapsed_ns": 496900,
+            "hmac_calls": 0,
+            "sha256_calls": 3321
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1090800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 445300,
+            "hmac_calls": 26,
+            "sha256_calls": 2806
+          },
+          "verify": {
+            "elapsed_ns": 571400,
+            "hmac_calls": 0,
+            "sha256_calls": 3831
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 987500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 557900,
+            "hmac_calls": 26,
+            "sha256_calls": 3571
+          },
+          "verify": {
+            "elapsed_ns": 454300,
+            "hmac_calls": 0,
+            "sha256_calls": 3066
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1045200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 439700,
+            "hmac_calls": 26,
+            "sha256_calls": 2806
+          },
+          "verify": {
+            "elapsed_ns": 566900,
+            "hmac_calls": 0,
+            "sha256_calls": 3831
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1056800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 493300,
+            "hmac_calls": 26,
+            "sha256_calls": 3061
+          },
+          "verify": {
+            "elapsed_ns": 553800,
+            "hmac_calls": 0,
+            "sha256_calls": 3576
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1102600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 444600,
+            "hmac_calls": 26,
+            "sha256_calls": 2806
+          },
+          "verify": {
+            "elapsed_ns": 569100,
+            "hmac_calls": 0,
+            "sha256_calls": 3831
+          }
+        }
+      ],
+      "signature_bytes": 722,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 10,
+        "eighty_byte_items_weight_without_stack_count": 732,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1959,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 725
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 26,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 2847000,
+        "hmac_calls": 27,
+        "sha256_calls": 6631
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 24,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 24,
+      "radix_bits": 8,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 3131800,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 445600,
+            "hmac_calls": 26,
+            "sha256_calls": 2805
+          },
+          "total_one_party_ns": 4151000,
+          "verify": {
+            "elapsed_ns": 573600,
+            "hmac_calls": 0,
+            "sha256_calls": 3827
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3259900,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 458000,
+            "hmac_calls": 26,
+            "sha256_calls": 3060
+          },
+          "total_one_party_ns": 4247300,
+          "verify": {
+            "elapsed_ns": 529400,
+            "hmac_calls": 0,
+            "sha256_calls": 3572
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3381800,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 519200,
+            "hmac_calls": 26,
+            "sha256_calls": 3315
+          },
+          "total_one_party_ns": 4399300,
+          "verify": {
+            "elapsed_ns": 498300,
+            "hmac_calls": 0,
+            "sha256_calls": 3317
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3246700,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 537500,
+            "hmac_calls": 26,
+            "sha256_calls": 3570
+          },
+          "total_one_party_ns": 4241700,
+          "verify": {
+            "elapsed_ns": 457500,
+            "hmac_calls": 0,
+            "sha256_calls": 3062
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3742500,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 500900,
+            "hmac_calls": 26,
+            "sha256_calls": 3315
+          },
+          "total_one_party_ns": 4743500,
+          "verify": {
+            "elapsed_ns": 500100,
+            "hmac_calls": 0,
+            "sha256_calls": 3317
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3104000,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 424200,
+            "hmac_calls": 26,
+            "sha256_calls": 2805
+          },
+          "total_one_party_ns": 4097300,
+          "verify": {
+            "elapsed_ns": 569100,
+            "hmac_calls": 0,
+            "sha256_calls": 3827
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2974100,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 573300,
+            "hmac_calls": 26,
+            "sha256_calls": 3825
+          },
+          "total_one_party_ns": 3977200,
+          "verify": {
+            "elapsed_ns": 429800,
+            "hmac_calls": 0,
+            "sha256_calls": 2807
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3014000,
+            "hmac_calls": 52,
+            "sha256_calls": 13263
+          },
+          "sign": {
+            "elapsed_ns": 496300,
+            "hmac_calls": 26,
+            "sha256_calls": 3315
+          },
+          "total_one_party_ns": 4005100,
+          "verify": {
+            "elapsed_ns": 494800,
+            "hmac_calls": 0,
+            "sha256_calls": 3317
+          }
+        }
+      ],
+      "signature_bytes": 649,
+      "trusted_head_bytes_per_party": 131,
+      "two_party_signature_bytes_per_update": 1298
+    },
+    {
+      "budget": 16,
+      "chains": 18,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 228288300,
+        "hmac_calls": 289,
+        "sha256_calls": 1179391
+      },
+      "mode": "fixed-root",
+      "node_bytes": 24,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 60,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 2633400,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 7318400,
+            "hmac_calls": 18,
+            "sha256_calls": 36856
+          },
+          "verify": {
+            "elapsed_ns": 6220800,
+            "hmac_calls": 0,
+            "sha256_calls": 36861
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1930700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6290400,
+            "hmac_calls": 18,
+            "sha256_calls": 36856
+          },
+          "verify": {
+            "elapsed_ns": 5974600,
+            "hmac_calls": 0,
+            "sha256_calls": 36861
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2382500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5538000,
+            "hmac_calls": 18,
+            "sha256_calls": 32761
+          },
+          "verify": {
+            "elapsed_ns": 6659400,
+            "hmac_calls": 0,
+            "sha256_calls": 40956
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1494200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5053100,
+            "hmac_calls": 18,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 7218500,
+            "hmac_calls": 0,
+            "sha256_calls": 45051
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1596900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4656400,
+            "hmac_calls": 18,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 6986100,
+            "hmac_calls": 0,
+            "sha256_calls": 45051
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1126400,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5234100,
+            "hmac_calls": 18,
+            "sha256_calls": 32761
+          },
+          "verify": {
+            "elapsed_ns": 6321200,
+            "hmac_calls": 0,
+            "sha256_calls": 40956
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1976900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6529800,
+            "hmac_calls": 18,
+            "sha256_calls": 40951
+          },
+          "verify": {
+            "elapsed_ns": 4883400,
+            "hmac_calls": 0,
+            "sha256_calls": 32766
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1978400,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5686200,
+            "hmac_calls": 18,
+            "sha256_calls": 36856
+          },
+          "verify": {
+            "elapsed_ns": 5542300,
+            "hmac_calls": 0,
+            "sha256_calls": 36861
+          }
+        }
+      ],
+      "signature_bytes": 530,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 7,
+        "eighty_byte_items_weight_without_stack_count": 537,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1575,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 533
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 18,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 16148800,
+        "hmac_calls": 19,
+        "sha256_calls": 73711
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 24,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 24,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 23148700,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 4851600,
+            "hmac_calls": 18,
+            "sha256_calls": 32760
+          },
+          "total_one_party_ns": 34157000,
+          "verify": {
+            "elapsed_ns": 6156700,
+            "hmac_calls": 0,
+            "sha256_calls": 40952
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 23778100,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 6022500,
+            "hmac_calls": 18,
+            "sha256_calls": 40950
+          },
+          "total_one_party_ns": 34665200,
+          "verify": {
+            "elapsed_ns": 4864600,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 23579100,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 5472400,
+            "hmac_calls": 18,
+            "sha256_calls": 36855
+          },
+          "total_one_party_ns": 34626900,
+          "verify": {
+            "elapsed_ns": 5575400,
+            "hmac_calls": 0,
+            "sha256_calls": 36857
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 23677100,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 5604000,
+            "hmac_calls": 18,
+            "sha256_calls": 36855
+          },
+          "total_one_party_ns": 35168200,
+          "verify": {
+            "elapsed_ns": 5887100,
+            "hmac_calls": 0,
+            "sha256_calls": 36857
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 24472400,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 5516100,
+            "hmac_calls": 18,
+            "sha256_calls": 36855
+          },
+          "total_one_party_ns": 35538400,
+          "verify": {
+            "elapsed_ns": 5549900,
+            "hmac_calls": 0,
+            "sha256_calls": 36857
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 23316300,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 6128600,
+            "hmac_calls": 18,
+            "sha256_calls": 40950
+          },
+          "total_one_party_ns": 34403900,
+          "verify": {
+            "elapsed_ns": 4959000,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 23998300,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 6195500,
+            "hmac_calls": 18,
+            "sha256_calls": 40950
+          },
+          "total_one_party_ns": 35226100,
+          "verify": {
+            "elapsed_ns": 5032300,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 24288500,
+            "hmac_calls": 36,
+            "sha256_calls": 147423
+          },
+          "sign": {
+            "elapsed_ns": 5007400,
+            "hmac_calls": 18,
+            "sha256_calls": 32760
+          },
+          "total_one_party_ns": 35693400,
+          "verify": {
+            "elapsed_ns": 6397500,
+            "hmac_calls": 0,
+            "sha256_calls": 40952
+          }
+        }
+      ],
+      "signature_bytes": 457,
+      "trusted_head_bytes_per_party": 131,
+      "two_party_signature_bytes_per_update": 914
+    },
+    {
+      "budget": 16,
+      "chains": 67,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 4808700,
+        "hmac_calls": 1073,
+        "sha256_calls": 16111
+      },
+      "mode": "fixed-root",
+      "node_bytes": 32,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 68,
+      "radix_bits": 4,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1357600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 140200,
+            "hmac_calls": 67,
+            "sha256_calls": 541
+          },
+          "verify": {
+            "elapsed_ns": 77700,
+            "hmac_calls": 0,
+            "sha256_calls": 471
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1190200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 112300,
+            "hmac_calls": 67,
+            "sha256_calls": 511
+          },
+          "verify": {
+            "elapsed_ns": 81300,
+            "hmac_calls": 0,
+            "sha256_calls": 501
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1396100,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 114000,
+            "hmac_calls": 67,
+            "sha256_calls": 526
+          },
+          "verify": {
+            "elapsed_ns": 79000,
+            "hmac_calls": 0,
+            "sha256_calls": 486
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1272500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 116400,
+            "hmac_calls": 67,
+            "sha256_calls": 541
+          },
+          "verify": {
+            "elapsed_ns": 76500,
+            "hmac_calls": 0,
+            "sha256_calls": 471
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1224200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 110200,
+            "hmac_calls": 67,
+            "sha256_calls": 511
+          },
+          "verify": {
+            "elapsed_ns": 81000,
+            "hmac_calls": 0,
+            "sha256_calls": 501
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1163200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 108100,
+            "hmac_calls": 67,
+            "sha256_calls": 496
+          },
+          "verify": {
+            "elapsed_ns": 82600,
+            "hmac_calls": 0,
+            "sha256_calls": 516
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1217500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 100300,
+            "hmac_calls": 67,
+            "sha256_calls": 451
+          },
+          "verify": {
+            "elapsed_ns": 89100,
+            "hmac_calls": 0,
+            "sha256_calls": 561
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1249000,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 105300,
+            "hmac_calls": 67,
+            "sha256_calls": 481
+          },
+          "verify": {
+            "elapsed_ns": 105100,
+            "hmac_calls": 0,
+            "sha256_calls": 531
+          }
+        }
+      ],
+      "signature_bytes": 2274,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 29,
+        "eighty_byte_items_weight_without_stack_count": 2303,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 5063,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 2277
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 67,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 2129700,
+        "hmac_calls": 68,
+        "sha256_calls": 1006
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 32,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 32,
+      "radix_bits": 4,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1657800,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 100500,
+            "hmac_calls": 67,
+            "sha256_calls": 480
+          },
+          "total_one_party_ns": 1842100,
+          "verify": {
+            "elapsed_ns": 83800,
+            "hmac_calls": 0,
+            "sha256_calls": 527
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1789600,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 102500,
+            "hmac_calls": 67,
+            "sha256_calls": 495
+          },
+          "total_one_party_ns": 1973400,
+          "verify": {
+            "elapsed_ns": 81300,
+            "hmac_calls": 0,
+            "sha256_calls": 512
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1779000,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 103800,
+            "hmac_calls": 67,
+            "sha256_calls": 510
+          },
+          "total_one_party_ns": 1961600,
+          "verify": {
+            "elapsed_ns": 78800,
+            "hmac_calls": 0,
+            "sha256_calls": 497
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1509600,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 105900,
+            "hmac_calls": 67,
+            "sha256_calls": 525
+          },
+          "total_one_party_ns": 1691800,
+          "verify": {
+            "elapsed_ns": 76300,
+            "hmac_calls": 0,
+            "sha256_calls": 482
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1553800,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 101900,
+            "hmac_calls": 67,
+            "sha256_calls": 510
+          },
+          "total_one_party_ns": 1733800,
+          "verify": {
+            "elapsed_ns": 78100,
+            "hmac_calls": 0,
+            "sha256_calls": 497
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1430400,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 98300,
+            "hmac_calls": 67,
+            "sha256_calls": 480
+          },
+          "total_one_party_ns": 1610300,
+          "verify": {
+            "elapsed_ns": 81600,
+            "hmac_calls": 0,
+            "sha256_calls": 527
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1446800,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 104800,
+            "hmac_calls": 67,
+            "sha256_calls": 540
+          },
+          "total_one_party_ns": 1624100,
+          "verify": {
+            "elapsed_ns": 72500,
+            "hmac_calls": 0,
+            "sha256_calls": 467
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1325100,
+            "hmac_calls": 134,
+            "sha256_calls": 2013
+          },
+          "sign": {
+            "elapsed_ns": 98900,
+            "hmac_calls": 67,
+            "sha256_calls": 480
+          },
+          "total_one_party_ns": 1506100,
+          "verify": {
+            "elapsed_ns": 82100,
+            "hmac_calls": 0,
+            "sha256_calls": 527
+          }
+        }
+      ],
+      "signature_bytes": 2177,
+      "trusted_head_bytes_per_party": 139,
+      "two_party_signature_bytes_per_update": 4354
+    },
+    {
+      "budget": 16,
+      "chains": 34,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 22920800,
+        "hmac_calls": 545,
+        "sha256_calls": 138751
+      },
+      "mode": "fixed-root",
+      "node_bytes": 32,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 68,
+      "radix_bits": 8,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1684000,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 542400,
+            "hmac_calls": 34,
+            "sha256_calls": 3316
+          },
+          "verify": {
+            "elapsed_ns": 787300,
+            "hmac_calls": 0,
+            "sha256_calls": 5361
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1544900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 641000,
+            "hmac_calls": 34,
+            "sha256_calls": 4081
+          },
+          "verify": {
+            "elapsed_ns": 679600,
+            "hmac_calls": 0,
+            "sha256_calls": 4596
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1153900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 605500,
+            "hmac_calls": 34,
+            "sha256_calls": 3826
+          },
+          "verify": {
+            "elapsed_ns": 713900,
+            "hmac_calls": 0,
+            "sha256_calls": 4851
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1248900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 563600,
+            "hmac_calls": 34,
+            "sha256_calls": 3571
+          },
+          "verify": {
+            "elapsed_ns": 745400,
+            "hmac_calls": 0,
+            "sha256_calls": 5106
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1184600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 719200,
+            "hmac_calls": 34,
+            "sha256_calls": 4591
+          },
+          "verify": {
+            "elapsed_ns": 603300,
+            "hmac_calls": 0,
+            "sha256_calls": 4086
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1635700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 645600,
+            "hmac_calls": 34,
+            "sha256_calls": 4081
+          },
+          "verify": {
+            "elapsed_ns": 678100,
+            "hmac_calls": 0,
+            "sha256_calls": 4596
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1221600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 786800,
+            "hmac_calls": 34,
+            "sha256_calls": 4846
+          },
+          "verify": {
+            "elapsed_ns": 565400,
+            "hmac_calls": 0,
+            "sha256_calls": 3831
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1224900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 599500,
+            "hmac_calls": 34,
+            "sha256_calls": 3826
+          },
+          "verify": {
+            "elapsed_ns": 710500,
+            "hmac_calls": 0,
+            "sha256_calls": 4851
+          }
+        }
+      ],
+      "signature_bytes": 1218,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 16,
+        "eighty_byte_items_weight_without_stack_count": 1234,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 2951,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 1221
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 34,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 3309400,
+        "hmac_calls": 35,
+        "sha256_calls": 8671
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 32,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 32,
+      "radix_bits": 8,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 3763500,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 724200,
+            "hmac_calls": 34,
+            "sha256_calls": 4590
+          },
+          "total_one_party_ns": 5090100,
+          "verify": {
+            "elapsed_ns": 602400,
+            "hmac_calls": 0,
+            "sha256_calls": 4082
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3811000,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 612800,
+            "hmac_calls": 34,
+            "sha256_calls": 4080
+          },
+          "total_one_party_ns": 5096800,
+          "verify": {
+            "elapsed_ns": 673000,
+            "hmac_calls": 0,
+            "sha256_calls": 4592
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 4372200,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 689800,
+            "hmac_calls": 34,
+            "sha256_calls": 4590
+          },
+          "total_one_party_ns": 5665600,
+          "verify": {
+            "elapsed_ns": 603600,
+            "hmac_calls": 0,
+            "sha256_calls": 4082
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3876900,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 651800,
+            "hmac_calls": 34,
+            "sha256_calls": 4335
+          },
+          "total_one_party_ns": 5169000,
+          "verify": {
+            "elapsed_ns": 640300,
+            "hmac_calls": 0,
+            "sha256_calls": 4337
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3856300,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 609200,
+            "hmac_calls": 34,
+            "sha256_calls": 4080
+          },
+          "total_one_party_ns": 5138900,
+          "verify": {
+            "elapsed_ns": 673400,
+            "hmac_calls": 0,
+            "sha256_calls": 4592
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3974000,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 610600,
+            "hmac_calls": 34,
+            "sha256_calls": 4080
+          },
+          "total_one_party_ns": 5261000,
+          "verify": {
+            "elapsed_ns": 676400,
+            "hmac_calls": 0,
+            "sha256_calls": 4592
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 4244800,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 649300,
+            "hmac_calls": 34,
+            "sha256_calls": 4335
+          },
+          "total_one_party_ns": 5533200,
+          "verify": {
+            "elapsed_ns": 639100,
+            "hmac_calls": 0,
+            "sha256_calls": 4337
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 3736000,
+            "hmac_calls": 68,
+            "sha256_calls": 17343
+          },
+          "sign": {
+            "elapsed_ns": 656300,
+            "hmac_calls": 34,
+            "sha256_calls": 4335
+          },
+          "total_one_party_ns": 5034100,
+          "verify": {
+            "elapsed_ns": 641800,
+            "hmac_calls": 0,
+            "sha256_calls": 4337
+          }
+        }
+      ],
+      "signature_bytes": 1121,
+      "trusted_head_bytes_per_party": 139,
+      "two_party_signature_bytes_per_update": 2242
+    },
+    {
+      "budget": 16,
+      "chains": 24,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 234136600,
+        "hmac_calls": 385,
+        "sha256_calls": 1572511
+      },
+      "mode": "fixed-root",
+      "node_bytes": 32,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 68,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1366200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6338200,
+            "hmac_calls": 24,
+            "sha256_calls": 40951
+          },
+          "verify": {
+            "elapsed_ns": 8529300,
+            "hmac_calls": 0,
+            "sha256_calls": 57336
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1613000,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 7727700,
+            "hmac_calls": 24,
+            "sha256_calls": 49141
+          },
+          "verify": {
+            "elapsed_ns": 7335300,
+            "hmac_calls": 0,
+            "sha256_calls": 49146
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1712600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6340600,
+            "hmac_calls": 24,
+            "sha256_calls": 36856
+          },
+          "verify": {
+            "elapsed_ns": 9047300,
+            "hmac_calls": 0,
+            "sha256_calls": 61431
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2017900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 7006500,
+            "hmac_calls": 24,
+            "sha256_calls": 45046
+          },
+          "verify": {
+            "elapsed_ns": 7848800,
+            "hmac_calls": 0,
+            "sha256_calls": 53241
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1775500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 7624400,
+            "hmac_calls": 24,
+            "sha256_calls": 49141
+          },
+          "verify": {
+            "elapsed_ns": 7218100,
+            "hmac_calls": 0,
+            "sha256_calls": 49146
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1690600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 8216500,
+            "hmac_calls": 24,
+            "sha256_calls": 53236
+          },
+          "verify": {
+            "elapsed_ns": 6675600,
+            "hmac_calls": 0,
+            "sha256_calls": 45051
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1800200,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 7601400,
+            "hmac_calls": 24,
+            "sha256_calls": 49141
+          },
+          "verify": {
+            "elapsed_ns": 7300900,
+            "hmac_calls": 0,
+            "sha256_calls": 49146
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1819000,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 7592900,
+            "hmac_calls": 24,
+            "sha256_calls": 49141
+          },
+          "verify": {
+            "elapsed_ns": 7327400,
+            "hmac_calls": 0,
+            "sha256_calls": 49146
+          }
+        }
+      ],
+      "signature_bytes": 898,
+      "tree_depth": 4,
+      "witness": {
+        "eighty_byte_items": 12,
+        "eighty_byte_items_weight_without_stack_count": 910,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 2311,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 901
+      }
+    },
+    {
+      "budget": 4096,
+      "chains": 24,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 20928500,
+        "hmac_calls": 25,
+        "sha256_calls": 98281
+      },
+      "mode": "rolling-channel",
+      "node_bytes": 32,
+      "persistent_signer_bytes_after_samples": 576,
+      "public_key_bytes": 32,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 30933100,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 6133500,
+            "hmac_calls": 24,
+            "sha256_calls": 40950
+          },
+          "total_one_party_ns": 45660300,
+          "verify": {
+            "elapsed_ns": 8593700,
+            "hmac_calls": 0,
+            "sha256_calls": 57332
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30685300,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 7260900,
+            "hmac_calls": 24,
+            "sha256_calls": 49140
+          },
+          "total_one_party_ns": 45176800,
+          "verify": {
+            "elapsed_ns": 7230600,
+            "hmac_calls": 0,
+            "sha256_calls": 49142
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30327000,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 7832600,
+            "hmac_calls": 24,
+            "sha256_calls": 53235
+          },
+          "total_one_party_ns": 44786100,
+          "verify": {
+            "elapsed_ns": 6626500,
+            "hmac_calls": 0,
+            "sha256_calls": 45047
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30559400,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 7880700,
+            "hmac_calls": 24,
+            "sha256_calls": 53235
+          },
+          "total_one_party_ns": 45083600,
+          "verify": {
+            "elapsed_ns": 6643500,
+            "hmac_calls": 0,
+            "sha256_calls": 45047
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30512500,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 5454000,
+            "hmac_calls": 24,
+            "sha256_calls": 36855
+          },
+          "total_one_party_ns": 45085800,
+          "verify": {
+            "elapsed_ns": 9119300,
+            "hmac_calls": 0,
+            "sha256_calls": 61427
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30226500,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 6872000,
+            "hmac_calls": 24,
+            "sha256_calls": 45045
+          },
+          "total_one_party_ns": 44937500,
+          "verify": {
+            "elapsed_ns": 7839000,
+            "hmac_calls": 0,
+            "sha256_calls": 53237
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30141400,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 6069600,
+            "hmac_calls": 24,
+            "sha256_calls": 40950
+          },
+          "total_one_party_ns": 44639700,
+          "verify": {
+            "elapsed_ns": 8428700,
+            "hmac_calls": 0,
+            "sha256_calls": 57332
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 30673200,
+            "hmac_calls": 48,
+            "sha256_calls": 196563
+          },
+          "sign": {
+            "elapsed_ns": 7873000,
+            "hmac_calls": 24,
+            "sha256_calls": 53235
+          },
+          "total_one_party_ns": 45180600,
+          "verify": {
+            "elapsed_ns": 6634400,
+            "hmac_calls": 0,
+            "sha256_calls": 45047
+          }
+        }
+      ],
+      "signature_bytes": 801,
+      "trusted_head_bytes_per_party": 139,
+      "two_party_signature_bytes_per_update": 1602
+    },
+    {
+      "budget": 1,
+      "chains": 18,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 12181300,
+        "hmac_calls": 19,
+        "sha256_calls": 73711
+      },
+      "mode": "fixed-root",
+      "node_bytes": 24,
+      "persistent_bytes_after_samples": 128,
+      "public_key_bytes": 60,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1083800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6357400,
+            "hmac_calls": 18,
+            "sha256_calls": 40951
+          },
+          "verify": {
+            "elapsed_ns": 4874500,
+            "hmac_calls": 0,
+            "sha256_calls": 32762
+          }
+        }
+      ],
+      "signature_bytes": 434,
+      "tree_depth": 0,
+      "witness": {
+        "eighty_byte_items": 6,
+        "eighty_byte_items_weight_without_stack_count": 440,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1383,
+        "one_item_fits_bitcoin_520_byte_limit": true,
+        "one_item_weight_without_stack_count": 437
+      }
+    },
+    {
+      "budget": 64,
+      "chains": 18,
+      "journal_bytes_per_new_reservation": 64,
+      "keygen": {
+        "elapsed_ns": 708290600,
+        "hmac_calls": 1153,
+        "sha256_calls": 4717567
+      },
+      "mode": "fixed-root",
+      "node_bytes": 24,
+      "persistent_bytes_after_samples": 576,
+      "public_key_bytes": 60,
+      "radix_bits": 12,
+      "samples": [
+        {
+          "reserve": {
+            "elapsed_ns": 1654400,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5118200,
+            "hmac_calls": 18,
+            "sha256_calls": 32761
+          },
+          "verify": {
+            "elapsed_ns": 6151200,
+            "hmac_calls": 0,
+            "sha256_calls": 40958
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2363700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5346200,
+            "hmac_calls": 18,
+            "sha256_calls": 32761
+          },
+          "verify": {
+            "elapsed_ns": 6128800,
+            "hmac_calls": 0,
+            "sha256_calls": 40958
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1595900,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6443500,
+            "hmac_calls": 18,
+            "sha256_calls": 40951
+          },
+          "verify": {
+            "elapsed_ns": 4872000,
+            "hmac_calls": 0,
+            "sha256_calls": 32768
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2143700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 4436800,
+            "hmac_calls": 18,
+            "sha256_calls": 28666
+          },
+          "verify": {
+            "elapsed_ns": 6786500,
+            "hmac_calls": 0,
+            "sha256_calls": 45053
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1461600,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 5077800,
+            "hmac_calls": 18,
+            "sha256_calls": 32761
+          },
+          "verify": {
+            "elapsed_ns": 6199300,
+            "hmac_calls": 0,
+            "sha256_calls": 40958
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2097700,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6406900,
+            "hmac_calls": 18,
+            "sha256_calls": 40951
+          },
+          "verify": {
+            "elapsed_ns": 4972000,
+            "hmac_calls": 0,
+            "sha256_calls": 32768
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 1581500,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 6626800,
+            "hmac_calls": 18,
+            "sha256_calls": 40951
+          },
+          "verify": {
+            "elapsed_ns": 7025800,
+            "hmac_calls": 0,
+            "sha256_calls": 32768
+          }
+        },
+        {
+          "reserve": {
+            "elapsed_ns": 2613800,
+            "hmac_calls": 0,
+            "sha256_calls": 1
+          },
+          "sign": {
+            "elapsed_ns": 9875400,
+            "hmac_calls": 18,
+            "sha256_calls": 36856
+          },
+          "verify": {
+            "elapsed_ns": 9406200,
+            "hmac_calls": 0,
+            "sha256_calls": 36863
+          }
+        }
+      ],
+      "signature_bytes": 578,
+      "tree_depth": 6,
+      "witness": {
+        "eighty_byte_items": 8,
+        "eighty_byte_items_weight_without_stack_count": 586,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 1671,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 581
+      }
+    },
+    {
+      "coverage_exponent_by_prior_signature_count": [
+        {
+          "exponent": 48.0,
+          "prior_signatures": 1
+        },
+        {
+          "exponent": 16.0,
+          "prior_signatures": 16
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 256
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 4096
+        }
+      ],
+      "height": 6,
+      "keygen": {
+        "elapsed_ns": 614100,
+        "hmac_calls": 513,
+        "sha256_calls": 1017
+      },
+      "mode": "stateless-forest",
+      "node_bytes": 16,
+      "persistent_bytes": 32,
+      "public_key_bytes": 52,
+      "rebuildable_node_cache_bytes": 32512,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 10200,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 16700,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 6800,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15000,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 7000,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15200,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 6800,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15900,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 6900,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15400,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 6700,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15500,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 7000,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15500,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 6300,
+            "hmac_calls": 9,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 15100,
+            "hmac_calls": 0,
+            "sha256_calls": 58
+          }
+        }
+      ],
+      "signature_bytes": 913,
+      "trees": 8,
+      "witness": {
+        "eighty_byte_items": 12,
+        "eighty_byte_items_weight_without_stack_count": 925,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 2341,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 916
+      }
+    },
+    {
+      "coverage_exponent_by_prior_signature_count": [
+        {
+          "exponent": 80.0,
+          "prior_signatures": 1
+        },
+        {
+          "exponent": 40.0,
+          "prior_signatures": 16
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 256
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 4096
+        }
+      ],
+      "height": 8,
+      "keygen": {
+        "elapsed_ns": 2868000,
+        "hmac_calls": 2561,
+        "sha256_calls": 5111
+      },
+      "mode": "stateless-forest",
+      "node_bytes": 16,
+      "persistent_bytes": 32,
+      "public_key_bytes": 52,
+      "rebuildable_node_cache_bytes": 163520,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 12500,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 25300,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8600,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23900,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8400,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23600,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8400,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23700,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8200,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23600,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8200,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23600,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8000,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23600,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 8900,
+            "hmac_calls": 11,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 23700,
+            "hmac_calls": 0,
+            "sha256_calls": 92
+          }
+        }
+      ],
+      "signature_bytes": 1457,
+      "trees": 10,
+      "witness": {
+        "eighty_byte_items": 19,
+        "eighty_byte_items_weight_without_stack_count": 1476,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 3429,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 1460
+      }
+    },
+    {
+      "coverage_exponent_by_prior_signature_count": [
+        {
+          "exponent": 168.0,
+          "prior_signatures": 1
+        },
+        {
+          "exponent": 112.0,
+          "prior_signatures": 16
+        },
+        {
+          "exponent": 56.0,
+          "prior_signatures": 256
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 4096
+        }
+      ],
+      "height": 12,
+      "keygen": {
+        "elapsed_ns": 64071700,
+        "hmac_calls": 57345,
+        "sha256_calls": 114675
+      },
+      "mode": "stateless-forest",
+      "node_bytes": 16,
+      "persistent_bytes": 32,
+      "public_key_bytes": 52,
+      "rebuildable_node_cache_bytes": 3669568,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 29000,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 53100,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 19300,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 52200,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 18400,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51500,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 17500,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 52300,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 17300,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 53700,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 17600,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51900,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 17000,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51600,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 17500,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 52600,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        }
+      ],
+      "signature_bytes": 2929,
+      "trees": 14,
+      "witness": {
+        "eighty_byte_items": 37,
+        "eighty_byte_items_weight_without_stack_count": 2966,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 6373,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 2932
+      }
+    },
+    {
+      "coverage_exponent_by_prior_signature_count": [
+        {
+          "exponent": 98.0,
+          "prior_signatures": 1
+        },
+        {
+          "exponent": 42.0,
+          "prior_signatures": 16
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 256
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 4096
+        }
+      ],
+      "height": 7,
+      "keygen": {
+        "elapsed_ns": 2180500,
+        "hmac_calls": 1793,
+        "sha256_calls": 3571
+      },
+      "mode": "stateless-forest",
+      "node_bytes": 24,
+      "persistent_bytes": 32,
+      "public_key_bytes": 60,
+      "rebuildable_node_cache_bytes": 114240,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 18000,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 35600,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13800,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 33500,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 12800,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 33100,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13000,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 35300,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13700,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 33300,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 12600,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 33300,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 12500,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 41500,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 12700,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 32800,
+            "hmac_calls": 0,
+            "sha256_calls": 114
+          }
+        }
+      ],
+      "signature_bytes": 2713,
+      "trees": 14,
+      "witness": {
+        "eighty_byte_items": 34,
+        "eighty_byte_items_weight_without_stack_count": 2747,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 5941,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 2716
+      }
+    },
+    {
+      "coverage_exponent_by_prior_signature_count": [
+        {
+          "exponent": 168.0,
+          "prior_signatures": 1
+        },
+        {
+          "exponent": 112.0,
+          "prior_signatures": 16
+        },
+        {
+          "exponent": 56.0,
+          "prior_signatures": 256
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 4096
+        }
+      ],
+      "height": 12,
+      "keygen": {
+        "elapsed_ns": 66154800,
+        "hmac_calls": 57345,
+        "sha256_calls": 114675
+      },
+      "mode": "stateless-forest",
+      "node_bytes": 24,
+      "persistent_bytes": 32,
+      "public_key_bytes": 60,
+      "rebuildable_node_cache_bytes": 3669568,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 43000,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 55200,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 18300,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 53400,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 17500,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51200,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 16100,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51100,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 14900,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51200,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 15400,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51200,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 15500,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51100,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 14900,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 51000,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        }
+      ],
+      "signature_bytes": 4393,
+      "trees": 14,
+      "witness": {
+        "eighty_byte_items": 55,
+        "eighty_byte_items_weight_without_stack_count": 4448,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 9301,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 4396
+      }
+    },
+    {
+      "coverage_exponent_by_prior_signature_count": [
+        {
+          "exponent": 168.0,
+          "prior_signatures": 1
+        },
+        {
+          "exponent": 112.0,
+          "prior_signatures": 16
+        },
+        {
+          "exponent": 56.0,
+          "prior_signatures": 256
+        },
+        {
+          "exponent": 0.0,
+          "prior_signatures": 4096
+        }
+      ],
+      "height": 12,
+      "keygen": {
+        "elapsed_ns": 72770800,
+        "hmac_calls": 57345,
+        "sha256_calls": 114675
+      },
+      "mode": "stateless-forest",
+      "node_bytes": 32,
+      "persistent_bytes": 32,
+      "public_key_bytes": 68,
+      "rebuildable_node_cache_bytes": 3669568,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 26700,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 68500,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 19600,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 67300,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 14700,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 67200,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13500,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 69900,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13300,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 67000,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13300,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 67100,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 14000,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 67000,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 13300,
+            "hmac_calls": 15,
+            "sha256_calls": 1
+          },
+          "verify": {
+            "elapsed_ns": 76700,
+            "hmac_calls": 0,
+            "sha256_calls": 184
+          }
+        }
+      ],
+      "signature_bytes": 5857,
+      "trees": 14,
+      "witness": {
+        "eighty_byte_items": 74,
+        "eighty_byte_items_weight_without_stack_count": 5931,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 12229,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 5860
+      }
+    },
+    {
+      "implementation": "fips205 0.5.0",
+      "keygen": {
+        "elapsed_ns": 68060400
+      },
+      "mode": "SLH-DSA-SHA2-128s",
+      "public_key_bytes": 32,
+      "samples": [
+        {
+          "sign": {
+            "elapsed_ns": 550551300
+          },
+          "verify": {
+            "elapsed_ns": 541200
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 566541200
+          },
+          "verify": {
+            "elapsed_ns": 616300
+          }
+        },
+        {
+          "sign": {
+            "elapsed_ns": 614863300
+          },
+          "verify": {
+            "elapsed_ns": 547800
+          }
+        }
+      ],
+      "signature_bytes": 7856,
+      "witness": {
+        "eighty_byte_items": 99,
+        "eighty_byte_items_weight_without_stack_count": 7955,
+        "hypothetical_pair_p2mr_weight_100_byte_base_71_byte_leaf_33_byte_control": 16227,
+        "one_item_fits_bitcoin_520_byte_limit": false,
+        "one_item_weight_without_stack_count": 7859
+      }
+    }
+  ],
+  "schema": "shz-pq07-sweep/v1"
+}
