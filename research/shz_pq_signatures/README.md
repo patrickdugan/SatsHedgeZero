@@ -1,5 +1,7 @@
 # Lightninger post-quantum signatures
 
+The [SIG-05 Lightning migration study](PQ_LIGHTNING.md) inventories dependencies, verifies bilateral channel updates and close paths on patched regtest, and measures the pinned SHRINCS reference on channel-update digests.
+
 The [SIG-04 Hash DLC study](HASH_DLC.md) covers hash-conditioned settlement and refunds, exact transaction authorization, cooperative rollover and netting, and CET scale measurements.
 
 The [SIG-03 collateral study](BITCOIN_COLLATERAL.md) documents the versioned reserve descriptors, unsigned migration planner, activation gates and private-regtest qualification.
@@ -124,8 +126,8 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 | SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid perpetual authorization and browser signing are experimental under current consensus. | Extend the policy to the other application actions. Qualify SHRINCS and SHRIMPS against their pinned implementations. |
 | SIG-02 oracle confederation | Independent hash quorum certificates are an off-chain experiment under current consensus. | Verify membership and distinct signers, bind event and outcome, rotate epochs, and validate slashing under the actual NEAR custody and finality rules. |
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
-| SIG-04 DLCs | Hash-conditioned unilateral settlement requires new protocol research. | Define exact settlement transactions, oracle commitment and release rules, refund liveness and how shared outcome prefixes constrain payouts. |
-| SIG-05 channels | Existing LDK is deployable today. A PQ-native channel needs experimental interoperability and settlement qualification. | Audit fund, update, revoke, transport, gossip and unilateral-exit dependencies. Prove safe resolution under timeouts and signer rollback. |
+| SIG-04 DLCs | Hash-conditioned unilateral settlement is qualified on patched regtest and depends on proposed Bitcoin consensus changes. | Qualify independent oracle release, durable package recovery and production dispute liveness. |
+| SIG-05 channels | Existing LDK is deployable today. Bilateral PQ settlement is qualified on patched regtest and depends on proposed consensus changes. | Qualify durable peer state and HTLCs, then address transport, gossip, and BOLT interoperability. |
 | SIG-06 current consensus custody | PQB, QSB and Binohash-derived spending are experimental under current consensus. | Independently reproduce the upstream regtest witness, mutation failures, weight, fee-bump and miner-policy results. Qualify the time-critical unilateral exit separately from reserves. |
 
 Bitcoin BIP revision `1c7f8c0385d6984efd52e6e05f9cc087f9608b54` lists BIP360 v0.12.1 and BIP361 as drafts. P2MR removes the Taproot key-path spend and requires a separate choice of script authorization. BIP361 describes a staged migration and legacy-signature sunset. [BIP360](https://github.com/bitcoin/bips/blob/1c7f8c0385d6984efd52e6e05f9cc087f9608b54/bip-0360.mediawiki) · [BIP361](https://github.com/bitcoin/bips/blob/1c7f8c0385d6984efd52e6e05f9cc087f9608b54/bip-0361.mediawiki)

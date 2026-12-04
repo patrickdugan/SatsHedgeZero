@@ -10,6 +10,8 @@ pub mod mnr02;
 pub mod mnr03;
 pub mod n_party_packer;
 pub mod pnl_batch;
+#[cfg(feature = "experimental-p2mr")]
+pub mod pq_channel;
 pub mod reserve;
 pub mod settlement;
 pub mod signing_target;

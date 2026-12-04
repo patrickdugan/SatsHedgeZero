@@ -1,0 +1,69 @@
+{
+  "chain": "offline regtest",
+  "patch_revision": "486de726b3e60d3f075b860e0c6fe84af09d02df",
+  "funding": {
+    "txid": "b3a7dcb44744b920f79f9ba4a1f5caacdf25428bad95f025b5eafbd93dc7654a",
+    "block": "5bbbccaac54c938bf0a2f68f0a3478e482c2809a4e5c398983479607271d621c",
+    "height": 433,
+    "outputs": 3,
+    "vsize": 251
+  },
+  "initial_signatures_verified_before_funding": true,
+  "update_verified_after_funding": 3,
+  "contest_delay": 6,
+  "confirmed": {
+    "cooperative": {
+      "txid": "4e3d3f09fa71d57fd627f3d909c9b9545947373f99c2fdc69b9a3f38e98a9b54",
+      "block": "3bcd291e3f3c941c997abb0c7f36daa377325f8fbf803c255bb5b932d945489e",
+      "height": 434,
+      "vsize": 4102,
+      "weight": 16407
+    },
+    "unilateral": {
+      "txid": "d9e0b45bca0aaf25e6f4869de6475da34a8f238b417ff85ab162d3229ae88329",
+      "block": "3bcd291e3f3c941c997abb0c7f36daa377325f8fbf803c255bb5b932d945489e",
+      "height": 434,
+      "vsize": 4102,
+      "weight": 16407
+    },
+    "stale": {
+      "txid": "030fb8a3cd981522b12f7d7689c68780dd1e0fecb94c2c141049bc4ff12d071c",
+      "block": "3bcd291e3f3c941c997abb0c7f36daa377325f8fbf803c255bb5b932d945489e",
+      "height": 434,
+      "vsize": 4102,
+      "weight": 16407
+    },
+    "remote": {
+      "txid": "9c09d235dd68c808d99606f9240b9149e8009984e98420d84a88b55c5afd8af0",
+      "block": "7a6d9e421160954458a7f9ca9e955153f099dfeee51e4351e6a8b6fc6fc0e7de",
+      "height": 435,
+      "vsize": 2086,
+      "weight": 8342
+    },
+    "penalty": {
+      "txid": "d8e6db1ac49c30f10ea003e4467dd86aecf497328d74ab6cb108a2197f6651b5",
+      "block": "7a6d9e421160954458a7f9ca9e955153f099dfeee51e4351e6a8b6fc6fc0e7de",
+      "height": 435,
+      "vsize": 2104,
+      "weight": 8414
+    },
+    "delayed": {
+      "txid": "50db7c33c021a6f84b2e2b3d3674042a9b04762974d2662c4d393c7036fba715",
+      "block": "3ccf12232d419a9ab1cb8e8955f52cffe008be85226f14f077e65a07076e42da",
+      "height": 440,
+      "vsize": 2087,
+      "weight": 8345
+    }
+  },
+  "rejections": {
+    "changed_balance": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+    "delayed": "non-BIP68-final",
+    "wrong_opening": "mempool-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)"
+  },
+  "core_peak_rss_bytes": 68046848,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "peak_vram_bytes": null,
+  "core_binary_sha256": "34b13c608823e0032076f373ce57a7f73d151c65a8ecfc71e83e5d9cde53560b",
+  "signer_binary_sha256": "52d8acb6a3ab093ba09e862d1a8260e98d6a576a0c023952df861509cda7edb9",
+  "core_version": "Bitcoin Core daemon version v32.1.0 bitcoind"
+}
