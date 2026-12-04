@@ -2,7 +2,7 @@ name: shz-pqsb-01
 
 on:
   push:
-    branches: ["research/pqsb-01"]
+    branches: ["main"]
     paths:
       - "research/pqsb_01/**"
       - ".github/workflows/shz-pqsb-01.yml"
