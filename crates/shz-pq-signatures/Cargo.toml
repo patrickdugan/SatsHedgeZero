@@ -1,0 +1,23 @@
+[package]
+name = "shz-pq-signatures"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+description = "Isolated experiments in compact hash signatures for Bitcoin and channel updates"
+publish = false
+
+[workspace]
+
+[dependencies]
+hmac = "=0.12.1"
+sha2 = "=0.10.9"
+thiserror = "=2.0.21"
+zeroize = "=1.9.0"
+
+[dev-dependencies]
+fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-sha2-128s"] }
+hex = "=0.4.3"
+rand_core = "=0.6.4"
+serde_json = "=1.0.154"
+tempfile = "=3.27.0"

@@ -1,0 +1,92 @@
+{
+  "source": "https://github.com/Layr-Labs/shrincs.golf",
+  "revision": "7ba1e4bbf80913d835c2c1d3d56ee5643ed823ed",
+  "image_source_blob": "4afd7238eb738a38f0f64297658c36e787bc4325",
+  "method": "Independent RV64IM subset interpreter with concrete SHA-256 oracle",
+  "environment": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "AMD Ryzen AI 9 365 w/ Radeon 880M",
+    "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"
+  },
+  "fixture": {
+    "synthetic_secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "message_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "public_key_hex": "0d6b5ebc1d1585a279d4fc5ba8c403d7",
+    "signature_bytes": 2998,
+    "signature_sha256": "bf5c1f3fe6d07cf60f83e763d61855ec0347743d56f825feb761c55ea4e2751f",
+    "program_bytes": 8700
+  },
+  "cases": {
+    "keygen": {
+      "status": 0,
+      "charged_cycles": 57417826,
+      "hash_calls": 387327,
+      "charged_compressions": 388607,
+      "elapsed_ms_samples": [
+        199.689,
+        287.838,
+        231.779,
+        321.336,
+        284.989
+      ],
+      "elapsed_ms_median": 284.989
+    },
+    "sign": {
+      "status": 0,
+      "charged_cycles": 541545450,
+      "hash_calls": 3577273,
+      "charged_compressions": 3591353,
+      "elapsed_ms_samples": [
+        2053.0,
+        2713.42,
+        2076.88,
+        2588.82,
+        2336.43
+      ],
+      "elapsed_ms_median": 2336.43
+    },
+    "verify": {
+      "status": 0,
+      "charged_cycles": 379370,
+      "hash_calls": 2421,
+      "charged_compressions": 2441,
+      "elapsed_ms_samples": [
+        2.01549,
+        1.91998,
+        1.363,
+        1.49838,
+        1.36701
+      ],
+      "elapsed_ms_median": 1.49838
+    },
+    "verify_mutated_message": {
+      "status": 1,
+      "charged_cycles": 5049,
+      "hash_calls": 1,
+      "charged_compressions": 1,
+      "elapsed_ms_samples": [
+        0.041438,
+        0.038403,
+        0.021872,
+        0.023385,
+        0.022142
+      ],
+      "elapsed_ms_median": 0.023385
+    },
+    "verify_mutated_signature": {
+      "status": 1,
+      "charged_cycles": 60799,
+      "hash_calls": 328,
+      "charged_compressions": 328,
+      "elapsed_ms_samples": [
+        0.545615,
+        0.349784,
+        0.223002,
+        0.247339,
+        0.226039
+      ],
+      "elapsed_ms_median": 0.247339
+    }
+  }
+}
