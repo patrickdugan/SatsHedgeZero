@@ -1,0 +1,20 @@
+[package]
+name = "shz-pq-channel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Experimental SLH-DSA channel protocol, recovery and witness-cost laboratory"
+
+[dependencies]
+hex.workspace = true
+rand_core.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+fips205 = { version = "=0.5.0", default-features = false, features = ["default-rng", "slh-dsa-sha2-128s"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "=3.27.0"

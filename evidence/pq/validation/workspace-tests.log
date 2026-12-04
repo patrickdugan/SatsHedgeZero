@@ -1,0 +1,822 @@
+   Compiling openssl v0.10.82
+   Compiling lightning-invoice v0.34.2
+   Compiling libm v0.2.16
+   Compiling shz-pq v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-pq)
+   Compiling possiblyrandom v0.2.1
+   Compiling lightning-macros v0.2.1
+   Compiling hashbrown v0.13.2
+   Compiling openssl-probe v0.2.2
+   Compiling dnssec-prover v0.6.10
+   Compiling lightning v0.2.8
+   Compiling native-tls v0.2.18
+   Compiling shz-ln-testnet4 v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-ln-testnet4)
+   Compiling lightning-net-tokio v0.2.0
+   Compiling getrandom v0.4.3
+   Compiling shz-frost-member v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-frost-member)
+   Compiling fips205 v0.5.0
+   Compiling tempfile v3.27.0
+   Compiling shz-ldk v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-ldk)
+   Compiling shz-hftd v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/bins/shz-hftd)
+   Compiling shz-proof-runtime v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-proof-runtime)
+   Compiling shz-pq-channel v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-pq-channel)
+   Compiling shz-hdc v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-hdc)
+   Compiling shz-wasm-sign v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-wasm-sign)
+   Compiling shz-cli v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/bins/shz-cli)
+   Compiling shz-nova-bitvm v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-nova-bitvm)
+   Compiling shz-utxoref v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-utxoref)
+   Compiling shz-dex v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-dex)
+   Compiling shz-relay v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-relay)
+   Compiling shz-venue v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-venue)
+   Compiling shz-oracle v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-oracle)
+   Compiling shz-dlc v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-dlc)
+   Compiling shz-margin v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-margin)
+warning: unused dependency `shz-utxoref`
+  --> crates/shz-ln-testnet4/Cargo.toml:19:1
+   |
+19 | shz-utxoref.workspace = true
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `shz-utxoref`
+warning: `shz-ln-testnet4` (manifest) generated 1 warning
+warning: unused dependency `serde_json`
+  --> crates/shz-oracle/Cargo.toml:16:1
+   |
+16 | serde_json.workspace = true
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `shz-oracle` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 29s
+     Running unittests src/main.rs (target/debug/build/shz-cli/bc828e5fcc2d5860/out/shz-bc828e5fcc2d5860)
+
+running 8 tests
+test dlc_refund_plan::tests::maturity_height_is_ceiling_of_expected_blocks ... ok
+test dlc_refund_plan::tests::event_core_reads_fixture_and_raw_relay_shapes ... ok
+test dlc_refund_plan::tests::refuses_short_delay_unless_forced ... ok
+test dlc_refund_plan::tests::fast_block_gap_is_computed_from_attestation_due_time ... ok
+test dlc_refund_plan::tests::already_matured_event_uses_next_block ... ok
+test dlc_refund_plan::tests::rejects_invalid_grace ... ok
+test dlc_refund_plan::tests::exact_multiple_does_not_round_up ... ok
+test dlc_refund_plan::tests::cli_parses_flags_against_live_fixture ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/shz-dex/07e76319ec25f1eb/out/shz_dex-07e76319ec25f1eb)
+
+running 2 tests
+test routing::clearing::tests::prorata_is_exact_and_bounded ... ok
+test tests::test_zero_fee_p2p_match_into_full_ln_dlc_lifecycle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+
+     Running tests/e2e_protocol_suite.rs (target/debug/build/shz-dex/ab751f00d1a0b21e/out/e2e_protocol_suite-ab751f00d1a0b21e)
+
+running 3 tests
+test test_tap_asset_hook_determinism_and_v0_rejection ... ok
+test test_partial_fills_multi_maker_price_time_priority_zero_fee ... ok
+test test_frost_quorum_rotation_and_honest_attestation_not_slashed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/hft06_agents.rs (target/debug/build/shz-dex/fbf39eb0a191b9c9/out/hft06_agents-fbf39eb0a191b9c9)
+
+running 6 tests
+test g2_grant_admission_rules ... ok
+test g6_spot_agent_take_ack_and_revoke ... ok
+test g5_journal_replay ... ok
+test g1_off_by_default_and_old_journal_replays_unchanged ... ok
+test g4_revocation_and_expiry ... ok
+test g3_perps_agent_trades_and_acks_its_own_legs ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/hft06_clearing.rs (target/debug/build/shz-dex/3ed2f930012cad41/out/hft06_clearing-3ed2f930012cad41)
+
+running 15 tests
+test c3_acknowledgements_bind_the_clearing ... ok
+test a2_a_gain_capped_at_a_stale_counterparty_margin_strands_sats ... ok
+test a1_recovery_after_a_clamped_close_pays_an_unfunded_gain ... ok
+test a3_a_novated_lot_is_backed_by_released_margin ... ok
+test c2_shortfalls_haircut_deferred_claims_of_other_accounts ... ok
+test c5_clearing_requires_release_and_ignores_aborts ... ok
+test p3_aborted_or_repeated_closes_do_not_double_borrow ... ok
+test p1_a_reducing_leg_needs_no_free_margin ... ok
+test p2_a_flip_needs_margin_for_the_excess_only ... ok
+test c1_deferred_claims_are_paid_once_funded ... ok
+test p4_closing_loans_switch_on_a_live_journal_and_replay ... ok
+test p5_two_closing_takes_in_flight_both_commit ... ok
+test c4_enabling_on_a_live_journal_folds_v2_history_and_replays ... ok
+test a4_rounding_drift_without_clamps ... ok
+test a5_random_sequences ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.90s
+
+     Running tests/hft06_e2e_relay.rs (target/debug/build/shz-dex/bb2c81e6d0a701f9/out/hft06_e2e_relay-bb2c81e6d0a701f9)
+
+running 1 test
+test reports_to_relay_to_router_to_fee_ledger ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/hft06_ln_fees.rs (target/debug/build/shz-dex/c634d94f6463826f/out/hft06_ln_fees-c634d94f6463826f)
+
+running 7 tests
+test split_conserves_with_largest_remainder_and_key_order_ties ... ok
+test group_commit_count_bound_triggers_without_delay ... ok
+test journal_replay_torn_tail_crash_cut_and_hash_chain ... ok
+test accrued_only_is_not_revenue_and_never_instructed ... ok
+test timeouts_never_change_state_or_release_collateral ... ok
+test reconcile_reports_missing_and_mismatched_state ... ok
+test full_economic_loop_commit_abort_receipts_instructions_and_reconcile ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/hft06_margin_release.rs (target/debug/build/shz-dex/089ed200dfae040e/out/hft06_margin_release-089ed200dfae040e)
+
+running 11 tests
+test full_offset_releases_all_margin_and_realizes_spec_pnl ... ok
+test losses_clamp_at_the_lot_margin_and_gains_at_the_counterparty_margin ... ok
+test acknowledgements_bind_the_settlement ... ok
+test offset_against_a_different_counterparty_nets_at_the_account ... ok
+test fenced_abort_leaves_positions_unchanged ... ok
+test flip_closes_then_opens_the_excess ... ok
+test open_commits_the_leg_margin_as_a_lot ... ok
+test fees_and_release_conserve_together ... ok
+test partial_offset_releases_the_offset_share ... ok
+test enabling_on_a_live_journal_reconciles_committed_batches_and_replays ... ok
+test alternating_fills_on_one_pair_never_run_out_of_capacity ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+     Running tests/hft06_options.rs (target/debug/build/shz-dex/393243087c7386e5/out/hft06_options-393243087c7386e5)
+
+running 18 tests
+test b2_all_or_none ... ok
+test b1_journal_replays ... ok
+test b2_covered_call ... ok
+test b1_call_premium_margin_and_expiry ... ok
+test b2_collar ... ok
+test c2_assets_do_not_net ... ok
+test b1_expiry_out_of_the_money_frees_collateral ... ok
+test b1_rejections ... ok
+test c5_btc_put_spread ... ok
+test c1_usdt_cash_secured_put ... ok
+test c3_collar_clears_in_two_assets ... ok
+test e1_unattestable_notice_voids_the_event ... ok
+test b2_call_spread_margined_on_the_combined_payoff ... ok
+test d2_staged_batch_aborts_after_the_deadline_and_replays ... ok
+test d3_staged_batch_survives_restart_and_retries_are_idempotent ... ok
+test e2_offline_holder_cannot_hold_an_expiry ... ok
+test c4_legs_offset_only_within_one_expiry ... ok
+test d1_option_batches_commit_only_on_lane_acks ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/hft06_router.rs (target/debug/build/shz-dex/27daba30fe480c3e/out/hft06_router-27daba30fe480c3e)
+
+running 15 tests
+test combined_arm_delays_orders_and_feed_independently ... ok
+test expiry_before_due_time_uses_tier_order_delay ... ok
+test feed_delay_gates_which_mark_each_tier_trades_on ... ok
+test emergency_hold_rejects_takes_and_posts_but_cancels_succeed ... ok
+test lead_reporting_has_no_double_counting ... ok
+test fee_cap_below_tariff_is_rejected ... ok
+test every_fill_binds_packet_entitlements_tariff_policy_and_conserves_fees ... ok
+test admission_rejections_scope_signature_replay_tariff_policy_expiry ... ok
+test cancel_has_priority_and_zero_delay_for_every_tier ... ok
+test tariff_defaults_and_intermediate_maker_configurable ... ok
+test public_only_maker_is_protected_and_opted_in_maker_is_matchable_in_early_window ... ok
+test maker_partial_fills_use_cumulative_rounding_and_revenue_split_conserves ... ok
+test entitlement_enforcement ... ok
+test stale_quote_guard_and_collar ... ok
+test tiered_batches_reuse_the_hft03_sealer ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/hft06_spot.rs (target/debug/build/shz-dex/e3b95443f31c0381/out/hft06_spot-e3b95443f31c0381)
+
+running 6 tests
+test s6_spot_intent_digest_binds_every_field ... ok
+test s2_cancel_unlocks_the_remainder ... ok
+test s4_unsigned_spot_batch_aborts_and_unlocks_both_sides ... ok
+test s3_insufficient_funds_and_bad_orders_refused ... ok
+test s1_partial_fills_move_both_legs_per_asset ... ok
+test s5_journal_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/hft06_tiered_durable.rs (target/debug/build/shz-dex/d4d92cd197652c1d/out/hft06_tiered_durable-d4d92cd197652c1d)
+
+running 14 tests
+test collateral_transfer_is_journaled_and_bounded ... ok
+test crash_between_append_and_apply_replays_the_persisted_command ... ok
+test exclusive_writer_lock_and_foreign_files_are_refused ... ok
+test rejected_calls_are_journaled_and_replay_their_clock_effect ... ok
+test acknowledgement_state_machine_enforces_order_idempotence_and_no_timeout_release ... ok
+test deadline_abort_releases_a_batch_whose_owner_never_signs ... ok
+test deadline_abort_needs_peer_and_monitor_and_cannot_commit ... ok
+test hft05_acknowledgements_and_domain_tags_cannot_cross_into_the_tiered_router ... ok
+test valid_prefix_rollback_is_detected_with_a_pinned_tip ... ok
+test replay_after_restart_reproduces_book_marks_fills_balances_batches_and_phases ... ok
+test configuration_substitution_fails_closed ... ok
+test tiered_economic_loop_premium_intermediate_standard_commit_abort_collect_reconcile ... ok
+test torn_and_corrupt_tails_fail_closed ... ok
+test restart_between_every_stage_reaches_the_same_journal_tip_as_a_straight_run ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/hft_routing.rs (target/debug/build/shz-dex/217c028edbdae243/out/hft_routing-217c028edbdae243)
+
+running 14 tests
+test allocation_partition_scope_and_replay ... ok
+test free_maker_and_taker_no_fee_and_fok ... ok
+test cross_router_budget_and_expiry_release_only_resting ... ok
+test hft02_engines_preserve_ordered_outcomes_and_balances ... ok
+test hft03_exact_window_commitments_and_owner_approvals ... ok
+test partial_fee_rounding_cancel_and_insufficient_funds ... ok
+test durable_hft05::hft05_reject_torn_hash_and_config_substitution ... ok
+test hft03_multileg_payouts_use_each_leg_and_never_merge_at_arithmetic_vwap ... ok
+test stale_and_equivocating_marks_fail_closed ... ok
+test price_time_is_activation_order_and_pending_receipts_are_retained ... ok
+test priority_and_explicit_fee_split_preserve_dlc_zero_fee ... ok
+test durable_hft05::hft05_fenced_abort_release_and_no_double_charge ... ok
+test durable_hft05::hft05_recover_queue_batch_and_commit_exactly_once ... ok
+test hft02_joint_verifier_matches_reference_on_mutations ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/review_hft06.rs (target/debug/build/shz-dex/8afea1112736e832/out/review_hft06-8afea1112736e832)
+
+running 2 tests
+test instruct_with_repeated_sequence_does_not_multiply_the_amount ... ok
+test rolled_back_fee_journal_does_not_reissue_settlement_instructions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/venue_registration.rs (target/debug/build/shz-dex/4600816d822d163d/out/venue_registration-4600816d822d163d)
+
+running 10 tests
+test router_register_direct ... ok
+test missing_owner_signature_rejected ... ok
+test no_share_for_this_router_rejected ... ok
+test wrong_authority_signature_rejected ... ok
+test duplicate_outpoint_rejected ... ok
+test wrong_scope_rejected ... ok
+test restart_replays_registered_account ... ok
+test register_then_trade_with_new_account ... ok
+test journal_without_register_events_opens_unchanged ... ok
+test lane_with_peer_equal_owner_rejected ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/build/shz-dlc/ae053e42ed6765d6/out/shz_dlc-ae053e42ed6765d6)
+
+running 1 test
+test tests::test_adaptor_signature_both_parities_and_secret_extraction ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/frost_oracle_settlement.rs (target/debug/build/shz-dlc/72166bff8cede01e/out/frost_oracle_settlement-72166bff8cede01e)
+
+running 2 tests
+test live_deployed_event_settles_the_matching_cet_only ... ok
+test threshold_oracle_attestation_settles_the_matching_cet_only ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/musig2_bip327.rs (target/debug/build/shz-dlc/38457e763d7170f7/out/musig2_bip327-38457e763d7170f7)
+
+running 9 tests
+test key_sort_vectors ... ok
+test key_agg_vectors ... ok
+test nonce_agg_vectors ... ok
+test nonce_gen_vectors ... ok
+test nonce_store_refuses_reuse ... ok
+test sig_agg_vectors ... ok
+test tweak_vectors ... ok
+test sign_verify_vectors ... ok
+test adaptor_two_of_two_with_taproot_tweak ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running unittests src/lib.rs (target/debug/build/shz-frost-member/1138ff8d90d14e55/out/shz_frost_member-1138ff8d90d14e55)
+
+running 8 tests
+test json::tests::dumps_matches_python ... ok
+test json::tests::float_repr_matches_python ... ok
+test ec::tests::negative_hex_xor_matches_python ... ok
+test json::tests::python_int_rules ... ok
+test view::tests::e8_truncates_like_decimal ... ok
+test view::tests::iso_matches_python ... ok
+test view::tests::reading_applies_the_relay_rules ... ok
+test ec::tests::bip340_vector_0 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/shz-frost-member/1515409b97c66331/out/shz_frost_member-1515409b97c66331)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors.rs (target/debug/build/shz-frost-member/c9c2b946a9a0df16/out/vectors-c9c2b946a9a0df16)
+
+running 3 tests
+test rust_member_restarts_on_python_state_files ... ok
+test coordinator_auth_matches_python ... ok
+test rust_member_matches_python_member_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running unittests src/lib.rs (target/debug/build/shz-hdc/515e4cdb115bc5c4/out/shz_hdc-515e4cdb115bc5c4)
+
+running 12 tests
+test tests::context_binds_contract_event_outputs_fees_and_openings ... ok
+test tests::commitment_matrix_rejects_missing_reordered_and_reused_entries ... ok
+test tests::script_budget_and_plan_pin_are_enforced ... ok
+test tests::monetary_and_identity_bounds_fail_before_construction ... ok
+test tests::transaction_authorization_binds_outpoint_value_outputs_and_sighash_mode ... ok
+test tests::presigned_templates_complete_after_oracle_release_and_allow_refund_recovery ... ok
+test tests::huge_exact_schedule_fails_within_the_construction_budget ... ok
+test tests::compressed_ranges_cover_domain_with_bounded_error_and_conservation ... ok
+test tests::certificate_must_authenticate_exact_price_event_and_current_time ... ok
+test tests::duplicate_insufficient_unknown_and_wrong_openings_fail_without_state_change ... ok
+test tests::maturity_and_refund_boundaries_preserve_state_on_failure ... ok
+test tests::real_quorum_prepares_all_four_branches_and_verifies_both_transaction_signatures ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/build/shz-hftd/dbbc218be1407bdf/out/shz_hftd-dbbc218be1407bdf)
+
+running 3 tests
+test oracle_importer::tests::decode_real_arbitrum_pyth_and_chainlink_vectors ... ok
+test ws::tests::rfc6455_accept_vector_matches_spec ... ok
+test ws::tests::masked_and_unmasked_ws_frame_roundtrip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/shz-hftd/66cf57fc80b49b64/out/shz_hftd-66cf57fc80b49b64)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/shz_mm_bot.rs (target/debug/build/shz-hftd/279e93027a16e827/out/shz_mm_bot-279e93027a16e827)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/shz-ldk/d9eb7ec9ddad0127/out/shz_ldk-d9eb7ec9ddad0127)
+
+running 9 tests
+test capability::tests::revocation_expiry_and_receive_only ... ok
+test capability::tests::scoped_receiving_and_payment_authority ... ok
+test durable_capability::tests::failed_transport_response_never_releases_or_retries_claim ... ok
+test durable_capability::tests::checkpoint_failure_never_invokes_transport_or_reopens_ambiguous_claim ... ok
+test durable_capability::tests::revocation_and_real_breaches_persist ... ok
+test durable_capability::tests::restart_preserves_claim_hold_and_blocks_duplicate_dispatch ... ok
+test durable_capability::tests::checkpoint_rejects_valid_prefix_rollback ... ok
+test durable_capability::tests::mismatched_scope_and_torn_journal_fail_closed ... ok
+test durable_capability::tests::definitive_failure_releases_budget_but_not_payment_identity ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capability_process_crash.rs (target/debug/build/shz-ldk/4126dcae4da5ebc9/out/capability_process_crash-4126dcae4da5ebc9)
+
+running 2 tests
+test journal_crash_child ... ok
+
+running 1 test
+
+running 1 test
+test journal_restart_distinguishes_pre_dispatch_and_unknown_outcome ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/regtest_settlement.rs (target/debug/build/shz-ldk/6e8da381f5645033/out/regtest_settlement-6e8da381f5645033)
+
+running 3 tests
+test ldk_batches_survive_node_crashes_mid_settlement ... ignored, needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>
+test ldk_capability_reconciles_lost_response_from_durable_monitors ... ignored, needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>
+test ldk_lanes_move_the_cleared_net_amounts ... ignored, needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/shz-ln-testnet4/1da1d06f03cb8acb/out/shz_ln_testnet4-1da1d06f03cb8acb)
+
+running 1 test
+test tests::test_100ms_subchannel_coalescer_absorbs_500_fills_and_extracts_ptlc ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/shz-margin/6c44dd2a9cf607c4/out/shz_margin-6c44dd2a9cf607c4)
+
+running 22 tests
+test payoff::tests::btc_put_spread_is_bounded_without_a_stablecoin ... ok
+test payoff::tests::call_spread_is_bounded_by_the_strike_gap ... ok
+test payoff::tests::cash_secured_usd_put_is_fully_funded_in_usd_and_needs_no_btc ... ok
+test payoff::tests::fifo_closes_oldest_first_and_matches_dex_split ... ok
+test payoff::tests::covered_call_needs_less_than_naked_call ... ok
+test payoff::tests::closing_leg_needs_no_margin_even_in_drawdown ... ok
+test payoff::tests::flip_charges_only_the_excess ... ok
+test payoff::tests::margin_delta_zero_for_reducing_option_and_flat_for_hedge ... ok
+test payoff::tests::margin_is_per_asset_with_no_cross_netting ... ok
+test payoff::tests::short_inverse_call_is_fully_fundable_in_btc ... ok
+test payoff::tests::validate_rejects_out_of_bounds ... ok
+test payoff::tests::pnl_matches_dex_lot_payout_within_rounding ... ok
+test payoff::tests::naked_inverse_put_loss_is_set_by_the_domain_floor ... ok
+test tests::test_covered_1x_short_synthetic_usd_never_liquidates ... ok
+test tests::test_leveraged_long_and_short_liquidation_and_zero_fee_conservation ... ok
+test tests::test_portfolio_cross_margin_greeks_and_partial_liquidation_auction ... ok
+test tests::test_non_zero_fee_and_tap_v0_guards ... ok
+test tests::test_dyadic_cet_compression_completeness_and_error_bound ... ok
+test payoff::tests::closing_never_increases_requirement_randomized ... ok
+test payoff::tests::floor_total_matches_u128_reference_and_multi_limb_products ... ok
+test payoff::tests::domain_not_starting_at_one ... ok
+test payoff::tests::breakpoint_max_loss_equals_brute_force_on_every_integer_price ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src/lib.rs (target/debug/build/shz-nova-bitvm/b81ecd135fa22eed/out/shz_nova_bitvm-b81ecd135fa22eed)
+
+running 1 test
+test oracle_epoch_bridge::tests::test_oracle_bound_mnr03_nova_ceremony_with_bob_offline_and_tamper_rejection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/nova_bitvm_tests.rs (target/debug/build/shz-nova-bitvm/64f6de92d809c533/out/nova_bitvm_tests-64f6de92d809c533)
+
+running 12 tests
+test test_bitvm3_304b_statement_layout_and_be_public_input_vector ... ok
+test test_secq_bip340_3_field_claim_and_row_slot_authorization ... ok
+test test_600b_transcript_exact_byte_offsets_and_corrupt_tieout ... ok
+test test_utxoref_taproot_funding_script_vector_parity ... ok
+test test_demo_batch_roundtrip_journal_276b_and_pins ... ok
+test test_sparse_nullifier_tree_and_replay_rejection ... ok
+test test_adversarial_51bit_row_and_56bit_cumulative_overflow_and_33rd_step ... ok
+test test_adversarial_wrong_oracle_ordering_and_duplicate_oracle ... ok
+test test_nova_8_field_expected_json_and_honesty_flags ... ok
+test test_adversarial_forged_row_amounts_and_conservation ... ok
+test test_shz_matched_dlc_ticket_and_full_demo_determinism ... ok
+test test_three_party_three_trade_dlc_collation_pnl_routing_and_collateral_release ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running unittests src/lib.rs (target/debug/build/shz-oracle/59144d79c9677d18/out/shz_oracle-59144d79c9677d18)
+
+running 24 tests
+test chainlink_streams::tests::hmac_header_is_stable ... ok
+test chainlink_streams::tests::registry_requires_byzantine_bound ... ok
+test chainlink_streams::tests::abi_round_trip_and_valid_two_signer_report ... ok
+test chainlink_streams::tests::high_s_rejected_even_though_ecrecover_accepts_it ... ok
+test collator::tests::arrival_at_boundary_is_visible_after_is_not ... ok
+test collator::tests::recording_round_trips_as_jsonl ... ok
+test chainlink_streams::tests::malformed_abi_is_rejected ... ok
+test hft_packets::tests::quorum_rejects_duplicate_signer_and_equivocation ... ok
+test chainlink_streams::tests::freshness_expiry_spread_and_schema ... ok
+test chainlink_streams::tests::rejects_wrong_count_duplicate_unknown_and_tampered ... ok
+test hft_packets::tests::source_and_chain_bounds ... ok
+test pyth_lazer::tests::test_governed_pyth_signer_rotation_and_revocation ... ok
+test hft_packets::tests::stale_report_dies_even_with_valid_certificate ... ok
+test pyth_lazer::tests::test_official_pyth_lazer_wire_sample_parity ... ok
+test tests::test_optimistic_near_bisection_and_200ms_rolling_relayer ... ok
+test hft_packets::tests::release_gap_and_fail_closed ... ok
+test tests::test_tradelayer_vwap_wash_filter_and_merkle_proofs ... ok
+test collator::tests::emergency_hold_and_non_monotone_source ... ok
+test tests::test_frost_3_of_5_equivocation_extracts_secret_key_and_slashes_bond ... ok
+test tests::test_deviation_fraud_proof_pyth_and_tradelayer_slashes_cheating_frost ... ok
+test collator::tests::tradelayer_audit_flags_divergence ... ok
+test tests::test_native_pyth_pro_ed25519_and_tradelayer_dual_consensus_slashing ... ok
+test collator::tests::valid_and_hold_packets_are_votable_by_federation_signers ... ok
+test collator::tests::replay_is_deterministic_and_every_slot_is_explicit ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running unittests src/lib.rs (target/debug/build/shz-pq/b5cff54de1b63566/out/shz_pq-b5cff54de1b63566)
+
+running 1 test
+test crypto::tests::hybrid_bip340_wire_interoperates_with_raw_signing_and_verification ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (target/debug/build/shz-pq/f75e0cfd9e637411/out/adversarial-f75e0cfd9e637411)
+
+running 20 tests
+test committee_enrollment_rejects_duplicate_ids_or_either_component_key ... ok
+test either_missing_or_forged_component_rejects_the_hybrid ... ok
+test binary_parser_rejects_length_confusion_trailing_bytes_and_unknown_fields ... ok
+test every_intent_field_is_authenticated_even_if_expected_context_changes ... ok
+test caller_pinned_keys_reject_attacker_resigned_intents ... ok
+test payload_limit_is_checked_before_signing_or_admission ... ok
+test concurrent_replay_admission_has_one_winner ... ok
+test authenticated_conflicting_outcomes_produce_identifiable_equivocation ... ok
+test real_hybrid_signatures_match_final_standard_sizes_and_wire_roundtrip ... ok
+test certificates_reject_stale_time_and_reconfigured_committees ... ok
+test expiry_is_exclusive_and_ttl_is_enforced ... ok
+test every_oracle_context_field_and_outcome_is_authenticated ... ok
+test replayed_context_and_algorithm_downgrades_are_rejected ... ok
+test signer_label_substitution_and_classical_only_votes_fail ... ok
+test replay_guard_advances_once_and_invalid_signatures_preserve_nonce ... ok
+test nonce_scope_survives_action_key_and_policy_changes ... ok
+test storage_failure_and_nonce_overflow_fail_closed ... ok
+test real_three_and_five_member_certificates_verify ... ok
+test forged_or_unrelated_equivocation_evidence_is_rejected ... ok
+test two_members_duplicate_signers_and_unenrolled_signers_fail ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/debug/build/shz-pq-channel/58576edb014bb13a/out/shz_pq_channel-58576edb014bb13a)
+
+running 12 tests
+test tests::malformed_transition_cannot_reach_signer ... ok
+test tests::closing_and_successor_signing_are_mutually_exclusive_across_handles ... ok
+test tests::simultaneous_conflicting_signing_reservations_have_one_winner ... ok
+test tests::weight_counts_varints_marker_flag_and_all_inputs ... ok
+test tests::durable_signing_fence_survives_restart_and_rejects_equivocation ... ok
+test tests::real_signatures_bind_both_keys_and_every_state_field ... ok
+test tests::close_before_pin_persistence_survives_restart_and_blocks_signing ... ok
+test tests::malformed_or_missing_close_record_cannot_change_the_exit_deadline ... ok
+test tests::incomplete_missing_or_conflicting_pending_records_fail_closed ... ok
+test tests::sign_before_pin_persistence_is_reconciled_on_live_close_and_restart ... ok
+test tests::pending_successor_blocks_old_exit_until_authenticated_apply ... ok
+test tests::update_splice_recovery_and_unilateral_exit_lifecycle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+
+     Running unittests src/lib.rs (target/debug/build/shz-proof-runtime/5889dd4a5a68566b/out/shz_proof_runtime-5889dd4a5a68566b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/runtime.rs (target/debug/build/shz-proof-runtime/f70e7a8903aa6bb0/out/runtime-f70e7a8903aa6bb0)
+
+running 10 tests
+test manifest_and_checkpoint_substitution_reject ... ok
+test sequence_discontinuity_and_duplicate_jobs_reject ... ok
+test exact_journals_and_nova_exports_agree ... ok
+test unavailable_backends_never_fall_back_to_native ... ok
+test checkpoint_resume_revalidates_witnesses ... ok
+test updated_digest_cannot_hide_an_invalid_signature ... ok
+test deterministic_schedule_and_resume_equal_uninterrupted_run ... ok
+test concurrent_wave_matches_ordered_replay_and_commits_atomically ... ok
+test witness_mutation_does_not_advance_runtime ... ok
+test resource_and_codec_bounds_are_checked ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running unittests src/lib.rs (target/debug/build/shz-relay/0d65b8beadfc9d1d/out/shz_relay-0d65b8beadfc9d1d)
+
+running 26 tests
+test authority::tests::maturity_key_separation ... ok
+test authority::tests::torn_or_edited_lock_fails_closed ... ok
+test authority::tests::collector_flags_equivocating_member ... ok
+test client::tests::auth_challenge_binds_relay_nonce_and_client ... ok
+test authority::tests::durable_lock_survives_restart_and_refuses_equivocation ... ok
+test envelope::tests::trusted_cannot_masquerade_as_federated ... ok
+test config::tests::example_config_parses ... ok
+test envelope::tests::trusted_wrong_key_scope_and_bad_hold ... ok
+test authority::tests::local_federation_certifies_and_restart_keeps_locks ... ok
+test client::tests::late_packet_advances_chain_and_anchor_resumes ... ok
+test member::tests::member_key_must_match_policy ... ok
+test hub::tests::tiers_receive_same_packet_at_scheduled_times ... ok
+test client::tests::windows_per_tier_and_fail_closed ... ok
+test envelope::tests::federated_round_trip_and_tamper ... ok
+test hub::tests::catch_up_never_leaks_unreleased_packets ... ok
+test hub::tests::lagging_subscriber_is_disconnected_not_blocking ... ok
+test member::tests::rebuilds_with_the_parent_digest_and_rejects_bad_parents ... ok
+test hub::tests::checkpoint_log_restores_chain_after_restart ... ok
+test hub::tests::federated_hub_accepts_only_linked_skips ... ok
+test hub::tests::replay_gap_equivocation_and_mode ... ok
+test schedule::tests::policy_validation ... ok
+test schedule::tests::mono_clock_never_regresses ... ok
+test schedule::tests::releases_ordered_and_bounded ... ok
+test metrics::tests::histogram_quantiles_within_bucket_error ... ok
+test member::tests::votes_only_on_its_own_independently_built_digest ... ok
+test member::tests::restart_refuses_a_different_digest_for_a_signed_sequence ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/bin/shz-collator.rs (target/debug/build/shz-relay/5851b69d7c01b9b0/out/shz_collator-5851b69d7c01b9b0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/shz-relay.rs (target/debug/build/shz-relay/807d49e58a435a79/out/shz_relay-807d49e58a435a79)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_relay_signature.rs (target/debug/build/shz-relay/037faa9bc785d745/out/public_relay_signature-037faa9bc785d745)
+
+running 2 tests
+test python_signed_packet_verifies_in_rust ... ok
+test frost_aggregate_packet_verifies_in_rust ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/remote_federation.rs (target/debug/build/shz-relay/65e79a0bbb4e6e7f/out/remote_federation-65e79a0bbb4e6e7f)
+
+running 8 tests
+test federated_start_without_transport_or_dev_flag_is_refused ... ok
+test trusted_relay_mode_refuses_member_connections ... ok
+test unknown_member_keys_are_refused ... ok
+test conflicting_votes_are_recorded_as_equivocation_evidence ... ok
+test one_disagreeing_member_still_yields_quorum_with_four ... ok
+test certification_starts_with_genesis_once_quorum_exists ... ok
+test certificates_form_and_clients_receive_federated_packets ... ok
+test two_members_down_times_out_then_recovers_with_a_linked_jump ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.30s
+
+     Running tests/review_hft06.rs (target/debug/build/shz-relay/aefdf49b4dff3a8a/out/review_hft06-aefdf49b4dff3a8a)
+
+running 4 tests
+test default_late_certificate_keeps_the_clock_uncertainty_margin ... ok
+test late_certificate_never_releases_a_tier_before_its_delay ... ok
+test member_vote_with_huge_sequence_keeps_equivocation_evidence ... ok
+test restarted_member_keeps_its_certified_parent_ratchet ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/shz-utxoref/80d386a5610b35cc/out/shz_utxoref-80d386a5610b35cc)
+
+running 10 tests
+test pq::tests::p2mr_requires_regtest_activation_and_spec_pin ... ok
+test pq::tests::p2mr_membership_rejects_depth_zero_and_tampering ... ok
+test pq::tests::sorted_funding_matches_bolt3_and_rejects_invalid_keys ... ok
+test tests::test_pnl_batch_worked_example_and_6000_sat_missing_route_deficit ... ok
+test pq::tests::disclosed_hash_keys_and_future_witness_outputs_fail_closed ... ok
+test pq::tests::taproot_nums_output_is_exposed_and_unknown_is_preserved ... ok
+test tests::test_edmonds_karp_beats_greedy_starvation_and_durable_book_freezes_on_ambiguity ... ok
+test tests::test_utxoref_cross_repo_signing_target_vector_parity ... ok
+test tests::test_dynamic_5_vault_n_party_packer_and_watchtower_automation ... ok
+test mnr03::tests::test_mnr03_bob_offline_macro_and_micro_3party_atomic_clearing_and_reorg_freeze ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/review_hft06.rs (target/debug/build/shz-utxoref/72db3129ba07f138/out/review_hft06-72db3129ba07f138)
+
+running 2 tests
+test refund_height_addition_does_not_wrap ... ok
+test refund_height_at_or_above_the_locktime_threshold_is_refused ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/shz-venue/757c0b6ee3d5710f/out/shz_venue-757c0b6ee3d5710f)
+
+running 37 tests
+test agent_api::tests::bus_sequences_replay_and_gap ... ok
+test agent_api::tests::client_address_behind_a_loopback_proxy ... ok
+test core::agents::tests::utc_format ... ok
+test agent_api::tests::rate_bucket_and_idempotency ... ok
+test agent_api::tests::openapi_spec_matches_the_method_table ... ok
+test core::collateral::tests::tx_roundtrip_and_sighash_types ... ok
+test core::collateral::tests::shared_collateral_vectors ... ok
+test core::agents::tests::shared_agent_vectors ... ok
+test core::collateral::tests::script_num_and_address_roundtrip ... ok
+test core::options::tests::strike_grid_centres_on_the_mark ... ok
+test core::options::tests::short_call_worst_case_is_bounded_by_the_domain ... ok
+test core::options::tests::shared_intent_v7_and_transfer_vector ... ok
+test core::spot::tests::shared_spot_intent_vector ... ok
+test risk::tests::lot_bankruptcy_prices_match_the_contract_spec ... ok
+test core::options::tests::live_relay_events_verify ... ok
+test risk::tests::margin_ratio_and_states_walk_down_with_the_mark ... ok
+test risk::tests::plan_and_gate_below_maintenance ... ok
+test risk::tests::several_lots_at_different_entries_and_leverage ... ok
+test risk::tests::short_thresholds_are_on_the_upside_and_covered_shorts_never_liquidate ... ok
+test risk::tests::under_clearing_winners_are_uncapped_and_losers_unchanged ... ok
+test wallet::tests::bech32_roundtrip_and_checksum ... ok
+test core::agents::tests::caps_are_exact_and_worst_case ... ok
+test wallet::tests::lnurl_accepts_high_s_signatures ... ok
+test wallet::tests::expired_challenge_and_rebinding_refused ... ok
+test wallet::tests::envelope_valid_and_rejections ... ok
+test wallet::tests::origin_must_be_https ... ok
+test wallet::tests::lnurl_auth_flow ... ok
+test wallet::tests::shared_vector_from_js_stub_verifies ... ok
+test wallet::tests::shared_vector_link_hash_matches_js ... ok
+test wallet::tests::nostr_link_flow_binds_both_keys ... ok
+test core::options::tests::unattestable_notice_voids_the_event_with_holders_offline ... ok
+test core::collateral::tests::deposit_settle_withdraw_and_restore ... ok
+test core::spot::tests::spot_round_commit_abort_and_restart ... ok
+test core::options::tests::restart_restores_nonces_aborted_batches_and_intents ... ok
+test http::tests::per_address_buckets_through_the_proxy ... ok
+test core::agents::tests::venue_enforces_every_grant_limit ... ok
+test wallet::tests::starting_logins_stores_nothing_and_full_tables_evict_the_oldest ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+
+     Running unittests src/lib.rs (target/debug/build/shz-wasm-sign/52ec5a19c673c35f/out/shz_wasm_sign-52ec5a19c673c35f)
+
+running 5 tests
+test tests::rejects_out_of_range_secrets ... ok
+test tests::exports_wipe_secret_input ... ok
+test tests::bip86_tweaked_secret_matches_output_key ... ok
+test tests::bip340_official_vectors ... ok
+test tests::signatures_verify_under_shz_dlc_and_tamper_fails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+   Doc-tests shz_dex
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_dlc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_frost_member
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_hdc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_hftd
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_ldk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_ln_testnet4
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_margin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_nova_bitvm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_oracle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_pq
+
+running 2 tests
+test crates/shz-pq/src/oracle.rs - oracle::VerifiedOracleCertificate (line 314) - compile fail ... ok
+test crates/shz-pq/src/intent.rs - intent::AdmittedIntent (line 273) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Doc-tests shz_pq_channel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_proof_runtime
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_relay
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_utxoref
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests shz_wasm_sign
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

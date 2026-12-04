@@ -1,0 +1,28 @@
+    Checking shz-margin v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-margin)
+    Checking shz-dlc v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-dlc)
+    Checking shz-oracle v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-oracle)
+    Checking shz-dex v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-dex)
+    Checking shz-relay v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-relay)
+    Checking shz-utxoref v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-utxoref)
+    Checking shz-nova-bitvm v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-nova-bitvm)
+    Checking shz-ln-testnet4 v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-ln-testnet4)
+    Checking shz-pq v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-pq)
+    Checking shz-hftd v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/bins/shz-hftd)
+    Checking shz-frost-member v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-frost-member)
+    Checking shz-ldk v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-ldk)
+    Checking shz-proof-runtime v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-proof-runtime)
+    Checking shz-pq-channel v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-pq-channel)
+    Checking shz-hdc v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-hdc)
+    Checking shz-cli v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/bins/shz-cli)
+    Checking shz-venue v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-venue)
+    Checking shz-wasm-sign v0.2.0 (/workspace/scratch/726073d9d5e0/SatsHedgeZero/crates/shz-wasm-sign)
+warning: unused dependency `shz-utxoref`
+  --> crates/shz-ln-testnet4/Cargo.toml:19:1
+   |
+19 | shz-utxoref.workspace = true
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `shz-utxoref`
+warning: `shz-ln-testnet4` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 35.19s

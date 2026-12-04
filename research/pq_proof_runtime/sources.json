@@ -1,0 +1,68 @@
+{
+  "schema": "shz-pq-proof-sources/v1",
+  "checked_date": "2026-12-04",
+  "baseline_decision": "Retain Nova. Prioritize WARP research, then Arc; measure available hash-based proving separately.",
+  "sources": [
+    {
+      "id": "warp",
+      "paper": "https://eprint.iacr.org/2025/753",
+      "author_page": "https://gfenzi.io/",
+      "title": "Linear-Time Accumulation Schemes",
+      "verified_implementation_commit": null,
+      "implementation_status": "No author-linked implementation located in the checked sources.",
+      "shz_settlement_adapter": false
+    },
+    {
+      "id": "arc",
+      "paper": "https://eprint.iacr.org/2024/1731",
+      "title": "Arc: Accumulation for Reed-Solomon Codes",
+      "third_party_link": "https://github.com/beekayg15/arc_accumulation",
+      "link_source": "https://github.com/beekayg15/bd-accumulation/blob/1e02260b78951e03ae517c7f4fbb394781a79996/README.md",
+      "verified_implementation_commit": null,
+      "implementation_status": "Third-party README links an implementation; web open and git clone could not access that target on the check date.",
+      "shz_settlement_adapter": false
+    },
+    {
+      "id": "whir",
+      "paper": "https://eprint.iacr.org/2024/1586",
+      "title": "WHIR: Reed-Solomon Proximity Testing with Super-Fast Verification",
+      "role": "Polynomial commitment / proximity component; standalone availability does not supply a settlement relation or recursive aggregator."
+    },
+    {
+      "id": "spartan-whir",
+      "repository": "https://github.com/ethereum/spartan-whir",
+      "commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+      "dependency_repository": "https://github.com/Client-Side-Proving/Plonky3",
+      "dependency_commit": "458ef546a251ab4d9d73c453d24a414334786ca0",
+      "smoke_runner": "spartan_smoke/Cargo.toml",
+      "statement_scope": "Actual Nova v2 initial-batch transcript/accounting relation, exact276-byte journal SHA256, full600-byte signed-row hashes, ordered tagged-hash chain,51/56-bit bounds; external native signature/nullifier validation. Separate synthetic R1CS workload.",
+      "configured_classical_security_bits": 116,
+      "upstream_classical_security_cap_bits": 123,
+      "security_source": "https://github.com/ethereum/spartan-whir/blob/14d6da4211eda59e65cfd0af5e2dcd89d523edc3/src/security.rs",
+      "quantum_security_bits_established": null,
+      "license_review": "Pinned upstream Cargo.toml has no license field and checkout has no LICENSE file; deployment requires license review.",
+      "shz_settlement_adapter": false,
+      "measured_relation_rows": [
+        1,
+        2,
+        4
+      ],
+      "relation_runner": "spartan_smoke/src/bin/nova_row.rs",
+      "recursive_aggregation_implemented": false,
+      "upstream_qualification_receipt": "results/upstream-qualification.json"
+    },
+    {
+      "id": "stwo",
+      "repository": "https://github.com/starkware-libs/proving",
+      "commit": "303c0167b2cfaab57d1e4eb9e22bb76b605a6e28",
+      "migration_source": "https://github.com/starkware-libs/stwo/blob/dev/README.md",
+      "shz_settlement_adapter": false
+    },
+    {
+      "id": "plonky3",
+      "repository": "https://github.com/Plonky3/Plonky3",
+      "commit": "0d803737b681774186cd283b1fd2d8e493655c82",
+      "shz_settlement_adapter": false
+    }
+  ]
+}

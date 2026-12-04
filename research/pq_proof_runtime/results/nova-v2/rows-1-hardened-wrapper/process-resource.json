@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "success": true,
+  "artifact_receipt_validated": true,
+  "failure_reason": null,
+  "schema": "shz-pq-prove-01/process-resources/v1",
+  "wall_seconds": 4.409761931000048,
+  "child_wall_seconds": 4.341320678999637,
+  "rss_scope": "child_process",
+  "peak_rss_bytes": 483237888,
+  "user_cpu_seconds": 2.686727,
+  "system_cpu_seconds": 1.602395,
+  "address_space_limit_bytes": 3221225472,
+  "timeout_seconds": 600,
+  "binary_sha256": "656f764e3d42bb6bc6822cbe27890e090521fae69d747aea2748cbaa814e38ba",
+  "export_sha256": "0b3c85262d31d85518615fabcca6319b788eed0732701b3b0e8735a461bc2357",
+  "visible_cpus": 9,
+  "rayon_num_threads": null
+}

@@ -8,6 +8,7 @@ pub mod mnr02;
 pub mod mnr03;
 pub mod n_party_packer;
 pub mod pnl_batch;
+pub mod pq;
 pub mod signing_target;
 pub mod watchtower;
 

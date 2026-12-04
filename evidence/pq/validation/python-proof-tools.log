@@ -1,0 +1,21 @@
+test_all_artifact_hashes_sizes_and_presence_are_required (test_measure_nova.MeasurementOutputTests.test_all_artifact_hashes_sizes_and_presence_are_required) ... ok
+test_consistent_fresh_transport_receipt_succeeds (test_measure_nova.MeasurementOutputTests.test_consistent_fresh_transport_receipt_succeeds) ... ok
+test_export_pin_mismatch_rejects_before_executing_child (test_measure_nova.MeasurementOutputTests.test_export_pin_mismatch_rejects_before_executing_child) ... ok
+test_failed_child_retains_its_exit_code_and_logs (test_measure_nova.MeasurementOutputTests.test_failed_child_retains_its_exit_code_and_logs) ... ok
+test_nonempty_output_rejects_before_child_or_resource_receipt (test_measure_nova.MeasurementOutputTests.test_nonempty_output_rejects_before_child_or_resource_receipt) ... ok
+test_timeout_retains_resource_evidence_without_success (test_measure_nova.MeasurementOutputTests.test_timeout_retains_resource_evidence_without_success) ... ok
+test_zero_exit_without_completed_receipt_fails_and_keeps_exit_code (test_measure_nova.MeasurementOutputTests.test_zero_exit_without_completed_receipt_fails_and_keeps_exit_code) ... ok
+test_boolean_steps_rejects (test_nova_adapter.NovaBoundaryTests.test_boolean_steps_rejects) ... ok
+test_claim_flags_do_not_substitute_for_matching_proof (test_nova_adapter.NovaBoundaryTests.test_claim_flags_do_not_substitute_for_matching_proof) ... ok
+test_extra_claim_rejects (test_nova_adapter.NovaBoundaryTests.test_extra_claim_rejects) ... ok
+test_json_duplicate_rejects (test_nova_adapter.NovaBoundaryTests.test_json_duplicate_rejects) ... ok
+test_successful_exit_without_verification_flags_rejects (test_nova_adapter.NovaBoundaryTests.test_successful_exit_without_verification_flags_rejects) ... ok
+test_transport_consistency_only (test_nova_adapter.NovaBoundaryTests.test_transport_consistency_only) ... ok
+test_wrong_journal_rejects (test_nova_adapter.NovaBoundaryTests.test_wrong_journal_rejects) ... ok
+test_wrong_proof_rejects (test_nova_adapter.NovaBoundaryTests.test_wrong_proof_rejects) ... ok
+test_wrong_relation_rejects (test_nova_adapter.NovaBoundaryTests.test_wrong_relation_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.054s
+
+OK

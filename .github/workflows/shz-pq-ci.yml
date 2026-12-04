@@ -1,0 +1,129 @@
+name: shz-pq-research-evidence
+
+on:
+  push:
+    branches: ["main", "feat/**", "research/**"]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/shz-pq/**"
+      - "crates/shz-pq-channel/**"
+      - "crates/shz-hdc/**"
+      - "crates/shz-proof-runtime/**"
+      - "crates/shz-utxoref/**"
+      - "crates/shz-nova-bitvm/**"
+      - "research/pq_*/**"
+      - ".github/workflows/shz-pq-ci.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/shz-pq/**"
+      - "crates/shz-pq-channel/**"
+      - "crates/shz-hdc/**"
+      - "crates/shz-proof-runtime/**"
+      - "crates/shz-utxoref/**"
+      - "crates/shz-nova-bitvm/**"
+      - "research/pq_*/**"
+      - ".github/workflows/shz-pq-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: shz-pq-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu-signatures-regtest-and-proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: 2
+      SHZ_PQ_RECEIPTS: artifacts/pq
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare evidence directory
+        run: |
+          mkdir -p "$SHZ_PQ_RECEIPTS"
+          git rev-parse HEAD > "$SHZ_PQ_RECEIPTS/revision.txt"
+          rustc --version > "$SHZ_PQ_RECEIPTS/rustc.txt"
+          python3 --version > "$SHZ_PQ_RECEIPTS/python.txt"
+
+      # Workspace Rust unit tests and Clippy also run in shz-rust-ci.yml.
+      - name: Check counter, source-pin and external Nova adapter regressions
+        run: |
+          python3 -m unittest discover -s research/pq_migration -p 'test_*.py' -v 2>&1 | tee "$SHZ_PQ_RECEIPTS/python-migration.txt"
+          python3 -m unittest discover -s research/pq_proof_runtime/tests -v 2>&1 | tee "$SHZ_PQ_RECEIPTS/python-nova-adapter.txt"
+
+      - name: Measure real hybrid signatures and channel operations
+        run: |
+          cargo run --release --locked -p shz-pq --example pq_hybrid_benchmark > "$SHZ_PQ_RECEIPTS/hybrid.json"
+          cargo run --release --locked -p shz-pq-channel --example pq_channel_lab > "$SHZ_PQ_RECEIPTS/slh-channel.json"
+          cargo run --release --locked -p shz-utxoref --example pq_inventory > "$SHZ_PQ_RECEIPTS/exposure-synthetic.json"
+
+      - name: Install pinned Core and confirm presigned hashlocked spends
+        run: |
+          curl -fsSL -o /tmp/bitcoin-31.1.tar.gz https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  /tmp/bitcoin-31.1.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/bitcoin-31.1.tar.gz -C /tmp
+          cargo build --locked -p shz-hdc --example regtest_fixture
+          python3 research/pq_hdc/regtest.py --bitcoind /tmp/bitcoin-31.1/bin/bitcoind --output "$SHZ_PQ_RECEIPTS/hdc-regtest.json"
+
+      - name: Exercise pinned SHRINCS stateful and exhausted paths
+        run: |
+          git clone https://github.com/SHRINCS/shrincs-bip.git /tmp/shz-shrincs-source
+          git -C /tmp/shz-shrincs-source checkout --detach ab78e53e09736576adc53a76a0e6aa0efbc8b6b7
+          python3 research/pq_migration/run_shrincs.py --source /tmp/shz-shrincs-source --receipt "$SHZ_PQ_RECEIPTS/shrincs.json"
+
+      - name: Execute bounded PQB construction and interpreter checks
+        run: |
+          git clone https://github.com/fireblocks-labs/pqb.git /tmp/shz-pqb-source
+          git -C /tmp/shz-pqb-source checkout --detach e99da3d2ed5d7e248bfdadb6f935ca837214572d
+          python3 -m pip install --target /tmp/shz-pqb-python coincurve==21.0.0
+          python3 research/pq_migration/run_pqb.py --source /tmp/shz-pqb-source --python-deps /tmp/shz-pqb-python --mode smoke --timeout-seconds 180 --receipt "$SHZ_PQ_RECEIPTS/pqb.json"
+
+      - name: Run bounded native workloads and create exact Nova exports
+        run: |
+          cargo run --release --locked -p shz-proof-runtime --example benchmark -- "$SHZ_PQ_RECEIPTS/native" 1,2,4,64,256,1024,4096 > "$SHZ_PQ_RECEIPTS/native-console.json"
+
+      - name: Verify hash-based circuit tests and arithmetic proof persistence
+        run: |
+          cargo test --release --locked --manifest-path research/pq_proof_runtime/spartan_smoke/Cargo.toml
+          cargo run --release --locked --manifest-path research/pq_proof_runtime/spartan_smoke/Cargo.toml -- "$SHZ_PQ_RECEIPTS/arithmetic-proof" 64,256,1024,4096
+
+      - name: Prove exact Nova transcript and accounting relations
+        run: |
+          cargo build --release --locked --manifest-path research/pq_proof_runtime/spartan_smoke/Cargo.toml --bin nova_row
+          for SHZ_PQ_ROWS in 1 2 4; do
+            SHZ_PQ_EXPORT="$SHZ_PQ_RECEIPTS/native/rows-$SHZ_PQ_ROWS/leaf-0.nova-export.json"
+            SHZ_PQ_EXPORT_SHA="$(sha256sum "$SHZ_PQ_EXPORT" | cut -d ' ' -f1)"
+            python3 research/pq_proof_runtime/measure_nova.py --binary research/pq_proof_runtime/spartan_smoke/target/release/nova_row --export "$SHZ_PQ_EXPORT" --expected-export-sha256 "$SHZ_PQ_EXPORT_SHA" --out "$SHZ_PQ_RECEIPTS/nova-$SHZ_PQ_ROWS" --memory-bytes 3221225472 --timeout-seconds 600
+          done
+
+      - name: Retain receipts for this revision
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shz-pq-${{ github.sha }}
+          path: |
+            artifacts/pq/**/*.json
+            artifacts/pq/**/*.txt
+            artifacts/pq/**/*.sha256
+            artifacts/pq/**/*.log
+            artifacts/pq/**/proof.bin
+            artifacts/pq/**/public-inputs.bin
+          if-no-files-found: warn
+          retention-days: 30

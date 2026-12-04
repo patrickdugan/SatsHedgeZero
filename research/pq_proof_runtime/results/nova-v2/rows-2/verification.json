@@ -1,0 +1,14 @@
+{
+  "export_sha256": "e15e8579c7b55e9362f854ccdeab7bcbc4cf656703165976da5e37f0723a7e39",
+  "external_native_validation_required": true,
+  "measured_peak_rss_bytes": 744198144,
+  "proof_sha256": "c2c5fed06c91be83323d6af497acae93bdc9481c797e756ed097045f0f59257e",
+  "proof_verified": true,
+  "quantum_security_bits_established": null,
+  "recursive_accumulation": false,
+  "rows": 2,
+  "schema": "shz-pq-prove-01/nova-v2-retained-proof/v1",
+  "verifier_key_regenerated_from_circuit": true,
+  "verifier_key_sha256": "b3de95dc1af5ed6305a73276802bca0d4e54554d4286958f63bbe58d64954832",
+  "wall_seconds": 4.561803308
+}

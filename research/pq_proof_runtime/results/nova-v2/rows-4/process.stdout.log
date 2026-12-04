@@ -1,0 +1,197 @@
+{
+  "adversarial_checks": [
+    {
+      "mutation": "journal_public_byte",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "journal_digest",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "initial_chain",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "final_chain",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "transcript_digest",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "final_payout",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "journal_public_byte",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "journal_digest",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "initial_chain",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "final_chain",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "transcript_digest",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "final_payout",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "witness_commitment",
+      "proof_rejected": true
+    }
+  ],
+  "bitvm_dispute_cost_measured": false,
+  "circuit_includes_journal_hash": true,
+  "constraints": 1990868,
+  "export_sha256": "fe335d3271cc5ff3feb4db9a7ab5f2a10fc5ebee1ce1a2c6d2478de245f4455d",
+  "external_native_validation_required": true,
+  "full_signature_or_nullifier_relation_in_circuit": false,
+  "gpu_used": false,
+  "hardware_5080_measured": false,
+  "initial_state_unrolled": true,
+  "journal_bytes": 276,
+  "journal_sha256": "044f68d1c2a0dbdbfeb11747dc2edc3b84a92c098e9de5982290e50835f77376",
+  "measured_peak_gpu_bytes": null,
+  "measured_peak_rss_bytes": 1274380288,
+  "native_relation": "lnmarkets/sha256-transcript-accounting/v2",
+  "nonzero_matrix_entries": 10971245,
+  "persisted_proof_verified": true,
+  "proof_bytes": 604379,
+  "proof_sha256": "70ff600032f657af31b42c019279a0b1ec87374e45136ae82b3546672192d9a9",
+  "proof_verified": true,
+  "prove_seconds": 17.815018839,
+  "proves_journal_hash": true,
+  "public_field_elements": 500,
+  "r1cs_satisfied": true,
+  "recursive_accumulation": false,
+  "relation": "shz/nova-v2-initial-batch/koalabear/v1",
+  "rows": 4,
+  "samples_per_case": 1,
+  "schema": "shz-pq-prove-01/nova-v2-initial-batch/v1",
+  "security": {
+    "configured_classical_bits": 116,
+    "field": "KoalaBear with quintic extension",
+    "hash": "Poseidon2",
+    "quantum_security_bits_established": null,
+    "soundness_assumption": "JohnsonBound"
+  },
+  "setup_seconds": 3.848108851,
+  "status": "proof_verified",
+  "synthesis_seconds": 0.402530391,
+  "total_seconds": 31.444616706,
+  "transcript_bytes_per_row": 600,
+  "upstream_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+  "verifier_key_bytes": 219425273,
+  "verifier_key_sha256": "d2da411fa273153474f6988e5e29b2277683878fca39a1826728813a4eb1edad",
+  "verify_seconds": 1.245100651,
+  "witness_variables": 1948820,
+  "zero_knowledge_mode": false
+}

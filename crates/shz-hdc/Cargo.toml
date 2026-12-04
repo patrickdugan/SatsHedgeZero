@@ -1,0 +1,21 @@
+[package]
+name = "shz-hdc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Bounded hashlocked DLC research plans, authenticated quorum releases, and P2WSH regtest spends."
+
+[dependencies]
+hmac.workspace = true
+k256.workspace = true
+sha2.workspace = true
+shz-dlc.workspace = true
+shz-margin.workspace = true
+shz-pq.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+serde_json.workspace = true

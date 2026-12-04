@@ -1,0 +1,25 @@
+{
+  "schema": "shz-pq-upstream-qualification/v1",
+  "repository": "https://github.com/ethereum/spartan-whir",
+  "commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+  "command": "cargo test --locked --release --test leanvm_m0",
+  "exit_code": 101,
+  "passed": 2,
+  "failed": 3,
+  "failures": [
+    {
+      "test": "checked_manifest_artifacts_and_mutations_are_consistent",
+      "cause": "expected rejection text WHIR verification failed; observed sumcheck verification failed"
+    },
+    {
+      "test": "control_codec_roundtrips_and_is_deterministic",
+      "cause": "fresh proof verified but serialized words differ from checked-in control_guest_input.words"
+    },
+    {
+      "test": "control_trace_reproduces_and_covers_transcript_operation_kinds",
+      "cause": "fresh traced verification succeeded but trace differs from checked-in control_transcript_trace.json"
+    }
+  ],
+  "production_qualification_passed": false,
+  "upstream_modified": false
+}

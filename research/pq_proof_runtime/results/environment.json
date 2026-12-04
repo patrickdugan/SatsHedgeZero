@@ -1,0 +1,13 @@
+{
+  "schema": "shz-pq-prove-01/environment/v1",
+  "date": "2026-12-04",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logical_cpus_visible": 9,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "gpu_used": false,
+  "concurrent_builds_in_workspace": true,
+  "samples_per_case": 1,
+  "timings_are_diagnostic": true
+}

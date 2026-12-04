@@ -1,0 +1,21 @@
+[package]
+name = "shz-pq"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Versioned hybrid authorization and independent 3-of-5 post-quantum oracle certificates"
+
+[dependencies]
+k256.workspace = true
+rand_core.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+# Final FIPS 204 ML-DSA through PQClean; use portable C on every supported CPU.
+pqcrypto-mldsa = { version = "=0.1.2", default-features = false, features = ["std"] }
+pqcrypto-traits = "=0.3.5"
+
+[dev-dependencies]
+serde_json.workspace = true

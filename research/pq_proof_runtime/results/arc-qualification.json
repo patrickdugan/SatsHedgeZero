@@ -1,0 +1,25 @@
+{
+  "schema": "shz-arc-01/availability/v1",
+  "experiment": "SHZ-ARC-01",
+  "checked_date": "2026-12-04",
+  "requested_total_rows": [
+    64,
+    256,
+    1024,
+    4096
+  ],
+  "priority_after": "WARP",
+  "status": "blocked_at_checked_source_access",
+  "paper": "https://eprint.iacr.org/2024/1731",
+  "linked_implementation": "https://github.com/beekayg15/arc_accumulation",
+  "link_source": "https://github.com/beekayg15/bd-accumulation/blob/1e02260b78951e03ae517c7f4fbb394781a79996/README.md",
+  "observed_access": "Web retrieval failed; git clone requested GitHub authentication for the target. No implementation commit was obtained.",
+  "implementation_commit": null,
+  "proof_verified": false,
+  "recursive_accumulation_verified": false,
+  "prover_seconds": null,
+  "proof_bytes": null,
+  "peak_gpu_bytes": null,
+  "hardware_5080_measured": false,
+  "next_gate": "Obtain an accessible implementation and license, pin its commit, port the accepted statement, and execute the defined workload."
+}
