@@ -1,0 +1,210 @@
+{
+  "architecture": "x86_64",
+  "backend": "native CPU",
+  "logical_cpus": 20,
+  "platform": "windows",
+  "samples": [
+    {
+      "direct": {
+        "decode_and_verify_ns": 3072500,
+        "per_order_bytes": 17168,
+        "sign_and_encode_ns": 52116500
+      },
+      "merkle_batches": [
+        {
+          "build_sign_encode_ns": 53927200,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3173700,
+          "orders": 1,
+          "per_order_proof_bytes": 0,
+          "total_authorization_bytes": 17274,
+          "verify_all_proofs_ns": 7400
+        },
+        {
+          "build_sign_encode_ns": 53715900,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3250200,
+          "orders": 8,
+          "per_order_proof_bytes": 144,
+          "total_authorization_bytes": 18426,
+          "verify_all_proofs_ns": 20600
+        },
+        {
+          "build_sign_encode_ns": 56953700,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3179200,
+          "orders": 32,
+          "per_order_proof_bytes": 240,
+          "total_authorization_bytes": 24954,
+          "verify_all_proofs_ns": 98600
+        },
+        {
+          "build_sign_encode_ns": 53417800,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3091400,
+          "orders": 256,
+          "per_order_proof_bytes": 384,
+          "total_authorization_bytes": 115578,
+          "verify_all_proofs_ns": 1151700
+        }
+      ],
+      "sessions": [
+        {
+          "certificate_bytes": 17318,
+          "decode_and_verify_ns": 3264000,
+          "decode_verify_certificate_ns": 3073900,
+          "ephemeral_keygen_ns": 2241100,
+          "per_order_bytes": 17168,
+          "profile": "SlhDsaShake128f",
+          "sign_and_encode_ns": 52387600,
+          "sign_certificate_ns": 52719700
+        },
+        {
+          "certificate_bytes": 17318,
+          "decode_and_verify_ns": 1131700,
+          "decode_verify_certificate_ns": 3105700,
+          "ephemeral_keygen_ns": 141111000,
+          "per_order_bytes": 7936,
+          "profile": "SlhDsaShake128s",
+          "sign_and_encode_ns": 1062295600,
+          "sign_certificate_ns": 52336200
+        }
+      ]
+    },
+    {
+      "direct": {
+        "decode_and_verify_ns": 3052800,
+        "per_order_bytes": 17168,
+        "sign_and_encode_ns": 50491900
+      },
+      "merkle_batches": [
+        {
+          "build_sign_encode_ns": 51001200,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3109500,
+          "orders": 1,
+          "per_order_proof_bytes": 0,
+          "total_authorization_bytes": 17274,
+          "verify_all_proofs_ns": 3600
+        },
+        {
+          "build_sign_encode_ns": 50688800,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3070400,
+          "orders": 8,
+          "per_order_proof_bytes": 144,
+          "total_authorization_bytes": 18426,
+          "verify_all_proofs_ns": 19000
+        },
+        {
+          "build_sign_encode_ns": 50074400,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3042100,
+          "orders": 32,
+          "per_order_proof_bytes": 240,
+          "total_authorization_bytes": 24954,
+          "verify_all_proofs_ns": 93900
+        },
+        {
+          "build_sign_encode_ns": 50463900,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 3047000,
+          "orders": 256,
+          "per_order_proof_bytes": 384,
+          "total_authorization_bytes": 115578,
+          "verify_all_proofs_ns": 1081200
+        }
+      ],
+      "sessions": [
+        {
+          "certificate_bytes": 17318,
+          "decode_and_verify_ns": 3050900,
+          "decode_verify_certificate_ns": 2951300,
+          "ephemeral_keygen_ns": 2209100,
+          "per_order_bytes": 17168,
+          "profile": "SlhDsaShake128f",
+          "sign_and_encode_ns": 50812700,
+          "sign_certificate_ns": 50763000
+        },
+        {
+          "certificate_bytes": 17318,
+          "decode_and_verify_ns": 2337100,
+          "decode_verify_certificate_ns": 2940400,
+          "ephemeral_keygen_ns": 136899200,
+          "per_order_bytes": 7936,
+          "profile": "SlhDsaShake128s",
+          "sign_and_encode_ns": 1487317200,
+          "sign_certificate_ns": 52451800
+        }
+      ]
+    },
+    {
+      "direct": {
+        "decode_and_verify_ns": 7413100,
+        "per_order_bytes": 17168,
+        "sign_and_encode_ns": 121902900
+      },
+      "merkle_batches": [
+        {
+          "build_sign_encode_ns": 122112600,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 6626500,
+          "orders": 1,
+          "per_order_proof_bytes": 0,
+          "total_authorization_bytes": 17274,
+          "verify_all_proofs_ns": 9900
+        },
+        {
+          "build_sign_encode_ns": 123742300,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 7276400,
+          "orders": 8,
+          "per_order_proof_bytes": 144,
+          "total_authorization_bytes": 18426,
+          "verify_all_proofs_ns": 52900
+        },
+        {
+          "build_sign_encode_ns": 125342500,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 6815700,
+          "orders": 32,
+          "per_order_proof_bytes": 240,
+          "total_authorization_bytes": 24954,
+          "verify_all_proofs_ns": 184800
+        },
+        {
+          "build_sign_encode_ns": 125371800,
+          "certificate_bytes": 17274,
+          "decode_verify_certificate_ns": 6857700,
+          "orders": 256,
+          "per_order_proof_bytes": 384,
+          "total_authorization_bytes": 115578,
+          "verify_all_proofs_ns": 2733500
+        }
+      ],
+      "sessions": [
+        {
+          "certificate_bytes": 17318,
+          "decode_and_verify_ns": 6976400,
+          "decode_verify_certificate_ns": 6979500,
+          "ephemeral_keygen_ns": 5517300,
+          "per_order_bytes": 17168,
+          "profile": "SlhDsaShake128f",
+          "sign_and_encode_ns": 118605000,
+          "sign_certificate_ns": 118443700
+        },
+        {
+          "certificate_bytes": 17318,
+          "decode_and_verify_ns": 2727700,
+          "decode_verify_certificate_ns": 7501100,
+          "ephemeral_keygen_ns": 330433200,
+          "per_order_bytes": 7936,
+          "profile": "SlhDsaShake128s",
+          "sign_and_encode_ns": 2517590800,
+          "sign_certificate_ns": 118542500
+        }
+      ]
+    }
+  ],
+  "scope": "in-memory synthetic authorization, excluding storage, HTTP, and matching"
+}

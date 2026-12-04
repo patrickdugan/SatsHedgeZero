@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 
 mod crypto;
+#[cfg(feature = "order-amortization")]
+pub mod order_amortization;
 #[cfg(feature = "shrincs-reference")]
 mod shrincs_draft;
 #[cfg(feature = "shrincs-reference")]
@@ -197,6 +199,14 @@ pub enum Action {
     OracleMark = 6,
     OracleAttestation = 7,
     OracleCommitment = 8,
+    #[cfg(feature = "order-amortization")]
+    OrderBatch = 9,
+    #[cfg(feature = "order-amortization")]
+    OrderSession = 10,
+    #[cfg(feature = "order-amortization")]
+    SessionTrade = 11,
+    #[cfg(feature = "order-amortization")]
+    SessionCancel = 12,
 }
 
 /// A receiver-provided deployment identifier, principal, request and canonical payload.

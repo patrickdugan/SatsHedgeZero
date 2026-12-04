@@ -1276,6 +1276,7 @@ dependencies = [
  "rand_core 0.6.4",
  "serde_json",
  "sha2",
+ "sha3",
  "shrincs",
  "thiserror",
  "zeroize",

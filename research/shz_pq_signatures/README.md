@@ -116,6 +116,8 @@ The Windows HFT-06 receipt records 50 admissions per profile. These are medians 
 
 The current hex field adds 34,206 HTTP payload bytes per hybrid order before JSON framing. The full envelope is retained for independent verification during journal replay. These results measure the durable router and exclude HTTP, browser signing and network latency.
 
+The [order authorization experiment](ORDER_AMORTIZATION.md) compares exact-order Merkle batches with bounded hybrid session delegation using synthetic inputs.
+
 ```sh
 build=$(mktemp)
 cargo +1.96.1 test --release --locked -p shz-dex --features pq-authorization \

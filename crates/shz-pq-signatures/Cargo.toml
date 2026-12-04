@@ -12,6 +12,7 @@ default = []
 lattice-comparison = ["dep:fips204"]
 shrincs-reference = ["dep:shrincs", "dep:hmac", "dep:sha2"]
 shrimps-external = []
+order-amortization = ["dep:sha3"]
 
 [dependencies]
 fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-shake-128s", "slh-dsa-shake-128f", "slh-dsa-shake-192s", "slh-dsa-shake-256s"] }
@@ -20,6 +21,7 @@ hmac = { workspace = true, optional = true }
 k256 = { version = "0.13", default-features = false, features = ["arithmetic", "schnorr"] }
 rand_core = "0.6"
 sha2 = { workspace = true, optional = true }
+sha3 = { workspace = true, optional = true }
 shrincs = { git = "https://github.com/AppliedPQC/shrincs-rs", rev = "0ba917d9f0a9989d033d9fc2a31b97de9e1de35f", default-features = false, optional = true }
 thiserror.workspace = true
 zeroize = "1"
@@ -31,3 +33,7 @@ serde_json.workspace = true
 [[example]]
 name = "shrincs_recovery_bench"
 required-features = ["shrincs-reference"]
+
+[[example]]
+name = "order_amortization_bench"
+required-features = ["order-amortization"]

@@ -69,6 +69,20 @@ def measure_orders(binary, profile):
     return summarize(record, profile, ("admission_ns", "execution_ns"), record["samples"], peak)
 
 
+def measure_order_amortization(binary, samples):
+    output, peak = capture([binary, str(samples)])
+    result = json.loads(output)
+    if len(result["samples"]) != samples or any(
+        [row["orders"] for row in trial["merkle_batches"]] != [1, 8, 32, 256]
+        or [row["profile"] for row in trial["sessions"]] != ["SlhDsaShake128f", "SlhDsaShake128s"]
+        for trial in result["samples"]
+    ):
+        raise RuntimeError("unexpected order authorization benchmark coverage")
+    result["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest()
+    result["peak_rss_bytes_observed"] = peak
+    return result
+
+
 def measure_shrincs(binary, samples):
     with tempfile.TemporaryDirectory(prefix="shz-shrincs-reservations-") as tmp:
         primary, secondary = Path(tmp) / "primary", Path(tmp) / "secondary"
@@ -128,6 +142,7 @@ def main():
     parser.add_argument("--shrincs-recovery", type=Path, help="compiled native shrincs_recovery_bench example")
     parser.add_argument("--shrimps-probe", type=Path, help="compiled native Go SHRIMPS probe")
     parser.add_argument("--order-test", type=Path, help="compiled hft06_tiered_durable test binary")
+    parser.add_argument("--order-amortization", type=Path, help="compiled order_amortization_bench example")
     parser.add_argument("--oracle-member", type=Path, help="compiled shz-pq-oracle-member binary")
     parser.add_argument("--oracle-relay", type=Path, help="compiled shz-pq-oracle-relay binary")
     parser.add_argument("--reserve-core", type=Path, help="pinned experimental bitcoind binary")
@@ -166,6 +181,10 @@ def main():
     }
     if args.shrincs_recovery:
         report["shrincs_recovery"] = measure_shrincs(args.shrincs_recovery.resolve(strict=True), args.samples)
+    if args.order_amortization:
+        report["order_amortization"] = measure_order_amortization(
+            args.order_amortization.resolve(strict=True), args.samples
+        )
     if args.shrimps_probe:
         report["shrimps_devices"] = measure_shrimps(args.shrimps_probe.resolve(strict=True), args.samples)
     if args.order_test:

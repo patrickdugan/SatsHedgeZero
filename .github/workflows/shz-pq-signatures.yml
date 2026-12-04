@@ -50,7 +50,7 @@ jobs:
           order_test=$(jq -r 'select(.reason == "compiler-artifact" and .target.name == "hft06_tiered_durable" and .executable != null) | .executable' "$RUNNER_TEMP/order-build.jsonl")
           test -x "$order_test"
           echo "ORDER_TEST=$order_test" >> "$GITHUB_ENV"
-      - run: cargo build --release --locked -p shz-pq-signatures --features lattice-comparison,shrincs-reference --examples
+      - run: cargo build --release --locked -p shz-pq-signatures --features lattice-comparison,shrincs-reference,order-amortization --examples
       - run: cargo test --release --locked -p shz-oracle -p shz-frost-member -p shz-relay
       - run: cargo test --release --locked -p shz-margin -p shz-dlc -p shz-utxoref --all-features
       - run: cargo build --release --locked -p shz-utxoref --features experimental-p2mr --example pq_reserve_fixture --example hash_dlc_lab --example pq_channel_lab
@@ -59,6 +59,7 @@ jobs:
       - run: >-
           python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench
           "$RUNNER_TEMP/signature-cpu.json" --lattice --order-test "$ORDER_TEST"
+          --order-amortization target/release/examples/order_amortization_bench
           --shrincs-recovery target/release/examples/shrincs_recovery_bench
           --shrimps-probe "$RUNNER_TEMP/shrimps-probe"
           --oracle-member target/release/shz-pq-oracle-member --oracle-relay target/release/shz-pq-oracle-relay
