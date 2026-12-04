@@ -1,9 +1,11 @@
+#[cfg(feature = "shrincs-reference")]
+use crate::shrincs_draft::NativeShrincs;
 use crate::{Algorithm, Error, Intent, Policy, PublicKey, Signature};
 use k256::schnorr::{Signature as SchnorrSignature, SigningKey as SchnorrKey, VerifyingKey};
 use rand_core::CryptoRngCore;
 use zeroize::Zeroizing;
 
-const CONTEXT: &[u8] = b"Lightninger authorization v1";
+pub(crate) const CONTEXT: &[u8] = b"Lightninger authorization v1";
 
 enum Secret {
     Bip340(SchnorrKey),
@@ -15,6 +17,8 @@ enum Secret {
     MlDsa44(Box<fips204::ml_dsa_44::PrivateKey>),
     #[cfg(feature = "lattice-comparison")]
     MlDsa65(Box<fips204::ml_dsa_65::PrivateKey>),
+    #[cfg(feature = "shrincs-reference")]
+    Shrincs(Box<Zeroizing<shrincs::SecretKey>>),
 }
 
 /// Holds an in-memory signing key. Callers supply their cryptographic entropy source.
@@ -24,6 +28,30 @@ pub struct SigningKey {
 }
 
 impl SigningKey {
+    /// Restore a SHRINCS seed for stateless signing. Recovering the compact path
+    /// also requires the live signing state's two reservation journals.
+    #[cfg(feature = "shrincs-reference")]
+    pub fn restore_shrincs(
+        epoch: u64,
+        seed: &[u8; shrincs::params::SEED_SIZE],
+        structure: crate::ShrincsStructure,
+    ) -> Result<Self, Error> {
+        let (secret, public) =
+            NativeShrincs::keygen(seed, structure).ok_or(Error::KeyGeneration)?;
+        Ok(Self {
+            public: PublicKey::new(Algorithm::ShrincsSha256, epoch, &public)?,
+            secret: Secret::Shrincs(Box::new(Zeroizing::new(secret))),
+        })
+    }
+
+    #[cfg(feature = "shrincs-reference")]
+    pub(crate) fn shrincs_secret(&self) -> Result<&shrincs::SecretKey, Error> {
+        match &self.secret {
+            Secret::Shrincs(key) => Ok(key),
+            _ => Err(Error::UnsupportedAlgorithm),
+        }
+    }
+
     /// Restore from FIPS 205's SK.seed, SK.prf and PK.seed in that order.
     /// Each component must have been generated with cryptographic entropy.
     pub fn restore_slh(algorithm: Algorithm, epoch: u64, seeds: &[u8]) -> Result<Self, Error> {
@@ -80,6 +108,15 @@ impl SigningKey {
             }};
         }
         let (bytes, secret) = match algorithm {
+            #[cfg(feature = "shrincs-reference")]
+            Algorithm::ShrincsSha256 => {
+                let mut seed = Zeroizing::new([0u8; shrincs::params::SEED_SIZE]);
+                rng.try_fill_bytes(seed.as_mut())
+                    .map_err(|_| Error::KeyGeneration)?;
+                return Self::restore_shrincs(epoch, &seed, crate::ShrincsStructure::unbalanced(0));
+            }
+            #[cfg(not(feature = "shrincs-reference"))]
+            Algorithm::ShrincsSha256 => return Err(Error::UnsupportedAlgorithm),
             Algorithm::Bip340 => {
                 let mut entropy = Zeroizing::new([0u8; 32]);
                 rng.try_fill_bytes(&mut *entropy)
@@ -112,13 +149,7 @@ impl SigningKey {
         intent: &Intent<'_>,
         rng: &mut impl CryptoRngCore,
     ) -> Result<Signature, Error> {
-        if self.public.epoch != policy.epoch {
-            return Err(Error::Epoch);
-        }
-        if !policy.keys.contains(&self.public) {
-            return Err(Error::Policy);
-        }
-        let message = policy.message(intent)?;
+        let message = self.signing_message(policy, intent)?;
         macro_rules! sign {
             ($backend:ident, $secret:expr $(, $hedged:expr)?) => {
                 $backend::traits::Signer::try_sign_with_rng(
@@ -144,6 +175,8 @@ impl SigningKey {
             Secret::MlDsa44(key) => sign!(fips204, key),
             #[cfg(feature = "lattice-comparison")]
             Secret::MlDsa65(key) => sign!(fips204, key),
+            #[cfg(feature = "shrincs-reference")]
+            Secret::Shrincs(key) => shrincs_signature(key, &message, None, rng)?,
         };
         Ok(Signature {
             algorithm: self.public.algorithm,
@@ -151,6 +184,38 @@ impl SigningKey {
             bytes,
         })
     }
+
+    pub(crate) fn signing_message(
+        &self,
+        policy: &Policy,
+        intent: &Intent<'_>,
+    ) -> Result<Vec<u8>, Error> {
+        if self.public.epoch != policy.epoch {
+            return Err(Error::Epoch);
+        }
+        if !policy.keys.contains(&self.public) {
+            return Err(Error::Policy);
+        }
+        policy.message(intent)
+    }
+}
+
+#[cfg(feature = "shrincs-reference")]
+pub(crate) fn shrincs_signature(
+    secret: &shrincs::SecretKey,
+    message: &[u8],
+    counter: Option<u64>,
+    rng: &mut impl CryptoRngCore,
+) -> Result<Vec<u8>, Error> {
+    let mut entropy = Zeroizing::new([0u8; 16]);
+    let randomness = if counter.is_none() {
+        rng.try_fill_bytes(entropy.as_mut())
+            .map_err(|_| Error::Signing)?;
+        Some(entropy.as_slice())
+    } else {
+        None
+    };
+    NativeShrincs::sign(message, CONTEXT, secret, counter, randomness).ok_or(Error::Signing)
 }
 
 pub(crate) fn validate_key(algorithm: Algorithm, key: &[u8]) -> Result<(), Error> {
@@ -198,5 +263,18 @@ pub(crate) fn verify(key: &PublicKey, message: &[u8], signature: &[u8]) -> Resul
         Algorithm::MlDsa65 => verify!(fips204, ml_dsa_65),
         #[cfg(not(feature = "lattice-comparison"))]
         Algorithm::MlDsa44 | Algorithm::MlDsa65 => Err(Error::UnsupportedAlgorithm),
+        #[cfg(feature = "shrincs-reference")]
+        Algorithm::ShrincsSha256 => {
+            let public = key
+                .bytes
+                .as_slice()
+                .try_into()
+                .map_err(|_| Error::Malformed)?;
+            NativeShrincs::verify(message, signature, CONTEXT, public)
+                .then_some(())
+                .ok_or(Error::BadSignature)
+        }
+        #[cfg(not(feature = "shrincs-reference"))]
+        Algorithm::ShrincsSha256 => Err(Error::UnsupportedAlgorithm),
     }
 }

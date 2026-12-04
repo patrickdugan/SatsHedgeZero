@@ -47,7 +47,7 @@ python research/shz_pq_signatures/shrincs_channel_benchmark.py \
   /tmp/shz-shrincs-spec /tmp/shrincs-channel.json
 ```
 
-The benchmark loads the exact reference Git object, signs channel update digests, tests context binding, and checks both stateful exhaustion and stateless seed recovery. The Python reference measures algorithm and fixture behavior. Native channel throughput needs an implementation with constant-time signing, state management and network measurements.
+The benchmark loads the exact reference Git object, signs channel update digests, tests context binding, and checks both stateful exhaustion and stateless seed recovery. The native benchmark measures the authorization envelope and two durable reservation writes for each compact signature. It also checks the stateless path after exhaustion and after a seed restore. Channel throughput requires side-channel qualification, hardware-backed state and a networked implementation. [Native reference and commands](README.md#native-shrincs-reference)
 
 The pinned Python reference produced 5,777-byte stateless signatures with a 48-byte public key. Across three local update digests, median signing was 30.4 seconds and median verification was 20.0 ms. The first and last permitted stateful signatures measured 548 and 612 bytes and took 53.9 and 44.9 ms to sign. A depth-five unbalanced fixture exposed six distinct usable positions. The next counter used the stateless fallback, as did a restore from the seed. These are unoptimized reference measurements taken on a workstation also running the signed CET workload. They establish the tested API behavior and wire size. [SHRINCS reference receipt](receipts/shrincs-channel-reference-linux.json)
 

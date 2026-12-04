@@ -69,12 +69,41 @@ def measure_orders(binary, profile):
     return summarize(record, profile, ("admission_ns", "execution_ns"), record["samples"], peak)
 
 
+def measure_shrincs(binary, samples):
+    with tempfile.TemporaryDirectory(prefix="shz-shrincs-reservations-") as tmp:
+        primary, secondary = Path(tmp) / "primary", Path(tmp) / "secondary"
+        primary.mkdir()
+        secondary.mkdir()
+        output, peak = capture([binary, primary, secondary, str(samples)])
+    result = json.loads(output)
+    trials = result["samples"]
+    if len(trials) != samples or any(
+        [row["slot"] for row in trial["stateful"]] != list(range(result["stateful_budget"]))
+        or trial["exhausted_stateless"]["signature_bytes"] != 5777
+        or trial["seed_backup_stateless"]["signature_bytes"] != 5777
+        for trial in trials
+    ):
+        raise RuntimeError("unexpected SHRINCS lifecycle benchmark coverage")
+    result["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest()
+    result["peak_rss_bytes_observed"] = peak
+    result["replica_environment"] = "two synthetic files on the same test filesystem"
+    for phase, rows in {
+        "stateful": [row for trial in trials for row in trial["stateful"]],
+        "exhausted_stateless": [trial["exhausted_stateless"] for trial in trials],
+        "seed_backup_stateless": [trial["seed_backup_stateless"] for trial in trials],
+    }.items():
+        summary = {name: [row[name] for row in rows] for name in ("sign_and_encode_ns", "decode_and_verify_ns")}
+        result[f"{phase}_summary"] = summarize(summary, phase, tuple(summary), len(rows), peak)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--lattice", action="store_true")
+    parser.add_argument("--shrincs-recovery", type=Path, help="compiled native shrincs_recovery_bench example")
     parser.add_argument("--order-test", type=Path, help="compiled hft06_tiered_durable test binary")
     parser.add_argument("--oracle-member", type=Path, help="compiled shz-pq-oracle-member binary")
     parser.add_argument("--oracle-relay", type=Path, help="compiled shz-pq-oracle-relay binary")
@@ -112,6 +141,8 @@ def main():
         "peak_vram_bytes": None,
         "cases": [measure(binary, algorithm, args.samples) for algorithm in algorithms],
     }
+    if args.shrincs_recovery:
+        report["shrincs_recovery"] = measure_shrincs(args.shrincs_recovery.resolve(strict=True), args.samples)
     if args.order_test:
         orders = args.order_test.resolve(strict=True)
         report["order_admission"] = {

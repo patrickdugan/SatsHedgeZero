@@ -139,13 +139,36 @@ The first Windows CPU receipt used five samples per algorithm. Times below are m
 
 SLH-DSA follows FIPS 205 using the pinned `fips205` 0.5.0 implementation. ML-DSA follows FIPS 204 via `fips204` 0.5.0 and requires `lattice-comparison`. The checked-in lockfile includes the package checksums. These research builds have no module-validation claim. [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) · [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
 
+## Native SHRINCS reference
+
+Build with `--features shrincs-reference` to add a SHA-256 SHRINCS backend to the versioned authorization policy. Algorithm byte `0x30` fixes the profile to the draft at `ab78e53e09736576adc53a76a0e6aa0efbc8b6b7`. The Rust dependency is pinned to `0ba917d9f0a9989d033d9fc2a31b97de9e1de35f`. Its September stateful encoding differed from this draft. The adapter uses the eight-byte WOTS+C grinding padding in the pinned Python reference. Known answers generated from that Python revision check keys and signature bytes for balanced, unbalanced and stateless cases. [Pinned draft](https://github.com/SHRINCS/shrincs-bip/tree/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7) · [Rust reference](https://github.com/AppliedPQC/shrincs-rs/tree/0ba917d9f0a9989d033d9fc2a31b97de9e1de35f) · [Known answers](receipts/shrincs-draft-kat.json)
+
+`ManagedShrincs` locks two independently maintained authenticated journals and synchronizes both reservations before invoking the cryptographic signer. Each journal stores a high-water mark. Reopening takes the greater authenticated value and can burn a slot after interruption. The signing budget follows the underlying key across changes to the authorization epoch. A missing, unauthenticated or incomplete journal prevents stateful signing. A key restored from its seed can sign statelessly, and the managed path also uses the stateless signature after it exhausts all slots.
+
+The safety argument requires at least one live replica to retain every reservation through storage rollback. The local tests and benchmark use two files on one filesystem to exercise process failure, locking and recovery. A common-mode rollback can restore both files to an earlier authentic prefix. Live stateful deployment requires independently rollback-resistant storage and security review of the reference. [State management guide](https://github.com/SHRINCS/shrincs-bip/blob/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7/docs/state.md)
+
+The Lean model proves that a single retained reservation advances the recovered counter, a single replica rollback cannot reissue a completed slot, and exhaustion refuses further stateful allocation. The model assumes live authenticated data and abstracts cryptography, storage and locking. [Reservation model](formal/ShrincsReservations.lean)
+
+Across three depth-five runs on the local Windows CPU, the six stateful positions per run produced 548–612-byte signatures with a 3.0 ms median including journal synchronization and envelope encoding. The 5,777-byte stateless path took 288 ms after exhaustion and 292 ms after seed restoration. Native median decode and verification took 47 µs for the stateful path and 271–294 µs for stateless signatures. [Native benchmark receipt](receipts/shrincs-native-windows.json)
+
+```sh
+cargo test --release --locked -p shz-pq-signatures --features shrincs-reference
+cargo build --release --locked -p shz-pq-signatures --features lattice-comparison,shrincs-reference --examples
+python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench \
+  /tmp/shz-native.json --samples 3 --lattice \
+  --shrincs-recovery target/release/examples/shrincs_recovery_bench
+python research/shz_pq_signatures/shrincs_channel_benchmark.py /path/to/shrincs-bip \
+  /tmp/shrincs-draft-kat.json --kat
+lean research/shz_pq_signatures/formal/ShrincsReservations.lean
+```
+
 ## Wire and authority
 
-Public key records encode ASCII `SHZK`, an 8-bit version of one, a 64-bit big-endian epoch, an algorithm byte and the full fixed-size public key. An envelope encodes ASCII `SHZS`, the same version and epoch format, a one-byte count, then one algorithm byte and fixed-size signature per entry in ascending algorithm order. An empty entry list, duplicate algorithms, unknown identifiers, invalid lengths and trailing bytes fail decoding.
+Public key records encode ASCII `SHZK`, an 8-bit version of one, a 64-bit big-endian epoch, an algorithm byte and the full fixed-size public key. An envelope encodes ASCII `SHZS`, the same version and epoch format, a one-byte count, then entries in ascending algorithm order. Each entry begins with its algorithm byte. Fixed-size algorithms put the signature immediately after the identifier. SHRINCS adds a 16-bit big-endian length before its signature. An empty entry list, duplicate algorithms, unknown identifiers, invalid lengths and trailing bytes fail decoding.
 
 The signed bytes start with the domain string `Lightninger authorization v1` and a zero byte. They then include the active epoch, the complete ordered algorithm/key list, the 32-byte deployment and principal identifiers, the action byte, a 32-byte request identifier, the big-endian 32-bit payload length and the entire payload. The limit is 64 KiB. FIPS signing also uses the non-NUL domain string as its context. The application chooses the expected deployment, principal, policy and action independently of the envelope.
 
-An AND policy accepts exactly its configured signer set and current epoch, with every signature valid over the same intent. The verifier rejects a stripped entry, key changes or a relabelled epoch even when the available signature is otherwise cryptographically valid. Replay of exact same bytes requires an application-level one-use check. The perpetual router does this with the allocation sequence in its journal. Other application actions must commit their own request consumption with the corresponding state effects. Tests cover malformed data, cross-action and cross-request substitution, downgrade, key replacement, epoch changes, entropy failure and concurrent retries. Stateful signature backup and device recovery remain open.
+An AND policy accepts exactly its configured signer set and current epoch, with every signature valid over the same intent. The verifier rejects a stripped entry, key changes or a relabelled epoch even when the available signature is otherwise cryptographically valid. Replay of exact same bytes requires an application-level one-use check. The perpetual router does this with the allocation sequence in its journal. Other application actions must commit their own request consumption with the corresponding state effects. Tests cover malformed data, cross-action and cross-request substitution, downgrade, key replacement, epoch changes, entropy failure and concurrent retries.
 
 Lean 4.19.0 checks the single-lane admission model with `lean research/shz_pq_signatures/formal/OrderAuthorization.lean`. In the model an enrolled lane requires both verifiers and the exact epoch. Admission consumes the sequence, a rotation increases the active epoch while preserving the consumed sequence, and an old-epoch envelope remains invalid. The Rust recovery tests separately check journal replay and refusal of a restored prefix below an independent pin.
 
@@ -159,13 +182,13 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 | Efficient classical tensor simulation | A concrete classical reduction, oracle complexity and measured resource estimate would establish which cryptographic problem becomes practical. Track advances in quantum-circuit simulation separately from evidence of an efficient attack on deployed keys. |
 | Lattice complexity breakthrough | Evaluate the optional FIPS 204 profiles separately under the applicable lattice results. Compare size and throughput independently from migration eligibility. |
 | Generic quantum hash attacks | Analyze preimages, collisions, multi-target losses and lifetime signature budgets separately. Track the actual hash outputs and the number of signatures and verification targets in each protocol. |
-| Crash, restored backup or concurrent device | Persist epoch and anti-replay state across restart. A stateful signature path must reserve each signing position durably before releasing a signature. A backup restore needs a safe fallback, fresh key epoch or device isolation that prevents reuse of consumed positions. |
+| Crash, restored backup or concurrent device | Persist epoch and anti-replay state across restart. A stateful signature path must reserve each signing position durably before creating a signature. A backup restore needs a safe fallback, a fresh signing key, or device isolation that prevents reuse of consumed positions. |
 
 ## Migration status
 
 | Track | Classification | Evidence required for migration |
 | --- | --- | --- |
-| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid perpetual authorization and browser signing are experimental under current consensus. | Extend the policy to the other application actions. Qualify SHRINCS and SHRIMPS against their pinned implementations. |
+| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid order, settlement, wallet-link and browser authorization and the native SHRINCS reference are experimental under current consensus. | Qualify SHRINCS against hardware-backed counter storage and qualify SHRIMPS multi-device signing. |
 | SIG-02 oracle confederation | Independent hash quorum certificates are an off-chain experiment under current consensus. | Verify membership and distinct signers, bind event and outcome, rotate epochs, and validate slashing under the actual NEAR custody and finality rules. |
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
 | SIG-04 DLCs | Hash-conditioned unilateral settlement is qualified on patched regtest and depends on proposed Bitcoin consensus changes. | Qualify independent oracle release, durable package recovery and production dispute liveness. |

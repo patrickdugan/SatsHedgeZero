@@ -1,0 +1,50 @@
+{
+  "revision": "ab78e53e09736576adc53a76a0e6aa0efbc8b6b7",
+  "source_blob": "5a3a20d8479114c0fcccc290abd79563f1d0986a",
+  "seed_byte": 42,
+  "entropy_byte": 7,
+  "message": "synthetic Lightninger SHRINCS draft verification",
+  "context": "Lightninger authorization v1",
+  "cases": [
+    {
+      "shape": 0,
+      "depth": 5,
+      "counter": 0,
+      "public_key": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a9a8494584c70941e5609e64409432f2e05b2aea283503bfff03cc4a063220fd7",
+      "signature_bytes": 548,
+      "signature_sha256": "afdc9be47616739118c1a35919acac3f5781d2c76db4e3df65ad602c4f6fec5f"
+    },
+    {
+      "shape": 0,
+      "depth": 5,
+      "counter": 5,
+      "public_key": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a9a8494584c70941e5609e64409432f2e05b2aea283503bfff03cc4a063220fd7",
+      "signature_bytes": 612,
+      "signature_sha256": "264bbe18e78ce668de713b6d2cb39faef60761bdd9490832296480b5e1780dce"
+    },
+    {
+      "shape": 0,
+      "depth": 5,
+      "counter": null,
+      "public_key": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a9a8494584c70941e5609e64409432f2e05b2aea283503bfff03cc4a063220fd7",
+      "signature_bytes": 5777,
+      "signature_sha256": "77d4868d61caf6f24b4e78149c8e3ec3a1f0fb50b25761f08dffc71ce9949e70"
+    },
+    {
+      "shape": 1,
+      "depth": 3,
+      "counter": 3,
+      "public_key": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a9a8494584c70941e5609e64409432f2e7a4acb6f515a9308ac3a4ae6a39e71e7",
+      "signature_bytes": 580,
+      "signature_sha256": "5bf3a63309aa80ce73d8811d14094fa13cb5bc420325f16ca0c7b4c85368402c"
+    },
+    {
+      "shape": 1,
+      "depth": 3,
+      "counter": 7,
+      "public_key": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a9a8494584c70941e5609e64409432f2e7a4acb6f515a9308ac3a4ae6a39e71e7",
+      "signature_bytes": 580,
+      "signature_sha256": "e76a3752a04be0152d31dfbd12355caa1f8c6953078b35bef3919c250e0556e0"
+    }
+  ]
+}

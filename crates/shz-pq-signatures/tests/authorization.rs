@@ -156,3 +156,13 @@ fn lattice_identifiers_fail_closed_by_default() {
         Err(Error::UnsupportedAlgorithm)
     ));
 }
+
+#[test]
+#[cfg(not(feature = "shrincs-reference"))]
+fn shrincs_identifier_fails_closed_without_the_reference() {
+    assert_eq!(Algorithm::try_from(0x30), Err(Error::UnsupportedAlgorithm));
+    assert!(matches!(
+        SigningKey::generate(Algorithm::ShrincsSha256, 1, &mut OsRng),
+        Err(Error::UnsupportedAlgorithm)
+    ));
+}

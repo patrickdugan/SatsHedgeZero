@@ -3,15 +3,27 @@
 #![forbid(unsafe_code)]
 
 mod crypto;
+#[cfg(feature = "shrincs-reference")]
+mod shrincs_draft;
+#[cfg(feature = "shrincs-reference")]
+mod shrincs_state;
 
 pub use crypto::SigningKey;
+#[cfg(feature = "shrincs-reference")]
+pub use shrincs::Structure as ShrincsStructure;
+#[cfg(feature = "shrincs-reference")]
+pub use shrincs_state::{ManagedShrincs, ShrincsStateError};
 
 const VERSION: u8 = 1;
 const KEY_MAGIC: &[u8] = b"SHZK";
 const ENVELOPE_MAGIC: &[u8] = b"SHZS";
 const INTENT_DOMAIN: &[u8] = b"Lightninger authorization v1\0";
 const MAX_PAYLOAD: usize = 64 * 1024;
-const MAX_ALGORITHMS: usize = 7;
+const MAX_ALGORITHMS: usize = if cfg!(feature = "shrincs-reference") {
+    8
+} else {
+    7
+};
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 #[repr(u8)]
@@ -23,6 +35,7 @@ pub enum Algorithm {
     SlhDsaShake256s = 0x13,
     MlDsa44 = 0x20,
     MlDsa65 = 0x21,
+    ShrincsSha256 = 0x30,
 }
 
 impl Algorithm {
@@ -39,13 +52,14 @@ impl Algorithm {
     pub const fn public_key_bytes(self) -> usize {
         match self {
             Self::Bip340 | Self::SlhDsaShake128s | Self::SlhDsaShake128f => 32,
-            Self::SlhDsaShake192s => 48,
+            Self::SlhDsaShake192s | Self::ShrincsSha256 => 48,
             Self::SlhDsaShake256s => 64,
             Self::MlDsa44 => 1312,
             Self::MlDsa65 => 1952,
         }
     }
 
+    /// Fixed signature size, or the stateless maximum for the variable-length SHRINCS profile.
     pub const fn signature_bytes(self) -> usize {
         match self {
             Self::Bip340 => 64,
@@ -55,11 +69,15 @@ impl Algorithm {
             Self::SlhDsaShake256s => 29792,
             Self::MlDsa44 => 2420,
             Self::MlDsa65 => 3309,
+            Self::ShrincsSha256 => 5777,
         }
     }
 
     fn require_available(self) -> Result<(), Error> {
         if matches!(self, Self::MlDsa44 | Self::MlDsa65) && !cfg!(feature = "lattice-comparison") {
+            return Err(Error::UnsupportedAlgorithm);
+        }
+        if self == Self::ShrincsSha256 && !cfg!(feature = "shrincs-reference") {
             return Err(Error::UnsupportedAlgorithm);
         }
         Ok(())
@@ -78,6 +96,7 @@ impl TryFrom<u8> for Algorithm {
             0x13 => Self::SlhDsaShake256s,
             0x20 => Self::MlDsa44,
             0x21 => Self::MlDsa65,
+            0x30 => Self::ShrincsSha256,
             _ => return Err(Error::UnsupportedAlgorithm),
         };
         algorithm.require_available()?;
@@ -247,6 +266,16 @@ pub struct Signature {
     bytes: Vec<u8>,
 }
 
+impl Signature {
+    pub fn len(&self) -> usize {
+        self.bytes.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.bytes.is_empty()
+    }
+}
+
 pub struct Envelope {
     epoch: u64,
     signatures: Vec<Signature>,
@@ -278,6 +307,10 @@ impl Envelope {
         bytes.push(self.signatures.len() as u8);
         for signature in &self.signatures {
             bytes.push(signature.algorithm as u8);
+            #[cfg(feature = "shrincs-reference")]
+            if signature.algorithm == Algorithm::ShrincsSha256 {
+                bytes.extend_from_slice(&(signature.bytes.len() as u16).to_be_bytes());
+            }
             bytes.extend_from_slice(&signature.bytes);
         }
         bytes
@@ -293,9 +326,7 @@ impl Envelope {
         for _ in 0..count {
             let (&id, bytes) = rest.split_first().ok_or(Error::Malformed)?;
             let algorithm = Algorithm::try_from(id)?;
-            let (signature, remaining) = bytes
-                .split_at_checked(algorithm.signature_bytes())
-                .ok_or(Error::Malformed)?;
+            let (signature, remaining) = decode_signature(algorithm, bytes)?;
             signatures.push(Signature {
                 algorithm,
                 epoch,
@@ -308,6 +339,18 @@ impl Envelope {
         }
         Self::canonical(epoch, signatures)
     }
+}
+
+fn decode_signature(algorithm: Algorithm, bytes: &[u8]) -> Result<(&[u8], &[u8]), Error> {
+    if algorithm == Algorithm::ShrincsSha256 {
+        #[cfg(feature = "shrincs-reference")]
+        return shrincs_draft::split_signature(bytes);
+        #[cfg(not(feature = "shrincs-reference"))]
+        return Err(Error::UnsupportedAlgorithm);
+    }
+    bytes
+        .split_at_checked(algorithm.signature_bytes())
+        .ok_or(Error::Malformed)
 }
 
 fn header(magic: &[u8], epoch: u64) -> Vec<u8> {

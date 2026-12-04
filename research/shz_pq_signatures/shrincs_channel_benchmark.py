@@ -107,16 +107,44 @@ def run(reference, samples):
     }
 
 
+def known_answers(reference):
+    """Compact checksums for independent native draft-compatibility tests."""
+    seed_byte, entropy_byte = 42, 7
+    message = "synthetic Lightninger SHRINCS draft verification"
+    context = "Lightninger authorization v1"
+    cases = []
+    for shape, depth, counters in [
+        (reference.FXMSS_SHAPE_UNBALANCED, 5, (0, 5, None)),
+        (reference.FXMSS_SHAPE_BALANCED, 3, (3, 7)),
+    ]:
+        secret, public = reference.shrincs_keygen(bytes([seed_byte]) * 48, bytes([shape, depth]))
+        for counter in counters:
+            signature = reference.shrincs_sign(
+                message.encode(), context.encode(), secret, counter, bytes([entropy_byte]) * 16,
+            )
+            if not reference.shrincs_verify(message.encode(), signature, context.encode(), public):
+                raise RuntimeError("pinned reference failed to verify a known-answer signature")
+            cases.append({
+                "shape": shape, "depth": depth, "counter": counter, "public_key": public.hex(),
+                "signature_bytes": len(signature), "signature_sha256": hashlib.sha256(signature).hexdigest(),
+            })
+    return {
+        "revision": REVISION, "source_blob": SOURCE_BLOB, "seed_byte": seed_byte,
+        "entropy_byte": entropy_byte, "message": message, "context": context, "cases": cases,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference_git_dir", type=Path)
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--samples", type=int, default=5)
+    parser.add_argument("--kat", action="store_true", help="emit exact native interoperability checksums")
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
     reference = load_reference(args.reference_git_dir.resolve(strict=True))
-    report = run(reference, args.samples)
+    report = known_answers(reference) if args.kat else run(reference, args.samples)
     with args.receipt.open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(report, indent=2) + "\n")
 
