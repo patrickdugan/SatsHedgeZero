@@ -1,0 +1,92 @@
+name: shz-pq-shard-scaling
+
+on:
+  push:
+    branches: ["feat/**", "research/**", "main"]
+    paths:
+      - "research/pq_proof_runtime/shard_suite.py"
+      - "research/pq_proof_runtime/tests/test_shard_suite.py"
+      - "crates/shz-proof-runtime/examples/shard_exports.rs"
+      - "research/pq_proof_runtime/spartan_smoke/**"
+      - ".github/workflows/shz-pq-shards.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proof-shards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_INCREMENTAL: 0
+      RAYON_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run receipt and coverage tests
+        run: |
+          mkdir -p artifacts/pq-shards
+          git rev-parse HEAD > artifacts/pq-shards/revision.txt
+          python3 -m unittest discover -s research/pq_proof_runtime/tests -v 2>&1 | tee artifacts/pq-shards/unit-tests.txt
+        shell: bash
+      - name: Build pinned native exporter and prover
+        run: |
+          cargo build --locked --release -p shz-proof-runtime --example shard_exports
+          cargo build --locked --release --manifest-path research/pq_proof_runtime/spartan_smoke/Cargo.toml --bin nova_row
+      - name: Construct two independently signed four-row leaves
+        run: |
+          target/release/examples/shard_exports artifacts/pq-shards/native 8 4 > artifacts/pq-shards/plan.sha256
+          sha256sum research/pq_proof_runtime/spartan_smoke/target/release/nova_row | cut -d ' ' -f1 > artifacts/pq-shards/binary.sha256
+      - name: Prove and replay both leaves against pinned plan and circuit keys
+        run: |
+          python3 research/pq_proof_runtime/shard_suite.py \
+            --plan artifacts/pq-shards/native \
+            --plan-sha256 "$(cat artifacts/pq-shards/plan.sha256)" \
+            --binary research/pq_proof_runtime/spartan_smoke/target/release/nova_row \
+            --binary-sha256 "$(cat artifacts/pq-shards/binary.sha256)" \
+            --out artifacts/pq-shards/proofs --memory-bytes 3221225472
+      - name: Try eight-row monolithic relation with larger address-space limit
+        if: always()
+        shell: bash
+        run: |
+          if [ ! -x target/release/examples/shard_exports ] || [ ! -x research/pq_proof_runtime/spartan_smoke/target/release/nova_row ]; then
+            echo "build unavailable" > artifacts/pq-shards/monolithic-not-run.txt
+            exit 0
+          fi
+          target/release/examples/shard_exports artifacts/pq-shards/mono-native 8 8 > artifacts/pq-shards/mono-plan.sha256
+          for f in memory.max memory.current memory.peak memory.events memory.events.local; do
+            if [ -r "/sys/fs/cgroup/$f" ]; then
+              cat "/sys/fs/cgroup/$f" > "artifacts/pq-shards/before-$f.txt"
+            fi
+          done
+          export_path=artifacts/pq-shards/mono-native/leaf-0000/export.json
+          set +e
+          python3 research/pq_proof_runtime/measure_nova.py \
+            --binary research/pq_proof_runtime/spartan_smoke/target/release/nova_row \
+            --export "$export_path" --expected-export-sha256 "$(sha256sum "$export_path" | cut -d ' ' -f1)" \
+            --out artifacts/pq-shards/monolithic --memory-bytes 6442450944 --timeout-seconds 600
+          result=$?
+          set -e
+          echo "$result" > artifacts/pq-shards/monolithic-exit.txt
+          for f in memory.max memory.current memory.peak memory.events memory.events.local; do
+            if [ -r "/sys/fs/cgroup/$f" ]; then
+              cat "/sys/fs/cgroup/$f" > "artifacts/pq-shards/after-$f.txt"
+            fi
+          done
+          # Diagnostic only: retain the real failure or success; no baseline
+          # verifier-key pin has been qualified for an eight-row circuit.
+      - name: Retain all bounded receipts and synthetic inputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shz-pq-shards-${{ github.sha }}
+          path: |
+            artifacts/pq-shards/**
+            !artifacts/pq-shards/**/verifying-key.bin
+          if-no-files-found: error
+          retention-days: 30
