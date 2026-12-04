@@ -72,10 +72,10 @@ jobs:
   oracle-bond-sandbox:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      CARGO_TARGET_DIR: ${{ runner.temp }}/near-bond-target
     steps:
       - uses: actions/checkout@v4
+      - name: Set the shared Cargo target directory
+        run: echo "CARGO_TARGET_DIR=$RUNNER_TEMP/near-bond-target" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.99.0"
