@@ -1,0 +1,8 @@
+{
+  "backend": "warp-full-opening",
+  "batches": 2,
+  "proof_sha256": "a1629bc8f0b3b8f6590ecb6cac82694b44ee79eadfc9e7c754a632a8189763c6",
+  "statement_sha256": "e31ddcca14f848b3512105421671ca965c2f01e7f42cefc2ce05426cd905a420",
+  "verified": true,
+  "verify_public_seconds": 3.9719334
+}

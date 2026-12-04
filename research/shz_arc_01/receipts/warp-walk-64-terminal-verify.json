@@ -1,0 +1,18 @@
+{
+  "backend": "warp-full-opening-tree",
+  "batches": 64,
+  "leaf_seconds": 0.0798172,
+  "merge_compute_seconds": 2.194463,
+  "merge_setup_seconds": 0.0013363000000000003,
+  "proof_sha256": "956a348703114dec8668793c5b87cdabbb1ff97eb6ad624f5ae7fd56435aeef7",
+  "replayed_nodes": 0,
+  "retained_raw_witness_bytes_per_accumulator": 114627936,
+  "root_artifact_bytes": 14229496,
+  "statement_sha256": "bc492599087695a2d1d7ce60f5a37176708e620009bea751588b409f87a0a82a",
+  "total_proof_tree_bytes": 25207304,
+  "tree_depth": 5,
+  "tree_sha256": "4ff433dab8a99aa906396975f8e1d8e9966f30b36d5e663d15212d89b5259587",
+  "verified": true,
+  "verify_public_seconds": 4.0595668,
+  "workers": 1
+}

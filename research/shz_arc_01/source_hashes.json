@@ -1,0 +1,72 @@
+{
+  "purpose": "Hashes independently reconstructed from pinned upstream Git blob bytes. These are independent of the unavailable preparation manifest.",
+  "upstreams": [
+    {
+      "name": "warp",
+      "url": "https://github.com/aryaethn/warp.git",
+      "commit": "c18741a5b5273fdd6559685e5b9ceb65a76bd611",
+      "sha256": {
+        ".github/dependabot.yml": "5d3d37981f119993bd8778c33979d4dd3697cbb75e17dbc25c4c6bc547bda944",
+        ".github/workflows/rust.yml": "6109f9fd5ee0cf04b9e12939491af536b5774bc5a02d7f26d62c30422e2f8ffe",
+        ".gitignore": "3a21fa42a760788cd7287c1de8dd8d78a295b483b014bb12ab3d4589a041479c",
+        "CHANGELOG.md": "5f3a65809f6fa770295c982d44a3a2e74af29bb96379690740d784a4fb0abd0b",
+        "Cargo.toml": "f93cfc8b88ee34d03ee00e687ead6fda9b0f0b69e4b4e572218138373a51ef8f",
+        "README.md": "3f1d4b0d0d859c7caf9d2b689199b064f1e8b8263d5f3a35d1c7240c46e2136b",
+        "benches/utils/domainsep.rs": "a2cdb085f3afc9a95e7b56fd97087af27e21ce5af906f75d481c2372eae4d83e",
+        "benches/utils/hash_chain.rs": "050644c38b3192f27472c1a4997c79a96b8f2a974b869bfe5752437de3f01db1",
+        "benches/utils/mod.rs": "83be4191e6b919567839d689114a05bb07c5e2245d281536bd2970fda28b1351",
+        "benches/utils/poseidon.rs": "d2732bc99914614f3dfe1eb95397c55ace874800d7595ab9f2b44ca16a63f064",
+        "benches/warp_rs.rs": "53c7673459d6463eaa1d52f8128cdf9f72a5921da4b5fe4069c77c9f82d72ebc",
+        "rust-toolchain.toml": "3c1038918e9d556d3335e4991702049e45f8021b873c849b3837c25c051232d0",
+        "src/config/mod.rs": "a1ef007664ba9a84811a94a81060a841b245f8d4fbe4014081f4b96c625ee43d",
+        "src/constraints/mod.rs": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "src/crypto/merkle/blake3.rs": "1067877e09bf6cad93510ce84f22e993537c7821f724f3a2367ca4312f702727",
+        "src/crypto/merkle/mod.rs": "488927450e6994acbfb6043396522a931c0c67537d6c597167885f0d799f85ec",
+        "src/crypto/merkle/parameters.rs": "17b383f943547b1496f0465c5b6b24e8410468c37b8f8e06a8fca1320294d7e5",
+        "src/crypto/merkle/poseidon.rs": "4a2c2a89a2232e3bcb4d939cb0fd3390ff70a06145e13f8d244cfb647335562e",
+        "src/crypto/mod.rs": "4fe5be7aadb03b3fc8802f51550746baf7a623abcd7c181f0f735fc9cbf86eae",
+        "src/error.rs": "5a3451e04a5f05c28982aa37ae0bc0da633a33cc54ffa46f8e5a5ec0a5eca587",
+        "src/lib.rs": "84e3458245a3bbc629578bf3e201f38e774b23864eec56d10a88923d9d6a23e5",
+        "src/protocol/domainsep/mod.rs": "1830817234257c03406eb1a5182141a32477c0eb0777eb4f8be43282a72e3749",
+        "src/protocol/mod.rs": "566fa9602b2b58e3a263da21626fdda37cc4c706d42ac000fdc93e83091a6217",
+        "src/relations/description.rs": "29b547d71c7fc93f2bcca61bb923b44773d7b9299ae55264db8db2ec2e774fb3",
+        "src/relations/mod.rs": "a060997ef773fc8f352a508a77e2b0ec5b2685298d6f3fd1fcc2504ab39c81da",
+        "src/relations/r1cs/hashchain/config.rs": "e90907f9b1b259f31da5e00f3f207b87926bcc71bf35c95d3c61ef713647445d",
+        "src/relations/r1cs/hashchain/instance.rs": "67a4507eb25d7f96bc301243d2120b0b81aba10f017df0b0438a739147bddcf0",
+        "src/relations/r1cs/hashchain/mod.rs": "6518f6f433be559136a978c8e2cfec3a7595bb66268ef71eb987e0ba531bfded",
+        "src/relations/r1cs/hashchain/relation.rs": "199713af3ee5077d39a3e0ba705c0e6c09f6f59137e8f84b2ae637696cbef330",
+        "src/relations/r1cs/hashchain/synthesizer.rs": "c8be3af76c6a1ec085417896e1d7d4ccbaea4aa01a3fc48f47e17b34f0cb2631",
+        "src/relations/r1cs/hashchain/witness.rs": "74df08bb4db43382201a2b4dd4a4d1171a755f17855fbb85f0eda1b4f2a31d5c",
+        "src/relations/r1cs/mod.rs": "f6622bdb8142470e5faff57b1bdaf19456965547c3ff796aa4c64ede84fb5e69",
+        "src/serialize.rs": "c90ef7b4caec84123c9da1908f8f6f0859228a906e4bb3d1ab8618440d8862aa",
+        "src/traits.rs": "aacc6ba06cb5ddc3cb83f239adfb82341c6ba08f3376e4ee84142dd38d9db79a",
+        "src/utils/fields.rs": "32e1808a9853b8cdf46ee67b9795f8832f6857afba4b7125ea3c6d0f05dbd43b",
+        "src/utils/mod.rs": "263837ae63d311c4e6be628bff8765a482ac587e070b0ffe84ed78ae0b995fbb",
+        "src/utils/poseidon.rs": "1e1fbc168c6fc537d914caa35aa099eca8bbda55540a5b84a4502fde65baf233"
+      }
+    },
+    {
+      "name": "whir",
+      "url": "https://github.com/worldfnd/whir.git",
+      "commit": "72fc4abfcdb07e2814eef867b249959f8f994f13",
+      "sha256": {
+        "Cargo.toml": "7895cb6975d92e5561c227ecb665f2266512d5e073c05a4aa704f6edfe90137b",
+        "README.md": "bf363afbbe99b8e7e0c9544a3d8075eb7d8421626b868b77b9be5efae38b155b",
+        "src/algebra/fields.rs": "1321f9a7eea490dec9f8c86871af4ffa6c5bb54124ef81f649eeca9da2dc1d3f",
+        "src/protocols/irs_commit.rs": "c6293a6b0d6be52d823282be74ece3dad587a99ecbb6c8f32a1a4a7a684ceeee",
+        "src/protocols/matrix_commit.rs": "3f86ce565b469a8e77ffc420ddbe44ef2ec4a31aeff603cecc18cefefa069c08",
+        "src/protocols/merkle_tree.rs": "aa4e7177310df1ca7d0f43e33e329571d77e501d4a4629a5a821bb5f03448a53",
+        "src/whir/commit.rs": "7bd50942d608befd2b9bb5d558410fa76a611dae6a1452bc66b92939cdfd75ec",
+        "src/whir/verifier.rs": "41be31947f30ca28c6f45169dbac62852a03ca81eefbf75c9b241b052a0b1e6e"
+      }
+    }
+  ],
+  "arc_paper": {
+    "url": "https://opencryptology.org/2024/1731/versions/20260428T172000Z.pdf",
+    "sha256": "954f495a2521817a68a0be378dd6cdfd719ecc74cd10f52cb338b923f8cf21bf"
+  },
+  "qrom_reduction_paper": {
+    "url": "https://opencryptology.org/2025/2166/versions/20260428T172000Z.pdf",
+    "sha256": "2cfb88c76732d9f39f4b1943b4aabc0390dd3d17830d91d910c38e16e4bb5a30"
+  }
+}

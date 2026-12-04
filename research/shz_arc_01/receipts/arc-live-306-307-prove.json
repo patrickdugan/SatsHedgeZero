@@ -1,0 +1,13 @@
+{
+  "backend": "arc-full-opening",
+  "batches": 2,
+  "opening_bytes": 27933216,
+  "parameters_sha256": "ad73622c3984af198bf5995c9029e4b8ace99260c7aee7f36a0adced3344e042",
+  "proof_bytes": 28105568,
+  "proof_sha256": "923da8428830a74a06266a19f207a73e4881a746cde2288ff2203e4fa20a809c",
+  "prove_seconds": 16.9535022,
+  "setup_seconds": 11.7407265,
+  "statement_sha256": "50658888c04d0ed63dae6b2b3d5f6335adda32fbcb6496d79421e5b1edee0735",
+  "status": "pending separate verification",
+  "workload": "journal:research/lightninger_dlc_batcher/artifacts/venue_batches.json"
+}

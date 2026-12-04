@@ -1,0 +1,19 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpus": 20,
+  "host_ram_bytes": 50592600064,
+  "threads": 4,
+  "binary_sha256": "9fd3c89fc1ac58f3bca1e8e34d1fa299134b723a3e9e989d07d05be99475e6e0",
+  "backend": "warp",
+  "workload": "cycle",
+  "batches": 256,
+  "gpu_mode": "cpu-only",
+  "peak_vram_bytes": null,
+  "recursive_merge_seconds": null,
+  "bitvm_verifier_cost": null,
+  "dispute_cost": null,
+  "collateral_sats": null,
+  "status": "unavailable",
+  "reason": "the full-opening WARP tree experiment is bounded to powers of two through 64 batches"
+}

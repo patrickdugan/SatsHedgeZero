@@ -379,6 +379,25 @@ pub fn random_walk(n: u8, table: usize, fund: u64, windows: usize, seed: u64) ->
     v.finish(&format!("random_walk_n{n}_fund{fund}_seed{seed}"))
 }
 
+/// A replayable long-run workload with two disjoint pairs per window. Closing each pair on
+/// the next window bounds outstanding exposure and permits exact prefixes at every scale.
+pub fn bounded_cycles(table: usize, windows: usize) -> Trace {
+    let mut venue = Venue::new(6, table, Some(200_000));
+    let pairs = [(1, 2), (3, 4), (5, 6)];
+    for window in 0..windows {
+        let cycle = window / 2;
+        let closing = window % 2 == 1;
+        let entry = 99_000 + (cycle as u64 * 37) % 2_000;
+        let price = if closing { entry + (cycle as u64 * 13) % 401 - 200 } else { entry };
+        let quantity = 30 + (cycle as u64 * 17) % 41;
+        let first = pairs[cycle % pairs.len()];
+        let second = pairs[(cycle + 1) % pairs.len()];
+        let (a, b) = if closing { (Short, Long) } else { (Long, Short) };
+        venue.window(price, &[(first.0, first.1, a, quantity, (X1, X1)), (second.0, second.1, b, quantity, (X1, X1))]);
+    }
+    venue.finish("bounded_cycles")
+}
+
 /// Committed batches of the live venue as a trace: `v` is `ops/venue-bench/dlc_demo/fill.mjs`
 /// output (`status_before.clearing` and one explorer `batch`) or `{status_before, batches: [..]}`
 /// with consecutive explorer batches. The pre-state of the first batch is the venue's clearing

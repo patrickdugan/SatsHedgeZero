@@ -1,0 +1,19 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpus": 20,
+  "host_ram_bytes": 50592600064,
+  "threads": 4,
+  "binary_sha256": "ae175c56d071dc5f2126eb6dfb8069c5a50b891715df1e7942d7d7362a4caa03",
+  "backend": "arc",
+  "workload": "cycle",
+  "batches": 64,
+  "gpu_mode": "cpu-only",
+  "peak_vram_bytes": null,
+  "recursive_merge_seconds": null,
+  "bitvm_verifier_cost": null,
+  "dispute_cost": null,
+  "collateral_sats": null,
+  "status": "unavailable",
+  "reason": "Arc experiment casts and accumulates exactly two fresh batches"
+}

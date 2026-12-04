@@ -1,0 +1,10 @@
+{
+  "backend": "warp-full-opening",
+  "batches": 2,
+  "proof_sha256": "d2845372206931f68d0f0fc65f26a21cb21bd11f8b2e5d77eb6bf7d92e76fca8",
+  "statement_sha256": "1bb91768eee338c4683197b0849acda91803761b6a45b35cdbdb082219eb7704",
+  "verified": true,
+  "verify_setup_seconds": 1.3067422,
+  "verify_with_io_seconds": 1.4927158999999999,
+  "workload": "drill"
+}

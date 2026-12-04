@@ -1,0 +1,45 @@
+{
+  "interrupted_process_exit_code": 1,
+  "saved_leaves": {
+    "node-3-2.bin": "5bf247673c1598bf8beeee8973c05ed7886760f1d509a0437a6f3b13725fd64a"
+  },
+  "replay": {
+    "backend": "warp-full-opening-tree",
+    "batches": 4,
+    "leaf_seconds": 10.9820025,
+    "merge_compute_seconds": 8.9291646,
+    "merge_setup_seconds": 5.3700507,
+    "proof_sha256": "b2c9e9b958889fb324b958d57784131b533e13b435134cd7275cddd0acc1882b",
+    "replayed_nodes": 1,
+    "retained_raw_witness_bytes_per_accumulator": 114627936,
+    "root_artifact_bytes": 14229496,
+    "statement_sha256": "46c301b35013d01f06ba96ec9c6c91b868bf7b7c530ff4b11c79288630e7367a",
+    "status": "pending separate full-tree verification",
+    "total_proof_tree_bytes": 42348408,
+    "tree_depth": 1,
+    "tree_sha256": "66c09deb157527f81052d9b680e2873d6fd94df4a12e12cb93481187949edf25",
+    "verified": false,
+    "workers": 2,
+    "workload": "walk"
+  },
+  "verified": {
+    "backend": "warp-full-opening-tree",
+    "batches": 4,
+    "leaf_seconds": 2.4416923,
+    "merge_compute_seconds": 2.1672437,
+    "merge_setup_seconds": 5.99e-05,
+    "proof_sha256": "b2c9e9b958889fb324b958d57784131b533e13b435134cd7275cddd0acc1882b",
+    "replayed_nodes": 0,
+    "retained_raw_witness_bytes_per_accumulator": 114627936,
+    "root_artifact_bytes": 14229496,
+    "statement_sha256": "46c301b35013d01f06ba96ec9c6c91b868bf7b7c530ff4b11c79288630e7367a",
+    "total_proof_tree_bytes": 42348408,
+    "tree_depth": 1,
+    "tree_sha256": "66c09deb157527f81052d9b680e2873d6fd94df4a12e12cb93481187949edf25",
+    "verified": true,
+    "workers": 2,
+    "workload": "walk"
+  },
+  "swapped_children_rejected": true,
+  "reordered_verifier_error": "WARP transcript fresh statement differs from the expected clearing batches"
+}

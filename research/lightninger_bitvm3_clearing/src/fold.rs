@@ -8,8 +8,9 @@ use halo2curves::bn256::Fr as F;
 use nova_snark::{
     nova::{CompressedSNARK, PublicParams, RecursiveSNARK},
     provider::{ipa_pc::EvaluationEngine, Bn256EngineIPA, GrumpkinEngine},
+    r1cs::{R1CSInstance, R1CSWitness, RelaxedR1CSInstance, RelaxedR1CSWitness},
     spartan::snark::RelaxedR1CSSNARK,
-    traits::{circuit::StepCircuit, snark::RelaxedR1CSSNARKTrait},
+    traits::{circuit::StepCircuit, snark::RelaxedR1CSSNARKTrait, Engine},
 };
 use serde::{Deserialize, Serialize};
 use std::time::Instant;
@@ -60,6 +61,13 @@ pub struct FoldReceipt {
 /// Fold `steps` from `z0`, check the output against `expected_zk`, compress, verify, and
 /// run the negative controls.
 pub fn prove<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F], expected_zk: &[F], log: &mut dyn FnMut(&str)) -> Result<(FoldReceipt, Vec<u8>), String> {
+    let (receipt, proof, _) = prove_with_key(relation, blank, steps, z0, expected_zk, log)?;
+    Ok((receipt, proof))
+}
+
+/// Produce the old compressed proof encoding and the independently pinnable verifier key.
+#[allow(clippy::type_complexity)]
+pub fn prove_with_key<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F], expected_zk: &[F], log: &mut dyn FnMut(&str)) -> Result<(FoldReceipt, Vec<u8>, Vec<u8>), String> {
     assert!(!steps.is_empty());
     let t = Instant::now();
     let pp = PublicParams::<E1, E2, C>::setup(blank, &*S1::ck_floor(), &*S2::ck_floor()).map_err(|e| format!("setup: {e:?}"))?;
@@ -67,17 +75,7 @@ pub fn prove<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F]
     let setup_seconds = t.elapsed().as_secs_f64();
     let (c1, c2) = pp.num_constraints();
     log(&format!("setup {setup_seconds:.1}s, primary {c1} / secondary {c2} constraints"));
-    let t = Instant::now();
-    let mut rec = RecursiveSNARK::<E1, E2, C>::new(&pp, &steps[0], z0).map_err(|e| format!("new: {e:?}"))?;
-    for (i, s) in steps.iter().enumerate() {
-        rec.prove_step(&pp, s).map_err(|e| format!("prove_step {i}: {e:?}"))?;
-        log(&format!("folded step {}/{} at {:.1}s", i + 1, steps.len(), t.elapsed().as_secs_f64()));
-    }
-    let zk = rec.verify(&pp, steps.len(), z0).map_err(|e| format!("recursive verify: {e:?}"))?;
-    let fold_seconds = t.elapsed().as_secs_f64();
-    if zk != expected_zk {
-        return Err(format!("folded output differs from the real data:\n got {:?}\nwant {:?}", hex_z(&zk), hex_z(expected_zk)));
-    }
+    let (rec, fold_seconds) = fold_checked(&pp, steps, z0, expected_zk, log)?;
     let t = Instant::now();
     let proof = CompressedSNARK::<E1, E2, C, S1, S2>::prove(&pp, &pk, &rec).map_err(|e| format!("compress: {e:?}"))?;
     let compress_seconds = t.elapsed().as_secs_f64();
@@ -126,7 +124,93 @@ pub fn prove<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F]
     if !(r.output_matches_expected && r.mutated_z0_rejected && r.wrong_step_count_rejected && r.flipped_proof_rejected) {
         return Err(format!("negative control failed: {r:?}"));
     }
-    Ok((r, bytes))
+    Ok((r, bytes, vk_bytes))
+}
+
+fn fold_checked<C: StepCircuit<F>>(pp: &PublicParams<E1, E2, C>, steps: &[C], z0: &[F], expected_zk: &[F], log: &mut dyn FnMut(&str)) -> Result<(RecursiveSNARK<E1, E2, C>, f64), String> {
+    let first = steps.first().ok_or("empty Nova fold")?;
+    let t = Instant::now();
+    let mut rec = RecursiveSNARK::<E1, E2, C>::new(pp, first, z0).map_err(|e| format!("new: {e:?}"))?;
+    for (i, s) in steps.iter().enumerate() {
+        rec.prove_step(pp, s).map_err(|e| format!("prove_step {i}: {e:?}"))?;
+        log(&format!("folded step {}/{} at {:.1}s", i + 1, steps.len(), t.elapsed().as_secs_f64()));
+    }
+    let zk = rec.verify(pp, steps.len(), z0).map_err(|e| format!("recursive verify: {e:?}"))?;
+    let seconds = t.elapsed().as_secs_f64();
+    if zk != expected_zk {
+        return Err(format!("folded output differs from the real data:\n got {:?}\nwant {:?}", hex_z(&zk), hex_z(expected_zk)));
+    }
+    Ok((rec, seconds))
+}
+
+/// Private fields in Nova 0.76, in their canonical serde order. This is used only to
+/// measure the serialized retained witness components. Their bytes never leave this function.
+#[derive(Deserialize)]
+struct RetainedLayout {
+    _z0: Vec<F>,
+    primary: RelaxedR1CSWitness<E1>,
+    _primary_instance: RelaxedR1CSInstance<E1>,
+    _primary_scalar: F,
+    secondary: RelaxedR1CSWitness<E2>,
+    _secondary_instance: RelaxedR1CSInstance<E2>,
+    _secondary_scalar: <E2 as Engine>::Scalar,
+    secondary_step: R1CSWitness<E2>,
+    _secondary_step_instance: R1CSInstance<E2>,
+    steps: usize,
+    zk: Vec<F>,
+    _marker: std::marker::PhantomData<()>,
+}
+
+#[derive(Serialize)]
+pub struct RetainedSizes {
+    pub steps: usize,
+    pub primary_relaxed_witness_bytes: u64,
+    pub secondary_relaxed_witness_bytes: u64,
+    pub secondary_step_witness_bytes: u64,
+    pub total_witness_bytes: u64,
+    pub recursive_state_bytes: usize,
+    pub fold_seconds: f64,
+}
+
+pub fn retained_sizes<C: StepCircuit<F>>(blank: &C, steps: &[C], z0: &[F], zk: &[F]) -> Result<RetainedSizes, String> {
+    let pp = PublicParams::<E1, E2, C>::setup(blank, &*S1::ck_floor(), &*S2::ck_floor()).map_err(|e| format!("setup: {e:?}"))?;
+    let (rec, fold_seconds) = fold_checked(&pp, steps, z0, zk, &mut |_| ())?;
+    let opts = || bincode::DefaultOptions::new().with_fixint_encoding().reject_trailing_bytes();
+    let bytes = opts().serialize(&rec).map_err(|e| e.to_string())?;
+    let retained: RetainedLayout = opts().deserialize(&bytes).map_err(|e| format!("Nova 0.76 retained layout: {e}"))?;
+    if retained.steps != steps.len() || retained.zk != zk {
+        return Err("retained Nova snapshot does not match the verified fold".into());
+    }
+    let primary_relaxed_witness_bytes = opts().serialized_size(&retained.primary).map_err(|e| e.to_string())?;
+    let secondary_relaxed_witness_bytes = opts().serialized_size(&retained.secondary).map_err(|e| e.to_string())?;
+    let secondary_step_witness_bytes = opts().serialized_size(&retained.secondary_step).map_err(|e| e.to_string())?;
+    Ok(RetainedSizes {
+        steps: retained.steps, primary_relaxed_witness_bytes, secondary_relaxed_witness_bytes,
+        secondary_step_witness_bytes, total_witness_bytes: primary_relaxed_witness_bytes + secondary_relaxed_witness_bytes + secondary_step_witness_bytes,
+        recursive_state_bytes: bytes.len(), fold_seconds,
+    })
+}
+
+/// Verify a persisted compressed proof with a verifier key pinned by the caller.
+pub fn verify_persisted<C: StepCircuit<F>>(proof: &[u8], vk_bytes: &[u8], vk_hash: &[u8; 32], steps: usize, z0: &[F], zk: &[F]) -> Result<(), String> {
+    if steps == 0 || &sha256_native(vk_bytes) != vk_hash {
+        return Err("invalid step count or verifier key pin".into());
+    }
+    let opts = || bincode::DefaultOptions::new().with_fixint_encoding().reject_trailing_bytes();
+    let vk = opts().with_limit(vk_bytes.len() as u64).deserialize(vk_bytes).map_err(|e| format!("decode verifier key: {e}"))?;
+    let decoded: CompressedSNARK<E1, E2, C, S1, S2> = opts().with_limit(proof.len() as u64).deserialize(proof).map_err(|e| format!("decode proof: {e}"))?;
+    let out = decoded.verify(&vk, steps, z0).map_err(|e| format!("compressed verify: {e:?}"))?;
+    if out != zk {
+        return Err("unexpected clearing boundary".into());
+    }
+    Ok(())
+}
+
+/// Reconstruct the canonical compression verifier key from the circuit with no clearing witness.
+pub fn derive_verifier_key<C: StepCircuit<F>>(blank: &C) -> Result<Vec<u8>, String> {
+    let pp = PublicParams::<E1, E2, C>::setup(blank, &*S1::ck_floor(), &*S2::ck_floor()).map_err(|e| format!("setup: {e:?}"))?;
+    let (_, vk) = CompressedSNARK::<E1, E2, C, S1, S2>::setup(&pp).map_err(|e| format!("snark setup: {e:?}"))?;
+    bincode::DefaultOptions::new().with_fixint_encoding().serialize(&vk).map_err(|e| e.to_string())
 }
 
 /// Primary-circuit constraint count of one step, without building public parameters.

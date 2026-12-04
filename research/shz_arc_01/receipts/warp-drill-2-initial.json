@@ -1,0 +1,17 @@
+{
+  "backend": "warp-full-opening",
+  "batches": 2,
+  "opening_bytes": 13964672,
+  "parameters_sha256": "1cd84d3ce89c912f7c7fd67b6b76442d13c1e3e7178ad2059e734f0ab908e04d",
+  "proof_bytes": 14059456,
+  "proof_sha256": "d2845372206931f68d0f0fc65f26a21cb21bd11f8b2e5d77eb6bf7d92e76fca8",
+  "prove_batches_per_second": 0.3047685643904203,
+  "prove_seconds": 6.5623566,
+  "relation_sha256": "430aa47f02a47f3ea6bd1847ae009cc9a24027857b70057fc5a8567c0344a938",
+  "retained_raw_witness_bytes": 114627936,
+  "setup_seconds": 6.8987576,
+  "statement_bytes": 304,
+  "statement_sha256": "1bb91768eee338c4683197b0849acda91803761b6a45b35cdbdb082219eb7704",
+  "terminal_status": "pending separate verification",
+  "workload": "drill"
+}

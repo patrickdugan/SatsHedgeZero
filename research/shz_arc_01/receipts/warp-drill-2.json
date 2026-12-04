@@ -1,0 +1,56 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpus": 20,
+  "host_ram_bytes": 50592600064,
+  "threads": 4,
+  "binary_sha256": "9fd3c89fc1ac58f3bca1e8e34d1fa299134b723a3e9e989d07d05be99475e6e0",
+  "backend": "warp",
+  "workload": "drill",
+  "batches": 2,
+  "gpu_mode": "cpu-only",
+  "peak_vram_bytes": null,
+  "recursive_merge_seconds": null,
+  "bitvm_verifier_cost": null,
+  "dispute_cost": null,
+  "collateral_sats": null,
+  "prove": {
+    "process_wall_seconds": 11.35928679999779,
+    "peak_rss_bytes_observed": 1365377024,
+    "receipt": {
+      "backend": "warp-full-opening",
+      "batches": 2,
+      "independent_merkle_siblings": 2380,
+      "minimal_shared_merkle_siblings_for_same_queries": 1444,
+      "opening_bytes": 13964672,
+      "parameters_sha256": "1cd84d3ce89c912f7c7fd67b6b76442d13c1e3e7178ad2059e734f0ab908e04d",
+      "proof_bytes": 14059456,
+      "proof_sha256": "d2845372206931f68d0f0fc65f26a21cb21bd11f8b2e5d77eb6bf7d92e76fca8",
+      "prove_batches_per_second": 0.3264460880243269,
+      "prove_seconds": 6.1265859,
+      "relation_sha256": "430aa47f02a47f3ea6bd1847ae009cc9a24027857b70057fc5a8567c0344a938",
+      "retained_raw_witness_bytes": 114627936,
+      "setup_seconds": 4.7976078,
+      "statement_bytes": 304,
+      "statement_sha256": "1bb91768eee338c4683197b0849acda91803761b6a45b35cdbdb082219eb7704",
+      "terminal_status": "pending separate verification",
+      "unique_merkle_opening_leaves": 119,
+      "workload": "drill"
+    }
+  },
+  "verify": {
+    "process_wall_seconds": 4.911744099998032,
+    "peak_rss_bytes_observed": 490262528,
+    "receipt": {
+      "backend": "warp-full-opening",
+      "batches": 2,
+      "proof_sha256": "d2845372206931f68d0f0fc65f26a21cb21bd11f8b2e5d77eb6bf7d92e76fca8",
+      "statement_sha256": "1bb91768eee338c4683197b0849acda91803761b6a45b35cdbdb082219eb7704",
+      "verified": true,
+      "verify_setup_seconds": 2.5152335,
+      "verify_with_io_seconds": 1.9993744,
+      "workload": "drill"
+    }
+  },
+  "status": "verified"
+}

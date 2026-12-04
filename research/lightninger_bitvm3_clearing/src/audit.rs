@@ -255,7 +255,7 @@ impl AuditCS {
 
     /// iden3 `.r1cs` v1 (https://github.com/iden3/r1csfile/blob/master/doc/r1cs_bin_format.md).
     /// Wire 0 is the constant one; `public` wires are renumbered to 1.. as public outputs
-    /// (z_out then z_in, as listed); all others are private inputs. Section 3 maps wires to
+    /// (in the order supplied); all others are private inputs. Section 3 maps wires to
     /// this system's variable indices (labels); `names` (one per line) are written beside it.
     pub fn write_r1cs(&self, path: &std::path::Path, public: &[u32]) -> std::io::Result<()> {
         let nv = self.values.len();

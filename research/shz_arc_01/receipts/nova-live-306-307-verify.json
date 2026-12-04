@@ -1,0 +1,9 @@
+{
+  "backend": "nova",
+  "batches": 2,
+  "proof_sha256": "a3fd9ac4ddc1b2abb8228483934e0a113689c88e74eff416b2e0bfafb877ca48",
+  "statement_sha256": "ca78f5de762b922f3a51b283d0dc1ef3c365cd9ce0908d65223d9c4825bc28b0",
+  "verified": true,
+  "verify_with_io_seconds": 22.5394253,
+  "workload": "journal:../live306-307-prefix.json"
+}

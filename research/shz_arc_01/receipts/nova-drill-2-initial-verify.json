@@ -1,0 +1,9 @@
+{
+  "backend": "nova",
+  "batches": 2,
+  "proof_sha256": "2144c122c797b177e084cfa95464857ec6890e539444bcc909e6ad098de8193d",
+  "statement_sha256": "107cf27634e87a4ffe8c97abc38277f7405272737ef93cbac8b4fed21fa755a7",
+  "verified": true,
+  "verify_with_io_seconds": 18.3831585,
+  "workload": "drill"
+}
