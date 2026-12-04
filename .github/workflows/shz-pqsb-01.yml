@@ -1,0 +1,117 @@
+name: shz-pqsb-01
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "research/pqsb_01/**"
+      - ".github/workflows/shz-pqsb-01.yml"
+  pull_request:
+    paths:
+      - "research/pqsb_01/**"
+      - ".github/workflows/shz-pqsb-01.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pqsb-01-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cpu-and-regtest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PQSB_SOURCE: ${{ github.workspace }}/../pqsb-upstream
+      CARGO_BUILD_JOBS: 2
+      RECEIPTS: artifacts/pqsb-01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Fetch the exact upstream tree
+        run: |
+          mkdir -p "$RECEIPTS"
+          git init "$PQSB_SOURCE"
+          git -C "$PQSB_SOURCE" remote add origin https://github.com/EspressoSystems/PQSB.git
+          git -C "$PQSB_SOURCE" fetch --depth 1 origin 944bc932151ea61bfd4774b6855a36a2b96b62bb
+          git -C "$PQSB_SOURCE" checkout --detach FETCH_HEAD
+          git rev-parse HEAD > "$RECEIPTS/revision.txt"
+      - name: Verify local arithmetic, lifecycle, and source controls
+        run: |
+          PYTHONPATH=research/pqsb_01 python3 -c 'import os; from pathlib import Path; from run_accelerated import build; build(Path(os.environ["PQSB_SOURCE"]), "cpu", Path(os.environ["RUNNER_TEMP"]) / "pqsb-nonce-review")'
+          PQSB_NONCE_BINARY="$RUNNER_TEMP/pqsb-nonce-review" python3 -m unittest discover -s research/pqsb_01 -p 'test_*.py' -v 2>&1 | tee "$RECEIPTS/unit-tests.log"
+          python3 research/pqsb_01/custody.py --receipt "$RECEIPTS/custody_demo.json"
+          python3 research/pqsb_01/parameter_frontier.py --upstream "$PQSB_SOURCE" --output-dir "$RECEIPTS" --samples 5000
+      - name: Install verified Bitcoin Core archive and build consensus verifier
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bitcoin-31.1.tar.gz" https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
+          echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin-31.1.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/bitcoin-31.1.tar.gz" -C "$RUNNER_TEMP"
+          cargo build --locked --release --manifest-path "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/Cargo.toml"
+      - name: Exercise real PQSB reserve custody and protected rollover
+        run: |
+          python3 research/pqsb_01/run_custody_regtest.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/custody_regtest.json" --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify" 2>&1 | tee "$RECEIPTS/custody-regtest.log"
+      - name: Reproduce upstream tests and private regtest demos
+        run: |
+          python3 research/pqsb_01/run_upstream.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/upstream_replay.json" --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify"
+      - name: Exercise full random nonce reference and compiled kernel
+        run: |
+          python3 research/pqsb_01/run_reference.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/nonce_reference.json" --level 64 --runs 3 --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify"
+          python3 research/pqsb_01/run_accelerated.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/nonce_accelerated_cpu.json" --backend cpu --level 64 --runs 3 --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify"
+          python3 research/pqsb_01/kernel_parity.py --source "$PQSB_SOURCE" --count 8192 --receipt "$RECEIPTS/kernel_parity.json"
+      - name: Check finite Script conformance and formal source inventory
+        run: |
+          python3 research/pqsb_01/selection_conformance.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/selection_conformance.json" --core-verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify"
+          python3 research/pqsb_01/formal_audit.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/formal_source.json"
+      - name: Save observed results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pqsb-01-cpu-${{ github.sha }}
+          path: artifacts/pqsb-01
+          if-no-files-found: error
+          retention-days: 30
+  lean-kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PQSB_SOURCE: ${{ github.workspace }}/.pqsb-upstream
+      RECEIPTS: artifacts/pqsb-01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch exact sources and verify Lean compiler archive
+        run: |
+          mkdir -p "$RECEIPTS" "$GITHUB_WORKSPACE/.formal-tmp"
+          git init "$PQSB_SOURCE"
+          git -C "$PQSB_SOURCE" remote add origin https://github.com/EspressoSystems/PQSB.git
+          git -C "$PQSB_SOURCE" fetch --depth 1 origin 944bc932151ea61bfd4774b6855a36a2b96b62bb
+          git -C "$PQSB_SOURCE" checkout --detach FETCH_HEAD
+          curl -fsSL -o "$RUNNER_TEMP/lean.tar.zst" https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst
+          echo "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+      - name: Build both pinned proof developments and print theorem axioms
+        run: |
+          export PATH="$RUNNER_TEMP/lean-4.36.0-linux/bin:$PATH"
+          export TMPDIR="$GITHUB_WORKSPACE/.formal-tmp"
+          python3 research/pqsb_01/formal_audit.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/formal_build.json" --require-build --timeout-seconds 1800
+      - name: Save proof build receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pqsb-01-lean-${{ github.sha }}
+          path: artifacts/pqsb-01
+          if-no-files-found: error
+          retention-days: 30
+

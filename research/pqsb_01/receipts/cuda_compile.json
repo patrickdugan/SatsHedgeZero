@@ -1,0 +1,84 @@
+{
+  "architecture": "sm_120",
+  "archives": [
+    {
+      "bytes": 30014972,
+      "integrity_verified": true,
+      "package": "cuda_nvcc",
+      "published_sha256": "5ed3b7cfe7f12557199773e7769445357ee048958ff51e623e15f36d3393ca8b",
+      "sha256": "5ed3b7cfe7f12557199773e7769445357ee048958ff51e623e15f36d3393ca8b",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-13.1.80-archive.tar.xz"
+    },
+    {
+      "bytes": 1549648,
+      "integrity_verified": true,
+      "package": "cuda_cudart",
+      "published_sha256": "b626f4790f46bc9324a1047f2fbcc9a42bc4a722b053056e61cc00da54ad6f32",
+      "sha256": "b626f4790f46bc9324a1047f2fbcc9a42bc4a722b053056e61cc00da54ad6f32",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-13.1.80-archive.tar.xz"
+    },
+    {
+      "bytes": 1096784,
+      "integrity_verified": true,
+      "package": "cuda_cccl",
+      "published_sha256": "e23c8847aa429431d7eb4ccb87ded5eecaa6ba92f7b4bbab90c75c6141e635a2",
+      "sha256": "e23c8847aa429431d7eb4ccb87ded5eecaa6ba92f7b4bbab90c75c6141e635a2",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/linux-x86_64/cuda_cccl-linux-x86_64-13.1.78-archive.tar.xz"
+    },
+    {
+      "bytes": 79624,
+      "integrity_verified": true,
+      "package": "cuda_crt",
+      "published_sha256": "0e7c365d3301a1b486dbee600b833f6bc771b1a7cc660abca0923269023355ed",
+      "sha256": "0e7c365d3301a1b486dbee600b833f6bc771b1a7cc660abca0923269023355ed",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_crt/linux-x86_64/cuda_crt-linux-x86_64-13.1.80-archive.tar.xz"
+    },
+    {
+      "bytes": 44796540,
+      "integrity_verified": true,
+      "package": "libnvvm",
+      "published_sha256": "1a102f6658b6ecaa7a3aae1aa85a61a9aa6ba197be9f6b185d906deb2a6c5afd",
+      "sha256": "1a102f6658b6ecaa7a3aae1aa85a61a9aa6ba197be9f6b185d906deb2a6c5afd",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/libnvvm/linux-x86_64/libnvvm-linux-x86_64-13.1.80-archive.tar.xz"
+    }
+  ],
+  "binary_bytes": 6224800,
+  "binary_sha256": "1d8b416535bfdd36cce56ad507e84728075fb276150e82441544548ebc1809e3",
+  "compile_seconds": 41.580375358999845,
+  "compiler_flags": [
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_120",
+    "-Xptxas=-v"
+  ],
+  "compiler_returncode": 0,
+  "compiler_stderr": "ptxas info    : 20488 bytes gmem\nptxas info    : Compiling entry function '_Z19kernel_subset_tilesILi5EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm' for 'sm_120'\nptxas info    : Function properties for _Z19kernel_subset_tilesILi5EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm\n    208 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 0 barriers, 208 bytes cumulative stack size\nptxas info    : Compile time = 779.802 ms\nptxas info    : Compiling entry function '_Z19kernel_subset_tilesILi4EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm' for 'sm_120'\nptxas info    : Function properties for _Z19kernel_subset_tilesILi4EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm\n    160 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 60 registers, used 0 barriers, 160 bytes cumulative stack size\nptxas info    : Compile time = 740.276 ms\nptxas info    : Compiling entry function '_Z19kernel_subset_tilesILi3EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm' for 'sm_120'\nptxas info    : Function properties for _Z19kernel_subset_tilesILi3EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm\n    128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 0 barriers, 128 bytes cumulative stack size\nptxas info    : Compile time = 714.367 ms\nptxas info    : Compiling entry function '_Z12nonce_kernelPK8NonceJobPKhjjPmPjS5_' for 'sm_120'\nptxas info    : Function properties for _Z12nonce_kernelPK8NonceJobPKhjjPmPjS5_\n    672 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 93 registers, used 0 barriers, 672 bytes cumulative stack size\nptxas info    : Compile time = 959.792 ms\nptxas info    : Compiling entry function '_Z13kernel_subsetILi7EEvPK6SubJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z13kernel_subsetILi7EEvPK6SubJobmjPjPm\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers\nptxas info    : Compile time = 672.813 ms\nptxas info    : Compiling entry function '_Z18kernel_subset_runsILi7EEvPK6SubJobmjjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z18kernel_subset_runsILi7EEvPK6SubJobmjjPjPm\n    288 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 62 registers, used 0 barriers, 288 bytes cumulative stack size\nptxas info    : Compile time = 685.079 ms\nptxas info    : Compiling entry function '_Z13kernel_subsetILi5EEvPK6SubJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z13kernel_subsetILi5EEvPK6SubJobmjPjPm\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers\nptxas info    : Compile time = 572.522 ms\nptxas info    : Compiling entry function '_Z18kernel_subset_runsILi5EEvPK6SubJobmjjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z18kernel_subset_runsILi5EEvPK6SubJobmjjPjPm\n    208 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 64 registers, used 0 barriers, 208 bytes cumulative stack size\nptxas info    : Compile time = 642.768 ms\nptxas info    : Compiling entry function '_Z13kernel_subsetILi4EEvPK6SubJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z13kernel_subsetILi4EEvPK6SubJobmjPjPm\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers\nptxas info    : Compile time = 660.689 ms\nptxas info    : Compiling entry function '_Z18kernel_subset_runsILi4EEvPK6SubJobmjjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z18kernel_subset_runsILi4EEvPK6SubJobmjjPjPm\n    160 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 60 registers, used 0 barriers, 160 bytes cumulative stack size\nptxas info    : Compile time = 603.349 ms\nptxas info    : Compiling entry function '_Z13kernel_subsetILi3EEvPK6SubJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z13kernel_subsetILi3EEvPK6SubJobmjPjPm\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers\nptxas info    : Compile time = 613.151 ms\nptxas info    : Compiling entry function '_Z18kernel_subset_runsILi3EEvPK6SubJobmjjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z18kernel_subset_runsILi3EEvPK6SubJobmjjPjPm\n    128 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 62 registers, used 0 barriers, 128 bytes cumulative stack size\nptxas info    : Compile time = 627.606 ms\nptxas info    : Compiling entry function '_Z13kernel_nonce4PK6DevJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z13kernel_nonce4PK6DevJobmjPjPm\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers\nptxas info    : Compile time = 732.607 ms\nptxas info    : Compiling entry function '_Z12kernel_noncePK6DevJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z12kernel_noncePK6DevJobmjPjPm\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers\nptxas info    : Compile time = 692.708 ms\nptxas info    : Compiling entry function '_Z11kernel_poolPK6DevJobmjPjPm' for 'sm_120'\nptxas info    : Function properties for _Z11kernel_poolPK6DevJobmjPjPm\n    672 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 56 registers, used 0 barriers, 672 bytes cumulative stack size\nptxas info    : Compile time = 2062.747 ms\n",
+  "compiler_stdout": "",
+  "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Nov__7_07:23:37_PM_PST_2025\nCuda compilation tools, release 13.1, V13.1.80\nBuild cuda_13.1.r13.1/compiler.36836380_0\n",
+  "created_utc": "2026-12-04T22:17:03.966729+00:00",
+  "cuda_release": "13.1.0",
+  "free_bytes_after": 3048243200,
+  "free_bytes_before": 3513053184,
+  "global_installation": false,
+  "gpu_executed": false,
+  "host_compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+  "kernel_sha256": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+  "metadata_sha256": "55304d9d831bb095d9594aab276f96d2f0e30919f4cc1b3f6ca78cdb5f643e11",
+  "metadata_url": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.1.0.json",
+  "passed": true,
+  "runner_sha256": "3782144cf92ff9437dd464bd8a79798fdd230cc0088ca0db710969e3467a2761",
+  "schema": "shz-pqsb-01/cuda-compile/v1",
+  "scope": "compile and link validation; device execution and performance remain unmeasured",
+  "system_driver_modified": false,
+  "upstream": {
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true,
+    "upstream_bytecode_executed": false,
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "worktree_python_executed": false
+  }
+}

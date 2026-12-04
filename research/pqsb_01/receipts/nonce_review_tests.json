@@ -1,0 +1,51 @@
+{
+  "schema": "pqsb01-nonce-review-tests-v1",
+  "passed": true,
+  "tests_run": 18,
+  "failures": 0,
+  "errors": 0,
+  "skipped": [],
+  "build": {
+    "backend": "cpu",
+    "upstream": {
+      "url": "https://github.com/EspressoSystems/PQSB",
+      "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+      "execution_source": "git archive",
+      "worktree_python_executed": false,
+      "upstream_bytecode_executed": false,
+      "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+      "git_blob_files_verified": 63,
+      "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+      "local_export_attributes_checked": true
+    },
+    "compiler": "/usr/bin/g++",
+    "compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-O2",
+      "-std=gnu++17",
+      "-x",
+      "c++",
+      "-DQSB_HOST_BUILD",
+      "-pthread",
+      "-DQSB_X86_SHA",
+      "-msha",
+      "-msse4.1"
+    ],
+    "kernel_sha256": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+    "binary_sha256": "fccc5eddfb2f4fbd8652032aa55681de8262b5fde6312f393f1070526956f95d",
+    "build_seconds": 34.67271578100008,
+    "compiler_stderr": ""
+  },
+  "gpu_executed": false,
+  "cuda_compiled": false,
+  "test_log": "test_cached_hashes_match_full_serialization_across_boundaries (test_nonce_reference.CacheTests.test_cached_hashes_match_full_serialization_across_boundaries) ... ok\ntest_nonce_and_witness_updates_preserve_skeleton (test_nonce_reference.CacheTests.test_nonce_and_witness_updates_preserve_skeleton) ... ok\ntest_nonce_shape_and_last_output_are_enforced (test_nonce_reference.CacheTests.test_nonce_shape_and_last_output_are_enforced) ... ok\ntest_sha256_padding_includes_complete_big_endian_length (test_nonce_reference.CacheTests.test_sha256_padding_includes_complete_big_endian_length) ... ok\ntest_unsigned_skeleton_mutations_invalidate_cache (test_nonce_reference.CacheTests.test_unsigned_skeleton_mutations_invalidate_cache) ... ok\ntest_local_export_ignore_cannot_remove_pinned_package (test_nonce_reference.SourceIntegrityTests.test_local_export_ignore_cannot_remove_pinned_package) ... ok\ntest_local_export_subst_cannot_rewrite_pinned_bytes (test_nonce_reference.SourceIntegrityTests.test_local_export_subst_cannot_rewrite_pinned_bytes) ... ok\ntest_modified_worktree_and_untracked_bytecode_are_excluded (test_nonce_reference.SourceIntegrityTests.test_modified_worktree_and_untracked_bytecode_are_excluded) ... ok\ntest_wrong_head_is_rejected (test_nonce_reference.SourceIntegrityTests.test_wrong_head_is_rejected) ... ok\ntest_duplicate_missing_and_out_of_range_probe_coordinates_are_rejected (test_nonce_reference.TransportTests.test_duplicate_missing_and_out_of_range_probe_coordinates_are_rejected) ... ok\ntest_kernel_hit_requires_complete_host_recheck (test_nonce_reference.TransportTests.test_kernel_hit_requires_complete_host_recheck) ... ok\ntest_malformed_solver_completion_is_rejected (test_nonce_reference.TransportTests.test_malformed_solver_completion_is_rejected) ... ok\ntest_wrong_probe_value_is_rejected (test_nonce_reference.TransportTests.test_wrong_probe_value_is_rejected) ... ok\ntest_all_pinned_bip143_contexts_match_cached_hashes (test_nonce_reference.UpstreamNonceTests.test_all_pinned_bip143_contexts_match_cached_hashes) ... ok\ntest_kernel_candidate_set_and_digest_bytes_match_reference (test_nonce_reference.UpstreamNonceTests.test_kernel_candidate_set_and_digest_bytes_match_reference) ... ok\ntest_mutation_controls_repair_ordinary_signature (test_nonce_reference.UpstreamNonceTests.test_mutation_controls_repair_ordinary_signature) ... ok\ntest_native_job_parser_rejects_wrapping_offsets (test_nonce_reference.UpstreamNonceTests.test_native_job_parser_rejects_wrapping_offsets) ... ok\ntest_prefilter_keeps_exact_boundary_solutions (test_nonce_reference.UpstreamNonceTests.test_prefilter_keeps_exact_boundary_solutions) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.437s\n\nOK\n",
+  "source_sha256": {
+    "pinned_source.py": "9851388c448e71f400233e4b89eec8f001d3bf9bc68376177bbd170bf1764098",
+    "nonce_reference.py": "4f9654aec827ab260db850e59060c64fe75026beb17ea76633099e641a703976",
+    "accelerated_nonce.py": "94174e258c9f0e86216b3168292971bd6eeee01e748bfd420e4fee54362078ef",
+    "nonce_search.cu": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+    "run_reference.py": "fe9e2abfdd17c7013f8b160ce977e5d8da062c253348d6fdeeec6550b9901d69",
+    "run_accelerated.py": "3bfa58a03ded8b076cda8210d3d823cc31ab57868c5677dd38b5f2a1e8f3fc56",
+    "test_nonce_reference.py": "48bf42e4fc33cf10123f2a2932f13f30e86baaec8c1781740bf9f5d1b5427504"
+  }
+}

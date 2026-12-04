@@ -1,0 +1,62 @@
+{
+  "artifact_kind": "synthetic_bytes",
+  "bitcoin_consensus_checked": false,
+  "counterparty_received_exact_cached_artifact": true,
+  "cpfp_example": {
+    "child_vbytes": 150,
+    "parent_fee_sats": 1103,
+    "parent_vbytes": 1103,
+    "required_child_fee_sats": 5162,
+    "target_sats_per_kvb": 5000
+  },
+  "cryptographic_signature_generated": false,
+  "final_state": {
+    "artifact_sha256": "6dadc850e935058a7e0e5d15448b1bf07d5ad41cfea931d2d90a2ec1705748e3",
+    "binding_sha256": "fa88c9c6327bc83b7660e9d271aeb2b8591bbe97ea7188995a2d9db46a83d4c4",
+    "confirmed_height": null,
+    "events": [
+      {
+        "detail": "4fad35ad9bb2dc85d286e2e98a9b47e4ffa905c16a97996b2a2580237c3dc901",
+        "kind": "reserved"
+      },
+      {
+        "detail": "6dadc850e935058a7e0e5d15448b1bf07d5ad41cfea931d2d90a2ec1705748e3",
+        "kind": "cached"
+      },
+      {
+        "detail": "counterparty",
+        "kind": "released"
+      },
+      {
+        "detail": "broadcaster",
+        "kind": "released"
+      },
+      {
+        "detail": "200",
+        "kind": "confirmation_observed"
+      },
+      {
+        "detail": "6dadc850e935058a7e0e5d15448b1bf07d5ad41cfea931d2d90a2ec1705748e3",
+        "kind": "reorg_observed"
+      },
+      {
+        "detail": "broadcaster",
+        "kind": "released"
+      }
+    ],
+    "first_audience": "counterparty",
+    "key_burned": true,
+    "plan_sha256": "4fad35ad9bb2dc85d286e2e98a9b47e4ffa905c16a97996b2a2580237c3dc901"
+  },
+  "network_calls": 0,
+  "rejected_new_signing": [
+    "second-CET",
+    "RBF",
+    "same-template-regrind"
+  ],
+  "reorg_rebroadcast_identical": true,
+  "schema": "pqsb01-custody-demo-v1",
+  "scope": "Durable lifecycle model with an independently retained local fence; simultaneous restoration of both stores remains outside its guarantee.",
+  "signer_calls": 1,
+  "source_sha256": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692"
+}

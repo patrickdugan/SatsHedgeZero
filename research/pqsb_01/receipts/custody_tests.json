@@ -1,0 +1,13 @@
+{
+  "command": "python3 -m unittest discover -s research/pqsb_01 -p 'test_custody.py' -v",
+  "errors": 0,
+  "failures": 0,
+  "observed_result": "pass",
+  "schema": "pqsb01-custody-tests-v1",
+  "sources": {
+    "custody.py": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692",
+    "test_custody.py": "43cedf212312d01ce59e55ae5fb075ee14200b7550fd5ee0b9ec69d766cbea4a"
+  },
+  "test_data": "public synthetic artifacts; no cryptographic signing",
+  "tests_run": 20
+}

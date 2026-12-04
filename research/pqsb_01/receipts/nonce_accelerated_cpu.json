@@ -1,0 +1,499 @@
+{
+  "schema": "shz-pqsb-01/accelerated-nonce/v1",
+  "created_utc": "2026-12-04T22:23:32.725370+00:00",
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "logical_cpus": 9
+  },
+  "runner_sha256": "fe9e2abfdd17c7013f8b160ce977e5d8da062c253348d6fdeeec6550b9901d69",
+  "nonce_module_sha256": "4f9654aec827ab260db850e59060c64fe75026beb17ea76633099e641a703976",
+  "level": 64,
+  "runs": [
+    {
+      "run": 0,
+      "parameters": {
+        "commitments": 79,
+        "positions": 9,
+        "pins": 4,
+        "limits": [
+          58,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "script_bytes": 1985,
+        "counted_operations": 201,
+        "classical_forgery_target_bits": 64.09310921331586,
+        "expected_trials_model": 56580.1584744273,
+        "kept_fraction_is_empirical": true
+      },
+      "digest_parity": {
+        "vectors": 256,
+        "hash_contexts": 10,
+        "exact_digest_comparisons": 2560,
+        "all_equal": true,
+        "vector_nonces": "deterministic public test vectors; excluded from signing timing"
+      },
+      "search": {
+        "nonce_mode": "op_return_os_random_256",
+        "nonce_bits": 256,
+        "random_source": "secrets.token_bytes(32 * batch), independent samples",
+        "rng_assumption": "operating-system CSPRNG supplies independent pseudorandom bytes",
+        "locktime_varied": false,
+        "sequence_varied": false,
+        "backend": "cpu",
+        "trials": 196608,
+        "first_success_trial": 162019,
+        "searched_entire_final_batch": true,
+        "gate_candidates": 2,
+        "kernel_digest_comparisons": 160,
+        "kernel_digest_parity": true,
+        "kernel_seconds": 0.183988514,
+        "transfer_and_kernel_seconds": 0.189079018,
+        "random_generation_seconds": 0.03523466099977668,
+        "search_seconds": 0.2612818329998845,
+        "trials_per_second": 752474.819020758,
+        "found": true,
+        "max_trials": 2000000,
+        "timeout_seconds": 120,
+        "batch": 65536,
+        "sampling_bytes": 6291456
+      },
+      "witness_assembly_seconds": 0.0105907439992734,
+      "model_accepted": true,
+      "model_reason": "accepted",
+      "model_peak_stack": 130,
+      "consensus_library_accepted": true,
+      "model_relay_errors": [],
+      "arrangements": 120,
+      "txid": "7dfbf8ca1cc09709ba27213a22b96a1d34a91a57fd15d4e2d4f396f32b47ec66",
+      "transaction_hex": "02000000000101624724756a1bfa98cc842288aca12f824d93e2d2bf5224633581ca1130d543110100000000fdffffff02d07e0100000000001600144297dc6220fbc526f49acac4da1bf472edc335880000000000000000226a20deb2833a5721e82cb3cba65868da9521a7f93522b68c69d834e60e8bc132822a33483045022100b441ed59fe2d7f388fbe38a31684a96975087dc72b4368ee2567ca7b85c3e5ab0220734b5fdebc2829e4db2188283c046ade10fe71ce419da8e65ee0dd620a2e5523013b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f35650ebe380ec961676f13660c4398b0ad267f69a9400e05d7c3c381f22d5e01210380324e5b4b5a3de7b1d43fd4ae69cad9f2997131f11a872fc78d6e37ccbf993b3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220090b22842e24f43f1d8cd2971b80055c811bbcf7f497e76e6643c14c3e34b2c70121025c6694dc20d8b27e000f84a778c917cbc4e4bc339b549a65377caa22e89b3ed4010f3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f6e44adaa0e125b82382921a24483ac12da8b24269735fa4ba0456d1e1cfc45012102b1a59bfc9c836d6d80fb5c201d0de0dd63450b3248aac31f3907b14498a67d123c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302202ab6c25d9f11c9d4602b4ca976fd5306ba7e6f0b990fa5a035e2c3b5ccc8b943012102dd5b7a2a71ee4a8c5cb98d41ecb5039a7e0ec73bed805f8fda929c4707fb0d8d01293b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f77257a8757e97c29b24f602e5111a4c16368e5e9a22b0cd49f02a91af442aa0121036d076729f5e6ddf6db49509a8869ab7dfe314692ef104d9ed588b0f4d2f88ba03c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022067b0fe873c7c86e1376e54c7f58b21146b6d5c10a6fe800ce674bd9b7f786691012103b0fb06354568bbbf335a5020fd336e8b135daa19ce433d9cf3f92004129cc620011d3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f3b9ec4656bae05429b17d14e6c897d0584c5648a2fd172c121d0c0efbbec1c012102b9c3ef6b87ab0b707a106654611eb5170dc012f64fef66f7cfcdddb63497a1f63c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022010a2f46edc45205240d4df5fe4d45ad81e098acccce55a73e831cfc00135c760012102648c1162f6b9367316c279f34431a3275b243e52994803b9184ba404c3e79cbc012e3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f35a3ae9a5c78cf93dcf5b1639b3eba6c83576ab6d561202383d042851c13ed012103580ebe98503540f9c33ca68ea3ead5a0185a64acdd532678dbd28aa294f296383c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302200bd35246371fbd9da10b274ceebea8609ef0db941a1aae4ce68ac1120156d6ea012103af940ef35bf7bf79e8b2e4fef71ef9827c0c4235d8a59626b6493fa27d0ce02801122025e82ca968ffaf3bc136244befa4ceb38f36935ba4b03bf4ff78b06963ac44363b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f1825ea7924cd19b5165022656458dcbf5d01b285cfbf9cd689f644d5744149012103ccec1c7dba4a593ae2845f0b9e7552f8e5d3ef0c3037a081d48a8e5cabf926e33c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022032d87075004f0e6021144f7fc0448daa0829d1f83a052f8478c57e4839cab5ea0121031c4bdb6408ae695b927ad4600e46c4138da4bc5b8a7b311bb4090962115d1907013420706d69ee53aac0c1cf2c0b17cf4ff1afd6a9326284239a53e3dad63e666f45583b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f6c67fb8024a4aef4c246c379dae46f8e345481309b3b55dc72abf07ff5b26b01210313fa2a02d2dce1e3efe3f7a6ba89c4d10d92b45b6243e8ac916305d93a39552b3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022052af372da48632239185602f6b7abf280f1b52447186fc150278d3749005021f012103ec88b138d2ed6cd6d590116f473bd170b9cd329fe8d2ae168d4ce6714e442e210114208beded2b7dd635b280d697488d50319fee2395b7658d251d4a1bff15eca1b84c3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f4d703977c33e0893db50ac9ccc7a7e3ddac8cc082e49af3ea75402b446d41d0121030cf93b5a728b69d9138e66a7cda1e1e0468bb8392610a86b31305e8ab8f23bb13c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302206abfe2017d6e878a078b8f3520dcc95767187f322eafa64f0d257e4509c0c887012102219ad0e53e8bcedd528c65b6bc5ff061260dffad9f96a46d6dce24f168316f88012c2067579108a92117e7766dd7d1865ee6d61567b63156c54ec83e6ac5eb265ff3b53a303702153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021e65a1ace1d53bea2aeb10aa7884c41ffe7747aef33b3aceaacad7f35b106401210240fb9682e845a97a9c86616476944a97018f07e9c46196f7b0ad41ef1fd4da9e3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022044531e66a5d9eb36adaf3779165999fd8bbf99f6eab74ff703a98fdb7c24573e012102853e96e91caeffeb80507d278efde8e79e6e800e04d55519fc17a493de7c15e40123fdc10714b08295e59e498113cd8e2cd38cd1ba5585c0300c14a552dc134a9e52edab5444f39de29fb50dcf5036145f617394700c1c73122da08c0c92346e0a155ef8149f6dce0ff6d4f6e880103660c92fe3c0072a6a2414ee472dfed64e57491bca9e1c396f7f4b74703d2914760e36615770948c2d1044c9e032ba1afb8c275d141139dfa10a1452239b2a90ba0b9f921b8977365014392dcb34593642ab9c26f11c1a38e525a35a4d7b1473e4ad664c5110a81141d029c37a3a967adfc80514a28808a2471de71dcebc699694a15207734f2240145a1af240b4398eef1ab96a61a7058287e650e73114f68c3ddb2b7fb8c37055f367a0cfbb27d34d8f43146fadc826dfc2af7779ce0d9f8efdd8985ed020b414d96da54f0ad75ef7d98bf97fedbaa9367dd2b38614520c38b7f38b9f134aab6279a90d207d3ddba1231406246ef6129b13b813e64aede798714a381c17a3149d1753bdb15dfb183f34132d9963a095562129bb141218b3b49b07aa2ce90c62b8a30a9b865e05d432141b967ddc7cde1148da5b9fa4f57dc8f035db1d8814138e1722f1fc53374207b428e216a4528c77e9b21470cabced13f9874e9977e9ebf68ee56143343c3f14417a4dd344ac2e5fbb4b400bc8e454834424819814251c666b1ece0ff285cb52a1ef202bf4ba51636514f7db147a54358fb2d3fbb1ed0e3f360f462a532b14c64c91ea49faaf13770ceed494bc9340fdf1dc0e14180766d36dc567ea747b1c4c71875a7b37965b19147b2d4f1ea50f8aa3aca4a4a772a3185c50e8592914023d1a03c74fe6eac7a0675ef8488f93e1390186140f6b507c52cdb4277ef2a6cf41435b427ecee73114b43df4d215a4a4d124149ef246950cabecd72e2e145a7b3a88143a4b5fba93463ed9ed6cbb76f96b7b14d51d8dbea44e9932926b093960f18cf424a1813e14f86812e3dc0a25f799119594a0c33862b2222c1d147a0e412757d655b99296c069cd5b0ed30ca2dee21474a9a6d5ffcd4c6b339978753efbff93ee61591814530917126bc04bde04203c39507507cf49a17e97146266f664982fb128d5722fd912c25ff414c724d8147080248ac24763b72fe8e0b8b36888690ffd85fe1405572742214702e3de990c6bc38fa0c1bca26dec1461694f2a87ecc578cee935b3e5e364e25bdd337214c2912cd46e31dbcf2d1a6a8afcf9eb0a31f4d0f71474e931452d149eb8063a1bbd7ec6afea0236e4ba140572e9fca486577a67a2af9454aefbd814425d0f144352f136fb220f2a3bde116db03b201fd313cc19144851e4a05f1d3b1db60a564902e49d90365b95bf14df125380a28b43d5d4d564e38baafe4abc0b10d314c415ea99323c66baf5c042fa4a3caa7292078b0c147c90084efd7adb3652ce9bdb70523b72f6d7b0e214237f7202de67e33d9b5887c81b1b3c584f23a871147783e86ccf7f0f9e93171ee0cb9842a159b2b83e14b6d39cfb5513ac402a5076de6d506075e6b16e2a149f6489caedf01a196bcc8736c0ae8c767453b531141df84257c8c322c5c60b67c4ef60710cf2c50606145c70a47881cd1b93b6cc86cc33fe05ec74507a4514e5d69aff3932e30940a943ffe2b3ca3db77acac014577646e81019c58de48cf4e64f20334a381f7b05149a69b8e40e5b7379d0ef69fb264d4c442c7a7d0d1485e1f14875c62f6255332a21feab3141ea24bafb14390c26d680834d64bc9026976bcd84ad3dee7b08144a4b2e17111f02524fb316897a54c26a769603d214b773d2e3961520342d2cf1a58f16291400d58f3f1477a556437200e60b865e281f799d2fb540e4f0901432960f1d9df71fbff70d2bf14e7541518d07fd31146bd09c47a9d83e4485b85c4b72f4f293125759fc14689adc8a79f52783e0139fda18c5cbe25fb54bb21489d81c0712db643b8da433122dc35711b87a9ba714fcd64ad4da4c907a93547b0121fddbd62e8dafa3143d839d9e50c88b678ae44828e5c6d6e1c3897f9914b251a89beff62ec4afb03d98a9e885802e04015414af38232aed0158a060c3061bf419c4e05d99a7db140ca22d92c5b2b66ceb39a3402dca83d23020c6621420523f67cb4380f79b68636da0ceedb143cd0ac71473d3bfd979f63ab60ce83896bf15de1b30f76113148edd7b0da591e5e83ebdc701f5b93b21df57b8e1149708e20c875dad95b587554d8ad245e70d46d64c1492284529302a1245372dbb7e4cd4e556c852bd4414fb363001be567875298aa928a06d6d44955a7afe140de5cfc336c3a779859798e95155170aec65463d1452d87259ae96929ccef2e86911b391269c47726f014f797a015179a988014e7a7a01527aa6880151797a015379a98801507a51937a01547aa6880153797a015579a98801527a52937a01567aa6880155797a015779a98801547a53937a01587aa68801577a7a015879a988015a7a7a015b79a988015d7a7a015e79a98801607a7a016179a98801637a7a016479a9886d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d785379ad537982013a8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad21036b1efc507aca686d370b9c9004b3e3ce03e03fafd95c5c8b0713a5393d8f9663ac00000000",
+      "input_amount": 100000,
+      "funding_script": "0020d74183e9b3ef153af4935034edc2e4675f126233379e3ed25182c99ab877395f",
+      "vsize": 1104,
+      "weight": 4414,
+      "mutations": [
+        {
+          "name": "payment_minus_one_sat",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_bit_flip",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_removed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "sequence_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "locktime_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "prevout_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "input_amount_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        }
+      ],
+      "passed": true,
+      "mempool": {
+        "txid": "7dfbf8ca1cc09709ba27213a22b96a1d34a91a57fd15d4e2d4f396f32b47ec66",
+        "wtxid": "e6e4bccb4cd88bc34de8678985cd57edf9a04d2b861d1002a3cb76f233b28a7f",
+        "allowed": true,
+        "vsize": 1104,
+        "fees": {
+          "base": 2e-05,
+          "effective-feerate": 1.811e-05,
+          "effective-includes": [
+            "e6e4bccb4cd88bc34de8678985cd57edf9a04d2b861d1002a3cb76f233b28a7f"
+          ]
+        }
+      },
+      "confirmations": 1,
+      "mined_in_private_regtest": true
+    },
+    {
+      "run": 1,
+      "parameters": {
+        "commitments": 79,
+        "positions": 9,
+        "pins": 4,
+        "limits": [
+          58,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "script_bytes": 1985,
+        "counted_operations": 201,
+        "classical_forgery_target_bits": 64.09310921331586,
+        "expected_trials_model": 56580.1584744273,
+        "kept_fraction_is_empirical": true
+      },
+      "digest_parity": {
+        "vectors": 256,
+        "hash_contexts": 10,
+        "exact_digest_comparisons": 2560,
+        "all_equal": true,
+        "vector_nonces": "deterministic public test vectors; excluded from signing timing"
+      },
+      "search": {
+        "nonce_mode": "op_return_os_random_256",
+        "nonce_bits": 256,
+        "random_source": "secrets.token_bytes(32 * batch), independent samples",
+        "rng_assumption": "operating-system CSPRNG supplies independent pseudorandom bytes",
+        "locktime_varied": false,
+        "sequence_varied": false,
+        "backend": "cpu",
+        "trials": 196608,
+        "first_success_trial": 145680,
+        "searched_entire_final_batch": true,
+        "gate_candidates": 5,
+        "kernel_digest_comparisons": 160,
+        "kernel_digest_parity": true,
+        "kernel_seconds": 0.148227328,
+        "transfer_and_kernel_seconds": 0.152972404,
+        "random_generation_seconds": 0.020242438999957812,
+        "search_seconds": 0.20253719199990883,
+        "trials_per_second": 970725.4161995517,
+        "found": true,
+        "max_trials": 2000000,
+        "timeout_seconds": 120,
+        "batch": 65536,
+        "sampling_bytes": 6291456
+      },
+      "witness_assembly_seconds": 0.006209809000210953,
+      "model_accepted": true,
+      "model_reason": "accepted",
+      "model_peak_stack": 130,
+      "consensus_library_accepted": true,
+      "model_relay_errors": [],
+      "arrangements": 120,
+      "txid": "5d93caaddc2a18008400acd0915d2e962e3032441e3c7ed8707952108aa1ac90",
+      "transaction_hex": "02000000000101d439c66d44a1f8f9ec40ae28cb47887d7f6c56e7cccc7c4174ba9209e2b877ff0100000000fdffffff02d07e01000000000016001410972f82cd74bae16d8d22a10cdf3fd7446a6b600000000000000000226a208d678d854a15c9cb9666c55823837ab395a1e00e1385b01a72530412d65120323347304402201f34622f20eab822f7908a4b8f2fe4335c637304a731dd55895827d976c2a0a602206beeae83d841261561beb1509ba4b0f1eb3b3d354b18c7a2cc2272f5efa3f288013b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f6fbf61f3697b38f3190a57a51651278a846e40be98a1082f1b58de0e34d04a012102906e5125216e36381128673cbbbf6fa9fb2e906513c60da0c650a0b997b19a4c3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302203c751b44509da9c895e13e00ff2322f582d35fd69f7ae61fa8404f6a0832b238012102ab17f1cf0bd04be121998734ca93d12eb28a5e1ed2f7edd0acb0ebb58752b3ce01213b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f7e6f765cba2b00b7ee9fdb2b44858cd81421130d9d9e832cf09af62db807bf012103d2055fd97d9e1534258086109dc37e8222df92ce3e295bb46857e11271ad946d3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302202dca9eb144ad2349e66402eca4a8f4976845a39e4fba7df6553d7b446ab88bab0121028c6365ad6dc38958d2d1f6cf16a762d6270ceb42a9df4547ebe07c29f5f15c35010d3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f1e841379a0c67cec66f17be39e7d91dda17fc95a4d5b55da1c14494c99bb9e01210268753768be99d70f81ce36d6f31baf420a04dccf4215e09bea6bea802ed919113c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302205ae844b83d84252090d581b218a62c41ad707c34bcdf4826cb58bbbc5d5884f7012102c2451ba75787b27001e7b6a2e1e9082dd44bd010d580aae624340f69b7ba31ef01163b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f4187dfc1d297ca608df5f55642c0d0aada0b8bc153351832f9b5763b2e34bd0121035ca33b3fa84ae690af959def541785cfe3c2e7df4f8e8e3a284ad789c90431513c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302206e451e39101041f61dcf6afefb98906f3b949d9b6b267324909eb4e51df6acd00121027f7716410a35d824d427bce144947e8e6eaa8a86aab99752cbc1d3bef3c49b0d01193b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f070d538777794f4cfc0c40eaf6495bf8a60f49cbb7e1aa1ec4e75d433f07d2012102bee01716c348b258a01379dcca78e576b4b1337aadec5aff24afc08a7130dfb83c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302205fd9662b439a05cdf704a60e0e60b9db9b970e4325cc5b9d2efb05466511bbde0121038234d783000bd9ec579d0498f4e0b36d1da9b58b4a4fedd8797604e1f04594470108202a87af00de6525eec36df8911dfd6282e8b03611b84e2af39122c186bec697173b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f0baaefaeafc9ed1f47737497d55b76a582d95a22501fff4da1e810f2fbcb0e0121035000162f4df00c1ed3c6360403f4b08405b88889bfad9458002d24b3c6bc52e13c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302206c6b910f78097bec0101421e8d57051f7b5f836e021fe561be9545c7c1442ec9012103f5d24f78f1cab450ddb47054c2725a0ed57a50751b87e3b5b43b6306f720fecb013e20a54b72284c9da2fe639ed902180a5187a11718836aae2f59af220e1df60066a93b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f2ee07af6a32e122bb6ab2c7420e93e298775665d3d049b35fa063f1d98fb7801210279c1f36f6fb913f107f91df395b021d5bf7f3bf1bbdb5c93ae94636a2787ae2e3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022054a4259754f9ce177c40144a4273189dcb37ebc8a7f30b24b24d2402933fe342012103546a87d6ee50c1aa854e6c80a0a45cf42c0e72f1294cebd9f65839f696fd09b1010b207a7ec337876d78b4bfbdde4ac6ffce4d0b084c3a836cd8e1c3171d4a5892fa553b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f4e89e2d52189405b33ec563753a8b7dac47fec6024240b870ed801302b6d2501210237896617673470a992bd84467a406f7c79d3fee498b732f080e0b5f2a86ae52b3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022042af101bf719f9b5d7ae523ee320f123c77fd197262371d69e51b6a97a4331410121031e87c0a51caa1f2ae391b429704a8139393f050878a6f1d8c7b1f3cebf8f4b13012a208f9086948b19ab2d179592944c5920812ba5b2ce2e346c3ed83041d8b5f7a0e23a303702153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021e6a79aadae48404c768cfd7b615bdf251dba17f2dcdbf10a35f17cf511eb9012103d426d4e8ac96dffa6579164e58c2544f11811972398465e1f336ece5bd2f030d3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302200275c4b5933baad3beb7bc0f31b8542eb91c7cb803c423de0b9169c0dcdfabc1012103a3ccb9b7cb896e6d9cbae4ec521714e5c377c7d3b21d3c7b336d6d12f7fec4610104fdc107142582cff703962b2140248557ca33bd9aee4a7c19145bcc3e20a08b0a152e921b57d33e02de4d90793a144574e2f495e12c612e42ebb9f56b743c46748d78144ae8f74dc0db7df14b30d625be3bdee792047ec614764b4f61af2064ea76314574af118e8334eb955e14523eb802f37104cfbf2dbc26c37f0731c74001ed14659e33c5eee7b9fc24f18d66038b27460dd780eb14e09c3c3319e78a0346f07f50b735377ecab38ce714cedf4cac69e1cbff1d3acf2aeabc2ba7f5ee08311493d37de779c48c8ede2c098038dbcdbf79389a1e141b00569e035e280f38462add1cc7ae6e8b6b570214aec13144be0678a0f9cf45ea55deb4f71d2e2af8143e2c5c0c8a1b59b86288166bf45eacc45a9ff8b014501af8b327122bbd57e79d67d6423453fef33bc114ff6147bc16ff8b95291cd3a425df2d3d51a33c55144dfba5305c93af3424eda6a3d6e92f053a394757140a873cce4f54df332024091ee68e910189dabe7c14979d890cbd8379069cc258758be90ea32ebeb87814dcbd85b26b8c2c25038623a59ef825c1cb63ce3114a8796409cdeced24115b6a8bb068d4e5e17cf376149c1a132381da016e430c67fcb785fadf7688601514bc143088421b6b7adf1bac23c394eb14fe44b190149e720ddc325aef28776bfc1b1746b7695fee45d01426954a9c12227762db7b960523ccdfacbe9cf8da1480bac425f48218973897250798db8fe233d8962b14767655bd217a28132e37a8cf3e096bbc7d5a1cc7147ec172ba48d26d8febf06f4ff5708cb42af10d3414264ece625cad94ce6db5964adb60dadf622c9d481418dfe86e10601e7aade11bbbd209439539fd079f14dd4e776a01b7b4ee354e23b701d21cc5b0aab9cd149749706a99a2245f6ac688993f1d46e69797f3b214bd88885d6f181a7644af25e9849c3a6e3de243ad147c75ffab5e95fa74e865e007a10ab31f897aee3f14bb55bdf99e673acca97044d8f5f89ab93a63c755145d753c19aa1bcd37ab62c237dd315959aaef3a79143aff9aebab0d89d11e1a15c17a95f3702145a58014e0f7567316a22b2d50ec27fa5e5de2c14abc912b142e5b72a5375e5e741a022068306950bab783e02314ff2efab5ae6ad95f8ad22c3bae20c9005b2cc1481446debcd93f6dd5f9b4854b78c18d39af4addc5ef14dd58af590f90e935bacb4448f59bb62bc3ebbed314c5fe351d8f5dcaae34a89d54a31fe673bd1b767b142e7347655ed968adaef96f1d9a1101f7401ee55b14c5ff1dfb794c5bd2b054f172ff4b48316afd89e514640cb70bde960d8ec68c600d500a64331b6801d0148315c224c88ed8cac4b86ed2b4d68b87c203a9d114c3f1550fb2decff7117c039ff96112fbd63767081400adfa851be9dc44a1e258cff19a8dbe306dd3f81400c769af0526089f722b9255212df24e6433b2c614ab1768a48a3d0c1fbec7d5139e634f2383f0414414ad5329e94a2b7df21f313c9950b81f161f3cc38a141de813ec959ec68ab3d77a730a52543076da979514c33b07e3da60948a3f27cf1d261b2a863dca8538147c52536b47457290d28ab3337a7dbef6f18379c4144dd342895a14114711b1441e3d333e0ccd7f66b21412255a6223f6a17a09c2cdc31a26ea8e234e85221473da29b6b87acdd19085bce7afc5f83ddc6f429f149b99581cb9828298b8c5b12f26b2d64c078fa8f214e6498c4b15b4c5d88f1dea762905211cb7ce18ce14a01df6ead8057671db3683ddf22095d510eb6b801429f2aff8f3e3b506daf0a939bdd0f83e8a8172b5148fcbae1a22290fff1e3b83b3782798a4cd4e45fc149c6cc529079c410c9d99ba63a494cdf83cbc1bf514bd92842c48088dbc98026768bcda682c6e9e88db14f2759680120787ec479f17fee15e8bf17db6f244143e78a997dd55b3d355dc87c7706b2cf7943d6809146c3bbe45eef0fad7ac6d1d59504cc65ddfbb9394148a1b788bd2461d5fbb1420dcc292c46f055ddb91142475ba2d675a605ccaca219d66dc7a2bcbf2c416143c8d63411097b21460fda79716199c8ee612eefe14974e6f82b437ca8b86d641be5bad26563377c9fc1498063449eae90098c190ea388138375d852dcbb514dccc8f453fa6a76507f9549e9c798bd3e3834fd614c54725d0c1a89c4d91a376fa72ddab6708669a13147dacbab834c78277a2b6a1655d88d02f8cab0b01146c07b49651374aef926e52c95f500fbcecd727f41485c6a4e2db04c4031a357192a3095947fd656ef714c2a86d31b7b2ded76ddf7e788bf82b6df2fb6deb140bed77c2c3dc5ac93d6dc5ae280681e61ada427a014f797a015179a988014e7a7a01527aa6880151797a015379a98801507a51937a01547aa6880153797a015579a98801527a52937a01567aa6880155797a015779a98801547a53937a01587aa68801577a7a015879a988015a7a7a015b79a988015d7a7a015e79a98801607a7a016179a98801637a7a016479a9886d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d785379ad537982013a8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad2102ba4ff2165f3049af62d7bcba9c83c5712d2d70168ee248f45da15a2e53cbea21ac00000000",
+      "input_amount": 100000,
+      "funding_script": "0020f283c1e850bea57afedb8ae3f4e80f3c2fb4b479832a17fcf5ecee79f80b0697",
+      "vsize": 1104,
+      "weight": 4413,
+      "mutations": [
+        {
+          "name": "payment_minus_one_sat",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_bit_flip",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_removed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "sequence_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "locktime_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "prevout_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "input_amount_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        }
+      ],
+      "passed": true,
+      "mempool": {
+        "txid": "5d93caaddc2a18008400acd0915d2e962e3032441e3c7ed8707952108aa1ac90",
+        "wtxid": "6bfad9c6f385f13d8a7295475fb86b531a7340d7a2ac6926f9d63b903cb5d226",
+        "allowed": true,
+        "vsize": 1104,
+        "fees": {
+          "base": 2e-05,
+          "effective-feerate": 1.811e-05,
+          "effective-includes": [
+            "6bfad9c6f385f13d8a7295475fb86b531a7340d7a2ac6926f9d63b903cb5d226"
+          ]
+        }
+      },
+      "confirmations": 1,
+      "mined_in_private_regtest": true
+    },
+    {
+      "run": 2,
+      "parameters": {
+        "commitments": 79,
+        "positions": 9,
+        "pins": 4,
+        "limits": [
+          58,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "script_bytes": 1985,
+        "counted_operations": 201,
+        "classical_forgery_target_bits": 64.09310921331586,
+        "expected_trials_model": 56580.1584744273,
+        "kept_fraction_is_empirical": true
+      },
+      "digest_parity": {
+        "vectors": 256,
+        "hash_contexts": 10,
+        "exact_digest_comparisons": 2560,
+        "all_equal": true,
+        "vector_nonces": "deterministic public test vectors; excluded from signing timing"
+      },
+      "search": {
+        "nonce_mode": "op_return_os_random_256",
+        "nonce_bits": 256,
+        "random_source": "secrets.token_bytes(32 * batch), independent samples",
+        "rng_assumption": "operating-system CSPRNG supplies independent pseudorandom bytes",
+        "locktime_varied": false,
+        "sequence_varied": false,
+        "backend": "cpu",
+        "trials": 65536,
+        "first_success_trial": 25777,
+        "searched_entire_final_batch": true,
+        "gate_candidates": 3,
+        "kernel_digest_comparisons": 160,
+        "kernel_digest_parity": true,
+        "kernel_seconds": 0.058883023,
+        "transfer_and_kernel_seconds": 0.061127046,
+        "random_generation_seconds": 0.0058738920006362605,
+        "search_seconds": 0.0895641560000513,
+        "trials_per_second": 731721.2926113262,
+        "found": true,
+        "max_trials": 2000000,
+        "timeout_seconds": 120,
+        "batch": 65536,
+        "sampling_bytes": 2097152
+      },
+      "witness_assembly_seconds": 0.006901794000441441,
+      "model_accepted": true,
+      "model_reason": "accepted",
+      "model_peak_stack": 130,
+      "consensus_library_accepted": true,
+      "model_relay_errors": [],
+      "arrangements": 120,
+      "txid": "d12756f975a7f76a9a5588d65e68fca1558443b00a159180985c0e48568c82ea",
+      "transaction_hex": "0200000000010147b51684b748f11316b72c0fc3ef13b8a8fdaee8274ecff9d2a1c7040eecd7df0100000000fdffffff02d07e010000000000160014eb52c1126f53e4e08e896c56c6874b19caca64970000000000000000226a20281face07cf2691d29745f03fb01b669376d3ad39294a230cf4225981963ae9033483045022100e643f269e6930edd6ae6e4af11051f7bc6a615f6cc2f442f5c1d7f0b773eaf3502202ecade4529564dffa8915556277983b8eca642ef08d8ebd68b6e77ff289178fc013b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f53d77de267869cb84d12ca88a45f983c992294a0cfc91d78be2735fd6996cf012102c26869297d7270b690a77bfb794d8d1c47432679d177c5db438957a60a49bf0b3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022047ac25b4f20785cc7bc3e813dc3bbba69fd324e3d9a34ecaa585591c7c0a30a70121034f3df8cc4609b59737038387c8d0920b1250a953bd036be7cc389f7ab14ca7b3013d3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f07e38fe56ff9efca6441f44685eb99993378f54e5d8eeb9201b0d516e944ec01210315e93154e797dc5593a88fe7f5e3419955348a6041f485d9010d394e752867823c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302203e01b0e3fbecfe21b3a7e7a79d99bb99226287e7421126ffbe2383d4938e72c9012102b8d5e8cf1e2c4c0b797573939334742a19973bc02d83d33903a5236c352ea351010a3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f39e482a97062aeb80442bf037aad19e601b44f4c9f2a55a5c557bec5f23d13012102debae4bf2d6a9e50db892e6565f093f330bb958ea7a4ae219f1d117cd63ecad73c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220447239b6b9cf885cb5f618eadd6bbeb6b30e1eb077521f686c6900d85dd4c902012102a16ccaf14b0de5aa445016dfe264bb516bd42f4dc46ab5face27f84fb927fcda01133b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f5282b5c89d343223834da59c7ab95be72b361663e1248bc33e2195ae88329e0121030155e0ccadcc1c0b849ee9ccd0e31735d0f0e36e7d2ff644d64ed320ab1a69743c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022025c8df32f056e4263e7c1c0e5b1d1603570c6be3005f0a3fa6b7bbbfdb42ae1201210201aa129ec7ce774162a44bd4e41eab5a0ae8d042eec2411367d4e193b837fab401353b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f1f4dae003afccfa005713626b4bf65c0f663fe1e67c722d3b3c0bd00a726ea012102c8f89f96d4242f60e6a35cdc5941c760a369c4a6fcbd9d809b3b66b1c61df8893c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302206b032d52f441e838d3aa0e8e047822a8aa9f23ec438f85fe2ffb4c3034cced62012102c28b5bf205d05878715caa00df8c5f48a1b7d4ced995cb75912a8ffb00e97bcf012520244635a738b65dd6ae538010f12b0965074cc192664029d092d001c6631b73cd3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f62d902811bbb2a41f8e09730996e79cecfd1bf852e7f82fd78617f9552feb8012102ad5fd00249a9e47d292b74f24ecdadbf5662b6361960d38a52aa20147acb96a33c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022071254fea2695e9ac518693894fbc9696aef5ef7a01042488471773e72f53af7c012103655f17f8e568a4029134ef33d3ed4c412aa9462a4b7dfad1b16690d5b5a65a86013720b9412ef69bffe9494c6feb8c4101fcf31d56c70601a19f0c17e57c61f86736e03b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f461a2d21ccef417d6c84a325da3bcae929e177a0b056e43c36cf61efdad2010121029387eaf327cbfca1901c94c448d78e2ad25bc906e773fc1c5ed9c5dde8be6da73c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022036205ed53886c18c262df0d7f014847eb36713775b43dfc788d3d85167bed18d0121027cc8bdc8ee2f40815a84e5b8b9a2d2c365775f2392c85a3510e6844597baa77e0125202fcb5833f7a2d66a095f69b73e624d859dba0a1d8b3d88a1f3dab42afe09c5ed3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f7971c0b73c6078ed07469c76e07f6fefd943d42aa660193b97594a6b104d2d012102c50b78755e2f3c49afa2db14a612ecb74f603dd202c87c08e578ad9d2915b91d3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302204de733c676c6c05e4703e87457049c8e1a1635b997e8b16ccfb070c464d85c020121025f27fba5656dafa5abbbb23f44addd90b7fc43c82aec39a5c236e983bf6f09a9013120f67265212439638a8c0f5a5d0388bd3598fa9853662cd34491b932ecc9f48c343a303702153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021e5465ff0d2d1ad9ab2747789cdbb24b879092197a3fbd11ad238dd03756d201210343da3dc02bb59dae45a95d12e70299fc98c34ff7ce404cba2fc9537f6fd4fd4a3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302203abbd582f065c8d4d62fce5023fdc4c6d3fb617bb14089b63a0588bc5ee2cbe701210320b4167b43fad690cee33a5301a4255b0e6cd134913048d1ca09772bac8746e5012afdc1071473deafccd98c3ffdcd36d6bf4ebf25f9521498091402bb5577164e10618ab59851cf27cb057706c26a145bd3939bdf0ce626d904693355cd38502cb9299014e63cc9b1c5b08512525ed08bbbb2f2ed3bd7ef5a143a1c6e46927b4a7a0fef590ff34ee7d0a40ce91914e3793293248fc4a17579cf61849c1439a5a0f968141652b06ed200da5359ab93c3bdbd9f06d36924ec1425bd8f20c41a54ab6fa9a24678ea5dda007055c21425df4270004c1f8e9234e860bc4372cd8a4c7949145c9b91a3bec52623f9452458cf49b3354953822e146bd2cb420e09e94f4c994d98910b3afb5a23a66114ee6adf24e6d3afb2b5c3a3a0e49b04f82e095a9a1475afaec6332833b2949e5a6cc2cfe816556f152814439090a8315934c73a6805318664c1ba36f50f5b141074c0283f580d8fe1ec7f6e52d2004e6e7f6512145387fafe3b8e8abcc83ab11ddb0a6a0e0e434d5914bad1f1dc57a1d892df74e9f0999c391d7c02c9be14ebf2a0cac93460de37f9a54d5ab2a4f74c0be64b14886b69b7235efb33c9787d3d7edd403d38968ee414a2ecc5e05f80a852042cbdd7e292606667c37767143680dae491562365a3634c87e278c0204304c6fc14d02db5cd38cb634a18bac8b24fa8b5e43070fcf2147d675d61fee7ab915dbf89b48f2a6f2b42f498b91491b8867d1f1bbf41b862ef3d11300f3ee2eb9e8e1421437b4aa0b0985c38803e7ecaa3ac2140b0bdd714d6a131f05be12ea4b9ff28e5d1824d9de2a22e18146b63e4521c83a0fead19d2147fd172fe757915cd144d774c412a3fa6d4119fc02571a47f5fd90370cd1421e6e572a946bcdaee930c789c66a91eb19632201469ee6cc5bf75ca1d172f1f73914a95f087e7f02d140da443e7473473dce818fd1f8455e9e61d37c11e1450bd70ced916b85593627559b6a4ebd1e41d1b2214ed53fb60e8354bea7c9afb98b72fa8659363c3511407d2df8a925805507d4dda8077c07a7130fdc85b14aa4484afd2d08533a006095555b866f02f4dff7a149ba9a08b68bacbeada42efe44ec6cb5afb3188df145b404f3e82d7024b1819d858022c526e3284ac08143932ece8d7caefc11895dfa317a4d61f49d3f43814d85e19df26bc9065283b9fb2fe6ed9cdee96d10a14ce8ef45db43974cb4f688f9ca110b62810f9aed714d55274b1010bdd39b3a27b7f3898cc2fd9bc137a14a7185be23214adb1e2952681ef919809994560d4146b8cdf87d79c8dbae64d72f8b4dfb5178ab1d39614fb82f6c9c049aa9e8a14e5c625e3de096af3e3d5148992cb622f23a29b368c3c1ec4a3efb284aa7e8614e1b1af7a784639a1387b199c09f0a0e5555809ee149df003a77d956765967fd3a2390d798e24e6f4891473775b069f031a4208aee662b7f838bdebd8cc6d1427c14f6c8b2e40ed44bcb8ce5a53feb3eb39195d147e9215a6ad938ae16a6c4200b0bb43543ccea35e14756ca1262879dbcc4b5c7e138b0550b299b9c34414bfb6bac64b129fa040bd61c88015d7e8c4df968c143277a01dbcb0ee2c5b0770fc1736a7e6542d78fa145dd0a3d50e2883cf812d3aea45bd3656254d341a14ec0cdfc8a50479f62255f4f91f4af7abd6ecb4e71451474d8cf33e760103c073983b25094ce3c9c28914ce0419585288ccc62f3507a9346e3ad7630ab4c914f3cb62e17d8ed023841f9758a0825feb45e405d114e770bf460912d9469c028404c5dfd9f5c1279c311479e910efa9ff71340c0f14a058496a64a5cab18414b68271106101e5ce7e97816b187aa9df18c1d8db1495e7e40d889c695285d48f4acf6772dcbe63f5f214cdda072167340acfcb7144e361cd67995c7d35f314380e17d70b4e74874547c529ebb2717232d71bb714b9a860b122499ee451030c6bde6dd5096ee883b514373a592233a4f0f4f2ca21cb8aad07e56f09e7cb14d5c0522eebacb6971c4f67198fa3a172098cd8e2148fc658b1d3683310d613bbb7a89a89e831d4799f147c0dfee6ff24f75bef3bfe4b00eb90e1b752a52014a9dbc6e129f8a6b8cff8e358dce791acb579ccf9142fa67f92d15698791708a3f151796736a53fb1fd14647083dd000a10ea862d24cca8d267472e8eecdb14895260082a6062188aa40cec627e06ceee07440814ab9bba636c468441b69e58c314e0ba6d4c8c796c141f53a9717152001e92f66a5d931561ffb66d576414f5cbf8940097cebebe774a9d1555add82af254c8148401d22f007c7df90c8165a551fd22b20a4191d9140276ba62e7939a58c1fd965d3ee8f4c8411358a71440afd9fe084bc89a87a7d3203a23622ceafc5bdf014f797a015179a988014e7a7a01527aa6880151797a015379a98801507a51937a01547aa6880153797a015579a98801527a52937a01567aa6880155797a015779a98801547a53937a01587aa68801577a7a015879a988015a7a7a015b79a988015d7a7a015e79a98801607a7a016179a98801637a7a016479a9886d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d785379ad537982013a8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad21036b3b004dba048718db2d86ac65ed4846e3771c75a15fb4b4b5277c5d919cd1aeac00000000",
+      "input_amount": 100000,
+      "funding_script": "00207cfc6b0cc8e7f547acae66daa26ab9d67cb1a453d256f86122879ae92fd82a40",
+      "vsize": 1104,
+      "weight": 4414,
+      "mutations": [
+        {
+          "name": "payment_minus_one_sat",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_bit_flip",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_removed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "sequence_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "locktime_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "prevout_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        },
+        {
+          "name": "input_amount_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_library_rejected": true
+        }
+      ],
+      "passed": true,
+      "mempool": {
+        "txid": "d12756f975a7f76a9a5588d65e68fca1558443b00a159180985c0e48568c82ea",
+        "wtxid": "051b968d954288ed0b1413e764c8c947241a4e6cd318dde9878e920e7765b998",
+        "allowed": true,
+        "vsize": 1104,
+        "fees": {
+          "base": 2e-05,
+          "effective-feerate": 1.811e-05,
+          "effective-includes": [
+            "051b968d954288ed0b1413e764c8c947241a4e6cd318dde9878e920e7765b998"
+          ]
+        }
+      },
+      "confirmations": 1,
+      "mined_in_private_regtest": true
+    }
+  ],
+  "mainnet_actions": false,
+  "production_enabled": false,
+  "gpu_executed": false,
+  "scope": "one-use SegWit PQSB construction and mutation checks; finite experimental evidence",
+  "upstream": {
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "worktree_python_executed": false,
+    "upstream_bytecode_executed": false,
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true
+  },
+  "consensus_library": {
+    "binary_sha256": "fe093ed80e1a55325a8c377a50a0f8237899659b1602e0857923f5bdadcac286",
+    "source": "944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/verifier",
+    "flags": "VERIFY_ALL_PRE_TAPROOT"
+  },
+  "core": {
+    "binary_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "version": "/Satoshi:31.1.0/",
+    "chain": "regtest",
+    "peer_connections": 0
+  },
+  "passed": true,
+  "build": {
+    "backend": "cpu",
+    "upstream": {
+      "url": "https://github.com/EspressoSystems/PQSB",
+      "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+      "execution_source": "git archive",
+      "worktree_python_executed": false,
+      "upstream_bytecode_executed": false,
+      "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+      "git_blob_files_verified": 63,
+      "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+      "local_export_attributes_checked": true
+    },
+    "compiler": "/usr/bin/g++",
+    "compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-O2",
+      "-std=gnu++17",
+      "-x",
+      "c++",
+      "-DQSB_HOST_BUILD",
+      "-pthread",
+      "-DQSB_X86_SHA",
+      "-msha",
+      "-msse4.1"
+    ],
+    "kernel_sha256": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+    "binary_sha256": "fccc5eddfb2f4fbd8652032aa55681de8262b5fde6312f393f1070526956f95d",
+    "build_seconds": 55.02469863999977,
+    "compiler_stderr": ""
+  },
+  "device": null
+}

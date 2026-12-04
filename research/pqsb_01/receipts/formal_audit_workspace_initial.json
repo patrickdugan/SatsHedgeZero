@@ -1,0 +1,278 @@
+{
+  "schema": "pqsb01-formal-audit-v1",
+  "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "recorded_at": "2026-12-04T22:10:18.749646+00:00",
+  "script_sha256": "ce8c9be642e98f2997ed0b244c450c0571d435cfb5b053b15d35ad222e8870b1",
+  "scan": {
+    "source_files_verified": 87,
+    "lean_files": 78,
+    "theorem_keywords": 687,
+    "findings": [],
+    "projects": [
+      {
+        "path": "pqsb-lean",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "manifest_sha256": "48a2067eab3fad4e1f438e8ba2b6e68eec6b64c88a59912b1946764a73cfd727",
+        "dependencies": [
+          {
+            "name": "mathlib",
+            "url": "https://github.com/leanprover-community/mathlib4",
+            "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          },
+          {
+            "name": "plausible",
+            "url": "https://github.com/leanprover-community/plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "url": "https://github.com/leanprover-community/LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "url": "https://github.com/leanprover-community/import-graph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "url": "https://github.com/leanprover-community/ProofWidgets4",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "url": "https://github.com/leanprover-community/aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "url": "https://github.com/leanprover-community/quote4",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "url": "https://github.com/leanprover-community/batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "url": "https://github.com/leanprover/lean4-cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      {
+        "path": "Paper/introspection-lean",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "manifest_sha256": "8c8b91343bb4854b05a3ae163db947a7dad846dc731dfa21b0bfca6eb5f78e5d",
+        "dependencies": [
+          {
+            "name": "VCVio",
+            "url": "https://github.com/Verified-zkEVM/VCVio",
+            "rev": "341b29d92a73002b3593a9ef34f0ad1cbd6126d1"
+          },
+          {
+            "name": "mathlib",
+            "url": "https://github.com/leanprover-community/mathlib4",
+            "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          },
+          {
+            "name": "QuantumFoundations",
+            "url": "https://github.com/lean-crypto-foundations/QuantumFoundations",
+            "rev": "5ecbeec205ce3e9e4a5b7cb900c181884856ba19"
+          },
+          {
+            "name": "PolyFun",
+            "url": "https://github.com/Verified-zkEVM/PolyFun",
+            "rev": "0e115dce980124b319ab1c08fd4eb37bb3b3292e"
+          },
+          {
+            "name": "plausible",
+            "url": "https://github.com/leanprover-community/plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "url": "https://github.com/leanprover-community/LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "url": "https://github.com/leanprover-community/import-graph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "url": "https://github.com/leanprover-community/ProofWidgets4",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "url": "https://github.com/leanprover-community/aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "url": "https://github.com/leanprover-community/quote4",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "url": "https://github.com/leanprover-community/batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "cslib",
+            "url": "https://github.com/leanprover/cslib",
+            "rev": "22b39634cb3dc80d829683ad1f65c5680b722309"
+          },
+          {
+            "name": "Cli",
+            "url": "https://github.com/leanprover/lean4-cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      }
+    ],
+    "status": "source_scan_clean",
+    "proves_security": false
+  },
+  "build": {
+    "status": "passed",
+    "projects": [
+      {
+        "project": "pqsb-lean",
+        "commands": [
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lean",
+              "--version"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 0.145,
+            "output": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n",
+            "status": "passed"
+          },
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lake",
+              "exe",
+              "cache",
+              "get"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 348.3063,
+            "output": "info: mathlib: materializing new dependency\ninfo: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4\ninfo: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'\ninfo: plausible: materializing new dependency\ninfo: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible\ninfo: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'\ninfo: LeanSearchClient: materializing new dependency\ninfo: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient\ninfo: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'\ninfo: importGraph: materializing new dependency\ninfo: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph\ninfo: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'\ninfo: proofwidgets: materializing new dependency\ninfo: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4\ninfo: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'\ninfo: aesop: materializing new dependency\ninfo: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop\ninfo: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'\ninfo: Qq: materializing new dependency\ninfo: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4\ninfo: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'\ninfo: batteries: materializing new dependency\ninfo: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries\ninfo: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'\ninfo: Cli: materializing new dependency\ninfo: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli\ninfo: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'\n\u2714 [1/7] Built Cache.Cli (1.2s)\n\u2714 [3/7] Built Cache.Lean (1.3s)\n\u2714 [8/61] Built Cache.Env (315ms)\n\u2714 [10/61] Built Cache.Infra (356ms)\n\u2714 [12/61] Built Cache.Cli:c.o (754ms)\n\u2714 [13/61] Built Cache.Lean:c.o (936ms)\n\u2714 [14/61] Built Cache.Env:c.o (625ms)\n\u2714 [15/61] Built Cache.Infra:c.o (382ms)\n\u2714 [16/61] Built Cache.Location (818ms)\n\u2714 [18/61] Built Cache.Location:c.o (320ms)\n\u2714 [19/61] Built Batteries.Tactic.OpenPrivate (2.7s)\n\u2714 [21/61] Built Batteries.Tactic.OpenPrivate:c.o (1.4s)\n\u2714 [22/61] Built Cache.IO (1.7s)\n\u2714 [24/61] Built Cache.Hashing (862ms)\n\u2714 [26/61] Built Cache.Hashing:c.o (1.1s)\n\u2714 [27/61] Built Cache.Requests (6.6s)\n\u2714 [29/61] Built Cache.IO:c.o (8.0s)\n\u2714 [30/61] Built Cache.Marker (753ms)\n\u2714 [32/61] Built Cache.Marker:c.o (480ms)\n\u2714 [33/61] Built Cache.Upload.Rclone (959ms)\n\u2714 [35/61] Built Cache.Upload.Curl (992ms)\n\u2714 [37/61] Built Cache.Query (1.0s)\n\u2714 [39/61] Built Cache.Upload.Curl:c.o (413ms)\n\u2714 [40/61] Built Cache.Upload.Rclone:c.o (481ms)\n\u2714 [41/61] Built Cache.Upload.Azure (532ms)\n\u2714 [43/61] Built Cache.Query:c.o (513ms)\n\u2714 [44/61] Built Cache.Upload.S3 (641ms)\n\u2714 [46/61] Built Cache.Warning (830ms)\n\u2714 [48/61] Built Cache.Upload.Azure:c.o (301ms)\n\u2714 [49/61] Built Cache.Upload.S3:c.o (517ms)\n\u2714 [50/61] Built Cache.Upload.Defs (710ms)\n\u2714 [52/61] Built Cache.Warning:c.o (625ms)\n\u2714 [53/61] Built Cache.Upload.Defs:c.o (272ms)\n\u2714 [54/61] Built Cache.Upload (331ms)\n\u2714 [56/61] Built Cache.Upload:c.o (187ms)\n\u2714 [57/61] Built Cache.Main (1.1s)\n\u2714 [59/61] Built Cache.Requests:c.o (5.1s)\n\u2714 [60/61] Built Cache.Main:c.o (1.7s)\n\u2714 [61/61] Built cache:exe (4.3s)\nCurrent branch: HEAD\nUsing cache from origin: (some leanprover-community/mathlib4)\nDecompressing 9116 already-cached file(s) (1 already decompressed)\nNo files to download\nDecompressed 9116 already-cached file(s)\nCompleted successfully in 56536 ms!\n",
+            "status": "passed"
+          },
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lake",
+              "build"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 31.2559,
+            "output": "\u2714 [3590/3632] Built PQSB.Distance (5.5s)\n\u2714 [3592/3632] Built PQSB.PinsResources (5.2s)\n\u2714 [3594/3632] Built PQSB.Work (5.5s)\n\u2714 [3596/3632] Built PQSB.Search (5.0s)\n\u2714 [3598/3632] Built PQSB.DER (6.3s)\n\u2714 [3600/3632] Built PQSB.Resources (5.9s)\n\u2714 [3602/3632] Built PQSB.Counting (1.7s)\n\u2714 [3604/3632] Built PQSB.ECDSA (2.6s)\n\u2714 [3606/3632] Built PQSB.Packing (2.8s)\n\u2714 [3608/3632] Built PQSB.Lemma1 (3.5s)\n\u2714 [3610/3632] Built PQSB.Simulate (4.7s)\n\u2714 [3612/3632] Built PQSB.Pins (11s)\n\u2714 [3614/3632] Built PQSB.Toy (1.3s)\n\u2714 [3616/3632] Built PQSB.Shared (1.6s)\n\u2714 [3618/3632] Built PQSB.Alpha (1.5s)\n\u2714 [3620/3632] Built PQSB.Legacy (1.6s)\n\u2714 [3622/3632] Built PQSB.PinsAlpha (3.0s)\n\u2714 [3624/3632] Built PQSB.Params (5.1s)\n\u2714 [3626/3632] Built PQSB.PinsParams (3.0s)\n\u2714 [3628/3632] Built PQSB.PinsLevel91 (2.0s)\n\u2714 [3630/3632] Built PQSB (1.1s)\nBuild completed successfully (3632 jobs).\n",
+            "status": "passed"
+          },
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lake",
+              "env",
+              "lean",
+              "PQSB01Audit.lean"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 7.8569,
+            "output": "'PQSB.card_accSet' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.theta_alpha' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.signer_correct' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.distPred_of_ECV_fixed_r' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.lemma1_secp' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.shared_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.legacy_search_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.legacy_target_124' depends on axioms: [propext]\n'PQSB.card_picks_isSome' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.arrangementCount_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.relaxed_alpha_pinned' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.segwit_forgery_88' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.segwit_forgery_91' depends on axioms: [propext, Classical.choice, Quot.sound]\n'PQSB.pinOps_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+            "status": "passed"
+          }
+        ],
+        "status": "passed",
+        "shared_pinned_dependencies": [],
+        "axiom_audit": {
+          "axiom_prints": 14,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "unexpected_axioms": []
+        },
+        "manifest_unchanged": true
+      },
+      {
+        "project": "Paper/introspection-lean",
+        "commands": [
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lean",
+              "--version"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 0.0498,
+            "output": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)\n",
+            "status": "passed"
+          },
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lake",
+              "exe",
+              "cache",
+              "get"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 123.0735,
+            "output": "info: VCVio: materializing new dependency\ninfo: VCVio: fetching revision '341b29d92a73002b3593a9ef34f0ad1cbd6126d1' from https://github.com/Verified-zkEVM/VCVio\ninfo: VCVio: checking out revision '341b29d92a73002b3593a9ef34f0ad1cbd6126d1'\ninfo: QuantumFoundations: materializing new dependency\ninfo: QuantumFoundations: fetching revision '5ecbeec205ce3e9e4a5b7cb900c181884856ba19' from https://github.com/lean-crypto-foundations/QuantumFoundations\ninfo: QuantumFoundations: checking out revision '5ecbeec205ce3e9e4a5b7cb900c181884856ba19'\ninfo: PolyFun: materializing new dependency\ninfo: PolyFun: fetching revision '0e115dce980124b319ab1c08fd4eb37bb3b3292e' from https://github.com/Verified-zkEVM/PolyFun\ninfo: PolyFun: checking out revision '0e115dce980124b319ab1c08fd4eb37bb3b3292e'\ninfo: cslib: materializing new dependency\ninfo: cslib: fetching revision '22b39634cb3dc80d829683ad1f65c5680b722309' from https://github.com/leanprover/cslib\ninfo: cslib: checking out revision '22b39634cb3dc80d829683ad1f65c5680b722309'\nCurrent branch: HEAD\nUsing cache from origin: (some leanprover-community/mathlib4)\nNo files to download\nAlready decompressed 9117 file(s)\n",
+            "status": "passed"
+          },
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lake",
+              "build"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 135.0708,
+            "output": "\u2714 [3165/3197] Built ToMathlib.Lint.UsesPMF (588ms)\n\u2714 [3167/3197] Built ToMathlib.Control.Functor.Prod (946ms)\n\u2714 [3169/3197] Built ToMathlib.Logic.Basic (910ms)\n\u2714 [3171/3197] Built ToMathlib.Data.BitVec (1.5s)\n\u2714 [3173/3197] Built ToMathlib.Data.Fin.Basic (1.6s)\n\u2714 [3175/3197] Built ToCslib.Data.Fin.Cases (1.5s)\n\u2714 [3177/3197] Built ToMathlib.Data.Vector.Induction (1.7s)\n\u2714 [3179/3197] Built ToMathlib.Data.List.Count (1.8s)\n\u2714 [3181/3197] Built ToCslib.Data.Fin.MOfFn (768ms)\n\u2714 [3183/3197] Built ToMathlib.Algebra.BigOperators.Finset (1.6s)\n\u2714 [3185/3197] Built ToMathlib.Topology.Algebra.InfiniteSum.Option (1.9s)\n\u2714 [3187/3197] Built ToMathlib.Data.Vector.Count (1.0s)\n\u2714 [3189/3197] Built ToMathlib.Control.Monad.Fold (893ms)\n\u2714 [3191/3197] Built ToMathlib.Data.Vector.ListVector (959ms)\n\u2714 [3193/3197] Built VCVio.Prelude.Core (1.1s)\n\u2714 [3625/3791] Built Cslib.Tactic.GrindAttrs (625ms)\n\u2714 [3680/3903] Built Cslib.Foundations.Lint.Basic (734ms)\n\u2714 [3952/4059] Built Cslib.Tactic.Membership (1.2s)\n\u2714 [3955/4067] Built ToMathlib.Data.Set.Functor (1.3s)\n\u2714 [3957/4067] Built PolyFun.Lint.HandlerApply (1.1s)\n\u2714 [3965/4125] Built PolyFun.PFunctor.Obj (1.4s)\n\u2714 [4295/4497] Built VCVio.Lint.HandlerApply (565ms)\n\u2714 [4452/4679] Built PolyFun.Control.Monad.Hom (2.1s)\n\u2714 [4853/5115] Built PolyFun.Control.Monad.Support (2.3s)\n\u2714 [5197/5441] Built Cslib.Init (1.4s)\n\u2714 [5489/5599] Built ToCslib.MeasureTheory.Measure.Prop (2.4s)\n\u2714 [5491/5599] Built ToCslib.MeasureTheory.Measure.AEBind (2.4s)\n\u2714 [5493/5603] Built ToCslib.MeasureTheory.Measure.Subprobability (2.6s)\n\u2714 [5495/5603] Built VCVio.EvalDist.ProbabilityNotation.Attr (793ms)\n\u2714 [5497/5609] Built ToMathlib.Control.OptionT (1.6s)\n\u2714 [5499/5609] Built PolyFun.Control.Monad.Support.Instances (1.0s)\n\u2714 [5501/5615] Built Cslib.Foundations.Data.PFunctor.Basic (1.9s)\n\u2714 [5503/5617] Built Cslib.Foundations.Control.Monad.IsMonadHom (2.1s)\n\u2714 [5505/5617] Built ToMathlib.MeasureTheory.Integral.Bounds (2.5s)\n\u2714 [5507/5617] Built ToMathlib.Data.ENNReal.AbsDiff (2.7s)\n\u2714 [5508/5617] Built ToCslib.Probability.UniformOn (3.5s)\n\u2714 [5509/5617] Built ToMathlib.Data.FinEnum (2.7s)\n\u2714 [5510/5623] Built VCVio.EvalDist.Defs.Support (2.4s)\n\u2714 [5515/5623] Built ToMathlib.MeasureTheory.Measure.IndependentDraws (3.1s)\n\u2714 [5517/5623] Built ToCslib.MeasureTheory.MeasurableSpace.Option (2.2s)\n\u2714 [5518/5623] Built PolyFun.Control.Monad.Measure (3.8s)\n\u2714 [5519/5627] Built PolyFun.Control.Monad.Hom.IsMonadHom (1.8s)\n\u2714 [5520/5627] Built ToCslib.Control.Monad.HomTransport (1.9s)\n\u2714 [5521/5629] Built Cslib.Foundations.Data.PFunctor.Free (2.8s)\n\u2714 [5527/5629] Built Cslib.Foundations.Control.Monad.IsMonadHom.List (2.9s)\n\u2714 [5528/5629] Built ToMathlib.MeasureTheory.Measure.GiryMonad (2.5s)\n\u2714 [5529/5629] Built VCVio.EvalDist.Defs.Support.Failure (1.4s)\n\u2714 [5530/5629] Built PolyFun.PFunctor.Basic (5.1s)\n\u2714 [5535/5631] Built ToMathlib.MeasureTheory.Measure.Bounds (2.7s)\n\u2714 [5537/5631] Built ToMathlib.MeasureTheory.Measure.Bool (3.2s)\n\u2714 [5538/5631] Built ToMathlib.MeasureTheory.Integral.Quadratic (3.3s)\n\u2714 [5539/5631] Built Cslib.Foundations.Data.PFunctor.Free.W (1.6s)\n\u2714 [5540/5631] Built Cslib.Foundations.Data.PFunctor.Free.Fold (1.8s)\n\u2714 [5543/5641] Built PolyFun.Control.Monad.Measure.Lossless (2.7s)\n\u2714 [5548/5641] Built PolyFun.Control.Monad.Hom.Loops (1.7s)\n\u2714 [5549/5641] Built VCVio.EvalDist.Monad.Support (3.6s)\n\u2714 [5552/5641] Built ToCslib.MeasureTheory.Measure.Option (3.3s)\n\u2714 [5555/5653] Built ToMathlib.MeasureTheory.Integral.Countable (2.3s)\n\u2714 [5557/5657] Built PolyFun.PFunctor.Measure (2.2s)\n\u2714 [5559/5689] Built ToCslib.Data.PFunctor.Free.Basic (1.8s)\n\u2714 [5561/5689] Built VCVio.OracleComp.OracleSpec (2.5s)\n\u2714 [5563/5689] Built VCVio.EvalDist.Defs.Measure.Core (2.1s)\n\u2714 [5566/5689] Built ToCslib.MeasureTheory.Measure.Coupling (2.0s)\n\u2714 [5569/5689] Built Cslib.Foundations.Control.Monad.Free (2.3s)\n\u2714 [5571/5691] Built ToCslib.MeasureTheory.MeasurableSpace.Instances (2.2s)\n\u2714 [5573/5699] Built ToMathlib.MeasureTheory.Measure.TotalVariation (2.7s)\n\u2714 [5575/5701] Built PolyFun.Control.Monad.Free (1.6s)\n\u2714 [5579/5701] Built PolyFun.PFunctor.Equiv.Basic (5.8s)\n\u2714 [5583/5713] Built VCVio.OracleComp.OracleQuery (2.0s)\n\u2714 [5585/5713] Built PolyFun.Control.Monad.Measure.Event (4.3s)\n\u2714 [5587/5713] Built Introspection.Extraction (2.8s)\n\u2714 [5588/5713] Built Introspection.Signer (2.0s)\n\u2714 [5589/5713] Built Cslib.Algorithms.Lean.TimeM (2.2s)\n\u2714 [5593/5713] Built PolyFun.Control.Trace (1.4s)\n\u2714 [5595/5713] Built ToMathlib.Control.StateT (1.9s)\n\u2714 [5597/5713] Built ToMathlib.MeasureTheory.Measure.UniformTable (4.7s)\n\u2714 [5598/5721] Built ToMathlib.MeasureTheory.Measure.Coupling.Maximal (3.8s)\n\u2714 [5601/5731] Built PolyFun.Control.Monad.Measure.EvalDistEq (2.5s)\n\u2714 [5607/5741] Built VCVio.OracleComp.HasQuery.Basic (1.4s)\n\u2714 [5609/5749] Built PolyFun.Control.Monad.Measure.Failure (2.6s)\n\u2714 [5610/5749] Built Introspection.Coupling (1.3s)\n\u2714 [5613/5749] Built PolyFun.Logic.HEq (502ms)\n\u2714 [5615/5751] Built PolyFun.Control.Monad.Algebra (1.4s)\n\u2714 [5616/5757] Built Introspection.Protocol (1.3s)\n\u2714 [5619/5797] Built ToCslib.Order.AddSupDistrib (1.9s)\n\u2714 [5621/5833] Built PolyFun.Control.Monad.Hom.Writer (1.6s)\n\u2714 [5623/5833] Built Cslib.Algorithms.Lean.Query.FreeM (2.8s)\n\u2714 [5625/5833] Built VCVio.EvalDist.ProbabilityNotation (5.3s)\n\u2714 [5626/5833] Built PolyFun.Control.Monad.Measure.Deterministic (2.8s)\n\u2714 [5629/5835] Built ToMathlib.MeasureTheory.MeasurableSpace.TypeTags (1.8s)\n\u2714 [5631/5835] Built PolyFun.PFunctor.Chart.Basic (6.1s)\n\u2714 [5632/5835] Built ToCslib.MeasureTheory.MeasurableSpace.Except (2.4s)\n\u2714 [5633/5835] Built ToMathlib.Control.WriterT (2.6s)\n\u2714 [5634/5835] Built PolyFun.PFunctor.Lens.Basic (7.2s)\n\u2714 [5635/5835] Built PolyFun.Control.Monad.Measure.OptionT (3.4s)\n\u2714 [5641/5837] Built ToMathlib.Probability.TailSums (3.1s)\n\u2714 [5643/5837] Built Cslib.Algorithms.Lean.Query.Bounds (1.9s)\n\u2714 [5644/5837] Built VCVio.EvalDist.EvalDistEq (2.4s)\n\u2714 [5645/5837] Built PolyFun.Control.Monad.Measure.Countable (2.8s)\n\u2714 [5646/5837] Built VCVio.EvalDist.Monad.Seq.Measure (2.9s)\n\u2714 [5647/5837] Built VCVio.EvalDist.Monad.Measure (3.2s)\n\u2714 [5653/5837] Built VCVio.EvalDist.MeasureTVDist.Basic (3.1s)\n\u2714 [5655/5837] Built ToMathlib.Control.WriterT.Map (1.0s)\n\u2714 [5657/5837] Built VCVio.EvalDist.ProbabilityBounds (4.5s)\n\u2714 [5658/5837] Built PolyFun.PFunctor.Trace (3.4s)\n\u26a0 [5661/5839] Built Introspection.Accounting (6.2s)\nwarning: Introspection/Accounting.lean: imports `Mathlib.Basic.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Tactic.GCongr` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Algebra.BigOperators.Field` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u26a0 [5662/5839] Ran Introspection.Accounting:irArts\nwarning: Introspection/Accounting.lean: imports `Mathlib.Basic.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Tactic.GCongr` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Algebra.BigOperators.Field` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Accounting.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [5663/5841] Built PolyFun.PFunctor.Lens.Cartesian (2.4s)\n\u2714 [5665/5841] Built PolyFun.PFunctor.Handler (2.4s)\n\u2714 [5666/5841] Built ToCslib.MeasureTheory.Measure.Except (4.3s)\n\u2714 [5667/5841] Built PolyFun.PFunctor.Free.Basic (2.7s)\n\u2714 [5675/5841] Built ToMathlib.MeasureTheory.Integral.AbsDiff (2.8s)\n\u2714 [5676/5841] Built ToMathlib.Control.WriterT.State (1.4s)\n\u2714 [5677/5841] Built VCVio.EvalDist.Monad.UniformTable (2.3s)\n\u2714 [5678/5841] Built PolyFun.PFunctor.Charge (1.5s)\n\u2714 [5679/5841] Built VCVio.EvalDist.Monad.Seq.Uniform (2.4s)\n\u2714 [5680/5841] Built PolyFun.PFunctor.Handler.Instrumentation (1.5s)\n\u2714 [5681/5841] Built VCVio.EvalDist.FiniteSupport (3.2s)\n\u2714 [5684/5843] Built VCVio.EvalDist.Monad.Option (1.0s)\n\u2714 [5691/5843] Built PolyFun.PFunctor.Handler.Sum (1.8s)\n\u2714 [5771/5959] Built PolyFun.PFunctor.Handler.Free (1.9s)\n\u2714 [5776/6028] Built PolyFun.Control.Monad.Measure.ExceptT (2.6s)\n\u2714 [5778/6028] Built Introspection.Tapes (3.1s)\n\u2714 [5782/6028] Built VCVio.OracleComp.OracleComp (2.6s)\n\u2714 [5784/6028] Built PolyFun.PFunctor.Free.Measure (2.7s)\n\u2714 [5786/6028] Built PolyFun.PFunctor.Bound (2.0s)\n\u2714 [5787/6028] Built VCVio.EvalDist.Monad.DependentTable (2.9s)\n\u2714 [5790/6028] Built PolyFun.PFunctor.Free.Displayed (3.4s)\n\u2714 [5792/6028] Built PolyFun.PFunctor.Handler.Instrumentation.Free (1.0s)\n\u2714 [5793/6028] Built VCVio.OracleComp.Constructions.Replicate.Basic (1.5s)\n\u2714 [5796/6028] Built ToCslib.Probability.Kernel.Subprobability (2.9s)\n\u2714 [5798/6028] Built PolyFun.Control.Monad.Measure.SemanticsVia (2.4s)\n\u2714 [5800/6028] Built VCVio.OracleComp.SimSemantics.QueryImpl.Basic (2.2s)\n\u2714 [5802/6028] Built PolyFun.PFunctor.Free.Measure.EvalDist (2.4s)\n\u26a0 [5804/6028] Built Introspection.Schedule (3.0s)\nwarning: Introspection/Schedule.lean: imports `Mathlib.Data.Fin.Tuple.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Schedule.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Sigma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u26a0 [5805/6028] Ran Introspection.Schedule:irArts\nwarning: Introspection/Schedule.lean: imports `Mathlib.Data.Fin.Tuple.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/Schedule.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Sigma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [5806/6028] Built ToMathlib.MeasureTheory.Measure.TotalVariation.Bind (4.5s)\n\u2714 [5808/6028] Built PolyFun.PFunctor.Free.Displayed.Decoration (2.6s)\n\u2714 [5810/6028] Built VCVio.OracleComp.SimSemantics.SimulateQ (2.5s)\n\u2714 [5812/6028] Built ToMathlib.Probability.Kernel.TotalVariation (2.1s)\n\u2714 [5814/6028] Built PolyFun.PFunctor.Free.Path (4.7s)\n\u2714 [5816/6028] Built VCVio.OracleComp.SimSemantics.Subst (1.3s)\n\u2714 [5818/6028] Built VCVio.OracleComp.SimSemantics.SimulateQ.FinMOfFn (1.3s)\n\u2714 [5820/6028] Built VCVio.OracleComp.SimSemantics.QueryImpl.Compose (1.5s)\n\u2714 [5822/6028] Built PolyFun.PFunctor.Free.Path.Execution (1.2s)\n\u2714 [5824/6028] Built PolyFun.PFunctor.Free.Support (1.5s)\n\u2714 [5826/6028] Built VCVio.EvalDist.MeasureTVDist.Bind (2.5s)\n\u2714 [5828/6028] Built PolyFun.PFunctor.Free.Path.Bounded (1.4s)\n\u2714 [5830/6028] Built VCVio.OracleComp.Support (2.4s)\n\u2714 [5832/6028] Built PolyFun.PFunctor.Free.WP (2.6s)\n\u2714 [5834/6028] Built VCVio.OracleComp.QueryTracking.Structures (4.9s)\n\u2714 [5835/6028] Built PolyFun.PFunctor.Free.Measure.Support (2.7s)\n\u2714 [5838/6028] Built PolyFun.PFunctor.Free.Query (1.0s)\n\u2714 [5840/6028] Built PolyFun.PFunctor.Free.Cursor (3.6s)\n\u2714 [5842/6028] Built PolyFun.PFunctor.Free.Restrict (1.0s)\n\u2714 [5844/6028] Built VCVio.OracleComp.SimSemantics.QueryImpl.Constructions.Core (2.4s)\n\u2714 [5846/6028] Built VCVio.OracleComp.SimSemantics.WriterT.Core (2.3s)\n\u2714 [5848/6028] Built VCVio.OracleComp.ReachableWhen (2.4s)\n\u2714 [5850/6028] Built VCVio.OracleComp.Coercions.SubSpec.Basic (3.8s)\n\u2714 [5852/6028] Built VCVio.OracleComp.EvalDist.AnswerMeasure (3.6s)\n\u2714 [5854/6028] Built PolyFun.PFunctor.Free.Cost (2.9s)\n\u2714 [5856/6028] Built VCVio.OracleComp.QueryTracking.Tracing.Core (2.4s)\n\u2714 [5858/6028] Built VCVio.OracleComp.Traversal (2.4s)\n\u2714 [5860/6028] Built VCVio.OracleComp.ProbComp.Basic (5.3s)\n\u2714 [5862/6028] Built PolyFun.PFunctor.Free.Cost.Value (2.4s)\n\u2714 [5864/6028] Built VCVio.OracleComp.SimSemantics.Measure (2.7s)\n\u2714 [5866/6028] Built VCVio.OracleComp.EvalDist.Measure (4.2s)\n\u2714 [5868/6028] Built PolyFun.PFunctor.Free.Cost.Support (2.4s)\n\u2714 [5870/6028] Built VCVio.OracleComp.QueryTracking.CountingOracle.Core (4.2s)\n\u2714 [5872/6028] Built VCVio.OracleComp.SimSemantics.StateT.Basic (3.9s)\n\u2714 [5874/6028] Built VCVio.OracleComp.ProbCompLift (3.9s)\n\u2714 [5876/6028] Built VCVio.OracleComp.Constructions.UniformFinMeasure (3.0s)\n\u2714 [5878/6028] Built PolyFun.PFunctor.Free.Path.Charge (3.6s)\n\u2714 [5880/6028] Built VCVio.OracleComp.EvalDist.Sum (2.8s)\n\u2714 [5882/6028] Built VCVio.OracleComp.SimSemantics.StateT.StateProjection (2.4s)\n\u2714 [5884/6028] Built PolyFun.PFunctor.Handler.Charge (2.0s)\n\u2714 [5886/6028] Built VCVio.OracleComp.Constructions.SampleableType.Basic (3.1s)\n\u2714 [5888/6028] Built VCVio.OracleComp.Constructions.SampleableType.Measure (2.7s)\n\u2714 [5890/6028] Built VCVio.OracleComp.QueryTracking.WriterCost (3.6s)\n\u2714 [5892/6028] Built VCVio.OracleComp.QueryTracking.QueryCost (3.9s)\n\u26a0 [5894/6028] Built Introspection.Collision (5.7s)\nwarning: Introspection/Collision.lean:57:0: automatically included section variable(s) unused in theorem `Introspection.Collision.collision_implies_valid`:\n  [SampleableType N]\n  [Fintype N]\n  [DecidableEq N]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [SampleableType N] [Fintype N] [DecidableEq N] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`\n\u2714 [5896/6028] Built Introspection.Online (5.7s)\n\u2714 [5898/6028] Built Introspection.Malleable.Basic (5.7s)\n\u2714 [5900/6028] Built VCVio.OracleComp.Coercions.Add.Basic (18s)\n\u2714 [5902/6028] Built Introspection.Independent (3.3s)\n\u2714 [5904/6028] Built Introspection.Transcript (3.3s)\n\u2714 [5906/6028] Built Introspection.BaseGame (3.4s)\n\u2714 [5908/6028] Built Introspection.Script.Basic (3.5s)\n\u2714 [5910/6028] Built Introspection.Script.Queries (4.9s)\n\u2714 [5912/6028] Built VCVio.OracleComp.SimSemantics.Append.Core (5.0s)\n\u26a0 [5914/6028] Built Introspection.Products (5.8s)\nwarning: Introspection/Products.lean: imports `Mathlib.Data.Fin.Tuple.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u26a0 [5915/6028] Ran Introspection.Products:irArts\nwarning: Introspection/Products.lean: imports `Mathlib.Data.Fin.Tuple.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [5916/6028] Built Introspection.Script.Signer (5.6s)\n\u2714 [5918/6028] Built Introspection.Retry.Probability (6.2s)\n\u2714 [5920/6028] Built Introspection.Embedding (6.2s)\n\u2714 [5922/6028] Built Introspection.Script.Ideal (6.4s)\n\u2714 [5924/6028] Built Introspection.CollisionBound (6.8s)\n\u2714 [5926/6028] Built VCVio.OracleComp.SimSemantics.Append (1.5s)\n\u2714 [5928/6028] Built VCVio.OracleComp.QueryTracking.QueryBound.Basic (2.5s)\n\u2714 [5930/6028] Built VCVio.OracleComp.SimSemantics.StateT.PreservesInv (2.7s)\n\u2714 [5932/6028] Built VCVio.OracleComp.SimSemantics.StateT.BundledSemantics (2.7s)\n\u2714 [5934/6028] Built VCVio.OracleComp.QueryTracking.QueryBound.Simulation (2.0s)\n\u2714 [5936/6028] Built VCVio.OracleComp.QueryTracking.CostModel (3.4s)\n\u2714 [5938/6028] Built VCVio.OracleComp.QueryTracking.QueryBound (1.2s)\n\u2714 [5940/6028] Built VCVio.OracleComp.QueryTracking.CachingOracle (2.4s)\n\u2714 [5942/6028] Built VCVio.OracleComp.QueryTracking.LoggingOracle.Core (2.7s)\n\u2714 [5944/6028] Built VCVio.OracleComp.QueryTracking.RunLog (1.8s)\n\u2714 [5946/6028] Built VCVio.OracleComp.QueryTracking.RandomOracle.Basic (2.3s)\n\u2714 [5948/6028] Built VCVio.OracleComp.QueryTracking.RandomOracle.Simulation (2.4s)\n\u2714 [5950/6028] Built VCVio.OracleComp.QueryTracking.RandomOracle.CachePartial (1.9s)\n\u2714 [5952/6028] Built VCVio.OracleComp.QueryTracking.RandomOracle.DependentTable (2.3s)\n\u2714 [5954/6028] Built VCVio.OracleComp.QueryTracking.RandomOracle.FreshAnswer (2.9s)\n\u2714 [5956/6028] Built VCVio.OracleComp.QueryTracking.RandomOracle.FreshQuery (2.5s)\n\u2714 [5958/6028] Built Introspection.Malleable.Uniform (3.0s)\n\u2714 [5960/6028] Built Introspection.Script.Prob (3.1s)\n\u26a0 [5962/6028] Built Introspection.Rows (3.2s)\nwarning: Introspection/Rows.lean: imports `Mathlib.Data.Fintype.Pi` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u26a0 [5963/6028] Ran Introspection.Rows:irArts\nwarning: Introspection/Rows.lean: imports `Mathlib.Data.Fintype.Pi` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [5964/6028] Built Introspection.Malleable.Guess (3.3s)\n\u2714 [5966/6028] Built Introspection.RowClient (3.3s)\n\u2714 [5968/6028] Built Introspection.Script.Step3 (3.3s)\n\u2714 [5970/6028] Built Introspection.Script.Step1 (4.6s)\n\u2714 [5972/6028] Built Introspection.Script.Step2 (5.7s)\n\u26a0 [5974/6028] Built Introspection.Table (3.2s)\nwarning: Introspection/Table.lean:75:0: automatically included section variable(s) unused in theorem `Introspection.Table.post_budget`:\n  [NeZero D]\n  [DecidableEq M]\n  [DecidableEq S]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [NeZero D] [DecidableEq M] [DecidableEq S] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`\nwarning: Introspection/Table.lean:100:0: automatically included section variable(s) unused in theorem `Introspection.Table.post_mem`:\n  [NeZero D]\n  [DecidableEq M]\n  [DecidableEq S]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [NeZero D] [DecidableEq M] [DecidableEq S] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`\n\u2714 [5976/6028] Built Introspection.Security (3.3s)\n\u2714 [5978/6028] Built Introspection.Malleable.CommitReveal (3.9s)\n\u26a0 [5980/6028] Built Introspection.Sampled (2.6s)\nwarning: Introspection/Sampled.lean:81:0: automatically included section variable(s) unused in theorem `Introspection.Sampled.prepared_correct`:\n  [DecidableEq M]\n  [DecidableEq S]\n  [Nonempty S]\n  [Nonempty M]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [DecidableEq M] [DecidableEq S] [Nonempty S] [Nonempty M] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`\n\u2714 [5982/6028] Built Introspection.Script.Main (3.6s)\n\u26a0 [5984/6028] Built Introspection.Released (3.5s)\nwarning: Introspection/Released.lean:82:40: `simp` already closes the goal\n\nHint: Use `simp` instead of `simpa`:\n  [apply] simp\n\nNote: This linter can be disabled with `set_option linter.unnecessarySimpa false`\n\u2714 [5986/6028] Built Introspection.Malleable.CommitRevealExample (3.1s)\n\u26a0 [5988/6028] Built Introspection.CollisionTrace (3.2s)\nwarning: Introspection/CollisionTrace.lean: imports `Mathlib.Data.List.OfFn` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/CollisionTrace.lean:25:98: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\nwarning: Introspection/CollisionTrace.lean:25:98: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\nwarning: Introspection/CollisionTrace.lean:55:20: This simp argument is unused:\n  h\n\nHint: Omit it from the simp argument list.\n  [apply] simp [SignTree.virtualRun, traced]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nwarning: Introspection/CollisionTrace.lean:57:17: This simp argument is unused:\n  h\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [virtual_bind, SignTree.virtualRun, List.append_nil]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\u26a0 [5989/6028] Ran Introspection.CollisionTrace:irArts\nwarning: Introspection/CollisionTrace.lean: imports `Mathlib.Data.List.OfFn` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [5990/6028] Built Introspection.Retry.Game (3.5s)\n\u2714 [5992/6028] Built Introspection.Script.Toy (3.5s)\n\u26a0 [5994/6028] Built Introspection.ClaimFour (2.7s)\nwarning: Introspection/ClaimFour.lean: imports `Mathlib.Data.List.Nodup` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/ClaimFour.lean:30:15: This simp argument is unused:\n  hp\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\u26a0 [5995/6028] Ran Introspection.ClaimFour:irArts\nwarning: Introspection/ClaimFour.lean: imports `Mathlib.Data.List.Nodup` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [5996/6028] Built Introspection.SlotSummary (3.7s)\n\u2714 [5998/6028] Built Introspection.PublicSampling (2.4s)\n\u26a0 [6000/6028] Built Introspection.StoppingLaw (3.0s)\nwarning: Introspection/StoppingLaw.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\nwarning: Introspection/StoppingLaw.lean:57:51: This simp argument is unused:\n  Nat.cast_add\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [avg, weight, SampleableType.prEvent_uniformSample_eq_singleton, Fintype.card_fin,\n    ENNReal.toReal_inv, ENNReal.toReal_natCast, Fin.sum_univ_succ, ite_true, Fin.succ_ne_zero, ite_false,\n    Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.cast_one]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nwarning: Introspection/StoppingLaw.lean:57:64: This simp argument is unused:\n  Nat.cast_one\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [avg, weight, SampleableType.prEvent_uniformSample_eq_singleton, Fintype.card_fin,\n    ENNReal.toReal_inv, ENNReal.toReal_natCast, Fin.sum_univ_succ, ite_true, Fin.succ_ne_zero, ite_false,\n    Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.cast_add]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\u26a0 [6001/6028] Ran Introspection.StoppingLaw:irArts\nwarning: Introspection/StoppingLaw.lean: imports `Mathlib.Data.Fintype.BigOperators` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file\n\u2714 [6002/6028] Built Introspection.Retry.Sanity (2.8s)\n\u2714 [6004/6028] Built Introspection.Retry.Coupling (3.4s)\n\u2714 [6006/6028] Built Introspection.Retry.Success (3.3s)\n\u2714 [6008/6028] Built Introspection.Challenge (2.9s)\n\u2714 [6010/6028] Built Introspection.Retry.Reduction (3.1s)\n\u2714 [6012/6028] Built Introspection.ClaimTwo (4.1s)\n\u26a0 [6014/6028] Built Introspection.ClaimThree (2.7s)\nwarning: Introspection/ClaimThree.lean:41:0: automatically included section variable(s) unused in theorem `Introspection.ClaimThree.at_nonce`:\n  [Nonempty M]\n  [Nonempty S]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Nonempty M] [Nonempty S] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`\n\u2714 [6016/6028] Built Introspection.TheoremFive (2.6s)\n\u26a0 [6018/6028] Built Introspection.Cost (2.7s)\nwarning: Introspection/Cost.lean:79:63: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\nwarning: Introspection/Cost.lean:79:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\n\u2714 [6020/6028] Built Introspection.Retry.Corollary (2.3s)\n\u2714 [6022/6028] Built Introspection.Retry.Sharp (2.1s)\n\u2714 [6024/6028] Built Introspection.Retry.Uniform (2.2s)\n\u2714 [6026/6028] Built Introspection (1.8s)\nBuild completed successfully (6028 jobs).\n",
+            "status": "passed"
+          },
+          {
+            "command": [
+              "/workspace/scratch/f53913ea7765/pqsb-toolchains/lean-4.36.0-linux/bin/lake",
+              "env",
+              "lean",
+              "Audit.lean"
+            ],
+            "returncode": 0,
+            "elapsed_seconds": 3.8243,
+            "output": "Introspection.theorem_five {K P M N S : Type} {k B D : \u2115} [NeZero k] [NeZero D] [Fintype K] [Fintype M] [Fintype N]\n  [Fintype S] [SampleableType N] [Nonempty M] [Nonempty S] [DecidableEq M] [DecidableEq N] [DecidableEq S]\n  (scheme : Introspection.Collision.Scheme K P N S) (client : Introspection.Sampled.AdversaryGen P M N S k) (q ell : \u2115)\n  (hB : 0 < B) (hN : Fintype.card N = 2 ^ ell)\n  (hq :\n    \u2200 (pk : Fin k \u2192 P),\n      \u2200 a \u2208 support (client pk),\n        \u2200 (reply : Introspection.Protocol.Reply N S), Introspection.RowClient.Within reply a q) :\n  \u2203 best,\n    Pr{let w \u2190 Introspection.Sampled.experiment scheme client B D}[w.realWin scheme.verify] \u2264\n      (\u2191q + 1) / \u2191D ^ k + \u2191(k ^ 2 * D) * Introspection.BaseGame.advantage scheme best + \u2191(k * D) / 2 ^ ell\n'Introspection.theorem_five' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Sampled.sampled_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.ClaimTwo.sampled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.ClaimThree.sampled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.ClaimFour.sampled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Rows.adaptive_row_search' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Cost.verification_cap' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Cost.verification_expectation' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Tapes.timeout' depends on axioms: [propext, Classical.choice, Quot.sound]\nIntrospection.Retry.corollary_one {K P M\u2080 R N S : Type} {k B D T : \u2115} [NeZero D] [Fintype M\u2080] [Fintype R] [Fintype S]\n  [SampleableType N] [SampleableType R] [DecidableEq M\u2080] [DecidableEq R] [DecidableEq S] [NeZero k] [Fintype K]\n  [Fintype N] [Nonempty M\u2080] [Nonempty R] [Nonempty S] [DecidableEq N] (scheme : Introspection.Collision.Scheme K P N S)\n  (client : Introspection.Retry.AdversaryGen P M\u2080 R N S k) (q ell : \u2115) (\u03b8 : ENNReal) (hB : 0 < B) (hT : 0 < T)\n  (hN : Fintype.card N = 2 ^ ell)\n  (h\u03b8 :\n    \u2200 (keys : Fin k \u2192 K),\n      (\u2200 (i : Fin k), keys i \u2208 support scheme.keygen) \u2192 \u03b8 \u2264 Introspection.Retry.roundSuccess scheme keys B D)\n  (hq :\n    \u2200 (pk : Fin k \u2192 P),\n      \u2200 a \u2208 support (client pk), \u2200 (reply : Introspection.Retry.Reply R N S), Introspection.Retry.Within reply a q) :\n  \u2203 best,\n    Pr{let w \u2190 Introspection.Retry.experiment scheme client T B D}[w.win scheme.verify] \u2264\n      \u03b8\u207b\u00b9 * ((\u2191q + 1) / \u2191D ^ k + \u2191(k ^ 2 * D) * Introspection.BaseGame.advantage scheme best + \u2191(k * D) / 2 ^ ell) +\n        (\u2191q * \u2191T + \u2191T * (\u2191T - 1) / 2) / \u2191(Fintype.card R)\n'Introspection.Retry.corollary_one' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.retry_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.retry_bound_expected' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.corollary_one_expected' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.corollary_one_simulated' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.roundSuccess_ge' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.roundsMean_le' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.retry_bound_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.corollary_one_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.roundsMean_id_le' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Retry.roundsMean_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]\n@Introspection.Script.Construction.unforgeable : \u2200 {X V K P N S M R W G : Type} {t : \u2115}\n  (c : Introspection.Script.Construction X V K P N S t W G) [inst : Fintype M] [inst_1 : Fintype R]\n  [inst_2 : DecidableEq M] [inst_3 : DecidableEq R] [inst_4 : SampleableType W] [inst_5 : SampleableType R]\n  [inst_6 : Fintype X] [inst_7 : DecidableEq X] [inst_8 : SampleableType V]\n  (sim : Introspection.Script.Simulator X V P N S t G W) (\u03b1 \u0393 : ENNReal),\n  c.ForgerBound \u03b1 \u2192\n    c.Simulatable sim \u0393 \u2192\n      \u2200 (T Qc : \u2115) (adv : Introspection.Script.Adversary X V P M R W G),\n        (\u2200 (p : P), \u2200 a \u2208 support (adv p), a.Within Qc) \u2192\n          c.advantage T adv \u2264\n            \u0393 * Introspection.Malleable.advantage c.base (c.simReduction sim adv) +\n                  Introspection.Malleable.advantage c.base (c.botReduction adv) +\n                \u2191(Qc * T + T * (T - 1) / 2) / \u2191(Fintype.card R) +\n              (\u2191Qc + 1) * \u03b1\n'Introspection.Script.Construction.unforgeable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.unforgeable_exists' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.step1' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.step2' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.step3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.simReduction_within' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.botReduction_within' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.sign_eq_some_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Construction.sign_eq_none_iff' depends on axioms: [propext, Quot.sound]\n'Introspection.Script.Toy.forgerBound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Toy.simulatable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Script.Toy.unforgeable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Malleable.CommitReveal.advantage_le' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Introspection.Malleable.CommitReveal.advantage_le_of_injective' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Introspection.Malleable.CommitReveal.advantage_le_add_collision' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Introspection.Malleable.CommitReveal.advantage_le_paper' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+            "status": "passed"
+          }
+        ],
+        "status": "passed",
+        "shared_pinned_dependencies": [
+          "mathlib",
+          "plausible",
+          "LeanSearchClient",
+          "importGraph",
+          "proofwidgets",
+          "aesop",
+          "Qq",
+          "batteries",
+          "Cli"
+        ],
+        "axiom_audit": {
+          "axiom_prints": 36,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "unexpected_axioms": []
+        },
+        "manifest_unchanged": true
+      }
+    ],
+    "scope": "Both pinned projects built; selected theorem dependencies printed. Scope is conditional on the mathematical hypotheses and the Lean kernel."
+  }
+}

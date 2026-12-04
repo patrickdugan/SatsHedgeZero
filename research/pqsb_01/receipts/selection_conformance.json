@@ -1,0 +1,183 @@
+{
+  "schema": "pqsb01-selection-conformance-v1",
+  "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "script_sha256": "9f93dc9507a788cd252a9043f2ddafefed82b990b76d625fa5ac21935e3db396",
+  "recorded_at": "2026-12-04T22:23:07.083186+00:00",
+  "scope": "Selection and pin Script generated with gates=False; fixed collision-free public inputs.",
+  "proof_status": "finite_computation",
+  "families": [
+    {
+      "n": 3,
+      "h": 1,
+      "pins": 1,
+      "domain": "all opening identities, all tags and all index tuples",
+      "index_values": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "opening_values": [
+        0,
+        1,
+        2
+      ],
+      "tag_values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cases": 84,
+      "accepted": 2,
+      "model_mismatches": 0,
+      "max_stack": 7,
+      "script_bytes": 80,
+      "script_sha256": "e88651549e9862ec190365f16c33c94dff6b03d82ac55d493f74f89b015d2a02"
+    },
+    {
+      "n": 4,
+      "h": 2,
+      "pins": 1,
+      "domain": "all opening identities, all tags and all index tuples",
+      "index_values": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "opening_values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "tag_values": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cases": 5120,
+      "accepted": 6,
+      "model_mismatches": 0,
+      "max_stack": 10,
+      "script_bytes": 108,
+      "script_sha256": "3bfc0b1a3141cd3a28d2a74b1eecf73b694383bfe89747a4bbf6addd32b2d0d6"
+    },
+    {
+      "n": 5,
+      "h": 2,
+      "pins": 2,
+      "domain": "all opening identities, all tags and all index tuples",
+      "index_values": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "opening_values": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tag_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cases": 72900,
+      "accepted": 4,
+      "model_mismatches": 0,
+      "max_stack": 12,
+      "script_bytes": 138,
+      "script_sha256": "3ffb795f50c9f2b8ac1f0de96113ef0ded2f0ead04839405735b7bc6d04a246a"
+    },
+    {
+      "n": 6,
+      "h": 3,
+      "pins": 2,
+      "domain": "all opening identities and tags at canonical indices; all single-index mutations of accepts",
+      "index_values": [
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "opening_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "tag_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cases": 11184,
+      "accepted": 80,
+      "model_mismatches": 0,
+      "max_stack": 15,
+      "script_bytes": 167,
+      "script_sha256": "433eb0f30b480a69e968bb1727c55356895e58e320d4b194f5fab6acecd08cfd"
+    }
+  ],
+  "mismatches": [],
+  "core": {
+    "status": "sampled",
+    "accepted_samples": 24,
+    "rejected_samples": 64,
+    "binary_sha256": "fe093ed80e1a55325a8c377a50a0f8237899659b1602e0857923f5bdadcac286"
+  },
+  "mutation_control": {
+    "tested": 12,
+    "detected": 12
+  },
+  "source": {
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "worktree_python_executed": false,
+    "upstream_bytecode_executed": false,
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true
+  },
+  "source_loader_sha256": "9851388c448e71f400233e4b89eec8f001d3bf9bc68376177bbd170bf1764098",
+  "total_cases": 89288,
+  "total_accepted": 92,
+  "status": "passed",
+  "elapsed_seconds": 2.4368
+}

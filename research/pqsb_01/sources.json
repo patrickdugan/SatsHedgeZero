@@ -1,0 +1,32 @@
+{
+  "schema": "pqsb-01-source-register-v1",
+  "review_date": "2026-12-05",
+  "upstream": {
+    "repository": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "paper": "Paper/introspection-pqsb.tex",
+    "implementation": "pqai-btc-everything/implementation-app",
+    "proofs": ["pqsb-lean", "Paper/introspection-lean"]
+  },
+  "bitcoin_core": {
+    "version": "31.1",
+    "archive": "https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
+    "archive_sha256": "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e",
+    "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08"
+  },
+  "lean": {
+    "version": "4.36.0",
+    "archive": "https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst",
+    "archive_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+  },
+  "specifications": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0143.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0348.md",
+    "https://github.com/bitcoin/bips/blob/master/bip-0347.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0119.mediawiki"
+  ],
+  "specification_pin_scope": "BIP links were read at review time; upstream code, compiler archive and Core archive have immutable identities above."
+}
