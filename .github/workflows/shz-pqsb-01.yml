@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      PQSB_SOURCE: ${{ github.workspace }}/.pqsb-upstream
+      PQSB_SOURCE: ${{ runner.temp }}/pqsb-upstream
       CARGO_BUILD_JOBS: 2
       RECEIPTS: artifacts/pqsb-01
     steps:
