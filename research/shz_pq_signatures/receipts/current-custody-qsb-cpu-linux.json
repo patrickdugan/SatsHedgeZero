@@ -1,0 +1,19 @@
+{
+  "backend": "coincurve",
+  "ec_recovery_per_sec": 14093.858157648909,
+  "ec_recovery_us": 70.9528923034668,
+  "pin_sighash_per_sec": 67359.54929866992,
+  "pin_sighash_us": 14.845705032348633,
+  "r1_fad_sighash_per_sec": 49.443431560196885,
+  "r1_fad_sighash_us": 20225.133419036865,
+  "r2_fad_sighash_per_sec": 44.95121244642081,
+  "r2_fad_sighash_us": 22246.34099006653,
+  "r1_full_candidate_per_sec": 40.134452728462236,
+  "r1_full_candidate_us": 24916.248559951782,
+  "r2_full_candidate_per_sec": 35.0231665964264,
+  "r2_full_candidate_us": 28552.52957344055,
+  "pin_full_candidate_per_sec": 8860.118709380864,
+  "pin_full_candidate_us": 112.86530494689941,
+  "estimated_total_hours": 1234173052.8440876,
+  "estimated_cost_usd": 185125957.92661312
+}

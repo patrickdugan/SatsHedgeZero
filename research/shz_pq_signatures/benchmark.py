@@ -13,8 +13,10 @@ from pathlib import Path
 
 import psutil
 
+from custody_regtest import measure_custody
 from hash_dlc_benchmark import measure_hash_dlc
 from oracle_benchmark import qualify as qualify_oracle
+from pq_channel_regtest import scenario as channel_scenario
 from reserve_regtest import qualify as qualify_reserve
 
 
@@ -79,6 +81,10 @@ def main():
     parser.add_argument("--reserve-core", type=Path, help="pinned experimental bitcoind binary")
     parser.add_argument("--reserve-fixture", type=Path, help="compiled pq_reserve_fixture example")
     parser.add_argument("--hash-dlc-fixture", type=Path, help="compiled hash_dlc_lab example")
+    parser.add_argument("--channel-core", type=Path, help="pinned experimental bitcoind binary")
+    parser.add_argument("--channel-fixture", type=Path, help="compiled pq_channel_lab example")
+    parser.add_argument("--custody-core", type=Path, help="stock bitcoind for the strict-regtest experiment")
+    parser.add_argument("--custody-source", type=Path, help="clean checkout of the pinned Fireblocks source")
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
@@ -86,6 +92,10 @@ def main():
         parser.error("--oracle-member and --oracle-relay must be supplied together")
     if (args.reserve_core is None) != (args.reserve_fixture is None):
         parser.error("--reserve-core and --reserve-fixture must be supplied together")
+    if (args.channel_core is None) != (args.channel_fixture is None):
+        parser.error("--channel-core and --channel-fixture must be supplied together")
+    if (args.custody_core is None) != (args.custody_source is None):
+        parser.error("--custody-core and --custody-source must be supplied together")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     binary = args.binary.resolve(strict=True)
     algorithms = ["bip340", "slh-dsa-shake-128s", "slh-dsa-shake-128f",
@@ -121,6 +131,13 @@ def main():
         )
     if args.hash_dlc_fixture:
         report["hash_dlc"] = measure_hash_dlc(args.hash_dlc_fixture)
+    if args.channel_core:
+        report["pq_channel_regtest"] = qualify_reserve(
+            args.channel_core.resolve(strict=True), args.channel_fixture.resolve(strict=True),
+            scenario=channel_scenario,
+        )
+    if args.custody_core:
+        report["current_custody"] = measure_custody(args.custody_core, args.custody_source)
     with args.receipt.open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(report, indent=2) + "\n")
 

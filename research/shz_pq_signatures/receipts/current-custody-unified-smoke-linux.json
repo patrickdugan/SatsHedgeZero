@@ -1,0 +1,300 @@
+{
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "logical_cpus": 20,
+  "backend": "native CPU",
+  "binary_sha256": "98409d5d627ade6fb33296e5d8260bf002da89654c05f93e7957a2691470af76",
+  "memory_scope": "sampled resident bytes, using OS high-water mark where available",
+  "peak_vram_bytes": null,
+  "cases": [
+    {
+      "algorithm": "bip340",
+      "decode_and_verify_ns": [
+        169121
+      ],
+      "envelope_bytes": 79,
+      "keygen_ns": [
+        313224
+      ],
+      "public_key_bytes": 32,
+      "samples": 1,
+      "sign_and_encode_ns": [
+        206322
+      ],
+      "signature_bytes": 64,
+      "peak_rss_bytes_observed": 172032,
+      "keygen_ns_median": 313224,
+      "keygen_ns_ops_per_second": 3192.603376497331,
+      "sign_and_encode_ns_median": 206322,
+      "sign_and_encode_ns_ops_per_second": 4846.792877153188,
+      "decode_and_verify_ns_median": 169121,
+      "decode_and_verify_ns_ops_per_second": 5912.926248070908
+    },
+    {
+      "algorithm": "slh-dsa-shake-128s",
+      "decode_and_verify_ns": [
+        2209332
+      ],
+      "envelope_bytes": 7871,
+      "keygen_ns": [
+        285592663
+      ],
+      "public_key_bytes": 32,
+      "samples": 1,
+      "sign_and_encode_ns": [
+        2349678670
+      ],
+      "signature_bytes": 7856,
+      "peak_rss_bytes_observed": 2891776,
+      "keygen_ns_median": 285592663,
+      "keygen_ns_ops_per_second": 3.501490512730714,
+      "sign_and_encode_ns_median": 2349678670,
+      "sign_and_encode_ns_ops_per_second": 0.4255901084551276,
+      "decode_and_verify_ns_median": 2209332,
+      "decode_and_verify_ns_ops_per_second": 452.6254994722387
+    },
+    {
+      "algorithm": "slh-dsa-shake-128f",
+      "decode_and_verify_ns": [
+        6570075
+      ],
+      "envelope_bytes": 17103,
+      "keygen_ns": [
+        4703766
+      ],
+      "public_key_bytes": 32,
+      "samples": 1,
+      "sign_and_encode_ns": [
+        107959859
+      ],
+      "signature_bytes": 17088,
+      "peak_rss_bytes_observed": 2887680,
+      "keygen_ns_median": 4703766,
+      "keygen_ns_ops_per_second": 212.5956095605096,
+      "sign_and_encode_ns_median": 107959859,
+      "sign_and_encode_ns_ops_per_second": 9.262701982595216,
+      "decode_and_verify_ns_median": 6570075,
+      "decode_and_verify_ns_ops_per_second": 152.2052640190561
+    },
+    {
+      "algorithm": "slh-dsa-shake-192s",
+      "decode_and_verify_ns": [
+        3494490
+      ],
+      "envelope_bytes": 16239,
+      "keygen_ns": [
+        410993310
+      ],
+      "public_key_bytes": 48,
+      "samples": 1,
+      "sign_and_encode_ns": [
+        4093795994
+      ],
+      "signature_bytes": 16224,
+      "peak_rss_bytes_observed": 2973696,
+      "keygen_ns_median": 410993310,
+      "keygen_ns_ops_per_second": 2.43312962928764,
+      "sign_and_encode_ns_median": 4093795994,
+      "sign_and_encode_ns_ops_per_second": 0.24427206472077073,
+      "decode_and_verify_ns_median": 3494490,
+      "decode_and_verify_ns_ops_per_second": 286.1647908564626
+    },
+    {
+      "algorithm": "slh-dsa-shake-256s",
+      "decode_and_verify_ns": [
+        4907991
+      ],
+      "envelope_bytes": 29807,
+      "keygen_ns": [
+        273219986
+      ],
+      "public_key_bytes": 64,
+      "samples": 1,
+      "sign_and_encode_ns": [
+        3366211950
+      ],
+      "signature_bytes": 29792,
+      "peak_rss_bytes_observed": 3092480,
+      "keygen_ns_median": 273219986,
+      "keygen_ns_ops_per_second": 3.6600543563456593,
+      "sign_and_encode_ns_median": 3366211950,
+      "sign_and_encode_ns_ops_per_second": 0.2970698265152318,
+      "decode_and_verify_ns_median": 4907991,
+      "decode_and_verify_ns_ops_per_second": 203.74935487860512
+    }
+  ],
+  "pq_channel_regtest": {
+    "chain": "offline regtest",
+    "patch_revision": "486de726b3e60d3f075b860e0c6fe84af09d02df",
+    "funding": {
+      "txid": "1ef97d0cee1d03d025346f018b0e8d29311de493e9e5ea95ec33beb56077c6c5",
+      "block": "3036acd28791bd18b4f6110480385b23e457d3a70ad35b56e6a3576a8d3c7291",
+      "height": 433,
+      "outputs": 3,
+      "vsize": 251
+    },
+    "initial_signatures_verified_before_funding": true,
+    "update_verified_after_funding": 3,
+    "contest_delay": 6,
+    "confirmed": {
+      "cooperative": {
+        "txid": "d38efd664d7e48ac8d5ad05ed603c646608d9ca58aabe49d9621daf0926803f1",
+        "block": "774a55cfbbe21740928e03a1e8e65cee0466a47f36f21059da86fe2d997f3c7d",
+        "height": 434,
+        "vsize": 4102,
+        "weight": 16407
+      },
+      "unilateral": {
+        "txid": "650be409fe55f37c7e8b65237be88e4c2c4d5a39670ebe4ae49b249c4d9f5ec8",
+        "block": "774a55cfbbe21740928e03a1e8e65cee0466a47f36f21059da86fe2d997f3c7d",
+        "height": 434,
+        "vsize": 4102,
+        "weight": 16407
+      },
+      "stale": {
+        "txid": "9c3a13f188b65706dd783ed8f336d6620f2d0e7127fcd888d1af7e82911a51ef",
+        "block": "774a55cfbbe21740928e03a1e8e65cee0466a47f36f21059da86fe2d997f3c7d",
+        "height": 434,
+        "vsize": 4102,
+        "weight": 16407
+      },
+      "remote": {
+        "txid": "5e144962799f5d59d3a3a0b6060db38969dec301f87fe1c314104bb635b7434a",
+        "block": "3f5da028d39abed54f5b692922dafa1fa1689a606c0544eb368c8ba642f96e00",
+        "height": 435,
+        "vsize": 2086,
+        "weight": 8342
+      },
+      "penalty": {
+        "txid": "eaa1496a5f83889cbc78047abe4a5df7109debd9f270e5984613fb3dcf245889",
+        "block": "3f5da028d39abed54f5b692922dafa1fa1689a606c0544eb368c8ba642f96e00",
+        "height": 435,
+        "vsize": 2104,
+        "weight": 8414
+      },
+      "delayed": {
+        "txid": "67752b1b8d86cebb954d32dd75946a65f9942305ffbd56af953f3d64997be41c",
+        "block": "42d48d0e3eb31bd35debdb564a846f94b67ea90c8d025d2da735855d7dfa1b1f",
+        "height": 440,
+        "vsize": 2087,
+        "weight": 8345
+      }
+    },
+    "rejections": {
+      "changed_balance": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+      "delayed": "non-BIP68-final",
+      "wrong_opening": "mempool-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)"
+    },
+    "core_peak_rss_bytes": 68247552,
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "peak_vram_bytes": null,
+    "core_binary_sha256": "34b13c608823e0032076f373ce57a7f73d151c65a8ecfc71e83e5d9cde53560b",
+    "signer_binary_sha256": "52d8acb6a3ab093ba09e862d1a8260e98d6a576a0c023952df861509cda7edb9",
+    "core_version": "Bitcoin Core daemon version v32.1.0 bitcoind"
+  },
+  "current_custody": {
+    "fireblocks_revision": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+    "archive": {
+      "interpreter_core_revision": "4519933391dd23dbf1a4eceec6dd53d2e9e71cc3",
+      "interpreter_binary_sha256": "14f15032ef55bac224c45d4d16a91f0e26794344af5730cc623e9704ad265620",
+      "flags": [
+        "P2SH",
+        "DERSIG",
+        "NULLDUMMY",
+        "CHECKLOCKTIMEVERIFY",
+        "CHECKSEQUENCEVERIFY",
+        "WITNESS",
+        "TAPROOT"
+      ],
+      "cases": {
+        "PQB": {
+          "spending_txid": "0b2b0ea10d58adf4e35e6010ad345d53ff0c40b75ef0c9b5d6082223b1611757",
+          "custody_input_index": 0,
+          "lock_script_bytes": 4696,
+          "unlock_script_bytes": 1424,
+          "custody_input_segwit_witness": false,
+          "transaction_weight": 6032,
+          "transaction_vsize": 1508,
+          "original_transaction_fee_sats": 4743,
+          "verified_inputs": 1,
+          "standard_script_flags_reject": "Signature hash type missing or not understood",
+          "mutations_rejected": {
+            "changed_payout_and_fee": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_destination": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_locktime": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_sequence": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_funding_outpoint": "Script failed an OP_CHECKSIGVERIFY operation"
+          }
+        },
+        "QSB": {
+          "spending_txid": "305a24ffea912b9cf428f29ebf952321c96dab5bab284fc0d0801562f5abab07",
+          "custody_input_index": 1,
+          "lock_script_bytes": 9923,
+          "unlock_script_bytes": 1168,
+          "custody_input_segwit_witness": false,
+          "transaction_weight": 5282,
+          "transaction_vsize": 1321,
+          "original_transaction_fee_sats": 5179,
+          "verified_inputs": 2,
+          "standard_script_flags_reject": "Signature is found in scriptCode",
+          "mutations_rejected": {
+            "changed_payout_and_fee": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_destination": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_locktime": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_sequence": "Script failed an OP_CHECKSIGVERIFY operation",
+            "changed_funding_outpoint": "Script failed an OP_CHECKSIGVERIFY operation"
+          }
+        }
+      }
+    },
+    "regtest": {
+      "chain": "offline regtest",
+      "strict_relay": true,
+      "cases": {
+        "rehearsal": {
+          "locking_script_bytes": 4696,
+          "funding": {
+            "txid": "29fca47e8b5cf1865b7b50fcde86857b6cfbcdbdc79e18ff1510ecfb570e6d26",
+            "block": "4f07b9be658fafbd23b12686eb7ba431c8062a7636c3b0acee1776022396f521",
+            "height": 111,
+            "vsize": 4817,
+            "weight": 19265,
+            "fee_sats": 24510
+          },
+          "funding_policy_reject": "scriptpubkey",
+          "spend_policy_reject": "bad-txns-nonstandard-inputs",
+          "unlock_script_bytes": 1425,
+          "existing_witness_rejects_fee_change": "TestBlockValidity failed: block-script-verify-flag-failed (Script failed an OP_CHECKSIGVERIFY operation), input 0 of ff10a1b91199fe4a9bde0f0180aed17fdfcc1c52991635fb0640571f575b6c1d (wtxid ff10a1b91199fe4a9bde0f0180aed17fdfcc1c52991635fb0640571f575b6c1d), spending 29fca47e8b5cf1865b7b50fcde86857b6cfbcdbdc79e18ff1510ecfb570e6d26:0",
+          "confirmed_spend": {
+            "txid": "5703908ace8647bf0ff0a1ec0d40b916a8080083ecdb2a05a9540eb4aba27b0d",
+            "block": "00ce462972b122f382826f63570aadc9003c9982847098e4c329cab6fdf291bf",
+            "height": 112,
+            "vsize": 1509,
+            "weight": 6036,
+            "fee_sats": 5000
+          }
+        },
+        "full_puzzle": {
+          "locking_script_bytes": 4696,
+          "funding": {
+            "txid": "362687df2d9a7f976f69b69581251d8e829ff43f6eab455e30411e1c674c3092",
+            "block": "70f4f38af9b6ce1a4edcc5366acff882553b941c771ff03d5340f4a9e9735f91",
+            "height": 113,
+            "vsize": 4817,
+            "weight": 19265,
+            "fee_sats": 24510
+          },
+          "funding_policy_reject": "scriptpubkey",
+          "spend_policy_reject": "bad-txns-nonstandard-inputs",
+          "unlock_script_bytes": 1425,
+          "unsolved_spend_consensus_reject": "TestBlockValidity failed: block-script-verify-flag-failed (Non-canonical DER signature), input 0 of 74ad2da105363e6bdffac0ee2f53cf3cb9ce20cfc34612877b06767b9aa8eeab (wtxid 74ad2da105363e6bdffac0ee2f53cf3cb9ce20cfc34612877b06767b9aa8eeab), spending 362687df2d9a7f976f69b69581251d8e829ff43f6eab455e30411e1c674c3092:0"
+        }
+      },
+      "core_peak_rss_bytes": 63705088,
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "peak_vram_bytes": null,
+      "core_binary_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+      "core_version": "Bitcoin Core daemon version v31.1.0 bitcoind"
+    }
+  }
+}

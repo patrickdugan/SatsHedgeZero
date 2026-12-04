@@ -179,7 +179,7 @@ def peak_resident_bytes(pid):
     return int(remaining.split()[0]) * 1024 if marker else None
 
 
-def qualify(core, fixture_binary, experimental=True, *, scenario=run_chain):
+def qualify(core, fixture_binary, experimental=True, *, scenario=run_chain, strict_relay=False):
     with tempfile.TemporaryDirectory(prefix="shz-pq-reserve-") as directory:
         datadir = Path(directory)
         port = local_port()
@@ -190,6 +190,8 @@ def qualify(core, fixture_binary, experimental=True, *, scenario=run_chain):
         ]
         if experimental:
             args.extend(["-vbparams=p2mr:0:9223372036854775807", "-vbparams=pqsig:0:9223372036854775807"])
+        if strict_relay:
+            args.append("-acceptnonstdtxn=0")
         with (datadir / "stdout.log").open("w+") as log:
             process = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
             cookie = None
@@ -220,7 +222,8 @@ def qualify(core, fixture_binary, experimental=True, *, scenario=run_chain):
     report["platform"] = platform.platform()
     report["peak_vram_bytes"] = None
     report["core_binary_sha256"] = hashlib.sha256(core.read_bytes()).hexdigest()
-    report["signer_binary_sha256"] = hashlib.sha256(fixture_binary.read_bytes()).hexdigest()
+    if fixture_binary is not None:
+        report["signer_binary_sha256"] = hashlib.sha256(fixture_binary.read_bytes()).hexdigest()
     report["core_version"] = subprocess.check_output([core, "--version"], text=True).splitlines()[0]
     return report
 

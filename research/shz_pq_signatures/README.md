@@ -1,5 +1,7 @@
 # Lightninger post-quantum signatures
 
+The [SIG-06 current-consensus custody study](CURRENT_CONSENSUS_CUSTODY.md) verifies archived PQB and QSB inputs, tests strict relay and miner-direct consensus on stock regtest, and measures Fireblocks’ CPU and RTX 5080 kernels.
+
 The [SIG-05 Lightning migration study](PQ_LIGHTNING.md) inventories dependencies, verifies bilateral channel updates and close paths on patched regtest, and measures the pinned SHRINCS reference on channel-update digests.
 
 The [SIG-04 Hash DLC study](HASH_DLC.md) covers hash-conditioned settlement and refunds, exact transaction authorization, cooperative rollover and netting, and CET scale measurements.
@@ -128,8 +130,6 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
 | SIG-04 DLCs | Hash-conditioned unilateral settlement is qualified on patched regtest and depends on proposed Bitcoin consensus changes. | Qualify independent oracle release, durable package recovery and production dispute liveness. |
 | SIG-05 channels | Existing LDK is deployable today. Bilateral PQ settlement is qualified on patched regtest and depends on proposed consensus changes. | Qualify durable peer state and HTLCs, then address transport, gossip, and BOLT interoperability. |
-| SIG-06 current consensus custody | PQB, QSB and Binohash-derived spending are experimental under current consensus. | Independently reproduce the upstream regtest witness, mutation failures, weight, fee-bump and miner-policy results. Qualify the time-critical unilateral exit separately from reserves. |
+| SIG-06 current consensus custody | PQB and QSB are experimental under current consensus. Archived full-puzzle spends verify offline. Strict stock regtest rejects relay and confirms the synthetic PQB rehearsal by local mining. | Qualify full-puzzle operations and miner access for long-lead reserves. Time-critical unilateral exits remain unqualified. |
 
 Bitcoin BIP revision `1c7f8c0385d6984efd52e6e05f9cc087f9608b54` lists BIP360 v0.12.1 and BIP361 as drafts. P2MR removes the Taproot key-path spend and requires a separate choice of script authorization. BIP361 describes a staged migration and legacy-signature sunset. [BIP360](https://github.com/bitcoin/bips/blob/1c7f8c0385d6984efd52e6e05f9cc087f9608b54/bip-0360.mediawiki) · [BIP361](https://github.com/bitcoin/bips/blob/1c7f8c0385d6984efd52e6e05f9cc087f9608b54/bip-0361.mediawiki)
-
-The SIG-06 upstream source pin is Fireblocks PQB `e99da3d2ed5d7e248bfdadb6f935ca837214572d`. Its upstream qualification and any miner-policy findings remain pending on this branch. [Fireblocks PQB source](https://github.com/fireblocks-labs/pqb/tree/e99da3d2ed5d7e248bfdadb6f935ca837214572d)

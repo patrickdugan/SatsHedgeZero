@@ -1,0 +1,174 @@
+{
+  "fireblocks_revision": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "requested_seconds_per_kernel": 10,
+  "runs": {
+    "cuda": {
+      "binary_sha256": "c557f7ebb174c0c3a16c4a4acab29b222642bd22b787ed745607a624262b6846",
+      "tracks": [
+        {
+          "track": "pin",
+          "problem_sha256": "f68b1b77275b841188ba919b4342f0d3b1f131290759cc389f0d081678e66c49",
+          "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+          "setup_seconds": 1.189,
+          "timed_seconds": 9.971,
+          "nonce_candidates": 76327936,
+          "hash_trials_per_nonce": 72,
+          "hash_trials": 5495611392,
+          "hash_trials_per_second_including_setup": 551159501.7550898,
+          "post_first_batch_trials_per_second": 625730005.0517489,
+          "batches": 97,
+          "hit_checks": {
+            "checked": 16,
+            "full_solutions": 0,
+            "single_class_filter": false,
+            "hybrid_solutions_refused": 0,
+            "canonical_rechecks": 16,
+            "best_is_full": false,
+            "best_der_bytes": 3
+          },
+          "peak_rss_bytes_observed": 95862784,
+          "baseline_device_vram_bytes": 15357444096,
+          "peak_device_vram_bytes_observed": 16650338304
+        },
+        {
+          "track": "round0",
+          "problem_sha256": "bcaf4b6c188e909d3ef8dd2707ce2c513c2b0f3d1cec859972ffa6f54f05a7b5",
+          "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+          "setup_seconds": 5.261,
+          "timed_seconds": 9.972,
+          "nonce_candidates": 16485372,
+          "hash_trials_per_nonce": 192,
+          "hash_trials": 3165191424,
+          "hash_trials_per_second_including_setup": 317407884.4765343,
+          "post_first_batch_trials_per_second": 670413792.5608143,
+          "batches": 39,
+          "hit_checks": {
+            "checked": 16,
+            "full_solutions": 0,
+            "single_class_filter": false,
+            "hybrid_solutions_refused": 0,
+            "canonical_rechecks": 16,
+            "best_is_full": false,
+            "best_der_bytes": 3
+          },
+          "peak_rss_bytes_observed": 95690752,
+          "baseline_device_vram_bytes": 15223226368,
+          "peak_device_vram_bytes_observed": 16650338304
+        },
+        {
+          "track": "round1",
+          "problem_sha256": "f64b83fd72af1c0905635d14089f6000c759303c5f4b3558b0ff6cafd1cb8ec5",
+          "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+          "setup_seconds": 1.411,
+          "timed_seconds": 9.972,
+          "nonce_candidates": 33812265,
+          "hash_trials_per_nonce": 64,
+          "hash_trials": 2163984960,
+          "hash_trials_per_second_including_setup": 217006113.11672685,
+          "post_first_batch_trials_per_second": 252462193.74005976,
+          "batches": 127,
+          "hit_checks": {
+            "checked": 16,
+            "full_solutions": 0,
+            "single_class_filter": false,
+            "hybrid_solutions_refused": 0,
+            "canonical_rechecks": 16,
+            "best_is_full": false,
+            "best_der_bytes": 3
+          },
+          "peak_rss_bytes_observed": 95342592,
+          "baseline_device_vram_bytes": 15290335232,
+          "peak_device_vram_bytes_observed": 16583229440
+        }
+      ]
+    },
+    "cpu_emulation": {
+      "binary_sha256": "b488033fe83f2f45eb76dc358f784f495e0e3ee93aa009f8c420deea76592e9d",
+      "tracks": [
+        {
+          "track": "pin",
+          "problem_sha256": "f68b1b77275b841188ba919b4342f0d3b1f131290759cc389f0d081678e66c49",
+          "device": "cpu-emulation",
+          "setup_seconds": 0.15,
+          "timed_seconds": 9.972,
+          "nonce_candidates": 1710592,
+          "hash_trials_per_nonce": 72,
+          "hash_trials": 123162624,
+          "hash_trials_per_second_including_setup": 12350844.76534296,
+          "post_first_batch_trials_per_second": 12601224.111511655,
+          "batches": 209,
+          "hit_checks": {
+            "checked": 6,
+            "full_solutions": 0,
+            "single_class_filter": false,
+            "hybrid_solutions_refused": 0,
+            "canonical_rechecks": 6,
+            "best_is_full": false,
+            "best_der_bytes": 3
+          },
+          "peak_rss_bytes_observed": 139587584,
+          "baseline_device_vram_bytes": null,
+          "peak_device_vram_bytes_observed": null
+        },
+        {
+          "track": "round0",
+          "problem_sha256": "bcaf4b6c188e909d3ef8dd2707ce2c513c2b0f3d1cec859972ffa6f54f05a7b5",
+          "device": "cpu-emulation",
+          "setup_seconds": 0.155,
+          "timed_seconds": 9.939,
+          "nonce_candidates": 771651,
+          "hash_trials_per_nonce": 192,
+          "hash_trials": 148156992,
+          "hash_trials_per_second_including_setup": 14906629.640808934,
+          "post_first_batch_trials_per_second": 15298675.846357558,
+          "batches": 97,
+          "hit_checks": {
+            "checked": 8,
+            "full_solutions": 0,
+            "single_class_filter": false,
+            "hybrid_solutions_refused": 0,
+            "canonical_rechecks": 8,
+            "best_is_full": false,
+            "best_der_bytes": 3
+          },
+          "peak_rss_bytes_observed": 139694080,
+          "baseline_device_vram_bytes": null,
+          "peak_device_vram_bytes_observed": null
+        },
+        {
+          "track": "round1",
+          "problem_sha256": "f64b83fd72af1c0905635d14089f6000c759303c5f4b3558b0ff6cafd1cb8ec5",
+          "device": "cpu-emulation",
+          "setup_seconds": 0.152,
+          "timed_seconds": 9.983,
+          "nonce_candidates": 1306830,
+          "hash_trials_per_nonce": 64,
+          "hash_trials": 83637120,
+          "hash_trials_per_second_including_setup": 8377954.52268857,
+          "post_first_batch_trials_per_second": 8559553.998339225,
+          "batches": 160,
+          "hit_checks": {
+            "checked": 4,
+            "full_solutions": 0,
+            "single_class_filter": false,
+            "hybrid_solutions_refused": 0,
+            "canonical_rechecks": 4,
+            "best_is_full": false,
+            "best_der_bytes": 3
+          },
+          "peak_rss_bytes_observed": 139673600,
+          "baseline_device_vram_bytes": null,
+          "peak_device_vram_bytes_observed": null
+        }
+      ]
+    }
+  },
+  "cuda_source_sha256": "08524f65ccc9d4092144ec6f5db637acea62f9271485d697e0aff9792535f1c1",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "driver": "577.05",
+    "total_device_bytes": 17094934528
+  },
+  "cuda_known_answer_passed": true
+}
