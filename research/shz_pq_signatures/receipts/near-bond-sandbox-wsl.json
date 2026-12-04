@@ -1,0 +1,85 @@
+{
+  "network": "near-sandbox 2.14.0",
+  "node": "v24.19.0",
+  "wasm_bytes": 536535,
+  "wasm_sha256": "c78edb6da7a1dd7fb9d698655527c6988a9722beaa7dabf4432e14eddb7895b7",
+  "synthetic_bond_yocto": "2000000000000000000000001",
+  "rejected": [
+    "non-governance proposal",
+    "duplicate custody account",
+    "activate unfunded roster",
+    "unauthorized bond deposit",
+    "incorrect bond amount",
+    "challenge an unactivated roster",
+    "duplicate funded deposit",
+    "withdraw an active bond",
+    "revoked member deposit",
+    "cross-epoch evidence",
+    "noncanonical evidence",
+    "modified signed evidence",
+    "dense mark proof exceeds single-transaction gas",
+    "restage verified vote",
+    "claim another challenger stage",
+    "reuse first staged decision",
+    "invalid second vote after staging",
+    "repeat paid evidence",
+    "erase another challenger’s live stage",
+    "divert challenger credit",
+    "invoke private payout callback",
+    "repeat challenger payout",
+    "proof after the dispute window",
+    "finish staged proof after the dispute window"
+  ],
+  "challenge": [
+    {
+      "epoch": "1",
+      "member": 1,
+      "algorithm": "SLH-DSA-SHAKE-128f",
+      "statement": "event attestation",
+      "phase": "dispute",
+      "evidence_id": "50443962b9c65fe07e0d395472ca90272a88b2d66c766bb3f878f61266d850a02ef9a9440211b884ee2eb32d2de29f75",
+      "proof_json_bytes": 68962,
+      "call_args_bytes": 69039,
+      "receipt_gas": "245357308742975",
+      "receipt_tgas": 245.357308742975,
+      "mode": "single"
+    },
+    {
+      "epoch": "2",
+      "member": 1,
+      "algorithm": "SLH-DSA-SHAKE-256s",
+      "statement": "60 KiB mark with a long string",
+      "phase": "active",
+      "evidence_id": "7049659acc3d9ca7ceef4abbc59720a14d8571d590fdc5006f8e52421585a5d7e7a6c61bc420f38efc1ab540a7d6d40f",
+      "proof_json_bytes": 242270,
+      "call_args_bytes": 242395,
+      "receipt_gas": "212855427041882",
+      "receipt_tgas": 212.855427041882,
+      "mode": "single"
+    },
+    {
+      "epoch": "1",
+      "member": 3,
+      "algorithm": "SLH-DSA-SHAKE-128f",
+      "statement": "60 KiB mark with a dense array",
+      "phase": "dispute",
+      "evidence_id": "0e16de077786d6d8a29a7f67986ffb6c736e55586ddcfd184fbc155c4cbc09ba9ab6010538bd49dd636200968d6a4012",
+      "proof_json_bytes": 191452,
+      "call_args_bytes": 191696,
+      "receipt_gas": "350406135012972",
+      "receipt_tgas": 350.406135012972,
+      "mode": "staged",
+      "receipt_gas_by_transaction": [
+        "175235698759576",
+        "175170436253396"
+      ],
+      "staged_storage_bytes": 158
+    }
+  ],
+  "payouts_verified": [
+    "challenger",
+    "treasury",
+    "expired innocent bond"
+  ],
+  "escrow_storage_bytes": 2657
+}

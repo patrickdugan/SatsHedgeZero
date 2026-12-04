@@ -8,7 +8,7 @@ The [SIG-04 Hash DLC study](HASH_DLC.md) covers hash-conditioned settlement and 
 
 The [SIG-03 collateral study](BITCOIN_COLLATERAL.md) documents the versioned reserve descriptors, unsigned migration planner, activation gates and private-regtest qualification.
 
-The [SIG-02 oracle prototype](ORACLE_QUORUM.md) qualifies independent SLH-DSA votes over the public FROST relay packet, offline membership rotation, event attestations and local bond accounting.
+The [SIG-02 oracle prototype](ORACLE_QUORUM.md) qualifies independent SLH-DSA votes over the public FROST relay packet, offline membership rotation and event attestations. The [NEAR bond escrow](near_bond/README.md) exercises on-chain challenge verification, deposits, slashing and withdrawals with synthetic balances.
 
 The first SIG-01 slice implements application authorization with BIP340, four SLH-DSA SHAKE profiles and an opt-in ML-DSA comparison. The crate takes a receiver-owned policy and a caller-provided entropy source. The application must supply canonical action bytes and commit request consumption together with the resulting state change.
 
@@ -211,7 +211,7 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 | Track | Classification | Evidence required for migration |
 | --- | --- | --- |
 | SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid order, settlement, wallet-link and browser authorization and the native SHRINCS and SHRIMPS references are experimental under current consensus. | Qualify hardware-backed counter storage, independent device provisioning and receiver integration on deployed application paths. |
-| SIG-02 oracle confederation | Independent hash quorum certificates are an off-chain experiment under current consensus. | Verify membership and distinct signers, bind event and outcome, rotate epochs, and validate slashing under the actual NEAR custody and finality rules. |
+| SIG-02 oracle confederation | Independent hash quorum certificates are experimental. The NEAR bond custody runs on a local sandbox. | Integrate finalized custody rosters into the live relay and qualify public-network governance, monitoring and payouts. |
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
 | SIG-04 DLCs | Hash-conditioned unilateral settlement is qualified on patched regtest and depends on proposed Bitcoin consensus changes. | Qualify independent oracle release, durable package recovery and production dispute liveness. |
 | SIG-05 channels | Existing LDK is deployable today. Bilateral PQ settlement is qualified on patched regtest and depends on proposed consensus changes. | Qualify durable peer state and HTLCs, then address transport, gossip, and BOLT interoperability. |

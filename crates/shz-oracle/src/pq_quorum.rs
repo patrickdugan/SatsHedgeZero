@@ -233,6 +233,14 @@ impl Prepared {
         self.decision
     }
 
+    pub fn decision_ref(&self) -> DecisionRef {
+        DecisionRef {
+            action: self.action as u8,
+            request: self.id,
+            fingerprint: self.decision,
+        }
+    }
+
     fn intent(&self, member: u8) -> Intent<'_> {
         let mut principal = [0; 32];
         principal[31] = member;
@@ -367,6 +375,7 @@ impl Mark {
         })
     }
 
+    #[cfg(feature = "offchain")]
     pub fn digest(&self) -> Hash {
         shz_dlc::tagged_hash(PUBLIC_MARK_TAG, &self.canonical)
     }
@@ -475,6 +484,7 @@ impl Certificate {
 
 /// Authenticate a Hash Discreet Contract commitment against a frozen five-member
 /// opening registry. A subsequent roster change cannot replace a funded leaf.
+#[cfg(feature = "offchain")]
 pub fn pin_hash_dlc_manifest(
     announcement: &Certificate,
     remaining_members: &[Vote; 2],
@@ -569,6 +579,36 @@ pub struct Equivocation {
     pub second: SignedStatement,
 }
 
+/// The identity of a prepared statement. A receipt that stores this value must
+/// verify the corresponding vote independently before treating it as signed.
+pub struct DecisionRef {
+    pub action: u8,
+    pub request: Hash,
+    pub fingerprint: Fingerprint,
+}
+
+/// Compute the canonical ID after matching the decisions and their order.
+/// Callers must separately verify both votes from the named member.
+pub fn equivocation_id(
+    roster: &Roster,
+    member: u8,
+    first: DecisionRef,
+    second: DecisionRef,
+) -> Result<Fingerprint, Error> {
+    if (first.action, first.request) != (second.action, second.request)
+        || first.fingerprint >= second.fingerprint
+    {
+        return Err(Error::Equivocation);
+    }
+    Ok(fingerprint(&[
+        b"SHZ/ORACLE/EQUIVOCATION/V1",
+        &roster.id,
+        &[member],
+        &first.fingerprint,
+        &second.fingerprint,
+    ]))
+}
+
 impl Equivocation {
     pub fn assemble(
         roster: &Roster,
@@ -590,21 +630,13 @@ impl Equivocation {
         let first = roster.prepare(&self.first.statement)?;
         let second = roster.prepare(&self.second.statement)?;
         let member = self.first.vote.member;
-        if member != self.second.vote.member
-            || first.lock_key() != second.lock_key()
-            || first.decision >= second.decision
-        {
+        if member != self.second.vote.member {
             return Err(Error::Equivocation);
         }
+        let evidence = equivocation_id(roster, member, first.decision_ref(), second.decision_ref())?;
         roster.verify_vote(&first, &self.first.vote)?;
         roster.verify_vote(&second, &self.second.vote)?;
-        Ok(fingerprint(&[
-            b"SHZ/ORACLE/EQUIVOCATION/V1",
-            &roster.id,
-            &[member],
-            &first.decision,
-            &second.decision,
-        ]))
+        Ok(evidence)
     }
 }
 
@@ -681,7 +713,7 @@ fn fingerprint(parts: &[&[u8]]) -> Fingerprint {
     h.finalize().into()
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "offchain"))]
 mod tests {
     use super::*;
     use rand_core::OsRng;

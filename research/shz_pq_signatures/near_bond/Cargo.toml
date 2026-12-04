@@ -1,0 +1,30 @@
+[package]
+name = "shz-near-pq-bond"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hex = "=0.4.3"
+near-sdk = { version = "=5.17.2", features = ["legacy"] }
+shz-oracle = { path = "../../../crates/shz-oracle", default-features = false }
+
+[dev-dependencies]
+near-sdk = { version = "=5.17.2", features = ["legacy", "unit-testing"] }
+rand_core = { version = "=0.6.4", features = ["getrandom"] }
+shz-pq-signatures = { path = "../../../crates/shz-pq-signatures" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+# Size optimization exceeds the transaction gas cap on two SHAKE-128f votes.
+opt-level = 3
+overflow-checks = true
+panic = "abort"
+strip = "symbols"
+
+[workspace]

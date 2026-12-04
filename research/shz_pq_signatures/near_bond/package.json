@@ -1,0 +1,9 @@
+{
+  "name": "shz-near-pq-bond-sandbox",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "near-api-js": "7.5.3",
+    "near-sandbox": "0.3.5"
+  }
+}

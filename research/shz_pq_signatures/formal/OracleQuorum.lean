@@ -71,6 +71,14 @@ theorem slashConservesBond (bond challenger treasury other : Nat) :
   have bound := Nat.div_le_self bond 2
   omega
 
+theorem challengeAndRefundWindowsAreDisjoint (height cutoff : Nat) :
+    (height < cutoff ∧ ¬ cutoff ≤ height) ∨ (cutoff ≤ height ∧ ¬ height < cutoff) := by
+  omega
+
+theorem retirementDoesNotExtendDisputes (signUntil rotation disputeBlocks : Nat) :
+    min signUntil rotation + disputeBlocks ≤ signUntil + disputeBlocks := by
+  exact Nat.add_le_add_right (Nat.min_le_left signUntil rotation) disputeBlocks
+
 def commonCount (left right : RosterMask) : Nat :=
   ([0, 1, 2, 3, 4] : List (Fin 5)).countP (fun i => member left i && member right i)
 

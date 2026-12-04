@@ -67,3 +67,35 @@ jobs:
         with:
           name: signature-cpu
           path: ${{ runner.temp }}/signature-cpu.json
+
+  oracle-bond-sandbox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_TARGET_DIR: ${{ runner.temp }}/near-bond-target
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.99.0"
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Build and test the same verifier used by the relay
+        working-directory: research/shz_pq_signatures/near_bond
+        run: |
+          cargo test --release --locked
+          cargo build --release --locked --target wasm32-unknown-unknown
+          deployment=$(node --input-type=module -e 'import {createHash} from "node:crypto"; console.log(createHash("sha256").update("SHZ/ORACLE/NEAR-BOND/V1").update(Buffer.alloc(32, 7)).update("sandbox").digest("hex"));')
+          cargo run --release --locked --example equivocation -- "$deployment" > "$RUNNER_TEMP/near-bond-fixture.json"
+      - name: Verify deposits, challenges, rotation, and recovery on a local NEAR chain
+        working-directory: research/shz_pq_signatures/near_bond
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node sandbox.mjs "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/shz_near_pq_bond.wasm" "$RUNNER_TEMP/near-bond-fixture.json" "$RUNNER_TEMP/near-bond-sandbox.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oracle-bond-sandbox
+          path: ${{ runner.temp }}/near-bond-sandbox.json
+          if-no-files-found: error
