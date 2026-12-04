@@ -162,6 +162,7 @@ pub enum Action {
     WalletLink = 5,
     OracleMark = 6,
     OracleAttestation = 7,
+    OracleCommitment = 8,
 }
 
 /// A receiver-provided deployment identifier, principal, request and canonical payload.

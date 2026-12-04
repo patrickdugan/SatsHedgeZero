@@ -26,6 +26,7 @@ pub mod hub;
 pub mod live;
 pub mod member;
 pub mod metrics;
+pub mod pq_public;
 pub mod remote;
 pub mod schedule;
 pub mod server;

@@ -3,9 +3,9 @@ name: shz-pq-signatures-cpu
 on:
   push:
     branches: ["research/shz-pq-signatures"]
-    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "crates/shz-wasm-sign/**", "ui/venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
+    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "crates/shz-wasm-sign/**", "crates/shz-oracle/**", "crates/shz-frost-member/**", "crates/shz-relay/**", "ops/public-relay/fixture_frost_packet.json", "ui/venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
   pull_request:
-    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "crates/shz-wasm-sign/**", "ui/venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
+    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "crates/shz-wasm-sign/**", "crates/shz-oracle/**", "crates/shz-frost-member/**", "crates/shz-relay/**", "ops/public-relay/fixture_frost_packet.json", "ui/venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
 
 permissions:
   contents: read
@@ -37,8 +37,13 @@ jobs:
           test -x "$order_test"
           echo "ORDER_TEST=$order_test" >> "$GITHUB_ENV"
       - run: cargo build --release --locked -p shz-pq-signatures --features lattice-comparison --example signature_bench
+      - run: cargo test --release --locked -p shz-oracle -p shz-frost-member -p shz-relay
+      - run: cargo build --release --locked -p shz-frost-member --bin shz-pq-oracle-member -p shz-relay --bin shz-pq-oracle-relay
       - run: python -m pip install psutil==7.2.2
-      - run: python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench "$RUNNER_TEMP/signature-cpu.json" --lattice --order-test "$ORDER_TEST"
+      - run: >-
+          python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench
+          "$RUNNER_TEMP/signature-cpu.json" --lattice --order-test "$ORDER_TEST"
+          --oracle-member target/release/shz-pq-oracle-member --oracle-relay target/release/shz-pq-oracle-relay
       - uses: actions/upload-artifact@v4
         with:
           name: signature-cpu

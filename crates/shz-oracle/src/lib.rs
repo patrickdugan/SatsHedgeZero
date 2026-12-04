@@ -9,6 +9,7 @@ pub mod hft_packets;
 pub mod live_relayer;
 pub mod optimistic_near_verifier;
 pub mod pyth_lazer;
+pub mod pq_quorum;
 pub mod pyth_near_relay;
 pub mod tradelayer;
 

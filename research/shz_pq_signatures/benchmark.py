@@ -13,6 +13,8 @@ from pathlib import Path
 
 import psutil
 
+from oracle_benchmark import qualify as qualify_oracle
+
 
 def capture(command, env=None):
     with tempfile.TemporaryFile() as output:
@@ -70,9 +72,13 @@ def main():
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--lattice", action="store_true")
     parser.add_argument("--order-test", type=Path, help="compiled hft06_tiered_durable test binary")
+    parser.add_argument("--oracle-member", type=Path, help="compiled shz-pq-oracle-member binary")
+    parser.add_argument("--oracle-relay", type=Path, help="compiled shz-pq-oracle-relay binary")
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
+    if (args.oracle_member is None) != (args.oracle_relay is None):
+        parser.error("--oracle-member and --oracle-relay must be supplied together")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     binary = args.binary.resolve(strict=True)
     algorithms = ["bip340", "slh-dsa-shake-128s", "slh-dsa-shake-128f",
@@ -96,6 +102,12 @@ def main():
             "engine": "durable HFT-06, matched synthetic perpetuals",
             "cases": [measure_orders(orders, profile) for profile in ("legacy", "hybrid")],
         }
+    if args.oracle_member:
+        with tempfile.TemporaryDirectory(prefix="shz-oracle-quorum-") as directory:
+            report["oracle_quorum"] = qualify_oracle(
+                Path(directory), args.oracle_member.resolve(strict=True),
+                args.oracle_relay.resolve(strict=True), args.samples,
+            )
     with args.receipt.open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(report, indent=2) + "\n")
 

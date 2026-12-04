@@ -20,4 +20,5 @@ serde.workspace = true
 sha2.workspace = true
 shz-dlc.workspace = true
 shz-margin.workspace = true
+shz-pq-signatures = { path = "../shz-pq-signatures" }
 thiserror.workspace = true

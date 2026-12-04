@@ -1132,11 +1132,18 @@ dependencies = [
 name = "shz-frost-member"
 version = "0.2.0"
 dependencies = [
+ "hex",
  "hmac",
  "k256",
  "native-tls",
  "rand_core 0.6.4",
+ "serde_json",
  "sha2",
+ "sha3",
+ "shz-oracle",
+ "shz-pq-signatures",
+ "thiserror",
+ "zeroize",
 ]
 
 [[package]]
@@ -1237,6 +1244,7 @@ dependencies = [
  "sha3",
  "shz-dlc",
  "shz-margin",
+ "shz-pq-signatures",
  "thiserror",
 ]
 
