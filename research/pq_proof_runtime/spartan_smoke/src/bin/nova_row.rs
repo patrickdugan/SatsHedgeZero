@@ -69,13 +69,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let input =
         PathBuf::from(args.next().ok_or(
-            "usage: nova_row EXPORT_JSON EXPECTED_EXPORT_SHA256 OUTPUT_DIR synthesize|prove|verify [EXPECTED_PROOF_SHA256 EXPECTED_VK_SHA256]",
+            "usage: nova_row EXPORT_JSON EXPECTED_EXPORT_SHA256 OUTPUT_DIR synthesize|key|prove|verify [EXPECTED_PROOF_SHA256 EXPECTED_VK_SHA256]",
         )?);
     let input_pin = args
         .next()
         .ok_or("expected independent export SHA-256 pin")?;
     let destination = PathBuf::from(args.next().ok_or("expected output directory")?);
-    let mode = args.next().ok_or("expected synthesize, prove or verify")?;
+    let mode = args.next().ok_or("expected synthesize, key, prove or verify")?;
     let verification_pins = if mode == "verify" {
         Some((
             args.next().ok_or("missing expected proof pin")?,
@@ -84,7 +84,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         None
     };
-    if args.next().is_some() || !["synthesize", "prove", "verify"].contains(&mode.as_str()) {
+    if args.next().is_some() || !["synthesize", "key", "prove", "verify"].contains(&mode.as_str()) {
         return Err("invalid command line".into());
     }
     if mode != "verify"
@@ -305,6 +305,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     report["status"] = json!("setup_started");
     save(&destination.join("report.json"), &report)?;
+    if mode == "key" {
+        // Independently derive the circuit key using a different native fixture.
+        // The resulting digest is a research pin, not a deployment attestation.
+        drop(witness);
+        drop(public);
+        let started = Instant::now();
+        let (pk, vk) = Protocol::setup_with_config(&shape, &configuration)
+            .map_err(|e| format!("independent key setup: {e:?}"))?;
+        drop(pk);
+        drop(shape);
+        let key = bincode::serialize(&vk)?;
+        report["setup_seconds"] = json!(started.elapsed().as_secs_f64());
+        report["verifier_key_bytes"] = json!(key.len());
+        report["verifier_key_sha256"] = json!(digest(&key));
+        report["measured_peak_rss_bytes"] = json!(peak_rss());
+        report["total_seconds"] = json!(total_start.elapsed().as_secs_f64());
+        report["status"] = json!("key_derived");
+        save(&destination.join("report.json"), &report)?;
+        println!("{}", serde_json::to_string_pretty(&report)?);
+        return Ok(());
+    }
     let started = Instant::now();
     let (pk, vk) =
         Protocol::setup_with_config(&shape, &configuration).map_err(|e| format!("setup: {e:?}"))?;

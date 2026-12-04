@@ -61,7 +61,7 @@ def integer(value, low, high):
     return value
 
 
-def validate_plan(directory: Path, pin: str):
+def validate_plan(directory: Path, pin: str, *, allowed_shapes=tuple(KEYS)):
     raw = bounded(directory / "plan.json", 1024 * 1024)
     if sha(raw) != hex32(pin):
         raise ValueError("plan differs from independently retained pin")
@@ -71,9 +71,9 @@ def validate_plan(directory: Path, pin: str):
         raise ValueError("invalid synthetic plan schema")
     hex32(p["native_manifest_digest"])
     total = integer(p["total_rows"], 1, 128)
-    leaf_size = integer(p["rows_per_leaf"], 1, 4)
-    if leaf_size not in KEYS or total % leaf_size:
-        raise ValueError("use equal qualified leaf shapes (1/2/4 rows)")
+    leaf_size = integer(p["rows_per_leaf"], 1, 32)
+    if leaf_size not in allowed_shapes or total % leaf_size:
+        raise ValueError("use equal allowed leaf shapes")
     leaves = p["leaves"]
     if not isinstance(leaves, list) or len(leaves) != total // leaf_size:
         raise ValueError("missing or extra leaves")
@@ -85,7 +85,7 @@ def validate_plan(directory: Path, pin: str):
         if not isinstance(leaf, dict) or set(leaf) != {"index", "rows", "export_sha256",
                                                      "witness_sha256", "journal_sha256"}:
             raise ValueError("invalid leaf schema")
-        if integer(leaf["index"], 0, 127) != i or integer(leaf["rows"], 1, 4) != leaf_size:
+        if integer(leaf["index"], 0, 127) != i or integer(leaf["rows"], 1, 32) != leaf_size:
             raise ValueError("reordered leaves or unexpected shape")
         for name in ("export_sha256", "witness_sha256", "journal_sha256"):
             hex32(leaf[name])
@@ -124,7 +124,8 @@ def validate_plan(directory: Path, pin: str):
     return p, verified
 
 
-def replay_receipt(receipt: dict, leaf: dict, proof_pin: str):
+def replay_receipt(receipt: dict, leaf: dict, proof_pin: str, *, key_pin=None):
+    expected_key = KEYS[leaf["rows"]] if key_pin is None else hex32(key_pin)
     if (receipt.get("schema") != "shz-pq-prove-01/nova-v2-retained-proof/v1"
             or receipt.get("proof_verified") is not True
             or receipt.get("verifier_key_regenerated_from_circuit") is not True
@@ -134,7 +135,7 @@ def replay_receipt(receipt: dict, leaf: dict, proof_pin: str):
             or receipt.get("rows") != leaf["rows"]
             or receipt.get("export_sha256") != leaf["export_sha256"]
             or receipt.get("proof_sha256") != proof_pin
-            or receipt.get("verifier_key_sha256") != KEYS[leaf["rows"]]):
+            or receipt.get("verifier_key_sha256") != expected_key):
         raise ValueError("independent verification receipt mismatch")
 
 

@@ -54,7 +54,7 @@ def validate_receipt(directory: Path, export_pin: str) -> None:
     for filename, hash_key, size_key, maximum in [
         ("proof.bin", "proof_sha256", "proof_bytes", 16 * 1024**2),
         ("public-inputs.bin", "public_inputs_sha256", "public_inputs_bytes", 64 * 1024),
-        ("verifying-key.bin", "verifier_key_sha256", "verifier_key_bytes", 1024**3),
+        ("verifying-key.bin", "verifier_key_sha256", "verifier_key_bytes", 2 * 1024**3),
     ]:
         actual_hash, actual_size = file_digest(directory / filename, maximum)
         if report.get(hash_key) != actual_hash or report.get(size_key) != actual_size:
