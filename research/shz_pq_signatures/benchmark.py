@@ -97,6 +97,28 @@ def measure_shrincs(binary, samples):
     return result
 
 
+def measure_shrimps(binary, samples):
+    with tempfile.TemporaryDirectory(prefix="shz-shrimps-devices-") as tmp:
+        output, peak = capture([binary, "bench", tmp, str(samples)])
+    result = json.loads(output)
+    rows = result["trials"]
+    expected = [("compact", 2564), ("compact", 2564), ("fallback", 4052)]
+    if len(rows) != samples or any(
+        [(op["mode"], op["signature_bytes"]) for op in row["operations"]] != expected
+        for row in rows
+    ):
+        raise RuntimeError("unexpected SHRIMPS device benchmark coverage")
+    result["binary_sha256"] = hashlib.sha256(binary.read_bytes()).hexdigest()
+    result["peak_rss_bytes_observed"] = peak
+    result["replica_environment"] = "synthetic device state and issuer replicas on one filesystem"
+    for mode, size in (("compact", 2564), ("fallback", 4052)):
+        group = [op for row in rows for op in row["operations"] if op["mode"] == mode]
+        timings = {key: [op[key] for op in group] for key in ("sign_ns", "verify_ns")}
+        timings["signature_bytes"] = size
+        result[mode + "_summary"] = summarize(timings, mode, ("sign_ns", "verify_ns"), len(group), peak)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
@@ -104,6 +126,7 @@ def main():
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--lattice", action="store_true")
     parser.add_argument("--shrincs-recovery", type=Path, help="compiled native shrincs_recovery_bench example")
+    parser.add_argument("--shrimps-probe", type=Path, help="compiled native Go SHRIMPS probe")
     parser.add_argument("--order-test", type=Path, help="compiled hft06_tiered_durable test binary")
     parser.add_argument("--oracle-member", type=Path, help="compiled shz-pq-oracle-member binary")
     parser.add_argument("--oracle-relay", type=Path, help="compiled shz-pq-oracle-relay binary")
@@ -143,6 +166,8 @@ def main():
     }
     if args.shrincs_recovery:
         report["shrincs_recovery"] = measure_shrincs(args.shrincs_recovery.resolve(strict=True), args.samples)
+    if args.shrimps_probe:
+        report["shrimps_devices"] = measure_shrimps(args.shrimps_probe.resolve(strict=True), args.samples)
     if args.order_test:
         orders = args.order_test.resolve(strict=True)
         report["order_admission"] = {

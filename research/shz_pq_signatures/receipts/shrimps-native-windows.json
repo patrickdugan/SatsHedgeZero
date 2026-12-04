@@ -1,0 +1,356 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpus": 20,
+  "backend": "native CPU",
+  "binary_sha256": "f9fb7e953a50d92dec6884493055ff2842de5d0da9ea535000820f1a76273b12",
+  "memory_scope": "sampled resident bytes, using OS high-water mark where available",
+  "peak_vram_bytes": null,
+  "cases": [
+    {
+      "algorithm": "bip340",
+      "decode_and_verify_ns": [
+        105700,
+        98000,
+        97800
+      ],
+      "envelope_bytes": 79,
+      "keygen_ns": [
+        753800,
+        128900,
+        128600
+      ],
+      "public_key_bytes": 32,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        186600,
+        124800,
+        123900
+      ],
+      "signature_bytes": 64,
+      "peak_rss_bytes_observed": 5599232,
+      "keygen_ns_median": 128900,
+      "keygen_ns_ops_per_second": 2966.478789676654,
+      "sign_and_encode_ns_median": 124800,
+      "sign_and_encode_ns_ops_per_second": 6891.7987594762235,
+      "decode_and_verify_ns_median": 98000,
+      "decode_and_verify_ns_ops_per_second": 9950.248756218905
+    },
+    {
+      "algorithm": "slh-dsa-shake-128s",
+      "decode_and_verify_ns": [
+        1650100,
+        3591000,
+        2826400
+      ],
+      "envelope_bytes": 7871,
+      "keygen_ns": [
+        237959800,
+        248518600,
+        437951500
+      ],
+      "public_key_bytes": 32,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        1789465900,
+        2868340600,
+        3124316700
+      ],
+      "signature_bytes": 7856,
+      "peak_rss_bytes_observed": 5468160,
+      "keygen_ns_median": 248518600,
+      "keygen_ns_ops_per_second": 3.2452433656678563,
+      "sign_and_encode_ns_median": 2868340600,
+      "sign_and_encode_ns_ops_per_second": 0.38549890857549,
+      "decode_and_verify_ns_median": 2826400,
+      "decode_and_verify_ns_ops_per_second": 371.86241090796403
+    },
+    {
+      "algorithm": "slh-dsa-shake-128f",
+      "decode_and_verify_ns": [
+        4974200,
+        5195000,
+        4883200
+      ],
+      "envelope_bytes": 17103,
+      "keygen_ns": [
+        4102900,
+        3596100,
+        3609100
+      ],
+      "public_key_bytes": 32,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        85667100,
+        84765000,
+        84869200
+      ],
+      "signature_bytes": 17088,
+      "peak_rss_bytes_observed": 5537792,
+      "keygen_ns_median": 3609100,
+      "keygen_ns_ops_per_second": 265.29655733500766,
+      "sign_and_encode_ns_median": 84869200,
+      "sign_and_encode_ns_ops_per_second": 11.750821480344989,
+      "decode_and_verify_ns_median": 4974200,
+      "decode_and_verify_ns_ops_per_second": 199.30376551247642
+    },
+    {
+      "algorithm": "slh-dsa-shake-192s",
+      "decode_and_verify_ns": [
+        3722900,
+        3647200,
+        3953700
+      ],
+      "envelope_bytes": 16239,
+      "keygen_ns": [
+        353814000,
+        561061100,
+        555454100
+      ],
+      "public_key_bytes": 48,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        3622167900,
+        5108688500,
+        5458683700
+      ],
+      "signature_bytes": 16224,
+      "peak_rss_bytes_observed": 5754880,
+      "keygen_ns_median": 555454100,
+      "keygen_ns_ops_per_second": 2.040359397065637,
+      "sign_and_encode_ns_median": 5108688500,
+      "sign_and_encode_ns_ops_per_second": 0.21142334274808525,
+      "decode_and_verify_ns_median": 3722900,
+      "decode_and_verify_ns_ops_per_second": 264.9287341705081
+    },
+    {
+      "algorithm": "slh-dsa-shake-256s",
+      "decode_and_verify_ns": [
+        6703600,
+        5825300,
+        7288200
+      ],
+      "envelope_bytes": 29807,
+      "keygen_ns": [
+        266220100,
+        396909600,
+        475532600
+      ],
+      "public_key_bytes": 64,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        3833381500,
+        5709624400,
+        5848651500
+      ],
+      "signature_bytes": 29792,
+      "peak_rss_bytes_observed": 5783552,
+      "keygen_ns_median": 396909600,
+      "keygen_ns_ops_per_second": 2.634670525229473,
+      "sign_and_encode_ns_median": 5709624400,
+      "sign_and_encode_ns_ops_per_second": 0.19491078329225286,
+      "decode_and_verify_ns_median": 6703600,
+      "decode_and_verify_ns_ops_per_second": 151.38441043341356
+    },
+    {
+      "algorithm": "ml-dsa-44",
+      "decode_and_verify_ns": [
+        222300,
+        197000,
+        175600
+      ],
+      "envelope_bytes": 2435,
+      "keygen_ns": [
+        1302200,
+        215700,
+        222900
+      ],
+      "public_key_bytes": 1312,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        1189700,
+        336200,
+        556000
+      ],
+      "signature_bytes": 2420,
+      "peak_rss_bytes_observed": 5619712,
+      "keygen_ns_median": 222900,
+      "keygen_ns_ops_per_second": 1723.3455882352941,
+      "sign_and_encode_ns_median": 556000,
+      "sign_and_encode_ns_ops_per_second": 1440.9914020846343,
+      "decode_and_verify_ns_median": 197000,
+      "decode_and_verify_ns_ops_per_second": 5042.864346949067
+    },
+    {
+      "algorithm": "ml-dsa-65",
+      "decode_and_verify_ns": [
+        207900,
+        175600,
+        166300
+      ],
+      "envelope_bytes": 3324,
+      "keygen_ns": [
+        810100,
+        246800,
+        244200
+      ],
+      "public_key_bytes": 1952,
+      "samples": 3,
+      "sign_and_encode_ns": [
+        470900,
+        225800,
+        1062000
+      ],
+      "signature_bytes": 3309,
+      "peak_rss_bytes_observed": 5636096,
+      "keygen_ns_median": 246800,
+      "keygen_ns_ops_per_second": 2305.741295826608,
+      "sign_and_encode_ns_median": 470900,
+      "sign_and_encode_ns_ops_per_second": 1705.8054244612497,
+      "decode_and_verify_ns_median": 175600,
+      "decode_and_verify_ns_ops_per_second": 5456.529647144416
+    }
+  ],
+  "shrimps_devices": {
+    "backend_revision": "da711b11f03c4af0d610996f89848e9e15770b73",
+    "fallback_per_device": 1073741824,
+    "go_version": "go1.27.4",
+    "goarch": "amd64",
+    "goos": "windows",
+    "max_devices": 1024,
+    "public_key_bytes": 32,
+    "timing_scope": "native CPU, includes synchronization of both reservation files before signing",
+    "trials": [
+      {
+        "issuer_and_provision_ns": 14219400,
+        "device_keygen_ns": [
+          168464500,
+          153000600
+        ],
+        "device_restore_ns": 128426800,
+        "operations": [
+          {
+            "mode": "compact",
+            "signature_bytes": 2564,
+            "sign_ns": 270311600,
+            "verify_ns": 128932
+          },
+          {
+            "mode": "compact",
+            "signature_bytes": 2564,
+            "sign_ns": 2027111100,
+            "verify_ns": 114370
+          },
+          {
+            "mode": "fallback",
+            "signature_bytes": 4052,
+            "sign_ns": 2601604400,
+            "verify_ns": 2110662
+          }
+        ]
+      },
+      {
+        "issuer_and_provision_ns": 28611100,
+        "device_keygen_ns": [
+          191025500,
+          147825100
+        ],
+        "device_restore_ns": 183522500,
+        "operations": [
+          {
+            "mode": "compact",
+            "signature_bytes": 2564,
+            "sign_ns": 1155014200,
+            "verify_ns": 146960
+          },
+          {
+            "mode": "compact",
+            "signature_bytes": 2564,
+            "sign_ns": 2301194300,
+            "verify_ns": 166374
+          },
+          {
+            "mode": "fallback",
+            "signature_bytes": 4052,
+            "sign_ns": 1875380700,
+            "verify_ns": 2204157
+          }
+        ]
+      },
+      {
+        "issuer_and_provision_ns": 25234600,
+        "device_keygen_ns": [
+          174036800,
+          170180900
+        ],
+        "device_restore_ns": 153911500,
+        "operations": [
+          {
+            "mode": "compact",
+            "signature_bytes": 2564,
+            "sign_ns": 2497608600,
+            "verify_ns": 164812
+          },
+          {
+            "mode": "compact",
+            "signature_bytes": 2564,
+            "sign_ns": 1256412800,
+            "verify_ns": 155175
+          },
+          {
+            "mode": "fallback",
+            "signature_bytes": 4052,
+            "sign_ns": 1125913100,
+            "verify_ns": 2208674
+          }
+        ]
+      }
+    ],
+    "verify_repetitions": 128,
+    "binary_sha256": "86b4745996c331b4e926fc1376a9e7026d9cb933a83c09d6937cd26443415c3b",
+    "peak_rss_bytes_observed": 180477952,
+    "replica_environment": "synthetic device state and issuer replicas on one filesystem",
+    "compact_summary": {
+      "sign_ns": [
+        270311600,
+        2027111100,
+        1155014200,
+        2301194300,
+        2497608600,
+        1256412800
+      ],
+      "verify_ns": [
+        128932,
+        114370,
+        146960,
+        166374,
+        164812,
+        155175
+      ],
+      "signature_bytes": 2564,
+      "peak_rss_bytes_observed": 180477952,
+      "sign_ns_median": 1641761950.0,
+      "sign_ns_ops_per_second": 0.6310705967527673,
+      "verify_ns_median": 151067.5,
+      "verify_ns_ops_per_second": 6844.447385021839
+    },
+    "fallback_summary": {
+      "sign_ns": [
+        2601604400,
+        1875380700,
+        1125913100
+      ],
+      "verify_ns": [
+        2110662,
+        2204157,
+        2208674
+      ],
+      "signature_bytes": 4052,
+      "peak_rss_bytes_observed": 180477952,
+      "sign_ns_median": 1875380700,
+      "sign_ns_ops_per_second": 0.535437177851991,
+      "verify_ns_median": 2204157,
+      "verify_ns_ops_per_second": 459.87632699230306
+    }
+  }
+}

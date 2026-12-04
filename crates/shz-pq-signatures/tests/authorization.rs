@@ -166,3 +166,9 @@ fn shrincs_identifier_fails_closed_without_the_reference() {
         Err(Error::UnsupportedAlgorithm)
     ));
 }
+
+#[test]
+#[cfg(not(feature = "shrimps-external"))]
+fn shrimps_identifier_fails_closed_without_the_external_profile() {
+    assert_eq!(Algorithm::try_from(0x31), Err(Error::UnsupportedAlgorithm));
+}

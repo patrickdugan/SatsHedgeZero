@@ -108,6 +108,7 @@ impl SigningKey {
             }};
         }
         let (bytes, secret) = match algorithm {
+            Algorithm::ShrimpsHashsig => return Err(Error::UnsupportedAlgorithm),
             #[cfg(feature = "shrincs-reference")]
             Algorithm::ShrincsSha256 => {
                 let mut seed = Zeroizing::new([0u8; shrincs::params::SEED_SIZE]);
@@ -246,6 +247,7 @@ pub(crate) fn verify(key: &PublicKey, message: &[u8], signature: &[u8]) -> Resul
         }};
     }
     match key.algorithm {
+        Algorithm::ShrimpsHashsig => Err(Error::UnsupportedAlgorithm),
         Algorithm::Bip340 => {
             let public = VerifyingKey::from_bytes(&key.bytes).map_err(|_| Error::Malformed)?;
             let signature = SchnorrSignature::try_from(signature).map_err(|_| Error::Malformed)?;

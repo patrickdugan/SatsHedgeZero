@@ -162,9 +162,31 @@ python research/shz_pq_signatures/shrincs_channel_benchmark.py /path/to/shrincs-
 lean research/shz_pq_signatures/formal/ShrincsReservations.lean
 ```
 
+## Multi-device SHRIMPS
+
+The experimental SHRIMPS profile uses the independent Go implementation at revision `da711b11f03c4af0d610996f89848e9e15770b73`. Its 32-byte public key commits to a compact and a fallback SPHINCS+ root. Signatures are 2,564 and 4,052 bytes, including the sibling root. These sizes identify the pinned implementation's two profiles and are separate from standardized SLH-DSA and the SHA-256 SHRINCS draft. [SHRIMPS proposal](https://blog.blockstream.com/shrimps-2-5-kb-post-quantum-signatures-across-multiple-stateful-devices) · [Pinned Go implementation](https://github.com/andrepatta/hashsig/tree/da711b11f03c4af0d610996f89848e9e15770b73/go/shrimps)
+
+The native reference accepts a compact budget per key object. The managed signer instead has one issuer per raw seed, with a lifetime maximum of 1,024 installations. Each compact-enabled installation can spend one compact reservation and each installation has at most 2³⁰ fallback operations. Issuance and signing each reserve their counter in both authenticated replicas before proceeding. Provisioned devices sign independently of the issuer. Reopening uses the greatest authenticated counter, including a reservation interrupted before signing. When a device loses its live state, the issuer can provision a fresh fallback-only installation under the same public key. See the issuer and signing invariants in the [Lean model](formal/ShrimpsBudgets.lean).
+
+The prototype assumes a trusted issuer, seed custody that prevents unmetered use, and at least one current independently rollback-resistant replica for each counter. Copied or jointly rolled-back live state can defeat those protections. The tests use files on one local filesystem and cover locking, concurrent requests, a process interruption between replica writes, and a single-replica rollback. The Go backend is research code and remains outside browser, venue and consensus enrollment.
+
+Build Rust with `--features shrimps-external` for the `0x31` authorization profile. The policy prepares the full Rust canonical message for the external signer and validates the received envelope under the receiver's configured keys. An explicitly supplied verifier handles only the SHRIMPS entry. BIP340 and other built-in entries still use their own verification paths.
+
+Three local Windows CPU trials with Go 1.27.4 produced six compact signatures and three fallback signatures. Median signing took 1.64 s on the compact path and 1.88 s on the fallback path, including both journal syncs. Repeated warm verification took a median 151 µs and 2.20 ms respectively. The observed peak working set was 172 MiB. [Native SHRIMPS receipt](receipts/shrimps-native-windows.json)
+
+```sh
+(cd research/shz_pq_signatures/shrimps && go test -mod=readonly ./... && \
+  go build -mod=readonly -trimpath -o /tmp/shrimps-probe ./cmd/shrimps-probe)
+SHZ_SHRIMPS_PROBE=/tmp/shrimps-probe cargo test --release --locked \
+  -p shz-pq-signatures --features shrimps-external --test shrimps_external -- --ignored
+python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench \
+  /tmp/shz-shrimps.json --samples 3 --shrimps-probe /tmp/shrimps-probe
+lean research/shz_pq_signatures/formal/ShrimpsBudgets.lean
+```
+
 ## Wire and authority
 
-Public key records encode ASCII `SHZK`, an 8-bit version of one, a 64-bit big-endian epoch, an algorithm byte and the full fixed-size public key. An envelope encodes ASCII `SHZS`, the same version and epoch format, a one-byte count, then entries in ascending algorithm order. Each entry begins with its algorithm byte. Fixed-size algorithms put the signature immediately after the identifier. SHRINCS adds a 16-bit big-endian length before its signature. An empty entry list, duplicate algorithms, unknown identifiers, invalid lengths and trailing bytes fail decoding.
+Public key records encode ASCII `SHZK`, an 8-bit version of one, a 64-bit big-endian epoch, an algorithm byte and the full fixed-size public key. An envelope encodes ASCII `SHZS`, the same version and epoch format, a one-byte count, then entries in ascending algorithm order. Each entry begins with its algorithm byte. Fixed-size algorithms put the signature immediately after the identifier. The two-path SHRINCS and SHRIMPS profiles add a 16-bit big-endian length before the signature. An empty entry list, duplicate algorithms, unknown identifiers, invalid lengths and trailing bytes fail decoding.
 
 The signed bytes start with the domain string `Lightninger authorization v1` and a zero byte. They then include the active epoch, the complete ordered algorithm/key list, the 32-byte deployment and principal identifiers, the action byte, a 32-byte request identifier, the big-endian 32-bit payload length and the entire payload. The limit is 64 KiB. FIPS signing also uses the non-NUL domain string as its context. The application chooses the expected deployment, principal, policy and action independently of the envelope.
 
@@ -188,7 +210,7 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 
 | Track | Classification | Evidence required for migration |
 | --- | --- | --- |
-| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid order, settlement, wallet-link and browser authorization and the native SHRINCS reference are experimental under current consensus. | Qualify SHRINCS against hardware-backed counter storage and qualify SHRIMPS multi-device signing. |
+| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid order, settlement, wallet-link and browser authorization and the native SHRINCS and SHRIMPS references are experimental under current consensus. | Qualify hardware-backed counter storage, independent device provisioning and receiver integration on deployed application paths. |
 | SIG-02 oracle confederation | Independent hash quorum certificates are an off-chain experiment under current consensus. | Verify membership and distinct signers, bind event and outcome, rotate epochs, and validate slashing under the actual NEAR custody and finality rules. |
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
 | SIG-04 DLCs | Hash-conditioned unilateral settlement is qualified on patched regtest and depends on proposed Bitcoin consensus changes. | Qualify independent oracle release, durable package recovery and production dispute liveness. |

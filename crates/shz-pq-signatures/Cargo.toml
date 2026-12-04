@@ -11,6 +11,7 @@ description = "Versioned post-quantum authorization for Lightninger"
 default = []
 lattice-comparison = ["dep:fips204"]
 shrincs-reference = ["dep:shrincs", "dep:hmac", "dep:sha2"]
+shrimps-external = []
 
 [dependencies]
 fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-shake-128s", "slh-dsa-shake-128f", "slh-dsa-shake-192s", "slh-dsa-shake-256s"] }

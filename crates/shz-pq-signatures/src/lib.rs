@@ -19,11 +19,8 @@ const KEY_MAGIC: &[u8] = b"SHZK";
 const ENVELOPE_MAGIC: &[u8] = b"SHZS";
 const INTENT_DOMAIN: &[u8] = b"Lightninger authorization v1\0";
 const MAX_PAYLOAD: usize = 64 * 1024;
-const MAX_ALGORITHMS: usize = if cfg!(feature = "shrincs-reference") {
-    8
-} else {
-    7
-};
+const MAX_ALGORITHMS: usize =
+    7 + cfg!(feature = "shrincs-reference") as usize + cfg!(feature = "shrimps-external") as usize;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 #[repr(u8)]
@@ -36,6 +33,7 @@ pub enum Algorithm {
     MlDsa44 = 0x20,
     MlDsa65 = 0x21,
     ShrincsSha256 = 0x30,
+    ShrimpsHashsig = 0x31,
 }
 
 impl Algorithm {
@@ -51,7 +49,9 @@ impl Algorithm {
 
     pub const fn public_key_bytes(self) -> usize {
         match self {
-            Self::Bip340 | Self::SlhDsaShake128s | Self::SlhDsaShake128f => 32,
+            Self::Bip340 | Self::SlhDsaShake128s | Self::SlhDsaShake128f | Self::ShrimpsHashsig => {
+                32
+            }
             Self::SlhDsaShake192s | Self::ShrincsSha256 => 48,
             Self::SlhDsaShake256s => 64,
             Self::MlDsa44 => 1312,
@@ -59,7 +59,7 @@ impl Algorithm {
         }
     }
 
-    /// Fixed signature size, or the stateless maximum for the variable-length SHRINCS profile.
+    /// Fixed signature size, or the maximum for a two-path profile.
     pub const fn signature_bytes(self) -> usize {
         match self {
             Self::Bip340 => 64,
@@ -70,6 +70,7 @@ impl Algorithm {
             Self::MlDsa44 => 2420,
             Self::MlDsa65 => 3309,
             Self::ShrincsSha256 => 5777,
+            Self::ShrimpsHashsig => 4052,
         }
     }
 
@@ -80,7 +81,20 @@ impl Algorithm {
         if self == Self::ShrincsSha256 && !cfg!(feature = "shrincs-reference") {
             return Err(Error::UnsupportedAlgorithm);
         }
+        if self == Self::ShrimpsHashsig && !cfg!(feature = "shrimps-external") {
+            return Err(Error::UnsupportedAlgorithm);
+        }
         Ok(())
+    }
+
+    fn length_prefixed(self) -> bool {
+        match self {
+            #[cfg(feature = "shrincs-reference")]
+            Self::ShrincsSha256 => true,
+            #[cfg(feature = "shrimps-external")]
+            Self::ShrimpsHashsig => true,
+            _ => false,
+        }
     }
 }
 
@@ -97,6 +111,7 @@ impl TryFrom<u8> for Algorithm {
             0x20 => Self::MlDsa44,
             0x21 => Self::MlDsa65,
             0x30 => Self::ShrincsSha256,
+            0x31 => Self::ShrimpsHashsig,
             _ => return Err(Error::UnsupportedAlgorithm),
         };
         algorithm.require_available()?;
@@ -240,6 +255,50 @@ impl Policy {
     }
 
     pub fn verify(&self, intent: &Intent<'_>, envelope: &Envelope) -> Result<(), Error> {
+        self.verify_all(intent, envelope, crypto::verify)
+    }
+
+    /// Canonical bytes for an external SHRIMPS signer. This binds that signer
+    /// to the receiver's entire policy, including every other required key.
+    #[cfg(feature = "shrimps-external")]
+    pub fn shrimps_signing_message(
+        &self,
+        key: &PublicKey,
+        intent: &Intent<'_>,
+    ) -> Result<Vec<u8>, Error> {
+        if key.epoch != self.epoch {
+            return Err(Error::Epoch);
+        }
+        if key.algorithm != Algorithm::ShrimpsHashsig || !self.keys.contains(key) {
+            return Err(Error::Policy);
+        }
+        self.message(intent)
+    }
+
+    /// Verify with a receiver-selected, trusted external SHRIMPS backend.
+    /// The callback receives the pinned public key and bytes from this policy.
+    #[cfg(feature = "shrimps-external")]
+    pub fn verify_with_shrimps(
+        &self,
+        intent: &Intent<'_>,
+        envelope: &Envelope,
+        shrimps_verify: impl Fn(&[u8; 32], &[u8], &[u8]) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        self.verify_all(intent, envelope, |key, message, signature| {
+            if key.algorithm != Algorithm::ShrimpsHashsig {
+                return crypto::verify(key, message, signature);
+            }
+            let public = key.as_bytes().try_into().map_err(|_| Error::Malformed)?;
+            shrimps_verify(public, message, signature)
+        })
+    }
+
+    fn verify_all(
+        &self,
+        intent: &Intent<'_>,
+        envelope: &Envelope,
+        verify: impl Fn(&PublicKey, &[u8], &[u8]) -> Result<(), Error>,
+    ) -> Result<(), Error> {
         if envelope.epoch != self.epoch {
             return Err(Error::Epoch);
         }
@@ -253,7 +312,7 @@ impl Policy {
         }
         let message = self.message(intent)?;
         for (key, signature) in self.keys.iter().zip(&envelope.signatures) {
-            crypto::verify(key, &message, &signature.bytes)?;
+            verify(key, &message, &signature.bytes)?;
         }
         Ok(())
     }
@@ -267,6 +326,19 @@ pub struct Signature {
 }
 
 impl Signature {
+    #[cfg(feature = "shrimps-external")]
+    pub fn from_shrimps(key: &PublicKey, bytes: &[u8]) -> Result<Self, Error> {
+        if key.algorithm != Algorithm::ShrimpsHashsig {
+            return Err(Error::Policy);
+        }
+        check_shrimps_size(bytes)?;
+        Ok(Self {
+            algorithm: key.algorithm,
+            epoch: key.epoch,
+            bytes: bytes.to_vec(),
+        })
+    }
+
     pub fn len(&self) -> usize {
         self.bytes.len()
     }
@@ -307,8 +379,7 @@ impl Envelope {
         bytes.push(self.signatures.len() as u8);
         for signature in &self.signatures {
             bytes.push(signature.algorithm as u8);
-            #[cfg(feature = "shrincs-reference")]
-            if signature.algorithm == Algorithm::ShrincsSha256 {
+            if signature.algorithm.length_prefixed() {
                 bytes.extend_from_slice(&(signature.bytes.len() as u16).to_be_bytes());
             }
             bytes.extend_from_slice(&signature.bytes);
@@ -342,15 +413,33 @@ impl Envelope {
 }
 
 fn decode_signature(algorithm: Algorithm, bytes: &[u8]) -> Result<(&[u8], &[u8]), Error> {
-    if algorithm == Algorithm::ShrincsSha256 {
-        #[cfg(feature = "shrincs-reference")]
-        return shrincs_draft::split_signature(bytes);
-        #[cfg(not(feature = "shrincs-reference"))]
-        return Err(Error::UnsupportedAlgorithm);
+    #[cfg(any(feature = "shrincs-reference", feature = "shrimps-external"))]
+    if algorithm.length_prefixed() {
+        let (size, contents) = bytes.split_at_checked(2).ok_or(Error::Malformed)?;
+        let size = usize::from(u16::from_be_bytes(
+            size.try_into().expect("two-byte length"),
+        ));
+        let (signature, remaining) = contents.split_at_checked(size).ok_or(Error::Malformed)?;
+        match algorithm {
+            #[cfg(feature = "shrincs-reference")]
+            Algorithm::ShrincsSha256 => shrincs_draft::check_signature_size(signature)?,
+            #[cfg(feature = "shrimps-external")]
+            Algorithm::ShrimpsHashsig => check_shrimps_size(signature)?,
+            _ => return Err(Error::UnsupportedAlgorithm),
+        }
+        return Ok((signature, remaining));
     }
     bytes
         .split_at_checked(algorithm.signature_bytes())
         .ok_or(Error::Malformed)
+}
+
+#[cfg(feature = "shrimps-external")]
+fn check_shrimps_size(signature: &[u8]) -> Result<(), Error> {
+    if !matches!(signature.len(), 2564 | 4052) {
+        return Err(Error::Malformed);
+    }
+    Ok(())
 }
 
 fn header(magic: &[u8], epoch: u64) -> Vec<u8> {

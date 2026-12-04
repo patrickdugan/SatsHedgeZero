@@ -38,12 +38,7 @@ impl HashSuite for DraftSha256 {
     }
 }
 
-pub(crate) fn split_signature(bytes: &[u8]) -> Result<(&[u8], &[u8]), Error> {
-    let (size, contents) = bytes.split_at_checked(2).ok_or(Error::Malformed)?;
-    let size = usize::from(u16::from_be_bytes(
-        size.try_into().expect("two-byte length"),
-    ));
-    let (signature, remaining) = contents.split_at_checked(size).ok_or(Error::Malformed)?;
+pub(crate) fn check_signature_size(signature: &[u8]) -> Result<(), Error> {
     let indicator = *signature.first().ok_or(Error::Malformed)?;
     let expected = if indicator == FXMSS_HEIGHT {
         SL_SIGNATURE_SIZE
@@ -53,10 +48,10 @@ pub(crate) fn split_signature(bytes: &[u8]) -> Result<(&[u8], &[u8]), Error> {
         // Indicator, randomizer, leaf index, WOTS+C counter and chains, and path.
         1 + N + index_bytes + 2 + WOTS_C_CHAINS_SIZE + depth * N
     };
-    if size != expected {
+    if signature.len() != expected {
         return Err(Error::Malformed);
     }
-    Ok((signature, remaining))
+    Ok(())
 }
 
 #[cfg(test)]
