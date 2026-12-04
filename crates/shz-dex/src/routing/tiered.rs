@@ -207,6 +207,9 @@ pub struct IntentV6{
 }
 impl IntentV6{
  pub fn id(&self)->Key{
+  tagged_hash(DOMAIN_INTENT,&self.signing_payload())
+ }
+ pub(super) fn signing_payload(&self)->Vec<u8>{
   let mut b=Vec::new();self.scope.put(&mut b);u32b(&mut b,self.router);put_op(&mut b,&self.channel);b.extend(self.owner);
   u64b(&mut b,self.sequence);u64b(&mut b,self.expires_us);
   b.push(match self.action{Action::Post=>1,Action::Take=>2,Action::Cancel=>3});
@@ -215,7 +218,7 @@ impl IntentV6{
   u64b(&mut b,self.quantity);u64b(&mut b,self.limit_usd);u32b(&mut b,self.leverage_bps);
   u32b(&mut b,self.max_fee_ppm);u64b(&mut b,self.max_fee_sats);u64b(&mut b,self.max_mark_age_us);
   b.push(self.early_window_opt_in as u8);b.extend(self.cancel_target);
-  tagged_hash(DOMAIN_INTENT,&b)
+  b
  }
  pub fn signed(mut self,sk:&Key)->T<Self>{self.owner=public(sk);self.signature=sign(sk,&self.id()).map_err(|_|TierReject::Signature)?;Ok(self)}
  fn check_by(&self,signer:&Key)->T<()>{
@@ -307,6 +310,10 @@ impl TieredRouter{
  /// Resting quotes in book order (bids best first, then asks best first) with remaining USD.
  pub fn resting_quotes(&self)->Vec<(&IntentV6,u64)>{self.bids.values().chain(self.asks.values()).map(|q|(&q.intent,q.remaining)).collect()}
  pub fn pending_orders(&self)->usize{self.queue.len()+self.cancels.len()}
+ /// The scheduling keys of admitted intents, including commands replayed from the journal.
+ pub fn queued_orders(&self)->impl Iterator<Item=((u64,u64),&IntentV6)>{
+  self.cancels.iter().chain(&self.queue).map(|(&key,q)|(key,&q.intent))
+ }
  pub fn fill_count(&self)->usize{self.fill_log.len()}
  pub fn fill(&self,taker_id:&Key)->Option<&TieredFill>{self.fills.get(taker_id)}
  /// Operator switch: while set, takes and posts are rejected with `Hold`; cancels succeed.
@@ -361,13 +368,18 @@ impl TieredRouter{
   let due=now.checked_add(self.due_delay_us(i.tier,i.action)).ok_or(TierReject::Clock)?;
   if due>=i.expires_us{return Err(TierReject::Expired)}
   if self.queue.len()+self.cancels.len()>=ORDER_CAP{return Err(TierReject::Capacity)}
-  let a=self.accounts.get_mut(&op(&i.channel)).ok_or(TierReject::Allocation)?;
-  if a.owner!=i.owner{return Err(TierReject::Allocation)}
-  if i.sequence<=a.last_seq{return Err(TierReject::Replay)}
+  let account=self.check_order_sequence(&i)?;
   self.arrival=self.arrival.checked_add(1).ok_or(TierReject::Bounds)?;
-  a.last_seq=i.sequence;
+  self.accounts.get_mut(&account).unwrap().last_seq=i.sequence;
   let q=if i.action==Action::Cancel{&mut self.cancels}else{&mut self.queue};
   q.insert((due,self.arrival),Queued{intent:i,ent_until});Ok(due)
+ }
+ pub(super) fn check_order_sequence(&self,i:&IntentV6)->T<Outpoint>{
+  let key=op(&i.channel);
+  let a=self.accounts.get(&key).ok_or(TierReject::Allocation)?;
+  if a.owner!=i.owner{return Err(TierReject::Allocation)}
+  if i.sequence<=a.last_seq{return Err(TierReject::Replay)}
+  Ok(key)
  }
  fn book(&self,s:OrderSide)->&BTreeMap<BookKey,Quote>{match s{OrderSide::Long=>&self.bids,OrderSide::Short=>&self.asks}}
  fn book_mut(&mut self,s:OrderSide)->&mut BTreeMap<BookKey,Quote>{match s{OrderSide::Long=>&mut self.bids,OrderSide::Short=>&mut self.asks}}

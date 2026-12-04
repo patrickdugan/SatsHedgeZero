@@ -3,7 +3,7 @@
 //! Solves Issue #2 (`SHZ-MNR-02`) on today's Bitcoin consensus (`BIP-340/341/342`, zero soft forks):
 //!
 //! ### Core Construction (`Two-Tier CLTV + SIGHASH_SINGLE|ANYONECANPAY 0x83 Taproot Tree`)
-//! A 2-party inverse DLC funding output `U_AB` uses the unspendable `UTXORef` NUMS internal key
+//! A 2-party inverse DLC funding output `U_AB` uses the `UTXORef` NUMS internal key with an unknown classical discrete logarithm
 //! and three Tapscript (`0xc0`) leaves:
 //! - **Leaf 0 (`route_cet_leaf`, `nLockTime = maturity_height`)**:
 //!   `<P_Alice> OP_CHECKSIGVERIFY <P_RouterGuard> OP_CHECKSIGVERIFY <P_Bob> OP_CHECKSIG`
@@ -291,6 +291,16 @@ impl SegwitTx {
         hash_type: u8,
         tapleaf_hash: Option<&[u8; 32]>,
     ) -> Result<[u8; 32], UtxoRefError> {
+        self.tapscript_sighash(input_index, hash_type, tapleaf_hash, 0)
+    }
+
+    pub(crate) fn tapscript_sighash(
+        &self,
+        input_index: usize,
+        hash_type: u8,
+        tapleaf_hash: Option<&[u8; 32]>,
+        key_version: u8,
+    ) -> Result<[u8; 32], UtxoRefError> {
         if input_index >= self.inputs.len() {
             return Err(UtxoRefError::InvalidTransaction("input_index out of bounds"));
         }
@@ -370,7 +380,7 @@ impl SegwitTx {
 
         if let Some(leaf) = tapleaf_hash {
             preimage.extend_from_slice(leaf);
-            preimage.push(0x00); // key_version = 0
+            preimage.push(key_version);
             preimage.extend_from_slice(&[0xff; 4]); // codeseparator_pos = -1
         }
 

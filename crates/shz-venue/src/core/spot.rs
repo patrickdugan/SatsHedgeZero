@@ -79,10 +79,15 @@ pub fn spot_intent_from_json(j: &Value, scope: Scope, router: u32, pair: &Key) -
         _ => return Err("buy (bool) or side (buy|sell) required".into()),
     };
     Ok(SpotIntent {
-        version: j["version"].as_u64().unwrap_or(SPOT_INTENT_VERSION as u64) as u32,
+        version: u32::try_from(j["version"].as_u64().unwrap_or(SPOT_INTENT_VERSION as u64))
+            .map_err(|_| "version does not fit u32")?,
         scope,
         router,
-        channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+        channel: BtcOutPoint {
+            txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?,
+            vout: u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+                .map_err(|_| "vout does not fit u32")?,
+        },
         owner: parse_key(j["owner"].as_str().ok_or("missing owner")?)?,
         sequence: u("sequence")?,
         expires_us: u("expires_us")?,
@@ -171,19 +176,21 @@ impl Venue {
         spot_intent_from_json(j, self.scope, ROUTER_ID, &self.spot_st()?.id)
     }
 
+    #[cfg(test)]
     pub fn spot_submit(&mut self, i: SpotIntent) -> Result<Value, String> {
-        self.spot_submit_with(i, None)
+        self.spot_submit_with(i, super::OrderSigner::Owner)
     }
 
-    /// `spot_submit`, signed by the owner or by the agent of `grant`.
-    pub fn spot_submit_with(&mut self, i: SpotIntent, grant: Option<Key>) -> Result<Value, String> {
+    pub(crate) fn spot_submit_with(&mut self, i: SpotIntent, signer: super::OrderSigner) -> Result<Value, String> {
         self.spot_st()?;
         self.wallet_check(&i.owner)?;
         let id = i.id();
         let now = now_us().max(self.router.options().ok().flatten().map(|d| d.clock()).unwrap_or(0));
-        let out = match grant {
-            Some(g) => self.router.submit_spot_agent(i.clone(), now, g),
-            None => self.router.submit_spot(i.clone(), now),
+        let out = match signer {
+            super::OrderSigner::Agent(grant) => self.router.submit_spot_agent(i.clone(), now, grant),
+            super::OrderSigner::Owner => self.router.submit_spot(i.clone(), now),
+            #[cfg(feature = "pq-authorization")]
+            super::OrderSigner::Hybrid(authorization) => self.router.submit_spot_pq(i.clone(), now, authorization),
         }
         .map_err(spot_err)?;
         let (status, outcome, batch_n, cancelled) = match out {
@@ -409,8 +416,36 @@ mod tests {
             SpotIntent { version: SPOT_INTENT_VERSION, scope: v.scope, router: ROUTER_ID, channel: v.accounts[&public(sk)].outpoint.clone(), owner: [0; 32], sequence: seq,
                          expires_us: now_us() + 600_000_000, action, pair: s.id, buy, qty_sats: qty, price, cancel_target: target, signature: ZERO_SIG }.signed(sk).unwrap()
         };
+        #[cfg(feature = "pq-authorization")]
+        use {
+            super::super::SignatureItem,
+            rand_core::OsRng,
+            shz_dex::routing::pq_orders::SettlementAction,
+            shz_pq_signatures::{Algorithm, Envelope, Policy, SigningKey},
+        };
+        #[cfg(feature = "pq-authorization")]
+        let pq_signer = SigningKey::generate(Algorithm::SlhDsaShake128f, 1, &mut OsRng).unwrap();
         let sign = |v: &mut Venue, sk: &Key| {
             let owner = public(sk);
+            #[cfg(feature = "pq-authorization")]
+            if *sk == tsk {
+                let deployment = v.router.config_hash();
+                let policy = Policy::all(1, vec![pq_signer.public_key().clone()]).unwrap();
+                let items: Vec<_> = v.pending.values().filter(|p| p.owner == owner && p.kind == "option_ack")
+                    .map(|p| {
+                        let intent = SettlementAction::ChannelAcknowledgement.intent(deployment, owner, &p.message);
+                        let sig = pq_signer.sign(&policy, &intent, &mut OsRng).unwrap();
+                        let envelope = Envelope::assemble(1, vec![sig]).unwrap();
+                        SignatureItem {
+                            id: p.id.clone(),
+                            signature: bip340_sign(sk, &p.message).unwrap(),
+                            authorization: Some(h(&envelope.encode())),
+                        }
+                    }).collect();
+                assert_eq!(items.len(), 1);
+                assert_eq!(v.add_signature_items(owner, &items).unwrap(), 1);
+                return;
+            }
             let items: Vec<(String, shz_dlc::Bip340Signature)> = v.pending.values().filter(|p| p.owner == owner && p.kind == "option_ack")
                 .map(|p| (p.id.clone(), bip340_sign(sk, &p.message).unwrap())).collect();
             v.add_signatures(owner, &items).unwrap();
@@ -432,6 +467,11 @@ mod tests {
                 let dig = parse_key(d["allocation_digest"].as_str().unwrap()).unwrap();
                 v.register(d["draft_id"].as_str().unwrap(), bip340_sign(sk, &dig).unwrap()).unwrap();
             }
+            #[cfg(feature = "pq-authorization")]
+            {
+                v.set_pq_order_key(public(&tsk), h(&pq_signer.public_key().encode())).unwrap();
+                v.enable_pq_settlement().unwrap();
+            }
             xfer(&mut v, &msk, "fund", 150_000);
             xfer(&mut v, &tsk, "deposit", 500_000_000);
             // maker: sell 0.001 BTC at 90,000 USDT
@@ -451,6 +491,14 @@ mod tests {
             assert_eq!(wallet(&v, &tsk), vec![(0, 0), (500_000_000, 0)], "nothing moves while staged");
             sign(&mut v, &msk);
             assert_eq!(v.opts.as_ref().unwrap().batches[0].phase, "staged");
+            #[cfg(feature = "pq-authorization")]
+            {
+                let owner = public(&tsk);
+                let p = v.pending.values().find(|p| p.owner == owner && p.kind == "option_ack").unwrap();
+                let classical = (p.id.clone(), bip340_sign(&tsk, &p.message).unwrap());
+                assert!(v.add_signatures(owner, &[classical]).is_err());
+                assert_eq!(v.opts.as_ref().unwrap().batches[0].phase, "staged");
+            }
             sign(&mut v, &tsk);
             assert_eq!(v.opts.as_ref().unwrap().batches[0].phase, "committed");
             assert_eq!(wallet(&v, &tsk), vec![(40_000, 0), (464_000_000, 0)]);

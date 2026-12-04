@@ -15,6 +15,7 @@ members = [
     "crates/shz-ldk",
     "crates/shz-frost-member",
     "crates/shz-wasm-sign",
+    "crates/shz-pq-signatures",
     "bins/shz-cli",
     "bins/shz-hftd",
 ]

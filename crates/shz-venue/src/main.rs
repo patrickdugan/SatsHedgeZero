@@ -68,7 +68,50 @@ async fn main() {
     let group = core::parse_key(a.get("group-key").map(String::as_str).unwrap_or(DEFAULT_GROUP_KEY)).expect("group key: 32-byte hex");
     let mempool = a.get("mempool-api").cloned().unwrap_or("https://mempool.space/testnet4/api".into());
 
-    let venue = match core::Venue::open(&state, group, relay.clone()) {
+    let opened = (|| -> Result<core::Venue, String> {
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Minimum {
+            records: u64,
+            digest: String,
+        }
+        let minimum = a.get("router-minimum-tip").map(|path| {
+            let bytes = std::fs::read(path).map_err(|e| format!("router minimum tip: {e}"))?;
+            let record: Minimum = serde_json::from_slice(&bytes).map_err(|e| format!("router minimum tip: {e}"))?;
+            Ok::<_, String>(shz_dex::routing::durable::JournalTip {
+                records: record.records, digest: core::parse_key(&record.digest)?,
+            })
+        }).transpose()?;
+        #[cfg(not(feature = "pq-authorization"))]
+        if a.contains_key("pq-order-policy") || a.contains_key("pq-settlement") || a.contains_key("pq-desk-orders") {
+            return Err("PQ authorization options require the pq-authorization build feature".into());
+        }
+        let venue = core::Venue::open_at_tip(&state, group, relay.clone(), minimum)?;
+        #[cfg(feature = "pq-authorization")]
+        let venue = {
+            let mut venue = venue;
+            if let Some(path) = a.get("pq-order-policy") {
+                #[derive(serde::Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct Policy {
+                    owner: String,
+                    public_key: String,
+                }
+                let bytes = std::fs::read(path).map_err(|e| format!("PQ order policy: {e}"))?;
+                let policy: Policy = serde_json::from_slice(&bytes).map_err(|e| format!("PQ order policy: {e}"))?;
+                venue.set_pq_order_key(core::parse_key(&policy.owner)?, policy.public_key)?;
+            }
+            if a.contains_key("pq-settlement") {
+                venue.enable_pq_settlement()?;
+            }
+            if a.contains_key("pq-desk-orders") {
+                venue.enable_pq_desk_orders()?;
+            }
+            venue
+        };
+        Ok(venue)
+    })();
+    let venue = match opened {
         Ok(v) => Arc::new(Mutex::new(v)),
         Err(e) => {
             eprintln!("open venue: {e}");

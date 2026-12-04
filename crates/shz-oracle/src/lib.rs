@@ -1,20 +1,36 @@
 //! `shz-oracle` — Pluggable oracle feeds (`TradeLayer` L1 VWAP + `Pyth` et al. NEAR Borsh relay),
 //! `t-of-n` FROST state oracle confederation, and NEAR-compatible bonded fraud proofs.
 
-pub mod fraud_proofs;
+#[cfg(feature = "offchain")]
 pub mod chainlink_streams;
+#[cfg(feature = "offchain")]
 pub mod collator;
+#[cfg(feature = "offchain")]
+pub mod fraud_proofs;
+#[cfg(feature = "offchain")]
 pub mod frost;
+#[cfg(feature = "offchain")]
 pub mod hft_packets;
+#[cfg(feature = "offchain")]
 pub mod live_relayer;
+#[cfg(feature = "offchain")]
+pub mod near_bond;
+#[cfg(feature = "offchain")]
 pub mod optimistic_near_verifier;
+pub mod pq_quorum;
+#[cfg(feature = "offchain")]
 pub mod pyth_lazer;
+#[cfg(feature = "offchain")]
 pub mod pyth_near_relay;
+#[cfg(feature = "offchain")]
 pub mod tradelayer;
 
+#[cfg(feature = "offchain")]
 use shz_dlc::DlcError;
+#[cfg(feature = "offchain")]
 use thiserror::Error;
 
+#[cfg(feature = "offchain")]
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum OracleError {
     #[error("DLC cryptographic error: {0}")]
@@ -41,7 +57,7 @@ pub enum OracleError {
     FraudProofRejected(&'static str),
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "offchain"))]
 mod tests {
     use super::{
         fraud_proofs::{

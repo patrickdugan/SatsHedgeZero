@@ -1,0 +1,80 @@
+{
+  "chain": "offline regtest",
+  "patch_revision": "486de726b3e60d3f075b860e0c6fe84af09d02df",
+  "funding": {
+    "height": 433,
+    "block": "12433a0e1c18e867b61408b037ced4afcb08d796d0226528491552771cd95e1d",
+    "txid": "46fed331192707a4951492bc3882285e0d71393ac2e00bfc655e1fa48e23f490",
+    "weight": 1345,
+    "vsize": 337,
+    "outputs": 5,
+    "fee_sats": 1011
+  },
+  "synthetic_package_fully_verified_before_funding": true,
+  "verified_cet_pairs": 20,
+  "verified_refund_pairs": 5,
+  "invalid_packages_rejected": [
+    "missing presignatures",
+    "presignatures assigned to another CET"
+  ],
+  "package_preparation_ns": 5373820088,
+  "confirmed": {
+    "rollover": {
+      "txid": "14c6a8411d5366739849a671b95923b8b67f6dc3400b63d118375bf8ad7221dc",
+      "block": "7cd912fc9d15f244920d8d1f7f727205ef638efbc1596fb9625e5fc58d0c19fb",
+      "height": 434,
+      "blocks_after_funding": 1,
+      "vsize": 4067,
+      "weight": 16266,
+      "witness_bytes": 15888,
+      "fee_sats": 25000
+    },
+    "net": {
+      "txid": "973b78d2b29fa4626e90bb0126e7ba34d1f1a6e08899c24edc470212a2b1008c",
+      "block": "7cd912fc9d15f244920d8d1f7f727205ef638efbc1596fb9625e5fc58d0c19fb",
+      "height": 434,
+      "blocks_after_funding": 1,
+      "vsize": 8099,
+      "weight": 32394,
+      "witness_bytes": 31776,
+      "fee_sats": 50000
+    },
+    "cet": {
+      "txid": "3930575b04c3ba1c3e31c364e5ece6d18edeac8310025eec7e44e6648f92b937",
+      "block": "4521065ab850225ee29ce8b861fe919261997b157bfc79b3baa565bc43bd3bea",
+      "height": 439,
+      "blocks_after_funding": 6,
+      "vsize": 4192,
+      "weight": 16766,
+      "witness_bytes": 16312,
+      "fee_sats": 25000
+    },
+    "refund": {
+      "txid": "59dc43bba9972b51774c3db057c429b5c268ad2e1bcd06071dc17a174928bc7b",
+      "block": "06513db90ecae51aa8471b5b81029a7d71d27b4015fbd61f932244b4b3849eb7",
+      "height": 445,
+      "blocks_after_funding": 12,
+      "vsize": 4087,
+      "weight": 16347,
+      "witness_bytes": 15893,
+      "fee_sats": 25000
+    }
+  },
+  "early_spends_rejected": {
+    "cet": "non-final",
+    "refund": "non-final"
+  },
+  "altered_spends_rejected": {
+    "changed_payout": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+    "earlier_locktime": "mempool-script-verify-flag-failed (Locktime requirement not satisfied)",
+    "other_contract": "mempool-script-verify-flag-failed (Witness program hash mismatch)",
+    "three_openings": "mempool-script-verify-flag-failed (Script failed an OP_VERIFY operation)",
+    "wrong_prefix_opening": "mempool-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)"
+  },
+  "core_peak_rss_bytes": 69103616,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "peak_vram_bytes": null,
+  "core_binary_sha256": "34b13c608823e0032076f373ce57a7f73d151c65a8ecfc71e83e5d9cde53560b",
+  "signer_binary_sha256": "088a3796ab8d3f864657e119fa556c6833ae09f2a8860d126faec7a35a43310f",
+  "core_version": "Bitcoin Core daemon version v32.1.0 bitcoind"
+}

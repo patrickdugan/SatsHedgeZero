@@ -4,7 +4,6 @@
 // A take is a spot batch the venue stages; its V4 acknowledgements arrive as pending signatures and
 // the page's autoSign signs them like option acks. Balances are the options asset wallet (BTC moved
 // from the perpetual allocation, USDT through the simulated adapter). TESTNET ONLY: nothing moves on chain.
-import { signSpotIntent } from './crypto.js';
 import { chartSrc } from './settings.js';
 
 export const SPOT_MARKET = 'SHZ-BTCUSDT-SPOT';
@@ -159,8 +158,7 @@ function renderTicket() {
 function nextSeq() { s.seq = Math.max(s.seq + 1, Date.now() * 1000, (s.ctx?.st.account?.sequences?.spot ?? 0) + 1); return s.seq; }
 async function send(fields) {
   const st = s.ctx.st, a = st.account;
-  const { intent } = await signSpotIntent({ owner: st.owner, channel: { txid: a.outpoint.txid, vout: a.outpoint.vout }, pair: s.pair.pair, sequence: nextSeq(), expires_us: (Date.now() + 120e3) * 1000, ...fields }, st.template, st.key);
-  return s.ctx.api('/api/spot/intents', { intent });
+  return s.ctx.submitDeskOrder('spot', { owner: st.owner, channel: { txid: a.outpoint.txid, vout: a.outpoint.vout }, pair: s.pair.pair, sequence: nextSeq(), expires_us: (Date.now() + 120e3) * 1000, ...fields });
 }
 async function submit() {
   const e = ticketEstimate();

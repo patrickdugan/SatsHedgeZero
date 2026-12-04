@@ -1,0 +1,86 @@
+{
+  "classification": "offline archived public relay fixture and synthetic PQ keys; no provider access or deployment",
+  "fixture_sha256": "7d5c3646048a3e75d0e3ad6beefc7500e58c2302c247c335be45c750fd108ab9",
+  "member_binary_sha256": "a8746f88bc92d001c72f8ac70275af876803ad1f6f0e9a84ec3a2197d11b6024",
+  "relay_binary_sha256": "a1be13c611f8883f1f3c1d0e5507021fb955551b1d43e38e6e229e2908d414b8",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "profile": "slh-dsa-shake-128f",
+  "rounds": 5,
+  "hybrid_packet_json_bytes": 104505,
+  "pq_packet_json_bytes": 104356,
+  "encoded_slh_envelopes_binary_bytes": 51309,
+  "legacy_packet_json_bytes": 1743,
+  "timing_scope": "fresh OS processes; includes file parsing, key restoration and vote journal lookups; first round also syncs decisions",
+  "samples_ns": {
+    "member_vote_process_ns": [
+      195290100,
+      205295300,
+      188478900,
+      192554200,
+      179846500,
+      184759400,
+      215612100,
+      215386700,
+      180677400,
+      174534000,
+      188187200,
+      181387100,
+      174188800,
+      174882200,
+      174059300
+    ],
+    "three_parallel_vote_processes_ns": [
+      209011000,
+      194417800,
+      218149100,
+      190389500,
+      177508900
+    ],
+    "assemble_process_ns": [
+      268978600,
+      101901900,
+      102201600,
+      99360000,
+      114939300
+    ],
+    "verify_mark_process_ns": [
+      72600400,
+      68056000,
+      74370100,
+      65000400,
+      72167300
+    ]
+  },
+  "median_ns": {
+    "member_vote_process_ns": 184759400,
+    "three_parallel_vote_processes_ns": 194417800,
+    "assemble_process_ns": 102201600,
+    "verify_mark_process_ns": 72167300
+  },
+  "verified": [
+    "archived FROST plus three independent signatures",
+    "three independent signatures after roster rotation",
+    "contiguous PQ HOLD mark",
+    "event announcement and mature attestation across roster rotation"
+  ],
+  "rejected": [
+    "replayed mark",
+    "duplicate vote",
+    "hybrid without FROST at assembly",
+    "hybrid downgrade",
+    "invalid FROST signature",
+    "invalid SLH-DSA signature",
+    "mark equivocation after member restart with same sequence and changed time",
+    "old certificate under rotated roster",
+    "revoked member",
+    "conflicting mark across rotation",
+    "signer rollback",
+    "classical signature forbidden in PQ-only epoch",
+    "PQ-only envelope under hybrid pin",
+    "float outside canonical mark profile",
+    "missing preceding mark",
+    "before maturity",
+    "torn journal"
+  ]
+}

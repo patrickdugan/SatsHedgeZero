@@ -7,17 +7,27 @@ authors.workspace = true
 repository.workspace = true
 description = "TradeLayer VWAP oracle, Pyth et al. NEAR-compatible Borsh relay, t-of-n FROST state confederation, and bonded fraud proof verifier."
 
+[features]
+default = ["offchain"]
+# The standalone escrow compiles the same PQ verifier without host RNG or feed/DLC adapters.
+offchain = [
+    "dep:base64", "dep:borsh", "dep:ed25519-dalek", "dep:hmac", "dep:k256",
+    "dep:sha2", "dep:shz-dlc", "dep:shz-margin", "rand_core/getrandom",
+]
+
 [dependencies]
-borsh.workspace = true
-ed25519-dalek.workspace = true
+base64 = { version = "=0.22.1", optional = true }
+borsh = { workspace = true, optional = true }
+ed25519-dalek = { workspace = true, optional = true }
 hex.workspace = true
-hmac.workspace = true
+hmac = { workspace = true, optional = true }
 sha3.workspace = true
 serde_json.workspace = true
-k256.workspace = true
-rand_core.workspace = true
+k256 = { workspace = true, optional = true }
+rand_core = "0.6"
 serde.workspace = true
-sha2.workspace = true
-shz-dlc.workspace = true
-shz-margin.workspace = true
+sha2 = { workspace = true, optional = true }
+shz-dlc = { workspace = true, optional = true }
+shz-margin = { workspace = true, optional = true }
+shz-pq-signatures = { path = "../shz-pq-signatures" }
 thiserror.workspace = true

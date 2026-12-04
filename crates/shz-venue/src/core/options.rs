@@ -18,6 +18,8 @@
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
+#[cfg(feature = "pq-authorization")]
+use shz_dex::routing::pq_orders::SettlementEvidence;
 use shz_dex::routing::{
     Action, Scope,
     durable::Disposition,
@@ -68,6 +70,8 @@ pub struct OptBatchRec {
     pub acks: Vec<OptionAck>,
     /// Lanes whose owner slot an agent signed, with the grant (`agents`).
     pub delegated: BTreeMap<(Key, u32), Key>,
+    #[cfg(feature = "pq-authorization")]
+    pq_acks: Vec<SettlementEvidence>,
 }
 
 pub struct OptIntentRec {
@@ -315,7 +319,9 @@ impl Venue {
                     let (Some(n), Ok(batch)) = (e["n"].as_u64(), serde_json::from_value::<OptionBatch>(e["batch"].clone())) else { continue };
                     let acks = serde_json::from_value(e["acks"].clone()).unwrap_or_default();
                     recs.insert(n, OptBatchRec { n, batch, phase: e["phase"].as_str().unwrap_or("").into(), staged_us: e["staged_us"].as_u64().unwrap_or(0),
-                                                 resolved_us: e["resolved_us"].as_u64(), acks, delegated: BTreeMap::new() });
+                                                 resolved_us: e["resolved_us"].as_u64(), acks, delegated: BTreeMap::new(),
+                                                 #[cfg(feature = "pq-authorization")]
+                                                 pq_acks: Vec::new() });
                 }
                 _ => rest.push(e.clone()),
             }
@@ -330,7 +336,9 @@ impl Venue {
                 let d = b.digest();
                 if !recs.values().any(|r| r.phase == "committed" && r.batch.digest() == d) {
                     let n = recs.keys().next_back().map_or(0, |k| *k) + 1;
-                    recs.insert(n, OptBatchRec { n, batch: b.clone(), phase: "committed".into(), staged_us: 0, resolved_us: None, acks: vec![], delegated: BTreeMap::new() });
+                    recs.insert(n, OptBatchRec { n, batch: b.clone(), phase: "committed".into(), staged_us: 0, resolved_us: None, acks: vec![], delegated: BTreeMap::new(),
+                                                 #[cfg(feature = "pq-authorization")]
+                                                 pq_acks: Vec::new() });
                 }
             }
         }
@@ -479,7 +487,8 @@ impl Venue {
 pub fn intent_v7_from_json(j: &Value, scope: Scope, router: u32) -> Result<IntentV7, String> {
     let s = |k: &str| j[k].as_str().ok_or_else(|| format!("missing {k}"));
     let u = |k: &str| j[k].as_u64().ok_or_else(|| format!("missing {k}"));
-    let version = j["version"].as_u64().unwrap_or(OPTION_INTENT_VERSION as u64) as u32;
+    let version = u32::try_from(j["version"].as_u64().unwrap_or(OPTION_INTENT_VERSION as u64))
+        .map_err(|_| "version does not fit u32")?;
     let action = match s("action")? {
         "post" => Action::Post,
         "take" => Action::Take,
@@ -510,7 +519,11 @@ pub fn intent_v7_from_json(j: &Value, scope: Scope, router: u32) -> Result<Inten
         version,
         scope,
         router,
-        channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+        channel: BtcOutPoint {
+            txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?,
+            vout: u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+                .map_err(|_| "vout does not fit u32")?,
+        },
         owner: parse_key(s("owner")?)?,
         sequence: u("sequence")?,
         expires_us: u("expires_us")?,
@@ -525,20 +538,22 @@ pub fn intent_v7_from_json(j: &Value, scope: Scope, router: u32) -> Result<Inten
 
 impl Venue {
 
+    #[cfg(test)]
     pub fn option_submit(&mut self, i: IntentV7) -> Result<Value, String> {
-        self.option_submit_with(i, None)
+        self.option_submit_with(i, super::OrderSigner::Owner)
     }
 
-    /// `option_submit`, signed by the owner or by the agent of `grant`.
-    pub fn option_submit_with(&mut self, i: IntentV7, grant: Option<Key>) -> Result<Value, String> {
+    pub(crate) fn option_submit_with(&mut self, i: IntentV7, signer: super::OrderSigner) -> Result<Value, String> {
         self.opt()?;
         self.wallet_check(&i.owner)?;
         let id = i.id();
         let now = now_us().max(self.desk_clock());
         let series: Vec<Key> = i.legs.iter().map(|l| l.series).collect();
-        let out = match grant {
-            Some(g) => self.router.submit_option_agent(i.clone(), now, g),
-            None => self.router.submit_option(i.clone(), now),
+        let out = match signer {
+            super::OrderSigner::Agent(grant) => self.router.submit_option_agent(i.clone(), now, grant),
+            super::OrderSigner::Owner => self.router.submit_option(i.clone(), now),
+            #[cfg(feature = "pq-authorization")]
+            super::OrderSigner::Hybrid(authorization) => self.router.submit_option_pq(i.clone(), now, authorization),
         }
         .map_err(opt_err)?;
         let cancelled = if let OptionOutcome::Cancelled(t) = &out { Some(*t) } else { None };
@@ -635,7 +650,9 @@ impl Venue {
             acks.push(OptionAck { channel: c, signatures: [ZERO_SIG, peer, monitor] });
         }
         let st = self.opt_mut()?;
-        st.batches.push(OptBatchRec { n, batch: b, phase: "staged".into(), staged_us: now, resolved_us: None, acks, delegated: BTreeMap::new() });
+        st.batches.push(OptBatchRec { n, batch: b, phase: "staged".into(), staged_us: now, resolved_us: None, acks, delegated: BTreeMap::new(),
+                                      #[cfg(feature = "pq-authorization")]
+                                      pq_acks: Vec::new() });
         st.staged = Some(st.batches.len() - 1);
         let view = self.option_batch_json(self.opt()?.batches.last().unwrap());
         self.emit(json!({"type": "option_batch", "phase": "staged", "batch": view}));
@@ -648,21 +665,33 @@ impl Venue {
     fn record_option_batch(&mut self, b: OptionBatch, phase: &str, now: u64) -> u64 {
         let Some(st) = self.opts.as_mut() else { return 0 };
         let n = st.batches.last().map_or(0, |r| r.n) + 1;
-        st.batches.push(OptBatchRec { n, batch: b, phase: phase.into(), staged_us: now, resolved_us: Some(now), acks: vec![], delegated: BTreeMap::new() });
+        st.batches.push(OptBatchRec { n, batch: b, phase: phase.into(), staged_us: now, resolved_us: Some(now), acks: vec![], delegated: BTreeMap::new(),
+                                      #[cfg(feature = "pq-authorization")]
+                                      pq_acks: Vec::new() });
         let i = st.batches.len() - 1;
         self.after_option_resolution(i, now);
         n
     }
 
-    pub(crate) fn option_ack_signed(&mut self, p: &PendingSig, sig: shz_dlc::Bip340Signature) -> Result<(), String> {
+    pub(crate) fn option_ack_signed(&mut self, p: &PendingSig, sig: shz_dlc::Bip340Signature, authorization: Option<&str>) -> Result<(), String> {
         let n = p.context["option_batch"].as_u64().unwrap_or(0);
         let c = &p.context["channel"];
         let key = (parse_key(c["txid"].as_str().unwrap_or(""))?, c["vout"].as_u64().unwrap_or(0) as u32);
         let st = self.opt_mut()?;
         let Some(i) = st.staged.filter(|&i| st.batches[i].n == n) else { return Ok(()) };
-        if let Some(a) = st.batches[i].acks.iter_mut().find(|a| (a.channel.txid, a.channel.vout) == key) {
+        let rec = &mut st.batches[i];
+        if let Some(a) = rec.acks.iter_mut().find(|a| (a.channel.txid, a.channel.vout) == key) {
             a.signatures[0] = sig;
+            #[cfg(feature = "pq-authorization")]
+            if let Some(authorization) = authorization {
+                rec.pq_acks.push(SettlementEvidence {
+                    channel: a.channel.clone(),
+                    authorization: authorization.to_owned(),
+                });
+            }
         }
+        #[cfg(not(feature = "pq-authorization"))]
+        let _ = authorization;
         Ok(())
     }
 
@@ -677,22 +706,23 @@ impl Venue {
         if self.ownerless(&rec.batch) || rec.acks.iter().all(|a| a.signatures[0] != ZERO_SIG) {
             let bundle = OptionAckBundle { sequence: rec.batch.sequence, batch: rec.batch.digest(), disposition: Disposition::Commit, acks: rec.acks.clone() };
             let delegated: Vec<(BtcOutPoint, Key)> = rec.delegated.iter().map(|(k, g)| (BtcOutPoint { txid: k.0, vout: k.1 }, *g)).collect();
-            if !delegated.is_empty() {
-                match self.router.resolve_option_delegated(bundle, clock, delegated) {
-                    Ok(_) => {
-                        self.finish_option(i, "committed", now);
-                        return Ok(());
-                    }
-                    Err(e) => {
-                        // Grant revoked or expired since the agent signed: the owner signs again.
-                        self.option_undelegate(i, &e.to_string());
-                        return Ok(());
-                    }
-                }
-            }
-            match self.router.resolve_option(bundle, clock) {
+            let has_delegates = !delegated.is_empty();
+            #[cfg(feature = "pq-authorization")]
+            let result = self.router.resolve_option_pq(bundle, clock, delegated, rec.pq_acks.clone());
+            #[cfg(not(feature = "pq-authorization"))]
+            let result = if has_delegates {
+                self.router.resolve_option_delegated(bundle, clock, delegated)
+            } else {
+                self.router.resolve_option(bundle, clock)
+            };
+            match result {
                 Ok(_) => {
                     self.finish_option(i, "committed", now);
+                    return Ok(());
+                }
+                Err(e) if has_delegates => {
+                    // Grant revoked or expired since the agent signed: the owner signs again.
+                    self.option_undelegate(i, &e.to_string());
                     return Ok(());
                 }
                 Err(e) if !deadline => return Err(format!("resolve option batch: {e}")),
@@ -740,6 +770,8 @@ impl Venue {
         let rec = &mut st.batches[i];
         rec.phase = phase.into();
         rec.resolved_us = Some(now);
+        #[cfg(feature = "pq-authorization")]
+        rec.pq_acks.clear();
         let n = rec.n;
         self.pending.retain(|_, p| p.context["option_batch"].as_u64() != Some(n));
         self.after_option_resolution(i, now);

@@ -14,7 +14,7 @@ use shz_dex::{
     OrderSide,
     routing::{
         Action, Allocation, Balance, Batch, BatchApproval, Policy, Registry, Scope, Share,
-        durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, Lane, Phase},
+        durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, JournalTip, Lane, Phase},
         ln_fees::{FeeLedger, GroupCommit, RecipientPolicy},
         public,
         tiered::{
@@ -25,6 +25,8 @@ use shz_dex::{
     },
 };
 use shz_dlc::{Bip340Signature, BtcOutPoint, bip340_sign, bip340_verify, tagged_hash};
+#[cfg(feature = "pq-authorization")]
+use shz_dex::routing::pq_orders::{SettlementAction, SettlementEvidence};
 
 pub mod agents;
 pub mod collateral;
@@ -168,6 +170,10 @@ pub struct BatchRec {
     pub window: (u64, u64),
     approvals: BTreeMap<(Key, u32), Bip340Signature>,
     acks: Vec<ChannelAck>,
+    #[cfg(feature = "pq-authorization")]
+    pq_approvals: Vec<SettlementEvidence>,
+    #[cfg(feature = "pq-authorization")]
+    pq_acks: Vec<SettlementEvidence>,
     pub created_us: u64,
     /// Venue clock when this process saw the batch reach prepared / committed (or aborted,
     /// in `committed_us`, for a deadline abort).
@@ -187,13 +193,19 @@ pub struct PendingSig {
     pub context: Value,
 }
 
+pub(crate) struct SignatureItem {
+    pub id: String,
+    pub signature: Bip340Signature,
+    pub authorization: Option<String>,
+}
+
 pub struct Venue {
     pub keys: Keys,
     pub scope: Scope,
     pub cfg: TieredConfig,
     pub group_key: Key,
     pub relay_url: String,
-    router: DurableTieredRouter,
+    pub(crate) router: DurableTieredRouter,
     ledger: FeeLedger,
     pub accounts: BTreeMap<Key, AccountMeta>,
     drafts: BTreeMap<String, Draft>,
@@ -231,6 +243,13 @@ pub struct Venue {
     coll_log: Vec<Value>,
 }
 
+pub(crate) enum OrderSigner {
+    Owner,
+    Agent(Key),
+    #[cfg(feature = "pq-authorization")]
+    Hybrid(String),
+}
+
 fn venue_scope(keys: &Keys) -> (Scope, Policy) {
     let p = Policy {
         network: tagged_hash(b"SHZ/VENUE/NETWORK/V1", b"testnet4"),
@@ -245,9 +264,26 @@ pub fn demo_outpoint(owner: &Key) -> BtcOutPoint {
 }
 
 impl Venue {
+    #[cfg(test)]
     pub fn open(state: &Path, group_key: Key, relay_url: String) -> Result<Self, String> {
+        Self::open_at_tip(state, group_key, relay_url, None)
+    }
+
+    pub fn open_at_tip(
+        state: &Path,
+        group_key: Key,
+        relay_url: String,
+        minimum: Option<JournalTip>,
+    ) -> Result<Self, String> {
+        let jpath = state.join("router.wal");
+        if minimum.is_some() && !jpath.is_file() {
+            return Err("router journal missing for the configured minimum tip".into());
+        }
         std::fs::create_dir_all(state).map_err(|e| e.to_string())?;
         let seed_path = state.join("venue.seed");
+        if jpath.exists() && !seed_path.is_file() {
+            return Err("venue seed missing for the existing router journal".into());
+        }
         if !seed_path.exists() {
             let mut s = [0u8; 32];
             getrandom(&mut s)?;
@@ -266,9 +302,8 @@ impl Venue {
         };
         let recipients = FeeRecipients { oracle: public(&keys.named("rcpt-oracle")), router: public(&keys.named("rcpt-router")) };
         let registry = Registry::new(scope, public(&keys.authority_sk), vec![]).map_err(|e| format!("{e:?}"))?;
-        let jpath = state.join("router.wal");
         let mut router = if jpath.exists() {
-            DurableTieredRouter::open(&jpath, &registry, cfg.clone(), vec![], recipients, None).map_err(|e| format!("router journal: {e}"))?
+            DurableTieredRouter::open(&jpath, &registry, cfg.clone(), vec![], recipients, minimum).map_err(|e| format!("router journal: {e}"))?
         } else {
             DurableTieredRouter::create(&jpath, &registry, cfg.clone(), vec![], recipients).map_err(|e| format!("router journal: {e}"))?
         };
@@ -369,18 +404,30 @@ impl Venue {
                 v.accounts.insert(owner, meta);
             }
         }
+        #[cfg(feature = "pq-authorization")]
+        v.restore_verified_wallet_links()?;
         v.restore_from_router()?;
         Ok(v)
     }
 
     /// Rebuild the read views from the router's own journaled state after a restart:
-    /// resting quotes, sealed batches with their fills, and the signatures each
+    /// queued intents, resting quotes, sealed batches with their fills, and the signatures each
     /// unresolved batch still needs. Packets and rejected intents are not retained.
     fn restore_from_router(&mut self) -> Result<(), String> {
         let r = self.router.router().map_err(|e| e.to_string())?;
         let now = now_us();
         let quotes: Vec<(IntentV6, u64)> = r.resting_quotes().into_iter().map(|(i, q)| (i.clone(), q)).collect();
+        let queued: Vec<_> = r.queued_orders().map(|(key, i)| {
+            (key, i.clone(), key.0 - r.due_delay_us(i.tier, i.action))
+        }).collect();
         let last_batch = r.batch_sequence();
+        for (key, i, accepted_us) in queued {
+            self.arrival = self.arrival.max(key.1);
+            let id = i.id();
+            let q = if i.action == Action::Cancel { &mut self.pending_cancels } else { &mut self.pending_queue };
+            q.insert(key, id);
+            self.intents.insert(id, IntentRec { intent: i, status: "queued".into(), remaining: 0, accepted_us, reason: Some("restored".into()) });
+        }
         for (i, remaining) in quotes {
             self.intents.insert(i.id(), IntentRec { intent: i, status: "resting".into(), remaining, accepted_us: now, reason: Some("restored".into()) });
         }
@@ -460,6 +507,7 @@ impl Venue {
             "router": ROUTER_ID,
             "tariff_version": self.cfg.tariff.version,
             "execution_policy": h(&self.router_policy_id()),
+            "pq_order_signing": cfg!(feature = "pq-authorization"),
             "tariff": {"maker_ppm": self.cfg.tariff.maker_ppm, "taker_ppm": self.cfg.tariff.taker_ppm},
             "max_mark_age_us": 15_000_000u64,
             "leverage_bps": {"min": 1_000, "max": 100_000},
@@ -687,7 +735,9 @@ impl Venue {
         Ok(IntentV6 {
             scope: self.scope,
             router: ROUTER_ID,
-            channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+            channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?,
+                vout: u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+                    .map_err(|_| "vout does not fit u32")? },
             owner: parse_key(s("owner")?)?,
             sequence: u("sequence")?,
             expires_us: u("expires_us")?,
@@ -699,8 +749,8 @@ impl Venue {
             execution_policy: self.router_policy_id(),
             quantity: u("quantity")?,
             limit_usd: u("limit_usd")?,
-            leverage_bps: u("leverage_bps")? as u32,
-            max_fee_ppm: u("max_fee_ppm")? as u32,
+            leverage_bps: u32::try_from(u("leverage_bps")?).map_err(|_| "leverage_bps does not fit u32")?,
+            max_fee_ppm: u32::try_from(u("max_fee_ppm")?).map_err(|_| "max_fee_ppm does not fit u32")?,
             max_fee_sats: u("max_fee_sats")?,
             max_mark_age_us: u("max_mark_age_us")?,
             early_window_opt_in: j["early_window_opt_in"].as_bool().unwrap_or(false),
@@ -715,6 +765,61 @@ impl Venue {
 
     /// `submit`, signed by the owner (`grant == None`) or by the agent of `grant` (router agent path).
     pub fn submit_with(&mut self, i: IntentV6, grant: Option<Key>) -> Result<Value, String> {
+        self.admit_order(i, grant.map_or(OrderSigner::Owner, OrderSigner::Agent))
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub fn set_pq_order_key(&mut self, owner: Key, key_hex: String) -> Result<bool, String> {
+        self.router.set_pq_order_key(owner, key_hex).map_err(|e| e.to_string())
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn enable_pq_settlement(&mut self) -> Result<bool, String> {
+        self.router.enable_pq_settlement().map_err(|e| e.to_string())
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn enable_pq_desk_orders(&mut self) -> Result<bool, String> {
+        self.router.enable_pq_desk_orders().map_err(|e| e.to_string())
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub fn pq_order_message(&self, order: &IntentV6) -> Result<Option<Value>, String> {
+        use shz_dex::routing::pq_orders::OrderAuthorization;
+        self.pq_order_context(&order.owner, |deployment| OrderAuthorization::new(order, deployment))
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn pq_desk_order_message(
+        &self, owner: &Key, authorization: impl FnOnce(Key) -> shz_dex::routing::pq_orders::OrderAuthorization,
+    ) -> Result<Option<Value>, String> {
+        if !self.router.pq_desk_orders_required(owner).map_err(|e| e.to_string())? {
+            return Ok(None);
+        }
+        self.pq_order_context(owner, authorization)
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    fn pq_order_context(
+        &self, owner: &Key, authorization: impl FnOnce(Key) -> shz_dex::routing::pq_orders::OrderAuthorization,
+    ) -> Result<Option<Value>, String> {
+        let Some(epoch) = self.router.pq_order_epoch(owner).map_err(|e| e.to_string())?
+        else { return Ok(None) };
+        let authorization = authorization(self.router.config_hash());
+        let intent = authorization.intent();
+        Ok(Some(json!({
+            "epoch": epoch, "deployment": h(&intent.deployment), "principal": h(&intent.principal),
+            "request_id": h(&intent.request_id), "action": intent.action as u8,
+            "payload_hex": h(intent.payload)
+        })))
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub fn submit_pq(&mut self, i: IntentV6, authorization: String) -> Result<Value, String> {
+        self.admit_order(i, OrderSigner::Hybrid(authorization))
+    }
+
+    fn admit_order(&mut self, i: IntentV6, signer: OrderSigner) -> Result<Value, String> {
         self.wallet_check(&i.owner)?;
         if i.action != Action::Cancel {
             self.collateral_gate(&i.owner)?;
@@ -732,9 +837,11 @@ impl Venue {
         let id = i.id();
         let ent = (i.tier != FeedTier::Standard).then(|| self.entitlements.get(&i.entitlement_digest).cloned()).flatten();
         let now = now_us().max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
-        let due = match grant {
-            Some(g) => self.router.submit_agent(i.clone(), ent, now, g),
-            None => self.router.submit(i.clone(), ent, now),
+        let due = match signer {
+            OrderSigner::Agent(g) => self.router.submit_agent(i.clone(), ent, now, g),
+            OrderSigner::Owner => self.router.submit(i.clone(), ent, now),
+            #[cfg(feature = "pq-authorization")]
+            OrderSigner::Hybrid(authorization) => self.router.submit_pq(i.clone(), ent, now, authorization),
         }
         .map_err(|e| format!("{e}"))?;
         self.arrival += 1;
@@ -758,9 +865,13 @@ impl Venue {
 
     /// Process everything due, seal batches, advance settlement.
     pub fn tick(&mut self) -> Result<(), String> {
+        self.tick_at(now_us())
+    }
+
+    pub(crate) fn tick_at(&mut self, now: u64) -> Result<(), String> {
         // Every router call is journaled and fsync'd, so call only when there is work:
         // a due intent, a resting quote to expire, or an elapsed batch window.
-        let now = now_us().max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
+        let now = now.max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
         let expired: Vec<Key> = self.intents.iter().filter(|(_, r)| r.status == "resting" && r.intent.expires_us <= now).map(|(k, _)| *k).collect();
         let due = |v: &Self| {
             v.pending_cancels.first_key_value().is_some_and(|(k, _)| k.0 <= now) || v.pending_queue.first_key_value().is_some_and(|(k, _)| k.0 <= now)
@@ -919,6 +1030,10 @@ impl Venue {
             window: b.window(),
             approvals: BTreeMap::new(),
             acks: vec![],
+            #[cfg(feature = "pq-authorization")]
+            pq_approvals: Vec::new(),
+            #[cfg(feature = "pq-authorization")]
+            pq_acks: Vec::new(),
             created_us: now_us(),
             prepared_us: None,
             committed_us: None,
@@ -929,17 +1044,39 @@ impl Venue {
         self.emit(json!({"type": "account"})); // approvals are now pending
     }
 
+    #[cfg(test)]
     pub fn add_signatures(&mut self, owner: Key, items: &[(String, Bip340Signature)]) -> Result<usize, String> {
+        let items = items.iter().map(|(id, signature)| SignatureItem {
+            id: id.clone(), signature: *signature, authorization: None,
+        }).collect::<Vec<_>>();
+        self.add_signature_items(owner, &items)
+    }
+
+    pub(crate) fn add_signature_items(&mut self, owner: Key, items: &[SignatureItem]) -> Result<usize, String> {
         self.wallet_check(&owner)?;
         let mut n = 0;
-        for (id, sig) in items {
+        for SignatureItem { id, signature: sig, authorization } in items {
             let Some(p) = self.pending.get(id).cloned() else { continue };
             if p.owner != owner {
                 return Err(format!("{id} belongs to another owner"));
             }
             bip340_verify(&owner, &p.message, sig).map_err(|_| format!("{id}: signature does not verify"))?;
+            #[cfg(feature = "pq-authorization")]
+            {
+                let action = match p.kind.as_str() {
+                    "batch_approval" => SettlementAction::BatchApproval,
+                    "channel_ack" | "option_ack" => SettlementAction::ChannelAcknowledgement,
+                    _ => return Err(format!("{id}: unsupported signature action")),
+                };
+                self.router.check_pq_settlement_signature(owner, action, &p.message, authorization.as_deref())
+                    .map_err(|e| format!("{id}: settlement authorization: {e}"))?;
+            }
+            #[cfg(not(feature = "pq-authorization"))]
+            if authorization.is_some() {
+                return Err("hybrid settlement authorization is unavailable".into());
+            }
             if p.kind == "option_ack" {
-                self.option_ack_signed(&p, *sig)?;
+                self.option_ack_signed(&p, *sig, authorization.as_deref())?;
                 self.pending.remove(id);
                 n += 1;
                 continue;
@@ -951,10 +1088,24 @@ impl Venue {
             match p.kind.as_str() {
                 "batch_approval" => {
                     b.approvals.insert(key, *sig);
+                    #[cfg(feature = "pq-authorization")]
+                    if let Some(authorization) = authorization {
+                        b.pq_approvals.push(SettlementEvidence {
+                            channel: BtcOutPoint { txid: key.0, vout: key.1 },
+                            authorization: authorization.clone(),
+                        });
+                    }
                 }
                 "channel_ack" => {
                     if let Some(a) = b.acks.iter_mut().find(|a| (a.channel.txid, a.channel.vout) == key) {
                         a.signatures[0] = *sig;
+                        #[cfg(feature = "pq-authorization")]
+                        if let Some(authorization) = authorization {
+                            b.pq_acks.push(SettlementEvidence {
+                                channel: a.channel.clone(),
+                                authorization: authorization.clone(),
+                            });
+                        }
                     }
                 }
                 _ => {}
@@ -983,9 +1134,17 @@ impl Venue {
                             signature: b.approvals[&(c.txid, c.vout)],
                         }).collect();
                         let delegated: Vec<(BtcOutPoint, Key)> = b.delegated.iter().map(|(k, g)| (BtcOutPoint { txid: k.0, vout: k.1 }, *g)).collect();
-                        if delegated.is_empty() {
-                            self.router.prepare(next, approvals).map_err(|e| format!("prepare: {e}"))?;
-                        } else if let Err(e) = self.router.prepare_delegated(next, approvals, delegated) {
+                        let has_delegates = !delegated.is_empty();
+                        #[cfg(feature = "pq-authorization")]
+                        let prepare = self.router.prepare_pq(next, approvals, delegated, b.pq_approvals.clone());
+                        #[cfg(not(feature = "pq-authorization"))]
+                        let prepare = if has_delegates {
+                            self.router.prepare_delegated(next, approvals, delegated)
+                        } else {
+                            self.router.prepare(next, approvals)
+                        };
+                        if let Err(e) = prepare {
+                            if !has_delegates { return Err(format!("prepare: {e}")); }
                             // The grant lapsed or was revoked after the agent signed: its
                             // approvals go back to the owner (or the deadline abort).
                             self.undelegate(next, false, &e.to_string());
@@ -1016,6 +1175,8 @@ impl Venue {
                         acks.push(ack);
                     }
                     let b = self.batches.get_mut(&next).unwrap();
+                    #[cfg(feature = "pq-authorization")]
+                    b.pq_approvals.clear();
                     b.acks = acks;
                     b.phase = "prepared".into();
                     b.prepared_us = Some(now_us());
@@ -1026,6 +1187,9 @@ impl Venue {
                     let bundle = AckBundle { sequence: next, batch: b.digest, disposition: Disposition::Commit, channels: b.acks.clone() };
                     let (phase, end) = (b.phase.clone(), b.window.1);
                     let delegated: Vec<(BtcOutPoint, Key)> = b.ack_delegated.iter().map(|(k, g)| (BtcOutPoint { txid: k.0, vout: k.1 }, *g)).collect();
+                    #[cfg(feature = "pq-authorization")]
+                    let res = self.router.resolve_pq(bundle.clone(), delegated, b.pq_acks.clone());
+                    #[cfg(not(feature = "pq-authorization"))]
                     let res = if delegated.is_empty() { self.router.resolve(bundle.clone()) } else { self.router.resolve_delegated(bundle.clone(), delegated) };
                     if let (Err(e), false) = (&res, b.ack_delegated.is_empty()) {
                         let e = e.to_string();
@@ -1042,6 +1206,8 @@ impl Venue {
                     }
                     let _ = self.ledger.observe_resolution(&self.router, &bundle, now);
                     let b = self.batches.get_mut(&next).unwrap();
+                    #[cfg(feature = "pq-authorization")]
+                    b.pq_acks.clear();
                     b.phase = "committed".into();
                     b.committed_us = Some(now_us());
                     self.emit(json!({"type": "batch", "seq": next, "phase": "committed"}));
@@ -1138,6 +1304,11 @@ impl Venue {
             }
         }
         let b = self.batches.get_mut(&next).unwrap();
+        #[cfg(feature = "pq-authorization")]
+        {
+            b.pq_approvals.clear();
+            b.pq_acks.clear();
+        }
         b.phase = "aborted".into();
         b.committed_us = Some(now_us());
         self.emit(json!({"type": "batch", "seq": next, "phase": "aborted"}));
@@ -1224,7 +1395,7 @@ impl Venue {
             .map(|p| json!({"id": p.id, "kind": p.kind, "message": h(&p.message), "context": p.context})).collect();
         let recent: Vec<Value> = self.intents.iter().filter(|(_, r)| r.intent.owner == *owner && r.status == "rejected").rev().take(20)
             .map(|(id, r)| intent_json(id, r)).collect();
-        json!({
+        let view = json!({
             "owner": h(owner), "label": a.label, "kind": a.kind, "outpoint": outpoint_json(&a.outpoint), "cap_sats": a.cap_sats,
             "balance": b.map(|b| balance_json(&b)),
             "position": self.position(owner), "open_orders": open, "fills": fills, "rejected": recent, "pending_signatures": pending,
@@ -1233,7 +1404,29 @@ impl Venue {
             "options": self.opts.as_ref().map(|_| self.options_account(owner)),
             "spot": self.spot.as_ref().map(|_| self.spot_account(owner)),
             "collateral": self.coll.as_ref().and_then(|_| self.collateral_view(owner).ok()),
-        })
+        });
+        #[cfg(feature = "pq-authorization")]
+        let view = {
+            let mut view = view;
+            if let Ok(Some(policy)) = self.pq_policy_view(owner) {
+                view["pq_order"] = policy;
+            }
+            view
+        };
+        view
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn pq_policy_view(&self, owner: &Key) -> Result<Option<Value>, String> {
+        let public_key = self.router.pq_order_public_key(owner).map_err(|e| e.to_string())?;
+        let settlement = self.router.pq_settlement_required(owner).map_err(|e| e.to_string())?;
+        let desk_orders = self.router.pq_desk_orders_required(owner).map_err(|e| e.to_string())?;
+        Ok(public_key.map(|public_key| json!({
+            "deployment": h(&self.router.config_hash()),
+            "public_key": public_key,
+            "settlement": settlement,
+            "desk_orders": desk_orders,
+        })))
     }
 
     pub fn status(&self) -> Value {

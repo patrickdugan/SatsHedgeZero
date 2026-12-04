@@ -1,0 +1,105 @@
+{
+  "fireblocks_revision": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+  "archive": {
+    "interpreter_core_revision": "4519933391dd23dbf1a4eceec6dd53d2e9e71cc3",
+    "interpreter_binary_sha256": "14f15032ef55bac224c45d4d16a91f0e26794344af5730cc623e9704ad265620",
+    "flags": [
+      "P2SH",
+      "DERSIG",
+      "NULLDUMMY",
+      "CHECKLOCKTIMEVERIFY",
+      "CHECKSEQUENCEVERIFY",
+      "WITNESS",
+      "TAPROOT"
+    ],
+    "cases": {
+      "PQB": {
+        "spending_txid": "0b2b0ea10d58adf4e35e6010ad345d53ff0c40b75ef0c9b5d6082223b1611757",
+        "custody_input_index": 0,
+        "lock_script_bytes": 4696,
+        "unlock_script_bytes": 1424,
+        "custody_input_segwit_witness": false,
+        "transaction_weight": 6032,
+        "transaction_vsize": 1508,
+        "original_transaction_fee_sats": 4743,
+        "verified_inputs": 1,
+        "standard_script_flags_reject": "Signature hash type missing or not understood",
+        "mutations_rejected": {
+          "changed_payout_and_fee": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_destination": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_locktime": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_sequence": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_funding_outpoint": "Script failed an OP_CHECKSIGVERIFY operation"
+        }
+      },
+      "QSB": {
+        "spending_txid": "305a24ffea912b9cf428f29ebf952321c96dab5bab284fc0d0801562f5abab07",
+        "custody_input_index": 1,
+        "lock_script_bytes": 9923,
+        "unlock_script_bytes": 1168,
+        "custody_input_segwit_witness": false,
+        "transaction_weight": 5282,
+        "transaction_vsize": 1321,
+        "original_transaction_fee_sats": 5179,
+        "verified_inputs": 2,
+        "standard_script_flags_reject": "Signature is found in scriptCode",
+        "mutations_rejected": {
+          "changed_payout_and_fee": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_destination": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_locktime": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_sequence": "Script failed an OP_CHECKSIGVERIFY operation",
+          "changed_funding_outpoint": "Script failed an OP_CHECKSIGVERIFY operation"
+        }
+      }
+    }
+  },
+  "regtest": {
+    "chain": "offline regtest",
+    "strict_relay": true,
+    "cases": {
+      "rehearsal": {
+        "locking_script_bytes": 4696,
+        "funding": {
+          "txid": "a4e35a9dae45d3e91403a5fa623993f5c30f84658e493203326692b15738ec52",
+          "block": "44c1ca481831be3792cdd0d15ad748e542cb55224e12d0842a1edbaa3bdb1cf7",
+          "height": 111,
+          "vsize": 4817,
+          "weight": 19265,
+          "fee_sats": 24510
+        },
+        "funding_policy_reject": "scriptpubkey",
+        "spend_policy_reject": "bad-txns-nonstandard-inputs",
+        "unlock_script_bytes": 1426,
+        "existing_witness_rejects_fee_change": "TestBlockValidity failed: block-script-verify-flag-failed (Script failed an OP_CHECKSIGVERIFY operation), input 0 of 7ac706bd7a6116446732f2dcfdce06b96b32eb9c839d186330794489c17d36ce (wtxid 7ac706bd7a6116446732f2dcfdce06b96b32eb9c839d186330794489c17d36ce), spending a4e35a9dae45d3e91403a5fa623993f5c30f84658e493203326692b15738ec52:0",
+        "confirmed_spend": {
+          "txid": "f60f7003369047f76a6446a536c6b6c0d1ec523934302921b05d6f6432128bb7",
+          "block": "3d63300209d17f94063acf261e6c0afe9b8161439677d255e90faf57090f7ab4",
+          "height": 112,
+          "vsize": 1510,
+          "weight": 6040,
+          "fee_sats": 5000
+        }
+      },
+      "full_puzzle": {
+        "locking_script_bytes": 4696,
+        "funding": {
+          "txid": "19afe84533676d5469fed6766764b29ba5173ec473f0455db2143e44e4497e70",
+          "block": "5e4d20643e0784a56617a394d4dc8656d7ee5409f6b333a5b0b5d4c5e9bb2e58",
+          "height": 113,
+          "vsize": 4817,
+          "weight": 19265,
+          "fee_sats": 24510
+        },
+        "funding_policy_reject": "scriptpubkey",
+        "spend_policy_reject": "bad-txns-nonstandard-inputs",
+        "unlock_script_bytes": 1425,
+        "unsolved_spend_consensus_reject": "TestBlockValidity failed: block-script-verify-flag-failed (Non-canonical DER signature), input 0 of 3f037c6596ca8ff2542e20f5a4a7c63e02c6684678e471a1ac9f12e66626e504 (wtxid 3f037c6596ca8ff2542e20f5a4a7c63e02c6684678e471a1ac9f12e66626e504), spending 19afe84533676d5469fed6766764b29ba5173ec473f0455db2143e44e4497e70:0"
+      }
+    },
+    "core_peak_rss_bytes": 63725568,
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "peak_vram_bytes": null,
+    "core_binary_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "core_version": "Bitcoin Core daemon version v31.1.0 bitcoind"
+  }
+}

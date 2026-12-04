@@ -87,6 +87,7 @@ label.f input:focus { outline: 2px solid var(--accent-dim); border-color: var(--
 .btn:hover { background: var(--bg-hover); border-color: var(--accent); } .btn.sm { padding: 1px 6px; font-size: 11px; }
 .msg { font: 11px var(--font-mono); min-height: 14px; } .msg.err { color: var(--short-text); } .msg.ok { color: var(--long-text); }
 .wallet { border-top: 1px solid var(--border); padding: 10px; display: grid; gap: 7px; }
+#pq-wallet[hidden], #pq-enrollment-row[hidden] { display: none; }
 .wallet .addr { word-break: break-all; font: 11px var(--font-mono); background: var(--bg-elevated); border: 1px solid var(--border); padding: 4px 6px; border-radius: 3px; user-select: all; }
 .warn-box { background: var(--amber-dim); border: 1px solid var(--amber); color: var(--amber-text); padding: 5px 8px; border-radius: 3px; font-size: 11px; }
 .bottom .scroll { flex: 1; overflow: auto; }

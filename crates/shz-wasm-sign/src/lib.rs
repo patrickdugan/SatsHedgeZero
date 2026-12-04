@@ -18,7 +18,10 @@
 //!  cargo build --release -p shz-wasm-sign --target wasm32-unknown-unknown`
 //! then copy `<target>/wasm32-unknown-unknown/release/shz_wasm_sign.wasm`.
 
-#![cfg_attr(target_arch = "wasm32", no_std)]
+#![cfg_attr(all(target_arch = "wasm32", not(feature = "pq-authorization")), no_std)]
+
+#[cfg(feature = "pq-authorization")]
+mod pq;
 
 use k256::elliptic_curve::bigint::U512;
 use k256::elliptic_curve::ops::Reduce;
@@ -27,7 +30,7 @@ use k256::schnorr::SigningKey;
 use k256::{FieldBytes, Scalar, WideBytes};
 use sha2::{Digest, Sha256};
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "pq-authorization")))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     core::arch::wasm32::unreachable()

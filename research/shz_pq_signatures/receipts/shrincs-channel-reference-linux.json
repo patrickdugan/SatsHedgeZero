@@ -1,0 +1,59 @@
+{
+  "revision": "ab78e53e09736576adc53a76a0e6aa0efbc8b6b7",
+  "source_blob": "5a3a20d8479114c0fcccc290abd79563f1d0986a",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "timing_scope": "local CPU, pinned unoptimized Python reference, no persistence or transport",
+  "update_digest_bytes": 32,
+  "public_key_bytes": 48,
+  "keygen_ns": 5103447908,
+  "restore_keygen_ns": 5421753475,
+  "peak_rss_bytes_observed": 23138304,
+  "peak_vram_bytes": null,
+  "structure": {
+    "shape": "unbalanced",
+    "depth": 5,
+    "usable_stateful_slots": 6
+  },
+  "stateless": {
+    "cases": [
+      {
+        "bytes": 5777,
+        "sign_ns": 30397132174,
+        "verify_ns": 20035595
+      },
+      {
+        "bytes": 5777,
+        "sign_ns": 35389085838,
+        "verify_ns": 23800678
+      },
+      {
+        "bytes": 5777,
+        "sign_ns": 28207769263,
+        "verify_ns": 15585270
+      }
+    ],
+    "median_sign_ns": 30397132174,
+    "median_verify_ns": 20035595
+  },
+  "stateful_first": {
+    "bytes": 548,
+    "sign_ns": 53853684,
+    "verify_ns": 8202853
+  },
+  "stateful_last": {
+    "bytes": 612,
+    "sign_ns": 44937816,
+    "verify_ns": 6628381
+  },
+  "stateless_after_exhaustion": {
+    "bytes": 5777,
+    "sign_ns": 32219779010,
+    "verify_ns": 20632656
+  },
+  "stateless_after_seed_restore": {
+    "bytes": 5777,
+    "sign_ns": 29148754651,
+    "verify_ns": 16811061
+  }
+}

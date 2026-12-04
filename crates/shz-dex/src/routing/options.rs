@@ -123,7 +123,7 @@ pub struct IntentV7{
  pub cancel_target:Key,pub signature:Bip340Signature,
 }
 impl IntentV7{
- pub fn id(&self)->Key{
+ pub(crate) fn signing_payload(&self)->Vec<u8>{
   let mut b=Vec::new();u32b(&mut b,self.version);self.scope.put(&mut b);u32b(&mut b,self.router);put_op(&mut b,&self.channel);
   b.extend(self.owner);u64b(&mut b,self.sequence);u64b(&mut b,self.expires_us);
   b.push(match self.action{Action::Post=>1,Action::Take=>2,Action::Cancel=>3});
@@ -134,8 +134,9 @@ impl IntentV7{
    u64b(&mut b,self.other_limits.len()as u64);
    for l in &self.other_limits{l.asset.put(&mut b);b.extend(l.premium_milli.to_le_bytes());}
   }
-  tagged_hash(b"SHZ/HFT06/INTENT/V7",&b)
+  b
  }
+ pub fn id(&self)->Key{tagged_hash(b"SHZ/HFT06/INTENT/V7",&self.signing_payload())}
  pub fn signed(mut self,sk:&Key)->R<Self>{self.owner=public(sk);self.signature=sign(sk,&self.id())?;Ok(self)}
 }
 

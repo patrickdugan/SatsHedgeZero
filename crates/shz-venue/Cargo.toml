@@ -7,6 +7,9 @@ authors.workspace = true
 repository.workspace = true
 description = "Testnet trading venue: HFT-06 tiered router on FROST-signed marks, HTTP/WebSocket API, BitcornWisdom relay feed and plumbing explorer."
 
+[features]
+pq-authorization = ["shz-dex/pq-authorization"]
+
 [dependencies]
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 hex.workspace = true
@@ -23,3 +26,7 @@ tokio-tungstenite = { version = "0.28", default-features = false, features = ["h
 [[bin]]
 name = "shz-venue"
 path = "src/main.rs"
+
+[dev-dependencies]
+rand_core.workspace = true
+shz-pq-signatures = { path = "../shz-pq-signatures" }

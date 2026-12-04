@@ -35,16 +35,23 @@ export const nostrAvailable = (win = globalThis) => !!(win && win.nostr && typeo
  * Connect through a NIP-07 signer. `tradeSecret` is the browser trading key (Uint8Array).
  * Resolves `{kind:'nostr', wallet, expires_us, trade_key}`.
  */
-export async function connectNostr({ api, nostr, tradeSecret, nowS = () => Math.floor(Date.now() / 1000) }) {
+export async function connectNostr({ api, nostr, tradeSecret, authorize = () => undefined, nowS = () => Math.floor(Date.now() / 1000) }) {
   const wallet = String(await nostr.getPublicKey()).toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(wallet)) throw new Error('wallet returned an unusable public key');
   const tradeKey = hex(pubkey(tradeSecret));
   const c = await api('/api/wallet/nostr/challenge', { wallet, trade_key: tradeKey });
+  if (c.pq) {
+    // The token carries the trading key, two expiries and the 32-byte challenge MAC.
+    const token = unhex(c.challenge, 80);
+    const digest = await linkHash(c.venue, 'nostr', unhex(wallet, 32), unhex(tradeKey, 32), token.subarray(48), c.link_expires_us);
+    if (hex(token.subarray(0, 32)) !== tradeKey || hex(digest) !== c.hash) throw new Error('Wallet link digest mismatch');
+  }
   const ev = await nostr.signEvent(linkEventTemplate(c, tradeKey, nowS()));
   if (ev.pubkey !== wallet) throw new Error('wallet signed with a different key than it reported');
   if (ev.id !== (await nostrEventId(ev))) throw new Error('wallet returned an event with a wrong id');
   const session_signature = hex(await bip340Sign(unhex(c.hash, 32), tradeSecret));
-  const r = await api('/api/wallet/nostr/link', { event: ev, session_signature });
+  const authorization = await authorize(tradeKey, c.pq, c.hash, tradeSecret);
+  const r = await api('/api/wallet/nostr/link', { event: ev, session_signature, authorization });
   return { kind: 'nostr', wallet, trade_key: tradeKey, expires_us: r.link.expires_us };
 }
 
@@ -57,7 +64,7 @@ export function lnurlStart({ api, tradeSecret, origin }) {
  * Poll until the wallet has authenticated k1, then sign the link hash with the trading key.
  * `onState` receives 'pending' | 'authed'. Rejects when the k1 expires or `signal` aborts.
  */
-export async function lnurlFinish({ api, tradeSecret, k1, expiresUs, nowUs = () => Date.now() * 1000, onState = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), signal, intervalMs = 1500 }) {
+export async function lnurlFinish({ api, tradeSecret, k1, expiresUs, authorize = () => undefined, nowUs = () => Date.now() * 1000, onState = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), signal, intervalMs = 1500 }) {
   for (;;) {
     if (signal && signal.aborted) throw new Error('cancelled');
     // The venue keeps no state for an unsigned k1, so it cannot report its expiry: track it here.
@@ -66,8 +73,15 @@ export async function lnurlFinish({ api, tradeSecret, k1, expiresUs, nowUs = () 
     if (s.status === 'expired') throw new Error('QR code expired; try again');
     onState(s.status);
     if (s.status === 'authed') {
+      const tradeKey = hex(pubkey(tradeSecret));
+      if (s.pq) {
+        const digest = await linkHash(s.venue, 'lnurl', unhex(s.wallet, 33), unhex(tradeKey, 32), unhex(k1, 32), s.link_expires_us);
+        if (hex(digest) !== s.hash) throw new Error('Wallet link digest mismatch');
+      }
       const session_signature = hex(await bip340Sign(unhex(s.hash, 32), tradeSecret));
-      const r = await api('/api/wallet/lnurl/confirm', { k1, session_signature });
+      const authorization = await authorize(tradeKey, s.pq, s.hash, tradeSecret);
+      if (signal?.aborted) throw new Error('cancelled');
+      const r = await api('/api/wallet/lnurl/confirm', { k1, session_signature, authorization });
       return { kind: 'lnurl', wallet: s.wallet, trade_key: r.trade_key, expires_us: r.link.expires_us };
     }
     if (s.status === 'linked') throw new Error('this QR code was already used');

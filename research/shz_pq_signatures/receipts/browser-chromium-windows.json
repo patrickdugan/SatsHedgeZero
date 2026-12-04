@@ -1,0 +1,124 @@
+{
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "qualification": {
+    "profile": "slh-dsa-shake-128f",
+    "post_id": "36c036bbd576bbaa5e2f342aecdc517e7d2c6c2003b03fe74175a628b8e5b9eb",
+    "cancel_id": "a5fb676e7d34e14ddda567fefc7155b03d6a67278b6b3ffc59cb0834b3089986",
+    "canonical_input_matches": true,
+    "post_rested": true,
+    "cancellation_removed_order": true,
+    "classical_only_rejected": 409,
+    "substituted_envelope_rejected": 409,
+    "replay_rejected": 409,
+    "ui_post_id": "c4d07c6f7a0361e8f079aa06d975ad59451348020c344388745127d65d752917",
+    "ui_cancel_removed_order": true,
+    "ui_required_key": true,
+    "ui_lock_verified": true
+  },
+  "legacy": {
+    "algorithm": "bip340",
+    "samples": 3,
+    "keygen_ms": [
+      0.5999999940395355,
+      0.4000000059604645,
+      0.5999999940395355
+    ],
+    "sign_intent_and_check_ms": [
+      3.0999999940395355,
+      2.5,
+      2.5999999940395355
+    ],
+    "signature_bytes": 64,
+    "keygen_ms_median": 0.5999999940395355,
+    "sign_intent_and_check_ms_median": 2.5999999940395355
+  },
+  "profiles": [
+    {
+      "algorithm": "slh-dsa-shake-128s",
+      "samples": 3,
+      "restore_ms": [
+        325.90000000596046,
+        588,
+        642.1999999880791
+      ],
+      "sign_and_encode_ms": [
+        3987,
+        4502,
+        4420
+      ],
+      "signature_bytes": 7856,
+      "envelope_bytes": 7871,
+      "peak_wasm_linear_memory_bytes": 1245184,
+      "backup_identity_recovered": true,
+      "restore_ms_median": 588,
+      "sign_and_encode_ms_median": 4420
+    },
+    {
+      "algorithm": "slh-dsa-shake-128f",
+      "samples": 3,
+      "restore_ms": [
+        10.900000005960464,
+        9.699999988079071,
+        9.400000005960464
+      ],
+      "sign_and_encode_ms": [
+        222.19999998807907,
+        230.80000001192093,
+        220.59999999403954
+      ],
+      "signature_bytes": 17088,
+      "envelope_bytes": 17103,
+      "peak_wasm_linear_memory_bytes": 1245184,
+      "backup_identity_recovered": true,
+      "restore_ms_median": 9.699999988079071,
+      "sign_and_encode_ms_median": 222.19999998807907
+    },
+    {
+      "algorithm": "slh-dsa-shake-192s",
+      "samples": 3,
+      "restore_ms": [
+        812.7000000178814,
+        719.2000000178814,
+        437.40000000596046
+      ],
+      "sign_and_encode_ms": [
+        6996,
+        4902,
+        4207.699999988079
+      ],
+      "signature_bytes": 16224,
+      "envelope_bytes": 16239,
+      "peak_wasm_linear_memory_bytes": 1245184,
+      "backup_identity_recovered": true,
+      "restore_ms_median": 719.2000000178814,
+      "sign_and_encode_ms_median": 4902
+    },
+    {
+      "algorithm": "slh-dsa-shake-256s",
+      "samples": 3,
+      "restore_ms": [
+        294.60000002384186,
+        295.5,
+        292.59999999403954
+      ],
+      "sign_and_encode_ms": [
+        3541.399999976158,
+        3671.5,
+        3681.9000000059605
+      ],
+      "signature_bytes": 29792,
+      "envelope_bytes": 29807,
+      "peak_wasm_linear_memory_bytes": 1245184,
+      "backup_identity_recovered": true,
+      "restore_ms_median": 294.60000002384186,
+      "sign_and_encode_ms_median": 3671.5
+    }
+  ],
+  "platform": "win32",
+  "cpu_only": true,
+  "peak_vram_bytes": null,
+  "timing_scope": "Chromium performance.now with warm module compilation; includes encoding",
+  "memory_scope": "WASM linear memory high-water size per signer instance",
+  "pq_wasm_sha256": "ba6caa95701aa88e5f7362f8c7bd31333a9c1a6b7093feed5e016995b4441961",
+  "native_venue_sha256": "0a1dd47eeee61c932175e35d6aff07867f555e7244b44ec989768f4907bffb94"
+}

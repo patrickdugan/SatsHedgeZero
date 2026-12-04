@@ -1,0 +1,4 @@
+github.com/andrepatta/hashsig/go v0.1.1-0.20260420065218-da711b11f03c h1:D5YMQyvUw3S5+Fb5Zs1mC9aOn3PUaQmpS6f4nLcFCB0=
+github.com/andrepatta/hashsig/go v0.1.1-0.20260420065218-da711b11f03c/go.mod h1:QjOXaIVOOp3mA2DzoS1rYapzCESTWnm3E5Cmt+XmfBM=
+golang.org/x/sys v0.36.0 h1:KVRy2GtZBrk1cBYA7MKu5bEZFxQk4NIDV6RLVcC8o0k=
+golang.org/x/sys v0.36.0/go.mod h1:OgkHotnGiDImocRcuBABYBEXf8A9a87e/uXjp9XT3ks=

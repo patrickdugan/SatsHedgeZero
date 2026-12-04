@@ -13,6 +13,7 @@ pub mod json;
 pub mod keygen;
 pub mod member;
 pub mod net;
+pub mod pq_member;
 pub mod server;
 pub mod store;
 pub mod view;

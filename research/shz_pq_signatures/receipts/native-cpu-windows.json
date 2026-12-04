@@ -1,0 +1,256 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpus": 20,
+  "backend": "native CPU",
+  "binary_sha256": "c1775d5733217f2f1ecfef3140570fcc038d2dd27f367b012cc8836a92332e06",
+  "memory_scope": "sampled resident bytes, using OS high-water mark where available",
+  "peak_vram_bytes": null,
+  "cases": [
+    {
+      "algorithm": "bip340",
+      "decode_and_verify_ns": [
+        100900,
+        91700,
+        128900,
+        64200,
+        62300
+      ],
+      "envelope_bytes": 79,
+      "keygen_ns": [
+        1240000,
+        122700,
+        119900,
+        117700,
+        81400
+      ],
+      "public_key_bytes": 32,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        183500,
+        115700,
+        115600,
+        87300,
+        79600
+      ],
+      "signature_bytes": 64,
+      "peak_rss_bytes_observed": 6098944,
+      "keygen_ns_median": 119900,
+      "keygen_ns_ops_per_second": 2973.181899268597,
+      "sign_and_encode_ns_median": 115600,
+      "sign_and_encode_ns_ops_per_second": 8595.4959601169,
+      "decode_and_verify_ns_median": 91700,
+      "decode_and_verify_ns_ops_per_second": 11160.714285714286
+    },
+    {
+      "algorithm": "slh-dsa-shake-128s",
+      "decode_and_verify_ns": [
+        1312100,
+        1928800,
+        2029300,
+        1446900,
+        2914100
+      ],
+      "envelope_bytes": 7871,
+      "keygen_ns": [
+        231548500,
+        201773500,
+        276749800,
+        310004900,
+        253240100
+      ],
+      "public_key_bytes": 32,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        1943554900,
+        2105714400,
+        2277583800,
+        2345124400,
+        2471202400
+      ],
+      "signature_bytes": 7856,
+      "peak_rss_bytes_observed": 6246400,
+      "keygen_ns_median": 253240100,
+      "keygen_ns_ops_per_second": 3.926752556787125,
+      "sign_and_encode_ns_median": 2277583800,
+      "sign_and_encode_ns_ops_per_second": 0.4487049518064408,
+      "decode_and_verify_ns_median": 1928800,
+      "decode_and_verify_ns_ops_per_second": 519.1461084807709
+    },
+    {
+      "algorithm": "slh-dsa-shake-128f",
+      "decode_and_verify_ns": [
+        4479100,
+        5247700,
+        4313900,
+        4880600,
+        5614000
+      ],
+      "envelope_bytes": 17103,
+      "keygen_ns": [
+        4217000,
+        3877600,
+        3557100,
+        2799000,
+        3581100
+      ],
+      "public_key_bytes": 32,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        74174100,
+        82357200,
+        76871600,
+        98859800,
+        108865700
+      ],
+      "signature_bytes": 17088,
+      "peak_rss_bytes_observed": 6508544,
+      "keygen_ns_median": 3581100,
+      "keygen_ns_ops_per_second": 277.28790248339044,
+      "sign_and_encode_ns_median": 82357200,
+      "sign_and_encode_ns_ops_per_second": 11.33456834790052,
+      "decode_and_verify_ns_median": 4880600,
+      "decode_and_verify_ns_ops_per_second": 203.78801155885603
+    },
+    {
+      "algorithm": "slh-dsa-shake-192s",
+      "decode_and_verify_ns": [
+        3307000,
+        2807100,
+        3377900,
+        2012200,
+        2850000
+      ],
+      "envelope_bytes": 16239,
+      "keygen_ns": [
+        345533300,
+        398267800,
+        515069700,
+        515702800,
+        469340600
+      ],
+      "public_key_bytes": 48,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        2921004300,
+        4036177200,
+        4059462800,
+        4201007900,
+        3982080400
+      ],
+      "signature_bytes": 16224,
+      "peak_rss_bytes_observed": 6504448,
+      "keygen_ns_median": 469340600,
+      "keygen_ns_ops_per_second": 2.2282491906330466,
+      "sign_and_encode_ns_median": 4036177200,
+      "sign_and_encode_ns_ops_per_second": 0.2604202935617968,
+      "decode_and_verify_ns_median": 2850000,
+      "decode_and_verify_ns_ops_per_second": 348.33010547435595
+    },
+    {
+      "algorithm": "slh-dsa-shake-256s",
+      "decode_and_verify_ns": [
+        6302000,
+        6711500,
+        3960100,
+        5240800,
+        4884900
+      ],
+      "envelope_bytes": 29807,
+      "keygen_ns": [
+        238992600,
+        274727300,
+        334890200,
+        293595200,
+        315481100
+      ],
+      "public_key_bytes": 64,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        2937288300,
+        3708755900,
+        3876781800,
+        3617747700,
+        3673963800
+      ],
+      "signature_bytes": 29792,
+      "peak_rss_bytes_observed": 6230016,
+      "keygen_ns_median": 293595200,
+      "keygen_ns_ops_per_second": 3.4300930570526007,
+      "sign_and_encode_ns_median": 3673963800,
+      "sign_and_encode_ns_ops_per_second": 0.28066964971726044,
+      "decode_and_verify_ns_median": 5240800,
+      "decode_and_verify_ns_ops_per_second": 184.50661087186754
+    },
+    {
+      "algorithm": "ml-dsa-44",
+      "decode_and_verify_ns": [
+        147000,
+        108700,
+        90900,
+        113300,
+        87100
+      ],
+      "envelope_bytes": 2435,
+      "keygen_ns": [
+        1211000,
+        127200,
+        119900,
+        116000,
+        152700
+      ],
+      "public_key_bytes": 1312,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        471500,
+        189700,
+        239900,
+        713400,
+        227600
+      ],
+      "signature_bytes": 2420,
+      "peak_rss_bytes_observed": 6324224,
+      "keygen_ns_median": 127200,
+      "keygen_ns_ops_per_second": 2895.529302756544,
+      "sign_and_encode_ns_median": 239900,
+      "sign_and_encode_ns_ops_per_second": 2714.2934694099126,
+      "decode_and_verify_ns_median": 108700,
+      "decode_and_verify_ns_ops_per_second": 9140.767824497258
+    },
+    {
+      "algorithm": "ml-dsa-65",
+      "decode_and_verify_ns": [
+        150200,
+        115200,
+        109900,
+        212800,
+        172800
+      ],
+      "envelope_bytes": 3324,
+      "keygen_ns": [
+        1352900,
+        165200,
+        154400,
+        159800,
+        256900
+      ],
+      "public_key_bytes": 1952,
+      "samples": 5,
+      "sign_and_encode_ns": [
+        453600,
+        208300,
+        141300,
+        193900,
+        772600
+      ],
+      "signature_bytes": 3309,
+      "peak_rss_bytes_observed": 6631424,
+      "keygen_ns_median": 165200,
+      "keygen_ns_ops_per_second": 2393.2605782117557,
+      "sign_and_encode_ns_median": 208300,
+      "sign_and_encode_ns_ops_per_second": 2825.3376278465275,
+      "decode_and_verify_ns_median": 150200,
+      "decode_and_verify_ns_ops_per_second": 6571.165724799579
+    }
+  ]
+}

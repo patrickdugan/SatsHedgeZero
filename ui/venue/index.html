@@ -48,6 +48,15 @@
         <div class="msg" id="omsg"></div>
       </div>
       <div class="wallet" id="wallet"></div>
+      <details class="wallet" id="pq-wallet" hidden>
+        <summary>SLH-DSA order key</summary>
+        <div class="msg" id="pq-status" aria-live="polite"></div>
+        <label class="f">Unlock seed backup<input type="file" id="pq-backup" accept=".shzb,application/octet-stream"></label>
+        <button class="btn sm" id="pq-generate" type="button">Create SHAKE-128f backup</button>
+        <button class="btn sm" id="pq-lock" type="button" disabled>Lock order key</button>
+        <label class="f" id="pq-enrollment-row" hidden>Public enrollment record<input id="pq-enrollment" type="text" readonly></label>
+        <div class="msg" id="pq-msg" aria-live="polite"></div>
+      </details>
     </section>
     <section class="panel optchain" id="optchain" aria-label="Options chain"></section>
     <section class="panel formcol optticket" id="optticket" aria-label="Options ticket"></section>

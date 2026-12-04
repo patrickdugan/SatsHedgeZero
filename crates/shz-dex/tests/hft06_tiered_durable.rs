@@ -52,6 +52,282 @@ fn open(path:&Path)->DurableTieredRouter{reopen(path,None).unwrap()}
 fn failure(r:Result<DurableTieredRouter,TieredDurableError>)->TieredDurableError{match r{Err(e)=>e,Ok(_)=>panic!("expected open to fail")}}
 
 fn mark(seq:u64,t:u64)->MarkView{MarkView{packet_digest:[seq as u8+100;32],seq,price_e8:Some(PRICE),boundary_us:t,public_release_us:t}}
+
+#[cfg(feature = "pq-authorization")]
+mod pq_orders {
+    use super::*;
+    use rand_core::OsRng;
+    use shz_dex::routing::pq_orders::{OrderAuthorization, SettlementAction, SettlementEvidence};
+    use shz_pq_signatures::{Algorithm, Envelope, Policy as AuthorizationPolicy, SigningKey};
+
+    fn key(epoch: u64) -> SigningKey {
+        SigningKey::generate(Algorithm::SlhDsaShake128f, epoch, &mut OsRng).unwrap()
+    }
+
+    fn envelope(order: &IntentV6, domain: Key, key: &SigningKey) -> String {
+        let epoch = key.public_key().epoch();
+        let policy = AuthorizationPolicy::all(epoch, vec![key.public_key().clone()]).unwrap();
+        let input = OrderAuthorization::new(order, domain);
+        let signature = key.sign(&policy, &input.intent(), &mut OsRng).unwrap();
+        hex::encode(Envelope::assemble(epoch, vec![signature]).unwrap().encode())
+    }
+
+    fn settlement_proof(
+        action: SettlementAction, deployment: Key, digest: Key, key: &SigningKey,
+    ) -> SettlementEvidence {
+        let epoch = key.public_key().epoch();
+        let policy = AuthorizationPolicy::all(epoch, vec![key.public_key().clone()]).unwrap();
+        let signature = key.sign(&policy, &action.intent(deployment, pk(1), &digest), &mut OsRng).unwrap();
+        SettlementEvidence {
+            channel: channel(1),
+            authorization: hex::encode(Envelope::assemble(epoch, vec![signature]).unwrap().encode()),
+        }
+    }
+
+    #[test]
+    fn activated_settlement_checks_both_actions_across_rotation_replay_and_abort() {
+        let temp = Temp::new();
+        let path = temp.path("settlement.wal");
+        let mut router = create(&path);
+        let historical = round(&mut router, 0);
+        fill_round(&mut router, 1, FeedTier::Standard, 1, 2, 500);
+        let batch = seal_round(&mut router, 1);
+        let will_abort = round(&mut router, 2);
+        let original = key(1);
+        let deployment = router.config_hash();
+        router.set_pq_order_key(pk(1), hex::encode(original.public_key().encode())).unwrap();
+        router.prepare(historical.sequence(), approvals(&historical)).unwrap();
+        assert!(router.resolve(ack(&router, &historical, Disposition::Commit)).unwrap());
+        drop(router);
+        let before_activation = temp.path("order-only.wal");
+        fs::copy(&path, &before_activation).unwrap();
+        let mut router = open(&path);
+
+        assert!(router.enable_pq_settlement().unwrap());
+        assert!(!router.enable_pq_settlement().unwrap());
+        let at_activation = router.tip().unwrap();
+        assert!(matches!(failure(reopen(&before_activation, Some(at_activation))), TieredDurableError::Rollback));
+        assert!(router.pq_settlement_required(&pk(1)).unwrap());
+        assert!(!router.pq_settlement_required(&pk(2)).unwrap());
+        let approval_digest = batch.approval_message(&channel(1)).unwrap();
+        let approval = settlement_proof(SettlementAction::BatchApproval, deployment, approval_digest, &original);
+        let wrong_action = settlement_proof(SettlementAction::ChannelAcknowledgement, deployment, approval_digest, &original);
+        let wrong_lane = SettlementEvidence { channel: channel(2), ..approval.clone() };
+        assert!(router.prepare(batch.sequence(), approvals(&batch)).is_err());
+        for evidence in [vec![wrong_action], vec![wrong_lane], vec![approval.clone(), approval.clone()]] {
+            assert!(matches!(
+                router.prepare_pq(batch.sequence(), approvals(&batch), Vec::new(), evidence),
+                Err(TieredDurableError::Rejected(TierReject::Signature))
+            ));
+        }
+        assert!(router.prepare_pq(
+            batch.sequence(), approvals(&batch), vec![(channel(1), [5; 32])], vec![approval.clone()],
+        ).is_err());
+        assert_eq!(router.tip().unwrap(), at_activation);
+        router.prepare_pq(batch.sequence(), approvals(&batch), Vec::new(), vec![approval]).unwrap();
+        let prepared = router.tip().unwrap();
+        drop(router);
+
+        let mut router = reopen(&path, Some(prepared)).unwrap();
+        assert_eq!(router.batch(batch.sequence()).unwrap().unwrap().1, Phase::Prepared);
+        let bundle = ack(&router, &batch, Disposition::Commit);
+        let lane = bundle.channels.iter().find(|lane| lane.channel == channel(1)).unwrap();
+        let digest = router.ack_message(batch.sequence(), Disposition::Commit, lane).unwrap();
+        let old_ack = settlement_proof(SettlementAction::ChannelAcknowledgement, deployment, digest, &original);
+        let rotated = key(2);
+        router.set_pq_order_key(pk(1), hex::encode(rotated.public_key().encode())).unwrap();
+        let pinned = router.tip().unwrap();
+        assert!(router.resolve(bundle.clone()).is_err());
+        assert!(router.resolve_pq(bundle.clone(), Vec::new(), vec![old_ack]).is_err());
+        let fresh = settlement_proof(SettlementAction::ChannelAcknowledgement, deployment, digest, &rotated);
+        let mut changed_bundle = bundle.clone();
+        let changed_lane = changed_bundle.channels.iter_mut().find(|lane| lane.channel == channel(1)).unwrap();
+        changed_lane.evidence[0] ^= 1;
+        let changed_digest = router.ack_message(batch.sequence(), Disposition::Commit, changed_lane).unwrap();
+        sign_all(1, &changed_digest, changed_lane);
+        assert!(router.resolve_pq(changed_bundle, Vec::new(), vec![fresh.clone()]).is_err());
+        assert_eq!(router.tip().unwrap(), pinned);
+        assert!(router.resolve_pq(bundle.clone(), Vec::new(), vec![fresh.clone()]).unwrap());
+        let committed = router.tip().unwrap();
+        assert!(!router.resolve_pq(bundle, Vec::new(), vec![fresh]).unwrap());
+        assert_eq!(router.tip().unwrap(), committed);
+        router.process_one(window_end(&will_abort) + ABORT_AFTER_US).unwrap();
+        let before_abort = router.head(&channel(1)).unwrap().unwrap();
+        assert!(router.expire(abort_without_owner(&router, &will_abort)).unwrap());
+        let after_abort = router.head(&channel(1)).unwrap().unwrap();
+        assert_eq!((before_abort.commitment, before_abort.state), (after_abort.commitment, after_abort.state));
+        let final_tip = router.tip().unwrap();
+        drop(router);
+
+        let router = reopen(&path, Some(final_tip)).unwrap();
+        assert_eq!(router.batch(historical.sequence()).unwrap().unwrap().1, Phase::Committed);
+        assert_eq!(router.batch(batch.sequence()).unwrap().unwrap().1, Phase::Committed);
+        assert_eq!(router.batch(will_abort.sequence()).unwrap().unwrap().1, Phase::Aborted);
+        assert_eq!(router.pq_order_epoch(&pk(1)).unwrap(), Some(2));
+    }
+
+    #[test]
+    fn hybrid_post_and_cancel_survive_restart_and_key_rotation() {
+        let temp = Temp::new();
+        let path = temp.path("orders.wal");
+        let backup = temp.path("before-enrollment.wal");
+        drop(create(&path));
+        fs::copy(&path, &backup).unwrap();
+        let mut router = open(&path);
+        let original = key(1);
+        let wire = hex::encode(original.public_key().encode());
+        assert!(router.set_pq_order_key(pk(1), wire.clone()).unwrap());
+        assert!(!router.set_pq_order_key(pk(1), wire).unwrap());
+        let enrolled = router.tip().unwrap();
+        assert!(matches!(failure(reopen(&backup, Some(enrolled))), TieredDurableError::Rollback));
+
+        let order = intent(1, 1, Action::Post, OrderSide::Short, FeedTier::Standard, 100, None);
+        let deployment = router.config_hash();
+        let authorization = envelope(&order, deployment, &original);
+        let mut changed = order.clone();
+        changed.quantity += 1;
+        let changed = changed.signed(&sk(1)).unwrap();
+        let mut corrupt = authorization.clone();
+        corrupt.replace_range(..2, "00");
+        let wrong_router = envelope(&order, [77; 32], &original);
+        for (request, proof) in [
+            (changed, authorization.clone()), (order.clone(), corrupt), (order.clone(), wrong_router),
+        ] {
+            assert!(matches!(router.submit_pq(request, None, T0, proof),
+                Err(TieredDurableError::Rejected(TierReject::Signature))));
+        }
+        assert!(matches!(router.submit(order.clone(), None, T0),
+            Err(TieredDurableError::Rejected(TierReject::Signature))));
+        assert_eq!(router.tip().unwrap(), enrolled);
+
+        router.ingest_mark(mark(1, T0), T0).unwrap();
+        let admitted_at = T0 + 200_000;
+        let due = router.submit_pq(order.clone(), None, admitted_at, authorization.clone()).unwrap();
+        let posted = router.tip().unwrap();
+        drop(router);
+
+        let mut router = reopen(&path, Some(posted)).unwrap();
+        assert_eq!(router.pq_order_epoch(&pk(1)).unwrap(), Some(1));
+        assert_eq!(router.router().unwrap().queued_orders().next().unwrap().1.id(), order.id());
+        assert!(matches!(router.submit_pq(order.clone(), None, admitted_at, authorization),
+            Err(TieredDurableError::Rejected(TierReject::Replay))));
+        assert_eq!(router.tip().unwrap(), posted);
+        let posted_outcome = router.process_one(due).unwrap();
+        assert!(matches!(posted_outcome, Some(TierOutcome::Posted(id)) if id == order.id()), "{posted_outcome:?}");
+
+        let rotated = key(2);
+        assert!(router.set_pq_order_key(pk(1), hex::encode(rotated.public_key().encode())).unwrap());
+        assert!(matches!(router.set_pq_order_key(pk(1), hex::encode(original.public_key().encode())),
+            Err(TieredDurableError::Rejected(TierReject::Replay))));
+        let mut cancel = order.clone();
+        cancel.action = Action::Cancel;
+        cancel.sequence = 2;
+        cancel.cancel_target = order.id();
+        cancel.quantity = 0;
+        cancel.limit_usd = 0;
+        cancel.leverage_bps = 0;
+        cancel.max_fee_ppm = 0;
+        cancel.max_fee_sats = 0;
+        cancel.max_mark_age_us = 0;
+        let cancel = cancel.signed(&sk(1)).unwrap();
+        let expired_proof = envelope(&cancel, deployment, &original);
+        assert!(matches!(router.submit_pq(cancel.clone(), None, due, expired_proof),
+            Err(TieredDurableError::Rejected(TierReject::Signature))));
+        let proof = envelope(&cancel, deployment, &rotated);
+        router.submit_pq(cancel, None, due, proof).unwrap();
+        assert!(matches!(router.process_one(due).unwrap(), Some(TierOutcome::Cancelled(id)) if id == order.id()));
+        assert_eq!(router.router().unwrap().resting(), 0);
+        let tip = router.tip().unwrap();
+        drop(router);
+        let router = reopen(&path, Some(tip)).unwrap();
+        assert_eq!(router.pq_order_epoch(&pk(1)).unwrap(), Some(2));
+        assert_eq!(router.router().unwrap().resting(), 0);
+    }
+
+    #[test]
+    fn concurrent_retries_consume_the_account_sequence_once() {
+        let temp = Temp::new();
+        let mut router = create(&temp.path("racing.wal"));
+        let signer = key(1);
+        router.set_pq_order_key(pk(1), hex::encode(signer.public_key().encode())).unwrap();
+        let order = intent(1, 1, Action::Post, OrderSide::Short, FeedTier::Standard, 10, None);
+        let proof = envelope(&order, router.config_hash(), &signer);
+        let router = std::sync::Mutex::new(router);
+        std::thread::scope(|scope| {
+            let send = || router.lock().unwrap().submit_pq(order.clone(), None, T0, proof.clone());
+            let first = scope.spawn(send);
+            let second = scope.spawn(send);
+            let outcomes = [first.join().unwrap(), second.join().unwrap()];
+            assert_eq!(outcomes.iter().filter(|result| result.is_ok()).count(), 1);
+            assert_eq!(outcomes.iter().filter(|result| matches!(result,
+                Err(TieredDurableError::Rejected(TierReject::Replay)))).count(), 1);
+        });
+        assert_eq!(router.lock().unwrap().router().unwrap().pending_orders(), 1);
+    }
+
+    #[test]
+    #[ignore = "native CPU/fsync benchmark with isolated synthetic orderbooks"]
+    fn measure_durable_order_admission() {
+        let profile = std::env::var("SHZ_PQ_ADMISSION_PROFILE").unwrap();
+        let hybrid = match profile.as_str() {
+            "legacy" => false,
+            "hybrid" => true,
+            _ => panic!("expected legacy or hybrid"),
+        };
+        let temp = Temp::new();
+        let path = temp.path("sample.wal");
+        let mut router = create(&path);
+        let keys = hybrid.then(|| [key(1), key(1)]);
+        if let Some(keys) = &keys {
+            for (index, signer) in keys.iter().enumerate() {
+                router.set_pq_order_key(pk(index as u8 + 1), hex::encode(signer.public_key().encode())).unwrap();
+            }
+        }
+        let mut admission_ns = Vec::new();
+        let mut execution_ns = Vec::new();
+        let mut envelope_bytes = 0;
+        let rounds = 25;
+        for round in 0..rounds {
+            let t = round_time(round);
+            let now = t + 200_000;
+            router.ingest_mark(mark(round + 1, t), t).unwrap();
+            for (index, (action, side)) in [(Action::Post, OrderSide::Short), (Action::Take, OrderSide::Long)].into_iter().enumerate() {
+                let owner = index as u8 + 1;
+                let mut order = intent(owner, round + 1, action, side, FeedTier::Standard, 100, None);
+                order.expires_us = t + 10_000_000;
+                let order = order.signed(&sk(owner)).unwrap();
+                let proof = keys.as_ref().map(|keys| envelope(&order, router.config_hash(), &keys[index]));
+                envelope_bytes = proof.as_ref().map_or(0, |hex| hex.len() / 2);
+                let start = std::time::Instant::now();
+                let due = match proof {
+                    Some(proof) => router.submit_pq(order, None, now, proof),
+                    None => router.submit(order, None, now),
+                }.unwrap();
+                admission_ns.push(start.elapsed().as_nanos());
+                let start = std::time::Instant::now();
+                let outcome = router.process_one(due).unwrap();
+                execution_ns.push(start.elapsed().as_nanos());
+                match (action, outcome) {
+                    (Action::Post, Some(TierOutcome::Posted(_))) | (Action::Take, Some(TierOutcome::Filled(_))) => (),
+                    unexpected => panic!("unexpected order outcome {unexpected:?}"),
+                }
+            }
+            router.process_one(t + 500_000).unwrap();
+            let _ = router.seal_batch().unwrap().unwrap();
+        }
+        let tip = router.tip().unwrap();
+        drop(router);
+        let router = reopen(&path, Some(tip)).unwrap();
+        assert_eq!(router.router().unwrap().fill_count(), rounds as usize);
+        let journal_bytes = fs::metadata(&path).unwrap().len();
+        println!("SHZ_PQ_ADMISSION {}", serde_json::json!({
+            "profile": profile, "matched_rounds": rounds, "samples": admission_ns.len(),
+            "envelope_bytes": envelope_bytes, "authorization_hex_bytes": envelope_bytes * 2,
+            "admission_ns": admission_ns, "execution_ns": execution_ns, "journal_file_bytes": journal_bytes
+        }));
+    }
+}
+
 fn grant(n:u8,tier:FeedTier)->Entitlement{
  Entitlement{client:pk(n),tier,tariff_version:1,valid_from_us:0,valid_until_us:T0+50_000_000,relay_key:[0;32],signature:ZERO_SIG}.signed(&sk(RELAY)).unwrap()
 }

@@ -15,6 +15,9 @@ use std::collections::BTreeMap;
 use k256::ecdsa::{Signature as EcdsaSig, VerifyingKey, signature::hazmat::PrehashVerifier};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use shz_dex::routing::wallet_link::{WalletIdentity, WalletLinkClaim, link_hash};
+#[cfg(feature = "pq-authorization")]
+use shz_dex::routing::tiered_durable::DurableTieredRouter;
 use shz_dlc::{bip340_verify, tagged_hash};
 
 use crate::core::{Key, Venue, h, now_us, parse_key, parse_sig};
@@ -102,22 +105,6 @@ pub fn verify_nostr_envelope(ev: &Value, ex: &Expect, now_s: u64) -> Result<Key,
     Ok(pubkey)
 }
 
-// ------------------------------------------------------------ link hash ----
-
-/// The message both the wallet (inside its proof) and the trading key sign.
-pub fn link_hash(network: &Key, kind: &str, wallet: &[u8], trade_key: &Key, nonce: &Key, expires_us: u64) -> Key {
-    let mut m = Vec::new();
-    m.extend_from_slice(network);
-    m.push(kind.len() as u8);
-    m.extend_from_slice(kind.as_bytes());
-    m.push(wallet.len() as u8);
-    m.extend_from_slice(wallet);
-    m.extend_from_slice(trade_key);
-    m.extend_from_slice(nonce);
-    m.extend_from_slice(&expires_us.to_le_bytes());
-    tagged_hash(b"SHZ/VENUE/WALLET-LINK/V1", &m)
-}
-
 // ---------------------------------------------------------------- bech32 ----
 
 pub(crate) const B32: &[u8; 32] = b"qpzry9x8gf2tvdw0s3jn54khce6mua7l";
@@ -203,6 +190,13 @@ pub struct WalletLink {
     pub expires_us: u64,
 }
 impl WalletLink {
+    fn from_claim(claim: &WalletLinkClaim) -> Self {
+        Self {
+            kind: claim.wallet.kind().into(), wallet: h(claim.wallet.key()),
+            issued_us: claim.issued_us, expires_us: claim.expires_us,
+        }
+    }
+
     pub fn json(&self) -> Value {
         json!({"kind": self.kind, "wallet": self.wallet, "issued_us": self.issued_us, "expires_us": self.expires_us})
     }
@@ -313,12 +307,15 @@ impl Wallets {
     }
 
     /// A key stays bound to the first wallet that authorizes it; the same wallet may renew.
-    fn install(&mut self, trade_key: Key, link: WalletLink) -> Result<WalletLink, String> {
+    fn install(&mut self, claim: WalletLinkClaim, accept: impl FnOnce(WalletLinkClaim) -> Result<(), String>) -> Result<WalletLink, String> {
+        let trade_key = claim.owner;
+        let link = WalletLink::from_claim(&claim);
         if let Some(old) = self.links.get(&trade_key)
             && (old.wallet != link.wallet || old.kind != link.kind)
         {
             return Err("trading key is bound to another wallet".into());
         }
+        accept(claim)?;
         self.links.insert(trade_key, link.clone());
         Ok(link)
     }
@@ -339,9 +336,10 @@ impl Wallets {
                   "expires_us": exp, "link_expires_us": link_expires_us}))
     }
 
-    /// `body`: `{event, session_signature}`. The event is a kind-27810 Nostr event with
+    /// The body includes the wallet event and trading signature. The event is a kind-27810 Nostr event with
     /// tags `shz-venue`, `shz-req=wallet-link`, `shz-hash`, `shz-challenge`.
-    pub fn nostr_link(&mut self, network: &Key, body: &Value, now: u64) -> Result<(Key, WalletLink), String> {
+    pub fn nostr_link(&mut self, network: &Key, body: &Value, now: u64,
+                      accept: impl FnOnce(WalletLinkClaim) -> Result<(), String>) -> Result<(Key, WalletLink), String> {
         let ev = &body["event"];
         let tags = ev["tags"].as_array().ok_or("missing tags")?;
         let token = hex::decode(tag_value(tags, "shz-challenge")?.ok_or("missing shz-challenge tag")?).map_err(|_| "bad challenge")?;
@@ -367,7 +365,11 @@ impl Wallets {
         verify_nostr_envelope(ev, &Expect { venue: &venue, req: "wallet-link", hash, pubkey: Some(wallet) }, now / 1_000_000)?;
         let ssig = parse_sig(body["session_signature"].as_str().unwrap_or("")).map_err(|_| "session_signature required")?;
         bip340_verify(&trade_key, &hash, &ssig).map_err(|_| "trading key signature does not verify")?;
-        let link = self.install(trade_key, WalletLink { kind: "nostr".into(), wallet: h(&wallet), issued_us: now, expires_us: link_expires_us })?;
+        let claim = WalletLinkClaim {
+            owner: trade_key, wallet: WalletIdentity::Nostr(wallet), nonce: mac,
+            issued_us: now, expires_us: link_expires_us, signature: ssig,
+        };
+        let link = self.install(claim, accept)?;
         self.used.insert(mac, now, exp, |e| *e <= now);
         Ok((trade_key, link))
     }
@@ -413,24 +415,29 @@ impl Wallets {
         }
         Ok(match &s.state {
             LnurlState::Authed { wallet, link_expires_us } => json!({
-                "status": "authed", "wallet": h(wallet), "link_expires_us": link_expires_us,
+                "status": "authed", "wallet": h(wallet), "link_expires_us": link_expires_us, "venue": h(network),
                 "hash": h(&link_hash(network, "lnurl", wallet, &s.trade_key, &k1, *link_expires_us))}),
             LnurlState::Done => json!({"status": "linked"}),
         })
     }
 
     /// The browser's trading key signs the link hash, completing the binding.
-    pub fn lnurl_confirm(&mut self, network: &Key, k1_hex: &str, sig_hex: &str, now: u64) -> Result<(Key, WalletLink), String> {
+    pub fn lnurl_confirm(&mut self, network: &Key, k1_hex: &str, sig_hex: &str, now: u64,
+                         accept: impl FnOnce(WalletLinkClaim) -> Result<(), String>) -> Result<(Key, WalletLink), String> {
         let k1 = parse_key(k1_hex).map_err(|_| "bad k1")?;
         let s = self.lnurl.get(&k1).ok_or("wallet has not authenticated this k1")?;
         let LnurlState::Authed { wallet, link_expires_us } = s.state else { return Err("k1 already used".into()) };
-        if link_expires_us <= now {
+        if s.expires_us <= now || link_expires_us <= now {
             return Err("authorization expired".into());
         }
         let (trade_key, hash) = (s.trade_key, link_hash(network, "lnurl", &wallet, &s.trade_key, &k1, link_expires_us));
         let sig = parse_sig(sig_hex).map_err(|_| "session_signature required")?;
         bip340_verify(&trade_key, &hash, &sig).map_err(|_| "trading key signature does not verify")?;
-        let link = self.install(trade_key, WalletLink { kind: "lnurl".into(), wallet: h(&wallet), issued_us: now, expires_us: link_expires_us })?;
+        let claim = WalletLinkClaim {
+            owner: trade_key, wallet: WalletIdentity::Lnurl(wallet.to_vec()), nonce: k1,
+            issued_us: now, expires_us: link_expires_us, signature: sig,
+        };
+        let link = self.install(claim, accept)?;
         self.lnurl.get_mut(&k1).expect("present").state = LnurlState::Done;
         Ok((trade_key, link))
     }
@@ -455,6 +462,28 @@ fn session_url(origin: &str, k1: &Key, trade_key: &Key, exp: u64) -> Result<Stri
     Ok(format!("{o}/api/wallet/lnurl/callback?tag=login&action=login&k1={}&t={}&e={exp}", h(k1), h(trade_key)))
 }
 
+fn authorization(body: &Value) -> Result<Option<&str>, String> {
+    body.get("authorization")
+        .map(|value| value.as_str().ok_or_else(|| "authorization must be a hex string".into()))
+        .transpose()
+}
+
+fn accept_link(
+    #[cfg(feature = "pq-authorization")] router: &mut DurableTieredRouter,
+    #[cfg_attr(not(feature = "pq-authorization"), allow(unused_variables))] claim: WalletLinkClaim,
+    authorization: Option<&str>,
+) -> Result<(), String> {
+    #[cfg(feature = "pq-authorization")]
+    if router.pq_order_epoch(&claim.owner).map_err(|e| e.to_string())?.is_some() {
+        let proof = authorization.ok_or("hybrid wallet authorization required")?;
+        return router.record_pq_wallet_link(claim, proof).map_err(|e| e.to_string());
+    }
+    if authorization.is_some() {
+        return Err("no SLH-DSA wallet policy enrolled".into());
+    }
+    Ok(())
+}
+
 impl Venue {
     pub fn wallet_check(&self, owner: &Key) -> Result<(), String> {
         self.wallets.check(owner, now_us())
@@ -468,17 +497,32 @@ impl Venue {
             self.wallets.restore(k, WalletLink { kind: kind.into(), wallet: wallet.into(), issued_us: i, expires_us: x });
         }
     }
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn restore_verified_wallet_links(&mut self) -> Result<(), String> {
+        for claim in self.router.pq_wallet_links().map_err(|e| e.to_string())? {
+            self.wallets.restore(claim.owner, WalletLink::from_claim(claim));
+        }
+        Ok(())
+    }
     pub fn wallet_link_view(&self, owner: &Key) -> Value {
         self.wallets.link(owner).map(WalletLink::json).unwrap_or(Value::Null)
     }
     pub fn wallet_nostr_challenge(&mut self, wallet: Key, trade_key: Key) -> Result<Value, String> {
         let n = self.scope.network;
-        self.wallets.nostr_challenge(&n, wallet, trade_key, now_us())
+        let challenge = self.wallets.nostr_challenge(&n, wallet, trade_key, now_us())?;
+        self.wallet_link_signing_context(challenge, Some(trade_key))
     }
     pub fn wallet_nostr_link(&mut self, body: &Value) -> Result<Value, String> {
         let n = self.scope.network;
-        let (k, l) = self.wallets.nostr_link(&n, body, now_us())?;
-        self.persist_link(&k, &l);
+        let proof = authorization(body)?;
+        #[cfg(feature = "pq-authorization")]
+        let router = &mut self.router;
+        let (k, l) = self.wallets.nostr_link(&n, body, now_us(), |claim| accept_link(
+            #[cfg(feature = "pq-authorization")]
+            router,
+            claim, proof,
+        ))?;
+        if proof.is_none() { self.persist_link(&k, &l); }
         Ok(json!({"trade_key": h(&k), "link": l.json()}))
     }
     pub fn wallet_lnurl_start(&mut self, trade_key: Key, origin: &str) -> Result<Value, String> {
@@ -496,12 +540,39 @@ impl Venue {
         }
     }
     pub fn wallet_lnurl_status(&self, k1: &str) -> Result<Value, String> {
-        self.wallets.lnurl_status(&self.scope.network, k1, now_us())
+        let status = self.wallets.lnurl_status(&self.scope.network, k1, now_us())?;
+        let trade_key = if status["status"] == "authed" {
+            self.wallets.lnurl.get(&parse_key(k1)?).map(|s| s.trade_key)
+        } else { None };
+        self.wallet_link_signing_context(status, trade_key)
     }
-    pub fn wallet_lnurl_confirm(&mut self, k1: &str, sig: &str) -> Result<Value, String> {
+    fn wallet_link_signing_context(&self, response: Value, trade_key: Option<Key>) -> Result<Value, String> {
+        #[cfg(feature = "pq-authorization")]
+        if let Some(key) = trade_key
+            && let Some(policy) = self.pq_policy_view(&key)?
+        {
+            let mut response = response;
+            response["pq"] = policy;
+            return Ok(response);
+        }
+        #[cfg(not(feature = "pq-authorization"))]
+        let _ = trade_key;
+        Ok(response)
+    }
+
+    pub fn wallet_lnurl_confirm(&mut self, body: &Value) -> Result<Value, String> {
         let n = self.scope.network;
-        let (k, l) = self.wallets.lnurl_confirm(&n, k1, sig, now_us())?;
-        self.persist_link(&k, &l);
+        let k1 = body["k1"].as_str().unwrap_or("");
+        let sig = body["session_signature"].as_str().unwrap_or("");
+        let proof = authorization(body)?;
+        #[cfg(feature = "pq-authorization")]
+        let router = &mut self.router;
+        let (k, l) = self.wallets.lnurl_confirm(&n, k1, sig, now_us(), |claim| accept_link(
+            #[cfg(feature = "pq-authorization")]
+            router,
+            claim, proof,
+        ))?;
+        if proof.is_none() { self.persist_link(&k, &l); }
         Ok(json!({"trade_key": h(&k), "link": l.json()}))
     }
 }
@@ -511,6 +582,8 @@ impl Venue {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn accept_classic(_: WalletLinkClaim) -> Result<(), String> { Ok(()) }
     use k256::ecdsa::{SigningKey, signature::hazmat::PrehashSigner};
     use shz_dlc::{bip340_sign, pubkey_x_from_secret};
 
@@ -537,7 +610,7 @@ mod tests {
 
     fn chal_event(wsk: &Key, c: &Value, now: u64) -> (Value, Key) {
         let hash = parse_key(c["hash"].as_str().unwrap()).unwrap();
-        let ev = event(wsk, now / 1_000_000, &h(&NET), "wallet-link", &hash, vec![vec!["shz-challenge".into(), c["challenge"].as_str().unwrap().into()]]);
+        let ev = event(wsk, now / 1_000_000, c["venue"].as_str().unwrap_or(&h(&NET)), "wallet-link", &hash, vec![vec!["shz-challenge".into(), c["challenge"].as_str().unwrap().into()]]);
         (ev, hash)
     }
 
@@ -608,21 +681,21 @@ mod tests {
         let ssig = h(&bip340_sign(&tsk, &hash).unwrap().to_bytes());
         // the trading key must consent
         let bad = json!({"event": ev, "session_signature": h(&bip340_sign(&[6u8; 32], &hash).unwrap().to_bytes())});
-        assert!(w.nostr_link(&NET, &bad, now).unwrap_err().contains("trading key"));
+        assert!(w.nostr_link(&NET, &bad, now, accept_classic).unwrap_err().contains("trading key"));
         // an event from another wallet key is refused: the challenge MAC names the wallet
         let (other, _) = chal_event(&[4u8; 32], &c, now);
-        assert!(w.nostr_link(&NET, &json!({"event": other, "session_signature": ssig}), now).unwrap_err().contains("not issued"));
+        assert!(w.nostr_link(&NET, &json!({"event": other, "session_signature": ssig}), now, accept_classic).unwrap_err().contains("not issued"));
         // a challenge whose expiries were edited no longer verifies
         let mut tok = hex::decode(c["challenge"].as_str().unwrap()).unwrap();
         tok[39] ^= 1;
         let (edited, _) = chal_event(&wsk, &json!({"hash": c["hash"], "challenge": hex::encode(&tok)}), now);
-        assert!(w.nostr_link(&NET, &json!({"event": edited, "session_signature": ssig}), now).unwrap_err().contains("not issued"));
-        let (k, l) = w.nostr_link(&NET, &json!({"event": ev, "session_signature": ssig}), now).unwrap();
+        assert!(w.nostr_link(&NET, &json!({"event": edited, "session_signature": ssig}), now, accept_classic).unwrap_err().contains("not issued"));
+        let (k, l) = w.nostr_link(&NET, &json!({"event": ev, "session_signature": ssig}), now, accept_classic).unwrap();
         assert_eq!(k, trade);
         assert_eq!(l.wallet, h(&wallet));
         assert_eq!(l.expires_us, now + LINK_TTL_US);
         // the challenge is single use
-        assert!(w.nostr_link(&NET, &json!({"event": ev, "session_signature": ssig}), now).unwrap_err().contains("challenge"));
+        assert!(w.nostr_link(&NET, &json!({"event": ev, "session_signature": ssig}), now, accept_classic).unwrap_err().contains("challenge"));
         // expiry gate
         assert!(w.check(&trade, now + LINK_TTL_US - 1).is_ok());
         assert!(w.check(&trade, now + LINK_TTL_US).is_err());
@@ -637,15 +710,15 @@ mod tests {
         let c = w.nostr_challenge(&NET, xonly(&wsk), xonly(&tsk), now).unwrap();
         let (ev, hash) = chal_event(&wsk, &c, now);
         let body = json!({"event": ev, "session_signature": h(&bip340_sign(&tsk, &hash).unwrap().to_bytes())});
-        assert!(w.nostr_link(&NET, &body, now + CHALLENGE_TTL_US + 1).unwrap_err().contains("challenge"));
+        assert!(w.nostr_link(&NET, &body, now + CHALLENGE_TTL_US + 1, accept_classic).unwrap_err().contains("challenge"));
         // a different wallet cannot take over an already linked trading key
         let c = w.nostr_challenge(&NET, xonly(&wsk), xonly(&tsk), now).unwrap();
         let (ev, hash) = chal_event(&wsk, &c, now);
-        w.nostr_link(&NET, &json!({"event": ev, "session_signature": h(&bip340_sign(&tsk, &hash).unwrap().to_bytes())}), now).unwrap();
+        w.nostr_link(&NET, &json!({"event": ev, "session_signature": h(&bip340_sign(&tsk, &hash).unwrap().to_bytes())}), now, accept_classic).unwrap();
         let w2 = [4u8; 32];
         let c2 = w.nostr_challenge(&NET, xonly(&w2), xonly(&tsk), now).unwrap();
         let (ev2, hash2) = chal_event(&w2, &c2, now);
-        let r = w.nostr_link(&NET, &json!({"event": ev2, "session_signature": h(&bip340_sign(&tsk, &hash2).unwrap().to_bytes())}), now);
+        let r = w.nostr_link(&NET, &json!({"event": ev2, "session_signature": h(&bip340_sign(&tsk, &hash2).unwrap().to_bytes())}), now, accept_classic);
         assert!(r.unwrap_err().contains("another wallet"));
     }
 
@@ -682,7 +755,7 @@ mod tests {
         assert!(w.lnurl_callback(&NET, &h(&k1), &sig, &key, &t, &(exp + 1).to_string(), now).unwrap_err().contains("unknown"));
         // confirm before the wallet authenticated
         let early = h(&bip340_sign(&tsk, &[0; 32]).unwrap().to_bytes());
-        assert!(w.lnurl_confirm(&NET, &h(&k1), &early, now).unwrap_err().contains("not authenticated"));
+        assert!(w.lnurl_confirm(&NET, &h(&k1), &early, now, accept_classic).unwrap_err().contains("not authenticated"));
         cb(&mut w, &h(&k1), &sig, &key, now).unwrap();
         // single use
         assert!(cb(&mut w, &h(&k1), &sig, &key, now).unwrap_err().contains("already used"));
@@ -692,13 +765,98 @@ mod tests {
         let hash = parse_key(st["hash"].as_str().unwrap()).unwrap();
         // only the trading key bound at start can confirm
         let wrong = h(&bip340_sign(&[6u8; 32], &hash).unwrap().to_bytes());
-        assert!(w.lnurl_confirm(&NET, &h(&k1), &wrong, now).unwrap_err().contains("trading key"));
+        assert!(w.lnurl_confirm(&NET, &h(&k1), &wrong, now, accept_classic).unwrap_err().contains("trading key"));
         let good = h(&bip340_sign(&tsk, &hash).unwrap().to_bytes());
-        let (k, l) = w.lnurl_confirm(&NET, &h(&k1), &good, now).unwrap();
+        assert!(w.lnurl_confirm(&NET, &h(&k1), &good, exp, accept_classic).unwrap_err().contains("expired"));
+        let (k, l) = w.lnurl_confirm(&NET, &h(&k1), &good, now, accept_classic).unwrap();
         assert_eq!((k, l.kind.as_str(), l.wallet.as_str()), (trade, "lnurl", key.as_str()));
         assert_eq!(l.expires_us, now + LINK_TTL_US);
         assert!(w.check(&trade, now + LINK_TTL_US).is_err());
         assert_eq!(w.lnurl_status(&NET, &h(&k1), now).unwrap()["status"], "linked");
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    #[test]
+    fn hybrid_wallet_links_keep_binding_and_active_epoch_across_restarts() {
+        use rand_core::OsRng;
+        use shz_dex::routing::{pq_orders::SettlementAction, wallet_link::wallet_link_intent};
+        use shz_pq_signatures::{Algorithm, Envelope, Intent, Policy, SigningKey as PqKey};
+
+        fn sign(key: &PqKey, intent: Intent<'_>) -> String {
+            let epoch = key.public_key().epoch();
+            let policy = Policy::all(epoch, vec![key.public_key().clone()]).unwrap();
+            let signature = key.sign(&policy, &intent, &mut OsRng).unwrap();
+            h(&Envelope::assemble(epoch, vec![signature]).unwrap().encode())
+        }
+
+        let dir = std::env::temp_dir().join(format!("shz-wallet-hybrid-{}-{}", std::process::id(), now_us()));
+        let reopen = || Venue::open(&dir, NET, "http://127.0.0.1:9".into()).unwrap();
+        let mut venue = reopen();
+        let key = PqKey::generate(Algorithm::SlhDsaShake128f, 1, &mut OsRng).unwrap();
+        let next = PqKey::generate(Algorithm::SlhDsaShake128f, 2, &mut OsRng).unwrap();
+        let (wallet_sk, nostr_sk, lnurl_sk) = ([3; 32], [4; 32], [5; 32]);
+        let (nostr_owner, lnurl_owner) = (xonly(&nostr_sk), xonly(&lnurl_sk));
+        for owner in [nostr_owner, lnurl_owner] {
+            venue.set_pq_order_key(owner, h(&key.public_key().encode())).unwrap();
+        }
+        let deployment = venue.router.config_hash();
+        let request = |venue: &mut Venue, wallet_key: &Key| {
+            let c = venue.wallet_nostr_challenge(xonly(wallet_key), nostr_owner).unwrap();
+            let (ev, hash) = chal_event(wallet_key, &c, now_us());
+            let body = json!({"event": ev, "session_signature": h(&bip340_sign(&nostr_sk, &hash).unwrap().to_bytes())});
+            (c, body, hash)
+        };
+        let (c, mut body, hash) = request(&mut venue, &wallet_sk);
+        assert_eq!(c["pq"]["deployment"], h(&deployment));
+        assert_eq!(c["pq"]["public_key"], h(&key.public_key().encode()));
+        let tip = venue.router.tip().unwrap();
+        assert!(venue.wallet_nostr_link(&body).unwrap_err().contains("hybrid"));
+        let wrong = sign(&key, SettlementAction::ChannelAcknowledgement.intent(deployment, nostr_owner, &hash));
+        body["authorization"] = json!(wrong);
+        assert!(venue.wallet_nostr_link(&body).is_err());
+        assert!(venue.wallet_link_view(&nostr_owner).is_null());
+        assert_eq!(venue.router.tip().unwrap(), tip);
+        body["authorization"] = json!(sign(&key, wallet_link_intent(deployment, nostr_owner, &hash)));
+        let linked = venue.wallet_nostr_link(&body).unwrap()["link"].clone();
+        assert_eq!(linked["kind"], "nostr");
+        assert!(venue.wallet_nostr_link(&body).is_err());
+
+        let s = venue.wallet_lnurl_start(lnurl_owner, "http://127.0.0.1:9").unwrap();
+        let k1 = s["k1"].as_str().unwrap();
+        let (sig, wallet) = lnurl_sign(&wallet_sk, &parse_key(k1).unwrap());
+        let exp = s["expires_us"].as_u64().unwrap().to_string();
+        assert_eq!(venue.wallet_lnurl_callback(k1, &sig, &wallet, &h(&lnurl_owner), &exp)["status"], "OK");
+        let status = venue.wallet_lnurl_status(k1).unwrap();
+        assert_eq!(status["pq"]["public_key"], h(&key.public_key().encode()));
+        let hash = parse_key(status["hash"].as_str().unwrap()).unwrap();
+        let mut confirm = json!({"k1": k1, "session_signature": h(&bip340_sign(&lnurl_sk, &hash).unwrap().to_bytes())});
+        assert!(venue.wallet_lnurl_confirm(&confirm).is_err());
+        confirm["authorization"] = json!(sign(&key, wallet_link_intent(deployment, lnurl_owner, &hash)));
+        let lnurl = venue.wallet_lnurl_confirm(&confirm).unwrap()["link"].clone();
+        assert_eq!(lnurl["kind"], "lnurl");
+        assert!(venue.wallet_lnurl_confirm(&confirm).is_err());
+
+        venue.set_pq_order_key(nostr_owner, h(&next.public_key().encode())).unwrap();
+        drop(venue);
+        let mut venue = reopen();
+        assert_eq!(venue.wallet_link_view(&nostr_owner), linked);
+        assert_eq!(venue.wallet_link_view(&lnurl_owner), lnurl);
+        let (c, mut body, hash) = request(&mut venue, &wallet_sk);
+        assert_eq!(c["pq"]["public_key"], h(&next.public_key().encode()));
+        body["authorization"] = json!(sign(&key, wallet_link_intent(deployment, nostr_owner, &hash)));
+        assert!(venue.wallet_nostr_link(&body).is_err());
+        body["authorization"] = json!(sign(&next, wallet_link_intent(deployment, nostr_owner, &hash)));
+        let renewed = venue.wallet_nostr_link(&body).unwrap()["link"].clone();
+        assert!(renewed["expires_us"].as_u64() > linked["expires_us"].as_u64());
+        let (_, mut body, hash) = request(&mut venue, &[6; 32]);
+        body["authorization"] = json!(sign(&next, wallet_link_intent(deployment, nostr_owner, &hash)));
+        assert!(venue.wallet_nostr_link(&body).unwrap_err().contains("another wallet"));
+        drop(venue);
+        let venue = reopen();
+        assert_eq!(venue.wallet_link_view(&nostr_owner), renewed);
+        assert_eq!(venue.wallet_link_view(&lnurl_owner), lnurl);
+        drop(venue);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
