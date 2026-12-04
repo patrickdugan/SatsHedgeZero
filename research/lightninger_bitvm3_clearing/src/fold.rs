@@ -60,6 +60,13 @@ pub struct FoldReceipt {
 /// Fold `steps` from `z0`, check the output against `expected_zk`, compress, verify, and
 /// run the negative controls.
 pub fn prove<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F], expected_zk: &[F], log: &mut dyn FnMut(&str)) -> Result<(FoldReceipt, Vec<u8>), String> {
+    let (receipt, proof, _) = prove_with_key(relation, blank, steps, z0, expected_zk, log)?;
+    Ok((receipt, proof))
+}
+
+/// Produce the old compressed proof encoding and the independently pinnable verifier key.
+#[allow(clippy::type_complexity)]
+pub fn prove_with_key<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F], expected_zk: &[F], log: &mut dyn FnMut(&str)) -> Result<(FoldReceipt, Vec<u8>, Vec<u8>), String> {
     assert!(!steps.is_empty());
     let t = Instant::now();
     let pp = PublicParams::<E1, E2, C>::setup(blank, &*S1::ck_floor(), &*S2::ck_floor()).map_err(|e| format!("setup: {e:?}"))?;
@@ -126,7 +133,29 @@ pub fn prove<C: StepCircuit<F>>(relation: &str, blank: &C, steps: &[C], z0: &[F]
     if !(r.output_matches_expected && r.mutated_z0_rejected && r.wrong_step_count_rejected && r.flipped_proof_rejected) {
         return Err(format!("negative control failed: {r:?}"));
     }
-    Ok((r, bytes))
+    Ok((r, bytes, vk_bytes))
+}
+
+/// Verify a persisted compressed proof with a verifier key pinned by the caller.
+pub fn verify_persisted<C: StepCircuit<F>>(proof: &[u8], vk_bytes: &[u8], vk_hash: &[u8; 32], steps: usize, z0: &[F], zk: &[F]) -> Result<(), String> {
+    if steps == 0 || &sha256_native(vk_bytes) != vk_hash {
+        return Err("invalid step count or verifier key pin".into());
+    }
+    let opts = || bincode::DefaultOptions::new().with_fixint_encoding().reject_trailing_bytes();
+    let vk = opts().with_limit(vk_bytes.len() as u64).deserialize(vk_bytes).map_err(|e| format!("decode verifier key: {e}"))?;
+    let decoded: CompressedSNARK<E1, E2, C, S1, S2> = opts().with_limit(proof.len() as u64).deserialize(proof).map_err(|e| format!("decode proof: {e}"))?;
+    let out = decoded.verify(&vk, steps, z0).map_err(|e| format!("compressed verify: {e:?}"))?;
+    if out != zk {
+        return Err("unexpected clearing boundary".into());
+    }
+    Ok(())
+}
+
+/// Reconstruct the canonical compression verifier key from the circuit with no clearing witness.
+pub fn derive_verifier_key<C: StepCircuit<F>>(blank: &C) -> Result<Vec<u8>, String> {
+    let pp = PublicParams::<E1, E2, C>::setup(blank, &*S1::ck_floor(), &*S2::ck_floor()).map_err(|e| format!("setup: {e:?}"))?;
+    let (_, vk) = CompressedSNARK::<E1, E2, C, S1, S2>::setup(&pp).map_err(|e| format!("snark setup: {e:?}"))?;
+    bincode::DefaultOptions::new().with_fixint_encoding().serialize(&vk).map_err(|e| e.to_string())
 }
 
 /// Primary-circuit constraint count of one step, without building public parameters.

@@ -1,0 +1,8 @@
+# SHZ-ARC-01 reconstructed execution scope
+
+1. Preserve the Nova 0.76 benchmark and the native clearing relation. Record the exact BN254 scalar-field R1CS, bind both state boundaries, and preserve the 304-byte statement codec. Export the MNR-05 nullifier relation separately because the clearing and custody state layouts differ.
+2. Verify real venue-engine fixture batches through an opt-in hash-based accumulator and terminal decider in separate processes. Use matching inputs and persisted proof bytes. Keep the full-opening research label until a compact and private decider is implemented and qualified.
+3. Pin WARP and review PR #27. Bind full relation identity, backend parameters, public statements, child accumulator instances, epoch, terminal output and authentication-path shape. Require exact state continuity and ordered ranges.
+4. Test malformed proofs, changed payouts and commitments, overflow, omissions, reorder, replay, incompatible parameters and interrupted proving. The MNR-05 export has its own repeated-slot and final-root checks. Composition of these relations is a distinct settlement gate.
+5. Implement and check the Arc RS reduction algebra from Construction 6.3. Complete the R1CS accumulator in Construction 7.5 and the noninteractive compiler before registering Arc as a proof backend. Keep conventional STARK and WHIR modes unavailable until they can prove the same relation.
+6. Publish CPU measurements first, with hashes and separate-process receipts. GPU qualification requires a pinned accelerated implementation, verifier parity and observed resource use. The Colab notebook runs existing CPU code and records the A100/H100 inventory without representing it as GPU acceleration.

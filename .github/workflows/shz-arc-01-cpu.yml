@@ -1,0 +1,84 @@
+name: shz-arc-01-cpu
+
+on:
+  push:
+    branches: ["research/shz-arc-01-pq-mode"]
+    paths: ["research/shz_arc_01/**", "research/lightninger_bitvm3_clearing/**", ".github/workflows/shz-arc-01-cpu.yml"]
+  pull_request:
+    paths: ["research/shz_arc_01/**", "research/lightninger_bitvm3_clearing/**", ".github/workflows/shz-arc-01-cpu.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shz-arc-01-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clearing-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RAYON_NUM_THREADS: 4
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      CUDA_VISIBLE_DEVICES: ""
+    defaults:
+      run:
+        working-directory: research/shz_arc_01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.1
+          components: rustfmt
+      - name: Test exact export, replay, and Arc algebra
+        run: |
+          cargo fmt --manifest-path runtime/Cargo.toml --check
+          cargo check --locked --manifest-path runtime/Cargo.toml --no-default-features
+          cargo test --release --locked --manifest-path runtime/Cargo.toml --all-features -- --test-threads=1
+      - name: Generate and independently verify two adjacent clearing batches
+        run: |
+          python -m pip install 'psutil==7.2.2'
+          cargo build --release --locked --manifest-path runtime/Cargo.toml --all-features
+          if runtime/target/release/shz-proof-runtime prove warp drill 2 unapproved; then exit 1; fi
+          python benchmark.py runtime/target/release/shz-proof-runtime "$RUNNER_TEMP/shz-arc-01" --counts 2
+          runtime/target/release/shz-proof-runtime export drill 0 "$RUNNER_TEMP/shz-arc-01/export0.r1cs" > "$RUNNER_TEMP/shz-arc-01/export0.json"
+          runtime/target/release/shz-proof-runtime export drill 1 "$RUNNER_TEMP/shz-arc-01/export1.r1cs" > "$RUNNER_TEMP/shz-arc-01/export1.json"
+          cmp "$RUNNER_TEMP/shz-arc-01/export0.r1cs" "$RUNNER_TEMP/shz-arc-01/export1.r1cs"
+          runtime/target/release/shz-proof-runtime export-nullifier 2 "$RUNNER_TEMP/shz-arc-01/nullifier.r1cs" > "$RUNNER_TEMP/shz-arc-01/nullifier.json"
+      - name: Verify WARP merge, interrupted replay, and reordered children
+        env:
+          SHZ_PQ_EXPERIMENT: '1'
+          SHZ_PQ_SHARD_WORKERS: '2'
+        run: |
+          cd "$RUNNER_TEMP/shz-arc-01"
+          bin="$GITHUB_WORKSPACE/research/shz_arc_01/runtime/target/release/shz-proof-runtime"
+          "$bin" prove warp drill 4 tree > tree-prove.json
+          "$bin" verify warp drill 4 tree > tree-verify.json
+          mkdir replay.partial
+          cp tree/statement.bin tree/node-1-2.bin replay.partial/
+          "$bin" prove warp drill 4 replay > tree-replay.json
+          "$bin" verify warp drill 4 replay > tree-replay-verify.json
+          python -c 'import json; a=json.load(open("tree-verify.json")); b=json.load(open("tree-replay-verify.json")); r=json.load(open("tree-replay.json")); assert a["tree_sha256"] == b["tree_sha256"] and r["replayed_nodes"] == 1'
+          mkdir reordered
+          cp tree/* reordered/
+          mv reordered/node-1-2.bin reordered/swap.bin
+          mv reordered/node-3-2.bin reordered/node-1-2.bin
+          mv reordered/swap.bin reordered/node-3-2.bin
+          if "$bin" verify warp drill 4 reordered; then exit 1; fi
+      - name: Reject amended WARP proof and context
+        run: |
+          export SHZ_WARP_TEST_ARTIFACT="$RUNNER_TEMP/shz-arc-01/warp-drill-2"
+          cargo test --release --locked --manifest-path runtime/Cargo.toml --all-features warp::tests::rejects_malformed_and_substituted_artifacts -- --ignored --exact
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shz-arc-01-cpu-evidence
+          path: |
+            ${{ runner.temp }}/shz-arc-01/*.json
+            ${{ runner.temp }}/shz-arc-01/*.log
+            ${{ runner.temp }}/shz-arc-01/*/proof.bin
+            ${{ runner.temp }}/shz-arc-01/*/statement.bin
+            ${{ runner.temp }}/shz-arc-01/tree/node-*.bin
+            ${{ runner.temp }}/shz-arc-01/nova-drill-2/verifier.bin
