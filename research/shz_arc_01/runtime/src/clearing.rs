@@ -26,7 +26,14 @@ pub fn workload(name: &str, count: usize) -> Result<Vec<Batch>, String> {
         "drill" => trace::liquidation_drill(1_000_000, ACCOUNTS),
         "cycle" => trace::bounded_cycles(ACCOUNTS, count),
         "walk" => trace::random_walk(6, ACCOUNTS, 200_000, count * 4 + 40, 7),
-        _ => return Err("unknown workload (expected drill, cycle or walk)".into()),
+        journal if journal.starts_with("journal:") => {
+            let path = &journal["journal:".len()..];
+            let data = std::fs::read(path).map_err(|e| format!("journal {path}: {e}"))?;
+            let native =
+                serde_json::from_slice(&data).map_err(|e| format!("journal {path}: {e}"))?;
+            trace::from_venue(&native, ACCOUNTS)?
+        }
+        _ => return Err("unknown workload (expected drill, cycle, walk or journal:PATH)".into()),
     };
     if trace.batches.len() < count {
         return Err(format!(

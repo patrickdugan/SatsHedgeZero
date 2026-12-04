@@ -1,5 +1,6 @@
 //! Research-only WARP with a full-opening terminal decider. Artifacts reveal the accumulator
 //! witness. The protocol verifier is the pinned PR #27 implementation with additional checks here.
+pub mod public;
 pub mod tree;
 
 use crate::{
@@ -20,7 +21,11 @@ use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use ff::PrimeField as _;
 use lightninger_bitvm3_clearing::clearing_step::{ClearingStep, PoolState};
 use sha2::{Digest, Sha256};
-use std::{io::Read, path::Path as FilePath, sync::Arc};
+use std::{
+    io::Read,
+    path::Path as FilePath,
+    sync::{Arc, OnceLock},
+};
 use warp::{
     config::WARPConfig,
     crypto::merkle::blake3::Blake3MerkleTreeParams,
@@ -146,6 +151,28 @@ pub struct Prepared {
     end: PoolState,
 }
 
+fn clearing_index() -> &'static (Relation, Vec<usize>) {
+    static INDEX: OnceLock<(Relation, Vec<usize>)> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let blank = ClearingStep::blank(crate::clearing::ACCOUNTS, crate::clearing::ROWS);
+        let (shape, public) = lightninger_bitvm3_clearing::audit::record(&blank, &blank.pre.to_z());
+        let mut seen = std::collections::BTreeSet::from([0]);
+        let positions = public
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &w)| seen.insert(w).then_some(i))
+            .collect();
+        (
+            indexed(&Recorded {
+                cs: shape,
+                public_wires: public,
+            })
+            .0,
+            positions,
+        )
+    })
+}
+
 impl Prepared {
     pub fn new(batches: &[Batch], proving: bool) -> Result<Self, String> {
         if batches.len() != FRESH {
@@ -158,25 +185,7 @@ impl Prepared {
         {
             return Err("WARP requires two adjacent clearing batches".into());
         }
-        let blank_step = ClearingStep::blank(crate::clearing::ACCOUNTS, crate::clearing::ROWS);
-        let (relation, positions) = {
-            let (shape, public) =
-                lightninger_bitvm3_clearing::audit::record(&blank_step, &blank_step.pre.to_z());
-            let mut seen = std::collections::BTreeSet::from([0]);
-            let positions = public
-                .iter()
-                .enumerate()
-                .filter_map(|(i, &w)| seen.insert(w).then_some(i))
-                .collect::<Vec<_>>();
-            (
-                indexed(&Recorded {
-                    cs: shape,
-                    public_wires: public,
-                })
-                .0,
-                positions,
-            )
-        };
+        let (relation, positions) = clearing_index();
         let mut instances = Vec::new();
         let mut witnesses = Vec::new();
         for batch in batches {
@@ -208,10 +217,10 @@ impl Prepared {
             relation.config(),
             code.code_len(),
         );
-        let index_hash = index_digest(&config, &code, &relation);
+        let index_hash = index_digest(&config, &code, relation);
         let scheme = Scheme::new(config, code.clone(), relation.clone(), (), ());
         Ok(Self {
-            relation,
+            relation: relation.clone(),
             scheme,
             code,
             index_hash,
@@ -292,6 +301,10 @@ impl Prepared {
     }
 
     pub fn verify(&self, span: &Span, artifact: Artifact) -> Result<(), String> {
+        self.verify_leaf(span, artifact, true)
+    }
+
+    fn verify_leaf(&self, span: &Span, artifact: Artifact, decide: bool) -> Result<(), String> {
         let binding = self.binding(span)?;
         self.verify_node(
             (&self.scheme, &self.index_hash),
@@ -301,6 +314,7 @@ impl Prepared {
                 artifact,
                 child_paths: vec![],
             },
+            decide,
         )
     }
 
@@ -310,6 +324,7 @@ impl Prepared {
         binding: &[u8; 32],
         children: &[&Artifact],
         merge: MergeArtifact,
+        decide: bool,
     ) -> Result<(), String> {
         let MergeArtifact {
             artifact,
@@ -324,7 +339,7 @@ impl Prepared {
         if artifact.alpha.len() != CODE_LOG
             || artifact.tau.len() != log_m
             || artifact.x.len() != n - k
-            || artifact.opening.len() != k
+            || (artifact.opening.len() != k && (decide || !artifact.opening.is_empty()))
             || artifact.fresh_paths.len() != QUERIES
             || artifact.answers.len() != QUERIES
             || artifact.answers.iter().any(|r| r.len() != FRESH + l2)
@@ -394,6 +409,9 @@ impl Prepared {
             )
             .map_err(display)?;
         verifier.check_eof().map_err(display)?;
+        if !decide {
+            return Ok(());
+        }
         let encoded = self.code.encode(&artifact.opening);
         let tree = MerkleTree::<Mt>::new(&(), &(), encoded.chunks(1)).map_err(display)?;
         scheme
@@ -452,8 +470,24 @@ impl Prepared {
         right: (&Span, &Artifact),
         merge: MergeArtifact,
     ) -> Result<(), String> {
+        self.verify_link(left, right, merge, true)
+    }
+
+    fn verify_link(
+        &self,
+        left: (&Span, &Artifact),
+        right: (&Span, &Artifact),
+        merge: MergeArtifact,
+        decide: bool,
+    ) -> Result<(), String> {
         let (scheme, index, binding) = self.merge_setup(left.0, right.0)?;
-        self.verify_node((&scheme, &index), &binding, &[left.1, right.1], merge)
+        self.verify_node(
+            (&scheme, &index),
+            &binding,
+            &[left.1, right.1],
+            merge,
+            decide,
+        )
     }
 
     fn binding(&self, span: &Span) -> Result<[u8; 32], String> {
@@ -515,6 +549,10 @@ impl MergeArtifact {
     }
     pub fn into_accumulator(self) -> Artifact {
         self.artifact
+    }
+
+    fn has_opening(&self) -> bool {
+        !self.artifact.opening.is_empty()
     }
 }
 
@@ -594,6 +632,40 @@ pub fn read_artifact(path: &FilePath) -> Result<Vec<u8>, String> {
 mod tests {
     use super::*;
     use crate::{checkpoint::Context, clearing::workload};
+
+    #[test]
+    fn rs_mle_is_a_linear_form_over_the_committed_evaluations() {
+        let w = [Fr::from(1), Fr::from(3), Fr::from(7), Fr::from(11)];
+        let other = [Fr::from(13), Fr::from(17), Fr::from(19), Fr::from(23)];
+        let code = Code::new(ReedSolomonConfig::default(w.len(), 16));
+        let mut weights = vec![Fr::from(1)];
+        for coordinate in [31, 37, 41, 43].map(Fr::from) {
+            let next = weights.iter().map(|v| *v * coordinate).collect::<Vec<_>>();
+            weights
+                .iter_mut()
+                .for_each(|v| *v *= Fr::from(1) - coordinate);
+            weights.extend(next);
+        }
+        let form = |values: Vec<Fr>| {
+            values
+                .into_iter()
+                .zip(&weights)
+                .map(|(v, q)| v * q)
+                .sum::<Fr>()
+        };
+        let mixed = w
+            .into_iter()
+            .zip(other)
+            .map(|(v, u)| v + u * Fr::from(53))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            form(code.encode(&mixed)),
+            form(code.encode(&w)) + Fr::from(53) * form(code.encode(&other))
+        );
+        let mut permuted = code.encode(&w);
+        permuted.swap(0, 1);
+        assert_ne!(form(code.encode(&w)), form(permuted));
+    }
 
     #[test]
     #[ignore = "requires the independently generated WARP drill artifact"]

@@ -49,7 +49,11 @@ pub fn run(
         } else {
             let bytes = read_artifact(&name)?;
             let artifact = Artifact::decode(&bytes)?;
-            prepared.verify(&span, artifact.clone())?;
+            prepared.verify_leaf(
+                &span,
+                artifact.clone(),
+                replayed || !artifact.opening.is_empty(),
+            )?;
             (artifact, bytes)
         };
         Ok(Node {
@@ -101,7 +105,13 @@ pub fn run(
                 let bytes = read_artifact(&name)?;
                 let artifact = MergeArtifact::decode(&bytes)?;
                 let t = Instant::now();
-                prepared.verify_merge(children.0, children.1, artifact.clone())?;
+                let is_root = span.batch_count()? == count as u64;
+                prepared.verify_link(
+                    children.0,
+                    children.1,
+                    artifact.clone(),
+                    replayed || is_root || artifact.has_opening(),
+                )?;
                 merge_seconds += t.elapsed().as_secs_f64();
                 (artifact, bytes)
             };
@@ -131,4 +141,38 @@ pub fn run(
         "retained_raw_witness_bytes_per_accumulator":root.accumulator.retained_witness_bytes(),
         "verified": !proving}),
     )
+}
+
+/// Re-encode a verified checkpoint tree without the non-root accumulator openings.
+/// The same transcript bindings and the root full-opening decider remain mandatory.
+pub(super) fn strip_child_openings(
+    source: &Path,
+    target: &Path,
+    first: u64,
+    count: usize,
+) -> Result<(), String> {
+    let mut size = 2;
+    while size <= count {
+        for offset in (0..count).step_by(size) {
+            let seq = first
+                .checked_add(offset as u64)
+                .ok_or("WARP archive boundary overflow")?;
+            let name = format!("node-{seq}-{size}.bin");
+            let bytes = read_artifact(&source.join(&name))?;
+            let bytes = if size == count {
+                bytes
+            } else if size == 2 {
+                let mut artifact = Artifact::decode(&bytes)?;
+                artifact.opening = Vec::new();
+                artifact.encode()?
+            } else {
+                let mut merge = MergeArtifact::decode(&bytes)?;
+                merge.artifact.opening = Vec::new();
+                merge.encode()?
+            };
+            publish(&target.join(name), &bytes).map_err(display)?;
+        }
+        size *= 2;
+    }
+    Ok(())
 }

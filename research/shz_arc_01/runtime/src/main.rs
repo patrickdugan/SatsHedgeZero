@@ -136,17 +136,20 @@ fn nova(mode: &str, name: &str, batches: &[Batch], path: &Path) -> Result<Value,
 }
 
 #[cfg(feature = "warp-experiment")]
+fn require_pq() -> Result<(), String> {
+    if std::env::var("SHZ_PQ_EXPERIMENT").as_deref() != Ok("1") {
+        return Err("WARP requires SHZ_PQ_EXPERIMENT=1 in the research runtime".into());
+    }
+    Ok(())
+}
+
+#[cfg(feature = "warp-experiment")]
 fn warp(mode: &str, name: &str, batches: &[Batch], path: &Path) -> Result<Value, String> {
     use shz_proof_runtime::{
         checkpoint::{Context, Span},
         warp::{read_artifact, Artifact, Prepared},
     };
-    if std::env::var("SHZ_PQ_EXPERIMENT").as_deref() != Ok("1") {
-        return Err(
-            "WARP requires SHZ_PQ_EXPERIMENT=1 and is available only in the research runtime"
-                .into(),
-        );
-    }
+    require_pq()?;
     if batches.len() > 2 {
         return warp_tree(mode, name, batches, path);
     }
@@ -264,6 +267,41 @@ fn warp_tree(mode: &str, name: &str, batches: &[Batch], path: &Path) -> Result<V
 
 fn run(args: &[String]) -> Result<Value, String> {
     match args {
+        [mode, name, count] if mode == "plan" => {
+            let batches = workload(name, count.parse().map_err(io_error)?)?;
+            let first = &batches[0].step.pre;
+            let last = &batches.last().unwrap().end;
+            Ok(json!({"workload":name, "batches":batches.len(), "first_sequence":first.seq,
+                "next_sequence":last.seq, "clearing_commitment":hex::encode(commitment_hash(&last.to_z()))}))
+        }
+        #[cfg(feature = "warp-experiment")]
+        [mode, name, count, output] if mode == "warp-public-fixture" => {
+            use shz_proof_runtime::warp::{public::Claim, Prepared};
+            require_pq()?;
+            let count: usize = count.parse().map_err(io_error)?;
+            if !(2..=64).contains(&count) || !count.is_power_of_two() {
+                return Err("WARP public fixture requires a power of two from 2 to 64".into());
+            }
+            let batches = workload(name, count)?;
+            let pair = &batches[..2];
+            let parameters = Prepared::new(pair, false)?.parameters();
+            let expected = statement(batches.last().unwrap(), parameters);
+            let claim = Claim::from_batches(&batches, &expected)?;
+            let data = serde_json::to_vec_pretty(&claim).map_err(io_error)?;
+            publish(Path::new(output), &data).map_err(io_error)?;
+            Ok(json!({"sha256":hex::encode(digest(&data))}))
+        }
+        #[cfg(feature = "warp-experiment")]
+        [mode, expected, path] if mode == "warp-verify-public" => {
+            require_pq()?;
+            shz_proof_runtime::warp::public::Claim::load(Path::new(expected))?.verify(Path::new(path))
+        }
+        #[cfg(feature = "warp-experiment")]
+        [mode, expected, source, target] if mode == "warp-terminal-archive" => {
+            require_pq()?;
+            let claim = shz_proof_runtime::warp::public::Claim::load(Path::new(expected))?;
+            stage(Path::new(target), |dest| claim.terminal_archive(Path::new(source), dest))
+        }
         [mode, output] if mode == "nova-key" => {
             let bytes = fold::derive_verifier_key(&ClearingStep::blank(ACCOUNTS, ROWS))?;
             let hash = hex::encode(digest(&bytes));
@@ -314,7 +352,7 @@ fn run(args: &[String]) -> Result<Value, String> {
                 _ => Err("unknown proof backend".into()),
             }
         }
-        _ => Err("usage: shz-proof-runtime export WORKLOAD ZERO_BASED_BATCH FILE.r1cs | export-nullifier FOLD FILE.r1cs | nova-key FILE | (prove|verify) BACKEND WORKLOAD COUNT DIRECTORY".into()),
+        _ => Err("usage: shz-proof-runtime plan WORKLOAD COUNT | export WORKLOAD ZERO_BASED_BATCH FILE.r1cs | export-nullifier FOLD FILE.r1cs | nova-key FILE | (prove|verify) BACKEND WORKLOAD COUNT DIRECTORY | warp-public-fixture WORKLOAD COUNT FILE | warp-verify-public EXPECTED_JSON DIRECTORY | warp-terminal-archive EXPECTED_JSON SOURCE TARGET".into()),
     }
 }
 

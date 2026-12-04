@@ -114,10 +114,48 @@ fn insert<F: Field>(values: &mut Vec<(F, F)>, x: F, value: F) -> Result<(), &'st
     }
 }
 
+/// The first polynomial message of Construction 7.5 for two children, interpolated on
+/// H = {0,1}. `relation_at` evaluates the actual bundled polynomial at the affine
+/// interpolation of both child assignments, including their row-challenge coordinates.
+/// This produces q such that P(z(X)) = (1-X)e0 + Xe1 + X(X-1)q(X).
+pub fn two_child_relation_quotient<F: Field>(
+    degree: usize,
+    errors: [F; 2],
+    relation_at: impl Fn(F) -> F,
+) -> Result<Vec<F>, &'static str> {
+    if relation_at(F::ZERO) != errors[0] || relation_at(F::ONE) != errors[1] {
+        return Err("Arc relation values differ from their child claims");
+    }
+    let mut coefficients = vec![F::ZERO; degree.saturating_sub(1)];
+    for k in 2..=degree {
+        let x = F::from(k as u64);
+        let mut denominator = x * (x - F::ONE);
+        let mut basis = vec![F::ONE];
+        for i in (2..=degree).filter(|&i| i != k) {
+            let a = F::from(i as u64);
+            denominator *= x - a;
+            basis.push(F::ZERO);
+            for j in (1..basis.len()).rev() {
+                basis[j] = basis[j - 1] - a * basis[j];
+            }
+            basis[0] *= -a;
+        }
+        let inv = denominator
+            .inverse()
+            .ok_or("Arc interpolation points collide in this field")?;
+        let scale = (relation_at(x) - ((F::ONE - x) * errors[0] + x * errors[1])) * inv;
+        for (sum, basis) in coefficients.iter_mut().zip(basis) {
+            *sum += scale * basis;
+        }
+    }
+    Ok(coefficients)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use ark_bn254::Fr;
+    use ark_ff::AdditiveGroup;
 
     #[test]
     fn combines_shifted_degrees_and_handles_the_unit_ratio() {
@@ -149,5 +187,25 @@ mod tests {
             &[(a, p(a), q(a)), (a, p(a), q(a) + Fr::from(1))]
         )
         .is_err());
+    }
+
+    #[test]
+    fn interpolates_the_bundled_r1cs_relation_quotient() {
+        let p = |x: Fr| {
+            let a = x + Fr::from(2);
+            let b = Fr::from(5) - x;
+            let c = Fr::from(7) + x;
+            (Fr::ONE - x) * (a * b - c) + x * (b * c - a)
+        };
+        let errors = [p(Fr::ZERO), p(Fr::ONE)];
+        let coefficients = two_child_relation_quotient(3, errors, p).unwrap();
+        for x in [Fr::from(17), Fr::from(29)] {
+            let q = coefficients[0] + x * coefficients[1];
+            assert_eq!(
+                p(x),
+                (Fr::ONE - x) * errors[0] + x * errors[1] + x * (x - Fr::ONE) * q
+            );
+        }
+        assert!(two_child_relation_quotient(3, [Fr::ZERO; 2], p).is_err());
     }
 }

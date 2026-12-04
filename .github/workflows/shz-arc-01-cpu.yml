@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: shz-arc-01-${{ github.head_ref || github.ref }}
+  group: shz-arc-01-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -43,6 +43,8 @@ jobs:
           cargo build --release --locked --manifest-path runtime/Cargo.toml --all-features
           if runtime/target/release/shz-proof-runtime prove warp drill 2 unapproved; then exit 1; fi
           python benchmark.py runtime/target/release/shz-proof-runtime "$RUNNER_TEMP/shz-arc-01" --counts 2
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-public-fixture drill 2 "$RUNNER_TEMP/shz-arc-01/warp-public-claim.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-verify-public "$RUNNER_TEMP/shz-arc-01/warp-public-claim.json" "$RUNNER_TEMP/shz-arc-01/warp-drill-2" > "$RUNNER_TEMP/shz-arc-01/warp-public-verify.json"
           runtime/target/release/shz-proof-runtime export drill 0 "$RUNNER_TEMP/shz-arc-01/export0.r1cs" > "$RUNNER_TEMP/shz-arc-01/export0.json"
           runtime/target/release/shz-proof-runtime export drill 1 "$RUNNER_TEMP/shz-arc-01/export1.r1cs" > "$RUNNER_TEMP/shz-arc-01/export1.json"
           cmp "$RUNNER_TEMP/shz-arc-01/export0.r1cs" "$RUNNER_TEMP/shz-arc-01/export1.r1cs"
@@ -56,17 +58,10 @@ jobs:
           bin="$GITHUB_WORKSPACE/research/shz_arc_01/runtime/target/release/shz-proof-runtime"
           "$bin" prove warp drill 4 tree > tree-prove.json
           "$bin" verify warp drill 4 tree > tree-verify.json
-          mkdir replay.partial
-          cp tree/statement.bin tree/node-1-2.bin replay.partial/
-          "$bin" prove warp drill 4 replay > tree-replay.json
-          "$bin" verify warp drill 4 replay > tree-replay-verify.json
-          python -c 'import json; a=json.load(open("tree-verify.json")); b=json.load(open("tree-replay-verify.json")); r=json.load(open("tree-replay.json")); assert a["tree_sha256"] == b["tree_sha256"] and r["replayed_nodes"] == 1'
-          mkdir reordered
-          cp tree/* reordered/
-          mv reordered/node-1-2.bin reordered/swap.bin
-          mv reordered/node-3-2.bin reordered/node-1-2.bin
-          mv reordered/swap.bin reordered/node-3-2.bin
-          if "$bin" verify warp drill 4 reordered; then exit 1; fi
+          "$bin" warp-public-fixture drill 4 tree-public-claim.json
+          "$bin" warp-terminal-archive tree-public-claim.json tree terminal-tree > terminal-tree.json
+          "$bin" warp-verify-public tree-public-claim.json terminal-tree > terminal-tree-verify.json
+          python "$GITHUB_WORKSPACE/research/shz_arc_01/qualify_replay.py" "$bin" tree interrupted > actual-interruption.json
       - name: Reject amended WARP proof and context
         run: |
           export SHZ_WARP_TEST_ARTIFACT="$RUNNER_TEMP/shz-arc-01/warp-drill-2"
@@ -81,4 +76,4 @@ jobs:
             ${{ runner.temp }}/shz-arc-01/*/proof.bin
             ${{ runner.temp }}/shz-arc-01/*/statement.bin
             ${{ runner.temp }}/shz-arc-01/tree/node-*.bin
-            ${{ runner.temp }}/shz-arc-01/nova-drill-2/verifier.bin
+            ${{ runner.temp }}/shz-arc-01/terminal-tree/node-*.bin

@@ -35,12 +35,23 @@ runtime/target/release/shz-proof-runtime verify warp drill 4 /tmp/shz-tree
 
 The tree command supports powers of two from 4 to 64 with one or two independent leaf workers. Completed nodes are written atomically under the adjacent `.partial` directory. After interruption, repeat the same command and destination. The prover verifies saved nodes against the regenerated context and expected child artifacts before using them. Remove a superseded run only after deciding its evidence is expendable. The verifier derives expected endpoints from the workload and validates every persisted node, including the terminal opening. The terminal verifier does not depend on external prover checkpoints.
 
+The public-claim verifier accepts pre-agreed public boundaries and an exact settlement statement without replaying the venue or obtaining the private clearing rows. To reproduce the public input, generate it independently of the proof archive:
+
+```sh
+runtime/target/release/shz-proof-runtime warp-public-fixture drill 2 /tmp/expected-clearing.json
+runtime/target/release/shz-proof-runtime warp-verify-public /tmp/expected-clearing.json /tmp/shz-arc01/warp-drill-2
+```
+
+For a completed tree, `warp-terminal-archive EXPECTED_JSON SOURCE TARGET` creates a transport archive with each child reduction and only the root accumulator opening. `warp-verify-public` rechecks each authenticated reduction and runs the terminal decider on the root. The archive still reveals the root witness and grows with the verification tree. Keep the full archive to resume interrupted proving. Importing `journal:PATH` uses the existing venue-journal parser when adjacent batches are available. Its statement remains a research envelope for this runtime.
+
 ## Readouts
 
 - [Seams and protocol status](SEAMS.md)
 - [Implementation scope and gates](IMPLEMENTATION_PROMPT.md)
 - [Security and terminal-decider ledger](SECURITY.md)
 - [Scaling, BitVM and collateral model](SCALING.md)
+- [Measured CPU results](RESULTS.md)
+- [Freshly verified upstream source hashes](source_hashes.json)
 - [Colab A100/H100 qualification notebook](colab_scaling.ipynb)
 
 The small Nova proof and statement in `receipts/` can be verified without repeating the proof. Copy `nova-drill-2.proof.bin` and `nova-drill-2.statement.bin` into one directory as `proof.bin` and `statement.bin`. Run `shz-proof-runtime nova-key DIRECTORY/verifier.bin`, then `shz-proof-runtime verify nova drill 2 DIRECTORY`. The verifier key is regenerated from the clearing relation, checked against the archived key hash, and excluded from Git because of its size.
