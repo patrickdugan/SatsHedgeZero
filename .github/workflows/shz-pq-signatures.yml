@@ -89,11 +89,12 @@ jobs:
           cargo build --release --locked --target wasm32-unknown-unknown
           deployment=$(node --input-type=module -e 'import {createHash} from "node:crypto"; console.log(createHash("sha256").update("SHZ/ORACLE/NEAR-BOND/V1").update(Buffer.alloc(32, 7)).update("sandbox").digest("hex"));')
           cargo run --release --locked --example equivocation -- "$deployment" > "$RUNNER_TEMP/near-bond-fixture.json"
-      - name: Verify deposits, challenges, rotation, and recovery on a local NEAR chain
+          cargo build --release --locked --manifest-path ../../../Cargo.toml -p shz-relay --bin shz-pq-oracle-relay -p shz-frost-member --bin shz-pq-oracle-member
+      - name: Verify escrow and bonded mark admission on a local NEAR chain
         working-directory: research/shz_pq_signatures/near_bond
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          node sandbox.mjs "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/shz_near_pq_bond.wasm" "$RUNNER_TEMP/near-bond-fixture.json" "$RUNNER_TEMP/near-bond-sandbox.json"
+          node sandbox.mjs "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/shz_near_pq_bond.wasm" "$RUNNER_TEMP/near-bond-fixture.json" "$RUNNER_TEMP/near-bond-sandbox.json" "$CARGO_TARGET_DIR/release/shz-pq-oracle-relay" "$CARGO_TARGET_DIR/release/shz-pq-oracle-member"
       - uses: actions/upload-artifact@v4
         with:
           name: oracle-bond-sandbox

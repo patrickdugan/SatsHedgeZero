@@ -76,6 +76,57 @@
       "staged_storage_bytes": 158
     }
   ],
+  "bonded_relay": {
+    "accepted": [
+      {
+        "seq": 1,
+        "roster": "02edab1ac8e5cb1ef31647895d87b3b9ad9372b8073da8840749b3dcd7077d153d738c1d13ef45074b3a11298e22ed56",
+        "members": [
+          1,
+          2,
+          3
+        ],
+        "tip": {
+          "checksum": "a2f30990d8807fb585644233658496b1f35f9fd83db733ea4f9aafdcef96c57e",
+          "records": 3
+        }
+      },
+      {
+        "seq": 2,
+        "roster": "27fe29c79b8574bab557908fbc5111a7091f6e902ccca51b972212fc27f1b464536ac10aedb1c0ecd76decd684f32ec1",
+        "members": [
+          1,
+          2,
+          3
+        ],
+        "tip": {
+          "checksum": "65e7a20050e155f8e2cbfead4c99ce1acd3bbac85617aef9633de789299d7a3c",
+          "records": 6
+        }
+      },
+      {
+        "seq": 3,
+        "roster": "27fe29c79b8574bab557908fbc5111a7091f6e902ccca51b972212fc27f1b464536ac10aedb1c0ecd76decd684f32ec1",
+        "members": [
+          2,
+          3,
+          4
+        ],
+        "tip": {
+          "checksum": "4cd9929696149d76b54588e41ce3615ed542c85ae23a8a3d78b23fb2b84c5751",
+          "records": 9
+        }
+      }
+    ],
+    "rejected": [
+      "substituted escrow code pin",
+      "retired roster certificate",
+      "rolled-back mark journal",
+      "revoked member",
+      "pre-signed mark from a slashed member",
+      "signer refuses another vote after slash"
+    ]
+  },
   "payouts_verified": [
     "challenger",
     "treasury",

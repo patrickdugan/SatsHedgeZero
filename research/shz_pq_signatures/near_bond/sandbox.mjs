@@ -3,9 +3,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Account, JsonRpcProvider, KeyPair, teraToGas } from 'near-api-js';
 import { GenesisAccount, Sandbox } from 'near-sandbox';
+import { relayProbe } from './relay_probe.mjs';
 
-const [wasmPath, fixturePath, outputPath] = process.argv.slice(2);
+const [wasmPath, fixturePath, outputPath, relayBin, memberBin] = process.argv.slice(2);
 if (!wasmPath || !fixturePath || !outputPath) throw new Error('expected WASM, proof fixtures and output paths');
+if (Boolean(relayBin) !== Boolean(memberBin)) throw new Error('supply both the Rust relay and member binaries');
 
 const wasm = readFileSync(wasmPath);
 const fixtures = JSON.parse(readFileSync(fixturePath, 'utf8'));
@@ -79,7 +81,8 @@ try {
   await master.deployContract(wasm);
   await call(master, 'new', {
     owner: governance.accountId, treasury, network, bond: bond.toString(),
-    funding_blocks: '200', signing_blocks: '500', challenge_blocks: '180'
+    // Leave room for the relay subprocesses between rotation and the old-epoch proofs.
+    funding_blocks: '200', signing_blocks: '500', challenge_blocks: '1200'
   });
   const settings = await view('settings');
   const initialStorage = (await master.getState()).storageUsage;
@@ -109,6 +112,7 @@ try {
   await rejects('duplicate funded deposit', 'slot already funded', operators[0], 'deposit', slot(1), bond);
   await call(governance, 'activate', { epoch: '1' });
   assert.equal((await view('settings')).active, '1');
+  const relay = relayBin ? await relayProbe({ sandbox, provider, contractId, wasm, minimumBond: bond, first, relayBin, memberBin }) : null;
   await rejects('withdraw an active bond', 'still locked', operators[1], 'withdraw', { ...slot(2), kind: 'refund' });
 
   assert.equal(result(await call(governance, 'propose', args(second), storage)), second.fingerprint);
@@ -118,6 +122,7 @@ try {
   }
   await call(governance, 'activate', { epoch: '2' });
   assert.equal((await view('settings')).active, '2');
+  relay?.rotated(second);
   assert.equal((await roster('1')).heights.phase, 'dispute');
   await rejects('cross-epoch evidence', 'invalid equivocation', challenger, 'challenge', proof(first, '2'), 0n, '150');
   const exchanged = { first: first.proof.second, second: first.proof.first };
@@ -190,6 +195,7 @@ try {
       call_args_bytes: Buffer.byteLength(JSON.stringify(input)),
       receipt_gas: gas.toString(), receipt_tgas: Number(gas) / 1e12, ...details
     });
+    if (fixture === second && relay) receipt.bonded_relay = relay.slashed(second);
   }
   await rejects('repeat paid evidence', 'no slashable bond', challenger, 'challenge', proof(first));
   const expiringKey = { ...slot(2), decision: expiring.first_decision, challenger: challenger.accountId };

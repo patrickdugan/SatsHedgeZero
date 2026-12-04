@@ -14,6 +14,8 @@ pub mod hft_packets;
 #[cfg(feature = "offchain")]
 pub mod live_relayer;
 #[cfg(feature = "offchain")]
+pub mod near_bond;
+#[cfg(feature = "offchain")]
 pub mod optimistic_near_verifier;
 pub mod pq_quorum;
 #[cfg(feature = "offchain")]

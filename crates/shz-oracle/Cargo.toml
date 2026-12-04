@@ -11,11 +11,12 @@ description = "TradeLayer VWAP oracle, Pyth et al. NEAR-compatible Borsh relay, 
 default = ["offchain"]
 # The standalone escrow compiles the same PQ verifier without host RNG or feed/DLC adapters.
 offchain = [
-    "dep:borsh", "dep:ed25519-dalek", "dep:hmac", "dep:k256",
+    "dep:base64", "dep:borsh", "dep:ed25519-dalek", "dep:hmac", "dep:k256",
     "dep:sha2", "dep:shz-dlc", "dep:shz-margin", "rand_core/getrandom",
 ]
 
 [dependencies]
+base64 = { version = "=0.22.1", optional = true }
 borsh = { workspace = true, optional = true }
 ed25519-dalek = { workspace = true, optional = true }
 hex.workspace = true

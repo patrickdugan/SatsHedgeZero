@@ -1,9 +1,11 @@
-//! Offline transport and independent verification for delayed public marks.
+//! Wire format and independent verification for delayed public marks.
 
 use serde::{Deserialize, Serialize};
 use shz_dlc::{Bip340Signature, bip340_verify};
 use shz_oracle::pq_quorum::{Certificate, Hash, Mark, MarkMode, Roster, Statement, Vote};
 use thiserror::Error;
+
+pub mod bonded;
 
 #[derive(Debug, Error)]
 pub enum Error {
@@ -91,7 +93,7 @@ impl PublicMark {
 }
 
 /// Supply a trusted checkpoint when starting from the middle of a mark stream.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cursor {
     pub seq: u64,
