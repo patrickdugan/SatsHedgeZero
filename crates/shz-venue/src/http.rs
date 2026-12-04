@@ -842,7 +842,10 @@ mod tests {
     #[tokio::test]
     async fn hybrid_settlement_prepares_restarts_commits_and_fence_aborts() {
         use rand_core::OsRng;
-        use shz_dex::routing::{pq_orders::SettlementAction, public, tiered_durable::ABORT_AFTER_US};
+        use shz_dex::routing::{
+            COALESCE_US, durable::Disposition, pq_orders::SettlementAction, public,
+            tiered_durable::ABORT_AFTER_US,
+        };
         use shz_dlc::bip340_sign;
         use shz_pq_signatures::{Algorithm, Envelope, Intent, Policy, SigningKey};
 
@@ -873,12 +876,16 @@ mod tests {
             hex::encode(Envelope::assemble(epoch, vec![signature]).unwrap().encode())
         }
 
-        async fn trade(app: &App, addr: std::net::SocketAddr, stamp: u64, seq: u64, keys: &[([u8; 32], [u8; 32], Value)], signer: &SigningKey) {
-            app.venue.lock().await.ingest_packet(crate::core::PacketRec {
+        async fn trade(app: &App, addr: std::net::SocketAddr, seq: u64, keys: &[([u8; 32], [u8; 32], Value)], signer: &SigningKey) {
+            let mut venue = app.venue.lock().await;
+            let stamp = now_us().max(venue.router.router().unwrap().clock_us());
+            venue.ingest_packet(crate::core::PacketRec {
                 seq, slot_us: stamp - 300_000, status: "VALID".into(),
                 median_e8: Some(100_000 * 100_000_000), digest: [seq as u8; 32],
                 signers: json!([]), verified: true, received_us: stamp,
             }).unwrap();
+            drop(venue);
+            let mut due = stamp;
             for (i, (secret, owner, outpoint)) in keys.iter().enumerate() {
                 let mut order = json!({
                     "owner": hex::encode(owner), "channel": outpoint, "sequence": seq,
@@ -904,11 +911,14 @@ mod tests {
                 }
                 let (status, result) = post(addr, "/api/intents", body).await;
                 assert_eq!(status, 200, "{result}");
-                app.venue.lock().await.tick_at(stamp).unwrap();
+                due = result["due_us"].as_u64().unwrap();
+                app.venue.lock().await.tick_at(due).unwrap();
             }
             let mut venue = app.venue.lock().await;
-            venue.tick_at(stamp + 200_000).unwrap();
+            let window_end = (due / COALESCE_US + 1) * COALESCE_US;
+            venue.tick_at(window_end).unwrap();
             assert_eq!(venue.batches[&seq].phase, "sealed");
+            assert_eq!(venue.batches[&seq].window.1, window_end);
         }
 
         async fn items(addr: std::net::SocketAddr, owner: [u8; 32], secret: &[u8; 32], expected: &str) -> (Value, [u8; 32], [u8; 32]) {
@@ -923,8 +933,42 @@ mod tests {
             (json!({"owner": hex::encode(owner), "items": [{"id": item["id"], "signature": signature}]}), digest, deployment)
         }
 
+        async fn expect_signatures(addr: std::net::SocketAddr, body: Value, accepted: u64) {
+            assert_eq!(
+                post(addr, "/api/signatures", body).await,
+                (200, json!({"accepted": accepted})),
+            );
+        }
+
+        fn abort_at_deadline(venue: &mut Venue, seq: u64, phase: &str) {
+            let deadline = venue.batches[&seq].window.1 + ABORT_AFTER_US;
+            venue.tick_at(deadline - 1).unwrap();
+            assert_eq!(venue.batches[&seq].phase, phase);
+            assert!(venue.router.acknowledgement(seq).unwrap().is_none());
+            for (_, owner, _, _) in &venue.batches[&seq].accounts {
+                assert!(venue.balance(owner).unwrap().pending > 0);
+            }
+
+            venue.tick_at(deadline).unwrap();
+            assert_eq!(venue.batches[&seq].phase, "aborted");
+            assert!(venue.pending.is_empty());
+            let bundle = venue.router.acknowledgement(seq).unwrap().unwrap();
+            assert_eq!(bundle.disposition, Disposition::FencedAbort);
+            for lane in &bundle.channels {
+                assert_eq!(lane.next.revision, lane.previous.revision + 1);
+                assert_eq!(lane.next.commitment, lane.previous.commitment);
+                assert_eq!(lane.next.state, lane.previous.state);
+                assert_eq!(venue.router.head(&lane.channel).unwrap(), Some(lane.next));
+            }
+            for (_, owner, _, _) in &venue.batches[&seq].accounts {
+                let balance = venue.balance(owner).unwrap();
+                assert_eq!(balance.pending, 0);
+                assert!(balance.conserved());
+            }
+        }
+
         let dir = std::env::temp_dir().join(format!("shz-venue-settlement-{}-{}", std::process::id(), now_us()));
-        let open = || Venue::open(&dir, [7; 32], "http://127.0.0.1:9".into()).unwrap();
+        let open = |minimum| Venue::open_at_tip(&dir, [7; 32], "http://127.0.0.1:9".into(), minimum).unwrap();
         let launch = |venue| {
             let app = Arc::new(App {
                 venue: Arc::new(Mutex::new(venue)), events: broadcast::channel(16).0,
@@ -938,7 +982,7 @@ mod tests {
                 (app, addr, server)
             }
         };
-        let mut venue = open();
+        let mut venue = open(None);
         let keys = [[23; 32], [24; 32]].map(|secret| {
             let owner = public(&secret);
             let draft = venue.register_draft(owner, "demo", None, None).unwrap();
@@ -950,68 +994,88 @@ mod tests {
         venue.set_pq_order_key(keys[0].1, hex::encode(signer.public_key().encode())).unwrap();
         venue.enable_pq_settlement().unwrap();
         let (app, addr, server) = launch(venue).await;
-        trade(&app, addr, now_us() + 500_000, 1, &keys, &signer).await;
+        trade(&app, addr, 1, &keys, &signer).await;
         let (mut secure, approval_digest, deployment) = items(addr, keys[0].1, &keys[0].0, "batch_approval").await;
         let (legacy, _, _) = items(addr, keys[1].1, &keys[1].0, "batch_approval").await;
-        assert_eq!(post(addr, "/api/signatures", legacy).await.0, 200);
+        expect_signatures(addr, legacy, 1).await;
         assert_eq!(post(addr, "/api/signatures", secure.clone()).await.0, 409);
         let approval = proof(&signer, SettlementAction::BatchApproval.intent(deployment, keys[0].1, &approval_digest));
         secure["items"][0]["authorization"] = json!(approval);
-        assert_eq!(post(addr, "/api/signatures", secure).await.0, 200);
-        assert_eq!(app.venue.lock().await.batches[&1].phase, "prepared");
-        let (partial, _, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
-        assert_eq!(post(addr, "/api/signatures", partial.clone()).await.0, 200);
+        let mut invalid = secure.clone();
+        invalid["items"][0]["signature"] = json!(hex::encode(bip340_sign(&keys[1].0, &approval_digest).unwrap().to_bytes()));
+        assert_eq!(post(addr, "/api/signatures", invalid).await.0, 409);
+        expect_signatures(addr, secure, 1).await;
+        let prepared_tip = {
+            let venue = app.venue.lock().await;
+            assert_eq!(venue.batches[&1].phase, "prepared");
+            venue.router.tip().unwrap()
+        };
+        let (partial, partial_digest, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
+        expect_signatures(addr, partial.clone(), 1).await;
+        assert_eq!(app.venue.lock().await.router.tip().unwrap(), prepared_tip);
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         drop(app);
 
-        let (app, addr, server) = launch(open()).await;
-        assert_eq!(app.venue.lock().await.batches[&1].phase, "prepared");
+        let (app, addr, server) = launch(open(Some(prepared_tip))).await;
+        {
+            let venue = app.venue.lock().await;
+            assert_eq!(venue.batches[&1].phase, "prepared");
+            assert_eq!(venue.router.tip().unwrap(), prepared_tip);
+        }
         let (mut secure, ack_digest, deployment) = items(addr, keys[0].1, &keys[0].0, "channel_ack").await;
-        let (legacy, _, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
+        let (legacy, replayed_digest, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
         assert_eq!(partial["items"][0]["id"], legacy["items"][0]["id"]);
-        assert_eq!(post(addr, "/api/signatures", legacy).await.0, 200);
+        assert_eq!(partial_digest, replayed_digest);
+        expect_signatures(addr, partial, 1).await;
+        assert_eq!(post(addr, "/api/signatures", secure.clone()).await.0, 409);
         secure["items"][0]["authorization"] = json!(approval);
         assert_eq!(post(addr, "/api/signatures", secure.clone()).await.0, 409);
+        assert_eq!(app.venue.lock().await.router.tip().unwrap(), prepared_tip);
         let ack = proof(&signer, SettlementAction::ChannelAcknowledgement.intent(deployment, keys[0].1, &ack_digest));
         secure["items"][0]["authorization"] = json!(ack);
-        assert_eq!(post(addr, "/api/signatures", secure).await.0, 200);
-        assert_eq!(app.venue.lock().await.batches[&1].phase, "committed");
+        expect_signatures(addr, secure.clone(), 1).await;
+        let committed_balances = {
+            let venue = app.venue.lock().await;
+            assert_eq!(venue.batches[&1].phase, "committed");
+            assert_eq!(venue.router.acknowledgement(1).unwrap().unwrap().disposition, Disposition::Commit);
+            [&keys[0].1, &keys[1].1].map(|owner| venue.balance(owner).unwrap())
+        };
+        let committed_tip = app.venue.lock().await.router.tip().unwrap();
+        expect_signatures(addr, secure, 0).await;
+        assert_eq!(app.venue.lock().await.router.tip().unwrap(), committed_tip);
 
-        trade(&app, addr, now_us() + 1_000_000, 2, &keys, &signer).await;
-        let mut venue = app.venue.lock().await;
-        let deadline = venue.batches[&2].window.1 + ABORT_AFTER_US;
-        venue.tick_at(deadline - 1).unwrap();
-        assert_eq!(venue.batches[&2].phase, "sealed");
-        venue.tick_at(deadline).unwrap();
-        assert_eq!(venue.batches[&2].phase, "aborted");
-        assert_eq!(venue.balance(&keys[0].1).unwrap().pending, 0);
-        assert!(venue.pending.is_empty());
-        drop(venue);
+        trade(&app, addr, 2, &keys, &signer).await;
+        let (late_approval, _, _) = items(addr, keys[1].1, &keys[1].0, "batch_approval").await;
+        abort_at_deadline(&mut *app.venue.lock().await, 2, "sealed");
+        expect_signatures(addr, late_approval, 0).await;
 
-        trade(&app, addr, deadline + 500_000, 3, &keys, &signer).await;
+        trade(&app, addr, 3, &keys, &signer).await;
         let (mut secure, digest, deployment) = items(addr, keys[0].1, &keys[0].0, "batch_approval").await;
         let (legacy, _, _) = items(addr, keys[1].1, &keys[1].0, "batch_approval").await;
         let approval = proof(&signer, SettlementAction::BatchApproval.intent(deployment, keys[0].1, &digest));
         secure["items"][0]["authorization"] = json!(approval);
-        assert_eq!(post(addr, "/api/signatures", legacy).await.0, 200);
-        assert_eq!(post(addr, "/api/signatures", secure).await.0, 200);
-        let mut venue = app.venue.lock().await;
-        let deadline = venue.batches[&3].window.1 + ABORT_AFTER_US;
-        venue.tick_at(deadline - 1).unwrap();
-        assert_eq!(venue.batches[&3].phase, "prepared");
-        venue.tick_at(deadline).unwrap();
-        assert_eq!(venue.batches[&3].phase, "aborted");
-        assert_eq!(venue.balance(&keys[0].1).unwrap().pending, 0);
-        assert!(venue.pending.is_empty());
-        drop(venue);
+        expect_signatures(addr, legacy, 1).await;
+        expect_signatures(addr, secure, 1).await;
+        let (mut secure, digest, deployment) = items(addr, keys[0].1, &keys[0].0, "channel_ack").await;
+        let (late_ack, _, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
+        let ack = proof(&signer, SettlementAction::ChannelAcknowledgement.intent(deployment, keys[0].1, &digest));
+        secure["items"][0]["authorization"] = json!(ack);
+        expect_signatures(addr, secure, 1).await;
+        abort_at_deadline(&mut *app.venue.lock().await, 3, "prepared");
+        let aborted_tip = app.venue.lock().await.router.tip().unwrap();
+        expect_signatures(addr, late_ack, 0).await;
+        assert_eq!(app.venue.lock().await.router.tip().unwrap(), aborted_tip);
         server.abort();
         assert!(server.await.unwrap_err().is_cancelled());
         drop(app);
-        let venue = open();
+        let venue = open(Some(aborted_tip));
+        assert_eq!(venue.router.tip().unwrap(), aborted_tip);
         assert_eq!(venue.batches[&1].phase, "committed");
         assert_eq!(venue.batches[&2].phase, "aborted");
         assert_eq!(venue.batches[&3].phase, "aborted");
+        assert_eq!([&keys[0].1, &keys[1].1].map(|owner| venue.balance(owner).unwrap()), committed_balances);
+        assert!(venue.pending.is_empty());
         assert_eq!(venue.account_view(&keys[0].1)["pq_order"]["settlement"], true);
         drop(venue);
         std::fs::remove_dir_all(&dir).unwrap();
