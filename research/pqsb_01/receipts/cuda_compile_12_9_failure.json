@@ -1,0 +1,69 @@
+{
+  "architecture": "sm_120",
+  "archives": [
+    {
+      "bytes": 81100244,
+      "integrity_verified": true,
+      "package": "cuda_nvcc",
+      "published_sha256": "7a1a5b652e5ef85c82b721d10672fc9a2dbaab44e9bd3c65a69517bf53998c35",
+      "sha256": "7a1a5b652e5ef85c82b721d10672fc9a2dbaab44e9bd3c65a69517bf53998c35",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-12.9.86-archive.tar.xz"
+    },
+    {
+      "bytes": 1514676,
+      "integrity_verified": true,
+      "package": "cuda_cudart",
+      "published_sha256": "1f6ad42d4f530b24bfa35894ccf6b7209d2354f59101fd62ec4a6192a184ce99",
+      "sha256": "1f6ad42d4f530b24bfa35894ccf6b7209d2354f59101fd62ec4a6192a184ce99",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-12.9.79-archive.tar.xz"
+    },
+    {
+      "bytes": 997888,
+      "integrity_verified": true,
+      "package": "cuda_cccl",
+      "published_sha256": "8b1a5095669e94f2f9afd7715533314d418179e9452be61e2fde4c82a3e542aa",
+      "sha256": "8b1a5095669e94f2f9afd7715533314d418179e9452be61e2fde4c82a3e542aa",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/linux-x86_64/cuda_cccl-linux-x86_64-12.9.27-archive.tar.xz"
+    }
+  ],
+  "blocker": {
+    "message": "nvcc exited with status 2",
+    "type": "RuntimeError"
+  },
+  "compile_seconds": 1.2043947239999397,
+  "compiler_flags": [
+    "-O3",
+    "-std=c++17",
+    "-arch=sm_120",
+    "-Xptxas=-v"
+  ],
+  "compiler_returncode": 2,
+  "compiler_stderr": "/usr/include/x86_64-linux-gnu/bits/mathcalls.h(79): error: exception specification is incompatible with that of previous function \"cospi\" (declared at line 2601 of /workspace/scratch/f53913ea7765/cuda-12.9.1-pqsb/toolkit/bin/..//include/crt/math_functions.h)\n   extern double cospi (double __x) noexcept (true); extern double __cospi (double __x) noexcept (true);\n                                    ^\n\n/usr/include/x86_64-linux-gnu/bits/mathcalls.h(81): error: exception specification is incompatible with that of previous function \"sinpi\" (declared at line 2556 of /workspace/scratch/f53913ea7765/cuda-12.9.1-pqsb/toolkit/bin/..//include/crt/math_functions.h)\n   extern double sinpi (double __x) noexcept (true); extern double __sinpi (double __x) noexcept (true);\n                                    ^\n\n/usr/include/x86_64-linux-gnu/bits/mathcalls.h(79): error: exception specification is incompatible with that of previous function \"cospif\" (declared at line 2623 of /workspace/scratch/f53913ea7765/cuda-12.9.1-pqsb/toolkit/bin/..//include/crt/math_functions.h)\n   extern float cospif (float __x) noexcept (true); extern float __cospif (float __x) noexcept (true);\n                                   ^\n\n/usr/include/x86_64-linux-gnu/bits/mathcalls.h(81): error: exception specification is incompatible with that of previous function \"sinpif\" (declared at line 2579 of /workspace/scratch/f53913ea7765/cuda-12.9.1-pqsb/toolkit/bin/..//include/crt/math_functions.h)\n   extern float sinpif (float __x) noexcept (true); extern float __sinpif (float __x) noexcept (true);\n                                   ^\n\n4 errors detected in the compilation of \"/workspace/scratch/f53913ea7765/SatsHedgeZero-pqsb/research/pqsb_01/nonce_search.cu\".\n",
+  "compiler_stdout": "",
+  "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Tue_May_27_02:21:03_PDT_2025\nCuda compilation tools, release 12.9, V12.9.86\nBuild cuda_12.9.r12.9/compiler.36037853_0\n",
+  "created_utc": "2026-12-04T22:14:04.192397+00:00",
+  "cuda_release": "12.9.1",
+  "free_bytes_before": 11203497984,
+  "global_installation": false,
+  "gpu_executed": false,
+  "host_compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+  "kernel_sha256": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+  "metadata_sha256": "8335301010b0023ee1ff61eb11e2600ca62002d76780de4089011ad77e0c7630",
+  "metadata_url": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_12.9.1.json",
+  "passed": false,
+  "runner_sha256": "ea014c4cfbd49dc6ad346fc5a1c5ebf1d553f9675e4ecd208bde60fede29c4e2",
+  "schema": "shz-pqsb-01/cuda-compile/v1",
+  "scope": "compile and link validation; device execution and performance remain unmeasured",
+  "system_driver_modified": false,
+  "upstream": {
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true,
+    "upstream_bytecode_executed": false,
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "worktree_python_executed": false
+  }
+}

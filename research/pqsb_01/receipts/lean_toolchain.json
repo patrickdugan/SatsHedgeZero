@@ -1,0 +1,9 @@
+{
+  "schema": "pqsb01-lean-toolchain-v1",
+  "recorded_at": "2026-12-04T22:19:59.605782+00:00",
+  "release_archive_url": "https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst",
+  "archive_bytes": 607649028,
+  "archive_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+  "lean_binary_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+}
