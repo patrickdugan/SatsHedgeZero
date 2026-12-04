@@ -1,5 +1,7 @@
 # Lightninger post-quantum signatures
 
+The [SIG-03 collateral study](BITCOIN_COLLATERAL.md) documents the versioned reserve descriptors, unsigned migration planner, activation gates and private-regtest qualification.
+
 The [SIG-02 oracle prototype](ORACLE_QUORUM.md) qualifies independent SLH-DSA votes over the public FROST relay packet, offline membership rotation, event attestations and local bond accounting.
 
 The first SIG-01 slice implements application authorization with BIP340, four SLH-DSA SHAKE profiles and an opt-in ML-DSA comparison. The crate takes a receiver-owned policy and a caller-provided entropy source. The application must supply canonical action bytes and commit request consumption together with the resulting state change.

@@ -1283,10 +1283,14 @@ dependencies = [
 name = "shz-utxoref"
 version = "0.2.0"
 dependencies = [
+ "bitcoin",
  "borsh",
+ "fips205",
  "hex",
  "k256",
+ "rand_core 0.6.4",
  "serde",
+ "serde_json",
  "sha2",
  "shz-dlc",
  "shz-margin",

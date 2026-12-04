@@ -1,0 +1,187 @@
+{
+  "chain": "offline regtest",
+  "patch_revision": "486de726b3e60d3f075b860e0c6fe84af09d02df",
+  "pre_activation_gate_rejected": true,
+  "activation_checked_at_height": 432,
+  "funding_block": "11eb61eb111ba6ae8a12a77533dd1b7c5e06e4665109920ab61594e1d08d8221",
+  "recovery_blocks": 6,
+  "premature_recovery": {
+    "p2tr": "non-BIP68-final",
+    "p2wsh": "non-BIP68-final",
+    "p2mr": "non-BIP68-final"
+  },
+  "cases": [
+    {
+      "profile": "p2tr",
+      "path": "primary",
+      "txid": "a10d6f353670e56368c6d682443e46752fbfe6402000870bccf23a06e11b66d8",
+      "block": "4e60be7d027b2cc7caf34071933acf64ac31f43ff281cce4f517c3e2caad27d3",
+      "fee_sats": 20000,
+      "vsize": 149,
+      "weight": 596,
+      "witness_bytes": 266,
+      "estimated_witness_upper_bound": 266,
+      "blocks_after_funding": 1,
+      "sign_ns": 300280,
+      "verify_ns": 201201,
+      "signer_peak_rss_bytes": 2887680,
+      "negative_mempool_checks": {
+        "changed_output": {
+          "reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid Schnorr signature), input 0 of 934928d4c20f1d17a703196e9111d693f0e7e0226f007e6135ba966f55175980 (wtxid 3c5e2157dfa4212c983a9a8f752541cf6cbbdeba6ec4693efa09315ae9649516), spending b1bbc953c59e9b4f6df2cd17adffb0db8ddb06fa8964c058531f341495781d41:1"
+        },
+        "changed_signature": {
+          "reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid Schnorr signature), input 0 of a10d6f353670e56368c6d682443e46752fbfe6402000870bccf23a06e11b66d8 (wtxid fab75544b23f9b2efb4f2e4a79293c2760b04a5e509548d861931aca1144fc1a), spending b1bbc953c59e9b4f6df2cd17adffb0db8ddb06fa8964c058531f341495781d41:1"
+        },
+        "changed_control": {
+          "reason": "mempool-script-verify-flag-failed (Witness program hash mismatch)",
+          "details": "mempool-script-verify-flag-failed (Witness program hash mismatch), input 0 of a10d6f353670e56368c6d682443e46752fbfe6402000870bccf23a06e11b66d8 (wtxid 7b46520eed048d8f9e6d91b66ffbfaea8b751787d926e93577a9b475ac33a79a), spending b1bbc953c59e9b4f6df2cd17adffb0db8ddb06fa8964c058531f341495781d41:1"
+        }
+      }
+    },
+    {
+      "profile": "p2wsh",
+      "path": "primary",
+      "txid": "18606935e487c643b799790c64500ac4e92667cc8bcfc6047ac578d78af6ab4c",
+      "block": "4e60be7d027b2cc7caf34071933acf64ac31f43ff281cce4f517c3e2caad27d3",
+      "fee_sats": 20000,
+      "vsize": 148,
+      "weight": 592,
+      "witness_bytes": 262,
+      "estimated_witness_upper_bound": 265,
+      "blocks_after_funding": 1,
+      "sign_ns": 240186,
+      "verify_ns": 152750,
+      "signer_peak_rss_bytes": 2932736,
+      "negative_mempool_checks": {
+        "changed_output": {
+          "reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+          "details": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation), input 0 of fac092ee3c932afe686af921eeb64a30eda7a27fe5f3746065f867becd1e293d (wtxid be27b34bedbce94f0bd9a23c7932fa33274e5a43f97725e0172e74d5a974e55a), spending 1a02be4a8542e3cf7122b10d62bf809314562f406ed45a80ba1deadaedbdbb18:0"
+        },
+        "changed_signature": {
+          "reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+          "details": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation), input 0 of 18606935e487c643b799790c64500ac4e92667cc8bcfc6047ac578d78af6ab4c (wtxid bbf7e93e6387724e7dc4b932a192e9c3c4d57bbf81f2e6903d82a04fe5edc594), spending 1a02be4a8542e3cf7122b10d62bf809314562f406ed45a80ba1deadaedbdbb18:0"
+        }
+      }
+    },
+    {
+      "profile": "p2mr",
+      "path": "primary",
+      "txid": "0900581ae1c7a508b9b1c81b27c762b9c190c14ad755c975209b239e113796c1",
+      "block": "4e60be7d027b2cc7caf34071933acf64ac31f43ff281cce4f517c3e2caad27d3",
+      "fee_sats": 20000,
+      "vsize": 2065,
+      "weight": 8259,
+      "witness_bytes": 7929,
+      "estimated_witness_upper_bound": 7929,
+      "blocks_after_funding": 1,
+      "sign_ns": 264981225,
+      "verify_ns": 377205,
+      "signer_peak_rss_bytes": 2973696,
+      "negative_mempool_checks": {
+        "changed_output": {
+          "reason": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid post-quantum signature), input 0 of 2200f4db0fdf3f8196aaa02c81ede4237845e98ea45dd6bb3c75f331fa599173 (wtxid c8d61ad12881e80cbab49b3e57c25f4625d18f45dc5ef05723741d4ee6786518), spending 73687ec572324ff2f9127528b9b651986ad4d65d0fc643f01f5319724fa4ea93:0"
+        },
+        "changed_signature": {
+          "reason": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid post-quantum signature), input 0 of 0900581ae1c7a508b9b1c81b27c762b9c190c14ad755c975209b239e113796c1 (wtxid 8205d7c86e3f95589a8d7f9e110c919f1fd1eec3e33b5211e99177f6c0fdbb35), spending 73687ec572324ff2f9127528b9b651986ad4d65d0fc643f01f5319724fa4ea93:0"
+        },
+        "changed_control": {
+          "reason": "mempool-script-verify-flag-failed (P2MR control byte low bit must be 1)",
+          "details": "mempool-script-verify-flag-failed (P2MR control byte low bit must be 1), input 0 of 0900581ae1c7a508b9b1c81b27c762b9c190c14ad755c975209b239e113796c1 (wtxid 90e3d1e5f1c2f5174085c2656f1366fe0808dceb77d3994c51b1eb3a403f36b2), spending 73687ec572324ff2f9127528b9b651986ad4d65d0fc643f01f5319724fa4ea93:0"
+        }
+      }
+    },
+    {
+      "profile": "p2tr",
+      "path": "recovery",
+      "txid": "9d750884cba4cad7c0ae532075dd5f1922356a82ecbc30dd4eb69244cbffa414",
+      "block": "52985f73061493c817b41113f1450f653206cb9bcda24f353edf90cc032327cc",
+      "fee_sats": 20000,
+      "vsize": 150,
+      "weight": 599,
+      "witness_bytes": 269,
+      "estimated_witness_upper_bound": 269,
+      "blocks_after_funding": 6,
+      "sign_ns": 336740,
+      "verify_ns": 220108,
+      "signer_peak_rss_bytes": 2891776,
+      "negative_mempool_checks": {
+        "changed_output": {
+          "reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid Schnorr signature), input 0 of cda9152ccc4fb4dfaeb55b28dda5addd0110924ed6e36ebf9d84feb1132128b7 (wtxid a5e1f1006c656f4aa2efafac11d98be18ebb06ac87e854210e3dd395dd90d768), spending c7a68587c42f86bc179673df6fdd1518a568ae45d6ddebebfcd6baca543df65a:0"
+        },
+        "changed_signature": {
+          "reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid Schnorr signature), input 0 of 9d750884cba4cad7c0ae532075dd5f1922356a82ecbc30dd4eb69244cbffa414 (wtxid 1aa8c5e1eb1adf08d1e4d916812c752ad86cfee67428490b616c03d714bd3c6a), spending c7a68587c42f86bc179673df6fdd1518a568ae45d6ddebebfcd6baca543df65a:0"
+        },
+        "changed_control": {
+          "reason": "mempool-script-verify-flag-failed (Witness program hash mismatch)",
+          "details": "mempool-script-verify-flag-failed (Witness program hash mismatch), input 0 of 9d750884cba4cad7c0ae532075dd5f1922356a82ecbc30dd4eb69244cbffa414 (wtxid cf5047bad74b98c10ac8559ad0611c29de2974e98c159b67a359221e3a83747e), spending c7a68587c42f86bc179673df6fdd1518a568ae45d6ddebebfcd6baca543df65a:0"
+        }
+      }
+    },
+    {
+      "profile": "p2wsh",
+      "path": "recovery",
+      "txid": "19ff3943079606c7b95f931a1e9a5a6ea2c1ccfe05f2dd3f39093bee26892acf",
+      "block": "52985f73061493c817b41113f1450f653206cb9bcda24f353edf90cc032327cc",
+      "fee_sats": 20000,
+      "vsize": 130,
+      "weight": 517,
+      "witness_bytes": 187,
+      "estimated_witness_upper_bound": 189,
+      "blocks_after_funding": 6,
+      "sign_ns": 308245,
+      "verify_ns": 77818,
+      "signer_peak_rss_bytes": 2932736,
+      "negative_mempool_checks": {
+        "changed_output": {
+          "reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+          "details": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation), input 0 of eb42bdf304aa079feb5d9fb5b3baf92c2d2a6d0efdd890f252765680cb22531c (wtxid 67e2bb93cf9f550e626bc9666ebc3fac9eaf1d4a25d4f3e18943ef88dc8e64c7), spending 3e171d6ea4292d75a41df04ab5356faef1fc45a56ef5e0db4ff907e3b5ec75e6:0"
+        },
+        "changed_signature": {
+          "reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)",
+          "details": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation), input 0 of 19ff3943079606c7b95f931a1e9a5a6ea2c1ccfe05f2dd3f39093bee26892acf (wtxid df87853576b910833e67fa4bc3e2eb16fe0ec75fa22b41ed3228c38468cb6397), spending 3e171d6ea4292d75a41df04ab5356faef1fc45a56ef5e0db4ff907e3b5ec75e6:0"
+        }
+      }
+    },
+    {
+      "profile": "p2mr",
+      "path": "recovery",
+      "txid": "d3c2666cfe30301148cbd84f65819a2273b725d2b07c3cbdc6a5a208ece8e978",
+      "block": "52985f73061493c817b41113f1450f653206cb9bcda24f353edf90cc032327cc",
+      "fee_sats": 20000,
+      "vsize": 2066,
+      "weight": 8262,
+      "witness_bytes": 7932,
+      "estimated_witness_upper_bound": 7932,
+      "blocks_after_funding": 6,
+      "sign_ns": 299742197,
+      "verify_ns": 326760,
+      "signer_peak_rss_bytes": 2961408,
+      "negative_mempool_checks": {
+        "changed_output": {
+          "reason": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid post-quantum signature), input 0 of 3e452a470150fd5c9dcf7b1b84a60b24408aa336d7b415ea542fb4b4b5d8ffdd (wtxid faeb4c4623f91ca72162fd79772d225f0a69a924f2d5aee0bbd15fb1f3ed1665), spending 5d25fb69a43ce7de77ab264e00b7c5cdde669b72576c1474e7ef7e1ae99642da:1"
+        },
+        "changed_signature": {
+          "reason": "mempool-script-verify-flag-failed (Invalid post-quantum signature)",
+          "details": "mempool-script-verify-flag-failed (Invalid post-quantum signature), input 0 of d3c2666cfe30301148cbd84f65819a2273b725d2b07c3cbdc6a5a208ece8e978 (wtxid dfe1c189e3c625f7717ecf8ce746b0598f6cf312399b0f2431788a437a14124b), spending 5d25fb69a43ce7de77ab264e00b7c5cdde669b72576c1474e7ef7e1ae99642da:1"
+        },
+        "changed_control": {
+          "reason": "mempool-script-verify-flag-failed (P2MR control byte low bit must be 1)",
+          "details": "mempool-script-verify-flag-failed (P2MR control byte low bit must be 1), input 0 of d3c2666cfe30301148cbd84f65819a2273b725d2b07c3cbdc6a5a208ece8e978 (wtxid 1d2c0e8391f9deecfd52f883816a1540f4c6e9b7e86d737c489124da376a42c5), spending 5d25fb69a43ce7de77ab264e00b7c5cdde669b72576c1474e7ef7e1ae99642da:1"
+        }
+      }
+    }
+  ],
+  "core_peak_rss_bytes": 70557696,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "peak_vram_bytes": null,
+  "core_binary_sha256": "303639ec403f44e6b2b413097e1b458a997544970e063079c5dfa25051fba734",
+  "signer_binary_sha256": "f537e676fe2f2a5507d05a571bbd0a2f881e9e07e68baba9470597ca5f57c70e",
+  "core_version": "Bitcoin Core daemon version v32.1.0 bitcoind"
+}

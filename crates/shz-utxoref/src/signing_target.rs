@@ -46,7 +46,7 @@ pub fn point_coordinates(point: ProjectivePoint) -> Result<([u8; 32], [u8; 32]),
     Ok((x, y))
 }
 
-fn compact_size(value: usize) -> Vec<u8> {
+pub(crate) fn compact_size(value: usize) -> Vec<u8> {
     match value {
         0..=0xfc => vec![value as u8],
         0xfd..=0xffff => {
@@ -62,7 +62,7 @@ fn compact_size(value: usize) -> Vec<u8> {
     }
 }
 
-fn push_script_num(value: u64) -> Vec<u8> {
+pub(crate) fn push_script_num(value: u64) -> Vec<u8> {
     if value == 0 {
         return vec![0x00];
     }
@@ -112,7 +112,8 @@ pub fn tap_branch_hash(left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
     tagged_hash(b"TapBranch", &buf)
 }
 
-/// Deterministically derives the unspendable NUMS internal x-only public key used by `UTXORef`.
+/// Derives UTXORef's NUMS key, whose discrete logarithm is assumed unknown
+/// classically. The tweaked output still exposes a key path to Shor's algorithm.
 pub fn utxoref_nums_internal_key() -> Result<[u8; 32], UtxoRefError> {
     for counter in 0..1024u32 {
         let candidate = sha256(format!("{UTXOREF_NUMS_DOMAIN}:{counter}").as_bytes());
@@ -140,16 +141,50 @@ pub fn derive_utxoref_funding_output(
     party_b: [u8; 32],
     refund_csv_blocks: u16,
 ) -> Result<UtxoRefFundingOutput, UtxoRefError> {
+    Ok(build_utxoref_funding(party_a, party_b, refund_csv_blocks)?.0)
+}
+
+pub(crate) type TapScriptPaths = [(Vec<u8>, Vec<u8>); 2];
+
+pub(crate) fn derive_utxoref_funding_paths(
+    party_a: [u8; 32],
+    party_b: [u8; 32],
+    refund_csv_blocks: u16,
+) -> Result<(UtxoRefFundingOutput, TapScriptPaths), UtxoRefError> {
+    let (funding, [primary, recovery], parity) =
+        build_utxoref_funding(party_a, party_b, refund_csv_blocks)?;
+    let control = |sibling: &[u8; 32]| {
+        let mut bytes = vec![LEAF_VERSION_TAPSCRIPT | parity];
+        bytes.extend(funding.internal_xonly);
+        bytes.extend(sibling);
+        bytes
+    };
+    let paths = [
+        (primary, control(&funding.refund_leaf_hash)),
+        (recovery, control(&funding.cet_leaf_hash)),
+    ];
+    Ok((funding, paths))
+}
+
+fn build_utxoref_funding(
+    party_a: [u8; 32],
+    party_b: [u8; 32],
+    refund_csv_blocks: u16,
+) -> Result<(UtxoRefFundingOutput, [Vec<u8>; 2], u8), UtxoRefError> {
     if party_a == party_b {
         return Err(UtxoRefError::InvalidFunding(
             "party x-only pubkeys must be distinct",
         ));
     }
     if refund_csv_blocks == 0 {
-        return Err(UtxoRefError::InvalidFunding("refund_csv_blocks must be >= 1"));
+        return Err(UtxoRefError::InvalidFunding(
+            "refund_csv_blocks must be >= 1",
+        ));
     }
-    lift_x_even(&party_a).map_err(|_| UtxoRefError::InvalidFunding("invalid party_a x-only key"))?;
-    lift_x_even(&party_b).map_err(|_| UtxoRefError::InvalidFunding("invalid party_b x-only key"))?;
+    lift_x_even(&party_a)
+        .map_err(|_| UtxoRefError::InvalidFunding("invalid party_a x-only key"))?;
+    lift_x_even(&party_b)
+        .map_err(|_| UtxoRefError::InvalidFunding("invalid party_b x-only key"))?;
 
     let sorted = if party_a < party_b {
         [party_a, party_b]
@@ -176,26 +211,36 @@ pub fn derive_utxoref_funding_output(
     let mut tweak_input = [0u8; 64];
     tweak_input[..32].copy_from_slice(&internal_xonly);
     tweak_input[32..].copy_from_slice(&tap_merkle_root);
-    let tweak = reduce_be_bytes(tagged_hash(b"TapTweak", &tweak_input));
+    let tweak = Option::<Scalar>::from(Scalar::from_repr(
+        tagged_hash(b"TapTweak", &tweak_input).into(),
+    ))
+    .ok_or(UtxoRefError::InvalidCrypto(
+        "BIP341 tweak overflows group order",
+    ))?;
 
     let internal_point =
         lift_x_even(&internal_xonly).map_err(|_| UtxoRefError::InvalidCrypto("NUMS lift_x"))?;
-    let (output_x, _) = point_coordinates(internal_point + ProjectivePoint::GENERATOR * tweak)?;
+    let (output_x, output_y) =
+        point_coordinates(internal_point + ProjectivePoint::GENERATOR * tweak)?;
 
     let mut script_pubkey = Vec::with_capacity(34);
     script_pubkey.push(0x51); // OP_1
     script_pubkey.push(0x20); // 32 bytes
     script_pubkey.extend_from_slice(&output_x);
 
-    Ok(UtxoRefFundingOutput {
-        internal_xonly,
-        party_pubkeys_sorted: sorted,
-        refund_csv_blocks,
-        cet_leaf_hash,
-        refund_leaf_hash,
-        tap_merkle_root,
-        script_pubkey,
-    })
+    Ok((
+        UtxoRefFundingOutput {
+            internal_xonly,
+            party_pubkeys_sorted: sorted,
+            refund_csv_blocks,
+            cet_leaf_hash,
+            refund_leaf_hash,
+            tap_merkle_root,
+            script_pubkey,
+        },
+        [cet_script, refund_script],
+        output_y[31] & 1,
+    ))
 }
 
 /// Canonical single-input unsigned Bitcoin CET or Refund transaction (`version` 2 or TRUC 3).
