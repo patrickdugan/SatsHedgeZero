@@ -42,9 +42,15 @@ jobs:
           python -m pip install 'psutil==7.2.2'
           cargo build --release --locked --manifest-path runtime/Cargo.toml --all-features
           if runtime/target/release/shz-proof-runtime prove warp drill 2 unapproved; then exit 1; fi
-          python benchmark.py runtime/target/release/shz-proof-runtime "$RUNNER_TEMP/shz-arc-01" --counts 2
+          python benchmark.py runtime/target/release/shz-proof-runtime "$RUNNER_TEMP/shz-arc-01" --counts 2 --backends nova warp arc
           SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-public-fixture drill 2 "$RUNNER_TEMP/shz-arc-01/warp-public-claim.json"
           SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-verify-public "$RUNNER_TEMP/shz-arc-01/warp-public-claim.json" "$RUNNER_TEMP/shz-arc-01/warp-drill-2" > "$RUNNER_TEMP/shz-arc-01/warp-public-verify.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime arc-public-fixture drill 2 "$RUNNER_TEMP/shz-arc-01/arc-public-claim.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime arc-verify-public "$RUNNER_TEMP/shz-arc-01/arc-public-claim.json" "$RUNNER_TEMP/shz-arc-01/arc-drill-2" > "$RUNNER_TEMP/shz-arc-01/arc-public-verify.json"
+          journal=journal:../lightninger_dlc_batcher/artifacts/venue_batches.json
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime prove warp "$journal" 2 "$RUNNER_TEMP/shz-arc-01/warp-live-306-307" > "$RUNNER_TEMP/shz-arc-01/live-306-307-prove.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-public-fixture "$journal" 2 "$RUNNER_TEMP/shz-arc-01/live-306-307-claim.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-verify-public "$RUNNER_TEMP/shz-arc-01/live-306-307-claim.json" "$RUNNER_TEMP/shz-arc-01/warp-live-306-307" > "$RUNNER_TEMP/shz-arc-01/live-306-307-verify.json"
           runtime/target/release/shz-proof-runtime export drill 0 "$RUNNER_TEMP/shz-arc-01/export0.r1cs" > "$RUNNER_TEMP/shz-arc-01/export0.json"
           runtime/target/release/shz-proof-runtime export drill 1 "$RUNNER_TEMP/shz-arc-01/export1.r1cs" > "$RUNNER_TEMP/shz-arc-01/export1.json"
           cmp "$RUNNER_TEMP/shz-arc-01/export0.r1cs" "$RUNNER_TEMP/shz-arc-01/export1.r1cs"
@@ -66,6 +72,8 @@ jobs:
         run: |
           export SHZ_WARP_TEST_ARTIFACT="$RUNNER_TEMP/shz-arc-01/warp-drill-2"
           cargo test --release --locked --manifest-path runtime/Cargo.toml --all-features warp::tests::rejects_malformed_and_substituted_artifacts -- --ignored --exact
+          export SHZ_ARC_TEST_ARTIFACT="$RUNNER_TEMP/shz-arc-01/arc-drill-2"
+          cargo test --release --locked --manifest-path runtime/Cargo.toml --all-features warp::arc_clearing::tests::arc_rejects_amended_paths_and_terminal_polynomial -- --ignored --exact
       - uses: actions/upload-artifact@v4
         if: always()
         with:

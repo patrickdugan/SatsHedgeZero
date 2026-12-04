@@ -265,6 +265,54 @@ fn warp_tree(mode: &str, name: &str, batches: &[Batch], path: &Path) -> Result<V
     }
 }
 
+#[cfg(all(feature = "warp-experiment", feature = "arc-experiment"))]
+fn arc_clearing(mode: &str, name: &str, batches: &[Batch], path: &Path) -> Result<Value, String> {
+    use shz_proof_runtime::{
+        checkpoint::{Context, Span},
+        warp::{arc_clearing as arc, Prepared},
+    };
+    require_pq()?;
+    let t = Instant::now();
+    let prepared = Prepared::new(batches, mode == "prove")?;
+    let parameters = arc::parameters(&prepared);
+    let settlement = statement(batches.last().unwrap(), parameters).encode();
+    let context = Context {
+        relation: prepared.relation_id(),
+        parameters,
+        epoch: digest(&settlement),
+    };
+    let span = Span::from_batches(context, batches)?;
+    let setup_seconds = t.elapsed().as_secs_f64();
+    if mode == "prove" {
+        stage(path, |staged| {
+            let t = Instant::now();
+            let proof = arc::prove(&prepared, &span)?;
+            let prove_seconds = t.elapsed().as_secs_f64();
+            let bytes = proof.encode()?;
+            write(staged, "proof.bin", &bytes)?;
+            write(staged, "statement.bin", &settlement)?;
+            Ok(
+                json!({"backend":"arc-full-opening", "workload":name, "batches":batches.len(), "status":"pending separate verification",
+                "setup_seconds":setup_seconds, "prove_seconds":prove_seconds, "opening_bytes":proof.opening_bytes(),
+                "proof_bytes":bytes.len(), "proof_sha256":hex::encode(digest(&bytes)), "statement_sha256":hex::encode(digest(&settlement)),
+                "parameters_sha256":hex::encode(parameters)}),
+            )
+        })
+    } else {
+        let t = Instant::now();
+        if read(path, "statement.bin")? != settlement {
+            return Err("Arc proof does not match the expected settlement statement".into());
+        }
+        let (proof, proof_sha256) = arc::Proof::read(&path.join("proof.bin"))?;
+        arc::verify(&prepared, &span, proof)?;
+        Ok(
+            json!({"backend":"arc-full-opening", "workload":name, "batches":batches.len(), "verified":true,
+            "verify_setup_seconds":setup_seconds, "verify_with_io_seconds":t.elapsed().as_secs_f64(), "proof_sha256":hex::encode(proof_sha256),
+            "statement_sha256":hex::encode(digest(&settlement))}),
+        )
+    }
+}
+
 fn run(args: &[String]) -> Result<Value, String> {
     match args {
         [mode, name, count] if mode == "plan" => {
@@ -275,7 +323,7 @@ fn run(args: &[String]) -> Result<Value, String> {
                 "next_sequence":last.seq, "clearing_commitment":hex::encode(commitment_hash(&last.to_z()))}))
         }
         #[cfg(feature = "warp-experiment")]
-        [mode, name, count, output] if mode == "warp-public-fixture" => {
+        [mode, name, count, output] if mode == "warp-public-fixture" || mode == "arc-public-fixture" => {
             use shz_proof_runtime::warp::{public::Claim, Prepared};
             require_pq()?;
             let count: usize = count.parse().map_err(io_error)?;
@@ -283,8 +331,18 @@ fn run(args: &[String]) -> Result<Value, String> {
                 return Err("WARP public fixture requires a power of two from 2 to 64".into());
             }
             let batches = workload(name, count)?;
-            let pair = &batches[..2];
-            let parameters = Prepared::new(pair, false)?.parameters();
+            let prepared = Prepared::new(&batches[..2], false)?;
+            let parameters = if mode == "warp-public-fixture" {
+                prepared.parameters()
+            } else {
+                #[cfg(feature = "arc-experiment")]
+                {
+                    if count != 2 { return Err("Arc public fixture requires exactly two batches".into()); }
+                    shz_proof_runtime::warp::arc_clearing::parameters(&prepared)
+                }
+                #[cfg(not(feature = "arc-experiment"))]
+                return Err("Arc was omitted from this build".into());
+            };
             let expected = statement(batches.last().unwrap(), parameters);
             let claim = Claim::from_batches(&batches, &expected)?;
             let data = serde_json::to_vec_pretty(&claim).map_err(io_error)?;
@@ -295,6 +353,11 @@ fn run(args: &[String]) -> Result<Value, String> {
         [mode, expected, path] if mode == "warp-verify-public" => {
             require_pq()?;
             shz_proof_runtime::warp::public::Claim::load(Path::new(expected))?.verify(Path::new(path))
+        }
+        #[cfg(all(feature = "warp-experiment", feature = "arc-experiment"))]
+        [mode, expected, path] if mode == "arc-verify-public" => {
+            require_pq()?;
+            shz_proof_runtime::warp::public::Claim::load(Path::new(expected))?.verify_arc(Path::new(path))
         }
         #[cfg(feature = "warp-experiment")]
         [mode, expected, source, target] if mode == "warp-terminal-archive" => {
@@ -348,11 +411,15 @@ fn run(args: &[String]) -> Result<Value, String> {
                 "warp" => warp(mode, name, &batches, Path::new(path)),
                 #[cfg(not(feature = "warp-experiment"))]
                 "warp" => Err("WARP was omitted from this build".into()),
-                "arc" | "stark" | "whir" => Err(format!("{backend} has no enabled verifier for this workload")),
+                #[cfg(all(feature = "warp-experiment", feature = "arc-experiment"))]
+                "arc" => arc_clearing(mode, name, &batches, Path::new(path)),
+                #[cfg(not(all(feature = "warp-experiment", feature = "arc-experiment")))]
+                "arc" => Err("the Arc clearing backend requires both experiment features".into()),
+                "stark" | "whir" => Err(format!("{backend} has no enabled verifier for this workload")),
                 _ => Err("unknown proof backend".into()),
             }
         }
-        _ => Err("usage: shz-proof-runtime plan WORKLOAD COUNT | export WORKLOAD ZERO_BASED_BATCH FILE.r1cs | export-nullifier FOLD FILE.r1cs | nova-key FILE | (prove|verify) BACKEND WORKLOAD COUNT DIRECTORY | warp-public-fixture WORKLOAD COUNT FILE | warp-verify-public EXPECTED_JSON DIRECTORY | warp-terminal-archive EXPECTED_JSON SOURCE TARGET".into()),
+        _ => Err("usage: shz-proof-runtime plan WORKLOAD COUNT | export WORKLOAD ZERO_BASED_BATCH FILE.r1cs | export-nullifier FOLD FILE.r1cs | nova-key FILE | (prove|verify) BACKEND WORKLOAD COUNT DIRECTORY | (warp|arc)-public-fixture WORKLOAD COUNT FILE | (warp|arc)-verify-public EXPECTED_JSON DIRECTORY | warp-terminal-archive EXPECTED_JSON SOURCE TARGET".into()),
     }
 }
 

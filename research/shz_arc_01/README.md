@@ -15,7 +15,7 @@ export CUDA_VISIBLE_DEVICES=''
 cargo +1.96.1 test --release --locked --all-features --manifest-path runtime/Cargo.toml -- --test-threads=1
 cargo +1.96.1 build --release --locked --all-features --manifest-path runtime/Cargo.toml
 python -m pip install psutil==7.2.2
-python benchmark.py runtime/target/release/shz-proof-runtime /tmp/shz-arc01 --counts 2 16 64 256 1024 4096
+python benchmark.py runtime/target/release/shz-proof-runtime /tmp/shz-arc01 --backends nova warp arc --counts 2 16 64 256 1024 4096
 export SHZ_WARP_TEST_ARTIFACT=/tmp/shz-arc01/warp-drill-2
 cargo +1.96.1 test --release --locked --all-features --manifest-path runtime/Cargo.toml \
   warp::tests::rejects_malformed_and_substituted_artifacts -- --ignored --exact
@@ -23,7 +23,7 @@ runtime/target/release/shz-proof-runtime export drill 0 /tmp/clearing.r1cs
 runtime/target/release/shz-proof-runtime export-nullifier 2 /tmp/mnr05-nullifier-terminal.r1cs
 ```
 
-`benchmark.py` activates WARP only for its child processes and runs the two processes separately. Its per-run JSON captures actual timings, observed process peak RSS and hashes. It records unsupported configurations explicitly. Batch count 2 uses the first two committed clearing transitions of the venue liquidation drill, matching the archived baseline. Larger counts default to a continuous venue workload with common prefixes and balanced opening and closing windows. The original seeded random walk remains available with `--larger-workload walk`. Its high-leverage random path depleted fixture capacity at the longest test, so the scaling suite uses bounded exposures. These are venue-generated batches with fixture trades and prices. The checked-in one-batch live Testnet4 journal cannot supply the adjacent two-batch trace.
+`benchmark.py` activates WARP only for its child processes and runs the two processes separately. Its per-run JSON captures actual timings, observed process peak RSS and hashes. It records unsupported configurations explicitly. Batch count 2 uses the first two committed clearing transitions of the venue liquidation drill, matching the archived baseline. Larger counts default to a continuous venue workload with common prefixes and balanced opening and closing windows. The original seeded random walk remains available with `--larger-workload walk`. Its high-leverage random path depleted fixture capacity at the longest test, so the scaling suite uses bounded exposures. The scaling suite uses fixture trades and prices. A separate qualification imports adjacent recorded Testnet4 venue batches from the DLC batcher journal.
 
 For a shorter WARP merge test:
 
@@ -43,6 +43,17 @@ runtime/target/release/shz-proof-runtime warp-verify-public /tmp/expected-cleari
 ```
 
 For a completed tree, `warp-terminal-archive EXPECTED_JSON SOURCE TARGET` creates a transport archive with each child reduction and only the root accumulator opening. `warp-verify-public` rechecks each authenticated reduction and runs the terminal decider on the root. The archive still reveals the root witness and grows with the verification tree. Keep the full archive to resume interrupted proving. Importing `journal:PATH` uses the existing venue-journal parser when adjacent batches are available. Its statement remains a research envelope for this runtime.
+
+Arc is available with both experiment features. Its direct two-batch path casts two fresh R1CS instances and verifies the resulting two-oracle accumulation with full openings. `prove arc`, `arc-public-fixture` and `arc-verify-public` accept the same two-batch inputs as WARP. Larger Arc trees and a private or succinct terminal decider remain open.
+
+The first two batches of the live venue capture are sequences 306 and 307. They fit the A6/R4 relation. From `research/shz_arc_01`, verify them from the checked-in journal with:
+
+```sh
+journal=journal:../lightninger_dlc_batcher/artifacts/venue_batches.json
+runtime/target/release/shz-proof-runtime prove warp "$journal" 2 /tmp/shz-venue-306-307
+runtime/target/release/shz-proof-runtime warp-public-fixture "$journal" 2 /tmp/expected-306-307.json
+runtime/target/release/shz-proof-runtime warp-verify-public /tmp/expected-306-307.json /tmp/shz-venue-306-307
+```
 
 ## Readouts
 

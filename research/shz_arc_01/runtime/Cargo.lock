@@ -2132,6 +2132,7 @@ dependencies = [
  "ark-codes",
  "ark-crypto-primitives",
  "ark-ff",
+ "ark-poly",
  "ark-serialize",
  "ff",
  "halo2curves",

@@ -1,0 +1,56 @@
+[
+  {
+    "path": "research/lightninger_dlc_batcher/artifacts/venue_batches.json",
+    "sha256": "8c0e9833a647347d45a9da8fca9f52ac034e8da1d5c6d30ccce1fd2f034399a5",
+    "journal_name": "testnet4_batches_306_313",
+    "batches": [
+      {
+        "sequence": 306,
+        "batch_digest": "8012ad62e073e2a8b9b42cce1948908c41da27e1cd23f0d004a1187304bba714",
+        "committed_us": 1795793856946277,
+        "clearing_rows": 2,
+        "pnl_sats": [
+          0,
+          0
+        ]
+      },
+      {
+        "sequence": 307,
+        "batch_digest": "116f2d3e8667b2bbf6c0ea02b57b769248dccb8bfd6c8b1777350f74b346f249",
+        "committed_us": 1795793859753419,
+        "clearing_rows": 2,
+        "pnl_sats": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "path": "research/lightninger_dlc_batcher/artifacts/epochs/testnet4/SHZ-BTCUSD-20261128T0315Z/seg0/venue_batches.json",
+    "sha256": "4d865e693553974f773cd623dd897a5d7411e4b27a476d56b000fe7b0d5128a8",
+    "journal_name": "SHZ-BTCUSD-20261128T0315Z-seg0",
+    "batches": [
+      {
+        "sequence": 1,
+        "batch_digest": "90caebf9fab51e10f258ef6d476a38d3ff281743eb08e6151a959c96ef10ff28",
+        "committed_us": 1795835451126436,
+        "clearing_rows": 2,
+        "pnl_sats": [
+          0,
+          0
+        ]
+      },
+      {
+        "sequence": 2,
+        "batch_digest": "cac83f8ad5a54c27dc7cb0e80d578e168e76533eb9e3c83be4ad7339454b8b03",
+        "committed_us": 1795835455579670,
+        "clearing_rows": 2,
+        "pnl_sats": [
+          -139,
+          139
+        ]
+      }
+    ]
+  }
+]

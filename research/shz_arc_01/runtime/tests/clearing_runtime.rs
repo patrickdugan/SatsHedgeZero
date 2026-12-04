@@ -100,3 +100,18 @@ fn clearing_workload_sizes_have_identical_prefixes() {
         }
     }
 }
+
+#[test]
+fn imports_the_exact_adjacent_live_venue_batches() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../lightninger_dlc_batcher/artifacts/venue_batches.json"
+    );
+    let batches = workload(&format!("journal:{path}"), 2).unwrap();
+    assert_eq!(batches[0].step.pre.seq, 306);
+    assert_eq!(batches[0].end, batches[1].step.pre);
+    assert_eq!(batches[1].end.seq, 308);
+    for batch in batches {
+        Recorded::record(&batch).unwrap();
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "backend": "warp-full-opening",
+  "batches": 2,
+  "independent_merkle_siblings": 2380,
+  "minimal_shared_merkle_siblings_for_same_queries": 1442,
+  "opening_bytes": 13964672,
+  "parameters_sha256": "1cd84d3ce89c912f7c7fd67b6b76442d13c1e3e7178ad2059e734f0ab908e04d",
+  "proof_bytes": 14059456,
+  "proof_sha256": "a1629bc8f0b3b8f6590ecb6cac82694b44ee79eadfc9e7c754a632a8189763c6",
+  "prove_batches_per_second": 0.2960085102446695,
+  "prove_seconds": 6.7565625,
+  "relation_sha256": "430aa47f02a47f3ea6bd1847ae009cc9a24027857b70057fc5a8567c0344a938",
+  "retained_raw_witness_bytes": 114627936,
+  "setup_seconds": 7.283446,
+  "statement_bytes": 304,
+  "statement_sha256": "e31ddcca14f848b3512105421671ca965c2f01e7f42cefc2ce05426cd905a420",
+  "terminal_status": "pending separate verification",
+  "unique_merkle_opening_leaves": 119,
+  "workload": "journal:../live306-307-prefix.json"
+}

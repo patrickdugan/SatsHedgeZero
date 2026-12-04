@@ -1,0 +1,20 @@
+{
+  "backend": "warp-full-opening",
+  "batches": 2,
+  "independent_merkle_siblings": 2380,
+  "minimal_shared_merkle_siblings_for_same_queries": 1449,
+  "opening_bytes": 13964672,
+  "parameters_sha256": "1cd84d3ce89c912f7c7fd67b6b76442d13c1e3e7178ad2059e734f0ab908e04d",
+  "proof_bytes": 14059456,
+  "proof_sha256": "8f5d276d49d1aa1df5ce0b4fef5832d022facea67ec810db17161fc3c3bb3ab0",
+  "prove_batches_per_second": 0.3257222361287521,
+  "prove_seconds": 6.140201,
+  "relation_sha256": "430aa47f02a47f3ea6bd1847ae009cc9a24027857b70057fc5a8567c0344a938",
+  "retained_raw_witness_bytes": 114627936,
+  "setup_seconds": 6.9964832,
+  "statement_bytes": 304,
+  "statement_sha256": "b1870fea135e8bd948aaf66e014f3dd300bba1966cde9a926d093e6b0b54b6df",
+  "terminal_status": "pending separate verification",
+  "unique_merkle_opening_leaves": 119,
+  "workload": "journal:research/lightninger_dlc_batcher/artifacts/epochs/testnet4/SHZ-BTCUSD-20261128T0315Z/seg0/venue_batches.json"
+}

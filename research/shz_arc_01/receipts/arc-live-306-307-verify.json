@@ -1,0 +1,8 @@
+{
+  "backend": "arc-full-opening",
+  "batches": 2,
+  "proof_sha256": "923da8428830a74a06266a19f207a73e4881a746cde2288ff2203e4fa20a809c",
+  "statement_sha256": "50658888c04d0ed63dae6b2b3d5f6335adda32fbcb6496d79421e5b1edee0735",
+  "verified": true,
+  "verify_public_seconds": 6.0332714
+}

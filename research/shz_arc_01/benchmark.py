@@ -41,7 +41,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--backends", nargs="+", choices=("nova", "warp"), default=("nova", "warp"))
+    parser.add_argument("--backends", nargs="+", choices=("nova", "warp", "arc"), default=("nova", "warp"))
     parser.add_argument("--counts", nargs="+", type=int, default=(2, 16, 64, 256, 1024, 4096))
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--larger-workload", choices=("cycle", "walk"), default="cycle")
@@ -69,7 +69,9 @@ def main():
                 "recursive_merge_seconds": None, "bitvm_verifier_cost": None, "dispute_cost": None,
                 "collateral_sats": None,
             }
-            if backend == "warp" and (n < 2 or n > 64 or n & (n - 1)):
+            if backend == "arc" and n != 2:
+                receipt.update(status="unavailable", reason="Arc experiment casts and accumulates exactly two fresh batches")
+            elif backend == "warp" and (n < 2 or n > 64 or n & (n - 1)):
                 receipt.update(status="unavailable", reason="the full-opening WARP tree experiment is bounded to powers of two through 64 batches")
             else:
                 if output.exists():

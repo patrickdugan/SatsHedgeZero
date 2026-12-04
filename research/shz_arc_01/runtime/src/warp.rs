@@ -3,6 +3,9 @@
 pub mod public;
 pub mod tree;
 
+#[cfg(feature = "arc-experiment")]
+pub mod arc_clearing;
+
 use crate::{
     checkpoint::Span,
     clearing::{Batch, Recorded, CONSTRAINTS},

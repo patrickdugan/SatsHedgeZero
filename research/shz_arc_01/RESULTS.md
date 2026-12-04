@@ -1,6 +1,6 @@
 # SHZ-ARC-01 CPU evidence
 
-The A6/R4 clearing exports at drill positions 0 and 1 were byte-identical. The R1CS SHA-256 is `517f0bee3edb85778e565cd4c6fed5d3c59c58ff25b23f8d54f8843c486753c8`. The Nova baseline matched the archived 304-byte statement SHA-256 `107cf27634e87a4ffe8c97abc38277f7405272737ef93cbac8b4fed21fa755a7`, compression verifier key SHA-256 `e314976c5d20bca0735782d216d2431e43cc8dec40ea48dedcb38dbd5467b1e5`, and proof size of 13,112 bytes. The independently exported terminal MNR-05 step has 950,671 constraints and a different relation and statement. The proof and statement for the two-batch Nova baseline are checked in.
+The A6/R4 clearing exports at drill positions 0 and 1 were byte-identical. The R1CS SHA-256 is `517f0bee3edb85778e565cd4c6fed5d3c59c58ff25b23f8d54f8843c486753c8`. The Nova baseline matched the archived 304-byte statement SHA-256 `107cf27634e87a4ffe8c97abc38277f7405272737ef93cbac8b4fed21fa755a7`, compression verifier key SHA-256 `e314976c5d20bca0735782d216d2431e43cc8dec40ea48dedcb38dbd5467b1e5`, and proof size of 13,112 bytes. All three MNR-05 folds exported to the same 950,671-constraint matrix with SHA-256 `bb590be30839d5aed2f8e186a8ad8356a9aff1376efee05f6b10b9c3d97c65e6`. Their consecutive nullifier roots matched at both boundaries. The Nova baseline proof and its statement are checked in.
 
 ## Matched CPU runs
 
@@ -10,13 +10,24 @@ The following are single measurements on Windows with 20 logical CPUs and four R
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | Drill | 2 | Nova | 109.13 | 17.85 | 1,142.1 | 13,112 |
 | Drill | 2 | WARP | 11.36 | 4.91 | 1,302.1 | 14,059,456 |
+| Drill | 2 | Arc | 33.15 | 7.77 | 623.5 | 28,105,568 |
 | Bounded cycle | 16 | Nova | 125.40 | 17.71 | 1,142.1 | 13,112 |
 | Bounded cycle | 16 | WARP tree | 218.73 | 67.21 | 2,617.1 | 212,082,120 |
 | Bounded cycle | 64 | Nova | 166.78 | 18.76 | 1,145.8 | 13,112 |
+| Bounded cycle | 64 | WARP tree | 995.08 | 310.82 | 3,134.9 | 891,016,968 |
+| Bounded cycle | 256 | Nova | 595.37 | 37.88 | 1,146.3 | 13,112 |
 | Random walk | 16 | Nova | 118.41 | 18.58 | 1,149.3 | 13,112 |
 | Random walk | 16 | WARP tree | 246.89 | 70.22 | 2,614.5 | 212,082,120 |
+| Random walk | 64 | Nova | 180.89 | 22.54 | 1,139.5 | 13,112 |
+| Random walk | 64 | WARP tree | 944.79 | 335.89 | 3,122.4 | 891,016,968 |
+| Random walk | 256 | Nova | 440.91 | 34.93 | 1,143.5 | 13,112 |
+| Random walk | 1,024 | Nova | 1,432.96 | 66.59 | 1,149.0 | 13,112 |
 
-The 16-batch WARP cycle had eight leaves, seven merges and three merge levels. Merge computation took 67.16 s in aggregate, with setup, persistence and terminal verification measured separately. The root file was about 14.2 MB and every node is required in the current verifier. It retains 114,627,936 bytes of raw witness material per accumulator during WARP operations, excluding allocator and container overhead. The two-batch WARP opening itself was 13,964,672 bytes. The verifier driven by the independently generated public claim verified the persisted two-batch WARP proof in 2.93 seconds, including shape reconstruction and I/O.
+The 16-batch WARP cycle had eight leaves, seven merges and three merge levels. Merge computation took 67.16 s in aggregate. The 64-batch cycle had 31 merges taking 311.00 s in aggregate. Setup, persistence and terminal verification are measured separately. It retains 114,627,936 bytes of raw witness material per accumulator during WARP operations, excluding allocator and container overhead. The two-batch WARP opening itself was 13,964,672 bytes. The verifier driven by the independently generated public claim verified the persisted two-batch WARP proof in 2.93 seconds, including shape reconstruction and I/O.
+
+For the random-walk tree, omitting non-root openings lowered the 16-batch transport archive from 212,082,120 to 16,576,712 bytes and the 64-batch archive from 891,016,968 to 25,207,304 bytes. Independent public-claim verification of those archives took 3.15 s and 4.06 s respectively. Every authenticated reduction and the root opening are checked. The same root proof hash verifies in both the full and transport archives. Saving the index once per process also reduces repeated setup. The run with a shared index verified the full 16-batch cycle tree in 36.09 s. Because these runs shared the host with other jobs, treat the timings as single observations.
+
+Nova, WARP and Arc each verified persisted proofs for the public venue journal's adjacent sequences 306 and 307. The independent Arc public verifier took 6.03 seconds for that pair. A separate WARP proof from a Testnet4 epoch journal covers batches 1 and 2 and signed payouts of −139 and +139 sats in the second batch. The source and proof digests are in `receipts/`. The journal proofs bind clearing statements using the selected research envelope. Testnet4 settlement transaction validation remains outside these proofs.
 
 The 16-batch random-walk transport archive kept one terminal opening and reduced the bundle from 212,082,120 to 16,576,712 bytes with the identical root proof SHA-256. In a fresh process, public-claim verification of that bundle took 3.15 seconds, including shape reconstruction and I/O. The archive builder also checked the full tree, which took 36.49 seconds in the same cached-index implementation. The root witness is still disclosed and a verifier still processes every authenticated reduction.
 
@@ -30,4 +41,4 @@ Repeatedly serving 16-batch epoch jobs at the single-trial prove-plus-verify tim
 
 ## Limits of the comparison
 
-The two-batch WARP result is faster than the cold-start Nova compression path on this host and produces a witness-disclosing artifact roughly three orders of magnitude larger. The measured 16-batch full WARP tree is slower than Nova and its verification and artifact size grow with the tree. These timings do not settle the amortized performance question for a compact recursion circuit, alternative WARP codes or Arc. The WARP runtime currently bounds its full-opening tree to 64 batches. Arc, WHIR full recursion and conventional STARKs lack matching terminal clearing proofs. BitVM vsize and fees, GPU acceleration and VRAM scaling have no verified measurements in these receipts.
+The two-batch WARP and Arc results are faster than the cold-start Nova compression path on this host and produce witness-disclosing artifacts roughly three orders of magnitude larger. The measured 16- and 64-batch WARP trees prove more slowly than Nova. Transport verification retains linear transcript data and removes the per-node witness openings. These timings leave the amortized performance question open for a compact recursion circuit, alternative WARP codes and multi-level Arc. The WARP runtime bounds its experimental tree to 64 batches. Arc has a terminal proof for two fresh clearing batches. WHIR full recursion and conventional STARKs lack matching terminal clearing proofs. BitVM vsize and fees, GPU acceleration and VRAM scaling have no verified measurements in these receipts.

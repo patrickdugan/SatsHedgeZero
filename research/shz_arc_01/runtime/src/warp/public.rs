@@ -49,15 +49,16 @@ impl Claim {
         serde_json::from_slice(&data).map_err(display)
     }
 
-    /// The caller must obtain the expected claim independently of the proof archive. This
-    /// verifier uses only the pinned relation, public states, statement and artifact openings.
-    pub fn verify(&self, path: &Path) -> Result<Value, String> {
-        let t = Instant::now();
+    fn prepare(
+        &self,
+        path: &Path,
+        parameters: impl FnOnce(&Prepared) -> [u8; 32],
+    ) -> Result<(Vec<Batch>, Prepared, Context), String> {
         let count = self
             .boundaries
             .len()
             .checked_sub(1)
-            .ok_or("empty WARP claim")?;
+            .ok_or("empty public proof claim")?;
         if !(2..=64).contains(&count)
             || !count.is_power_of_two()
             || self
@@ -65,7 +66,7 @@ impl Claim {
                 .iter()
                 .any(|s| s.keys.len() != ACCOUNTS || s.claims.len() != ACCOUNTS)
         {
-            return Err("invalid public WARP boundary layout".into());
+            return Err("invalid public clearing boundary layout".into());
         }
         let batches = self
             .boundaries
@@ -76,6 +77,7 @@ impl Claim {
             })
             .collect::<Vec<_>>();
         let prepared = Prepared::new(&batches[..2], false)?;
+        let parameters = parameters(&prepared);
         let expected = hex::decode(&self.statement_hex).map_err(display)?;
         let settlement = UtxoRefL2SettlementStatementV0::decode(&expected).map_err(display)?;
         let end = &batches.last().ok_or("missing clearing boundary")?.end;
@@ -85,21 +87,28 @@ impl Claim {
             .take(305)
             .read_to_end(&mut actual)
             .map_err(display)?;
-        if settlement.verifying_key_hash != prepared.parameters()
+        if settlement.verifying_key_hash != parameters
             || settlement.program_hash != program_hash(ACCOUNTS, ROWS)
             || settlement.commitment_hash != commitment_hash(&end.to_z())
             || settlement.epoch_id != end.seq
             || actual != expected
         {
-            return Err(
-                "WARP settlement statement differs from the receiver's expected value".into(),
-            );
+            return Err("settlement statement differs from the receiver's expected value".into());
         }
         let context = Context {
             relation: prepared.relation_id(),
-            parameters: prepared.parameters(),
+            parameters,
             epoch: Sha256::digest(expected).into(),
         };
+        Ok((batches, prepared, context))
+    }
+
+    /// The caller must obtain the expected claim independently of the proof archive. This
+    /// verifier uses only the pinned relation, public states, statement and artifact openings.
+    pub fn verify(&self, path: &Path) -> Result<Value, String> {
+        let t = Instant::now();
+        let (batches, prepared, context) = self.prepare(path, Prepared::parameters)?;
+        let count = batches.len();
         let statement_hash = hex::encode(context.epoch);
         let span = Span::from_batches(context.clone(), &batches)?;
         let mut receipt = if count == 2 {
@@ -115,6 +124,20 @@ impl Claim {
         receipt["statement_sha256"] = json!(statement_hash);
         receipt["verify_public_seconds"] = json!(t.elapsed().as_secs_f64());
         Ok(receipt)
+    }
+
+    #[cfg(feature = "arc-experiment")]
+    pub fn verify_arc(&self, path: &Path) -> Result<Value, String> {
+        use super::arc_clearing as arc;
+        let t = Instant::now();
+        let (batches, prepared, context) = self.prepare(path, arc::parameters)?;
+        let span = Span::from_batches(context, &batches)?;
+        let (proof, hash) = arc::Proof::read(&path.join("proof.bin"))?;
+        arc::verify(&prepared, &span, proof)?;
+        Ok(
+            json!({"backend":"arc-full-opening", "batches":batches.len(), "verified":true, "proof_sha256":hex::encode(hash),
+            "statement_sha256":hex::encode(span.context.epoch), "verify_public_seconds":t.elapsed().as_secs_f64()}),
+        )
     }
 
     pub fn terminal_archive(&self, source: &Path, target: &Path) -> Result<Value, String> {

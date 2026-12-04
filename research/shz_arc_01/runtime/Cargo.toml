@@ -9,7 +9,7 @@ publish = false
 
 [features]
 default = []
-arc-experiment = ["dep:ark-ff", "dep:ark-bn254"]
+arc-experiment = ["dep:ark-ff", "dep:ark-bn254", "dep:ark-poly"]
 warp-experiment = ["dep:ark-bn254", "dep:ark-codes", "dep:ark-crypto-primitives", "dep:ark-ff", "dep:ark-serialize", "dep:spongefish", "dep:warp"]
 
 [dependencies]
@@ -28,6 +28,7 @@ ark-bn254 = { version = "0.6.0", default-features = false, features = ["scalar_f
 ark-codes = { git = "https://github.com/z-tech/ark-codes.git", branch = "z-tech/arkworks-0.6.0", optional = true }
 ark-crypto-primitives = { version = "0.6.0", optional = true }
 ark-ff = { version = "0.6.0", optional = true }
+ark-poly = { version = "0.6.0", optional = true }
 ark-serialize = { version = "0.6.0", optional = true }
 spongefish = { version = "0.7.0", features = ["ark-ff"], optional = true }
 warp = { git = "https://github.com/aryaethn/warp.git", rev = "c18741a5b5273fdd6559685e5b9ceb65a76bd611", default-features = false, optional = true }
