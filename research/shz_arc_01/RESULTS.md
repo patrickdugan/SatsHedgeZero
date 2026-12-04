@@ -33,6 +33,8 @@ The 16-batch random-walk transport archive kept one terminal opening and reduced
 
 The same 119 WARP challenge positions require 1,444 sibling digests in a binary multiproof compared with 2,380 independent siblings. That is 29,952 bytes of potential savings for this commitment and challenge set, or 39.3% of the standalone sibling bytes. The estimate comes from the actual indices. The verifier uses independent authentication paths.
 
+The Nova retained-state probe measured 29,902,568 serialized witness bytes at both 2 and 16 batches, including the primary relaxed witness, secondary relaxed witness and secondary step witness. Each whole recursive state serialized to 29,905,080 bytes. WARP's 114,627,936-byte retained-size estimate includes its tree and codeword caches as well as the folded witness. Arc's two serialized oracle openings total 27,933,216 field bytes before authentication paths and framing.
+
 The four-batch interruption trial terminated after saving one leaf, then resumed with two workers. It reused the saved leaf and reproduced the uninterrupted root proof hash. A separate process reverified the resulting tree and rejected swapped child files. The [first hosted CPU run](https://github.com/patrickdugan/SatsHedgeZero/actions/runs/47316056540) completed successfully and produced downloadable proof evidence.
 
 ## Conditional collateral example

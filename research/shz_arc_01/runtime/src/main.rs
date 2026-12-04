@@ -315,6 +315,14 @@ fn arc_clearing(mode: &str, name: &str, batches: &[Batch], path: &Path) -> Resul
 
 fn run(args: &[String]) -> Result<Value, String> {
     match args {
+        [mode, name, count] if mode == "nova-witness" => {
+            let batches = workload(name, count.parse().map_err(io_error)?)?;
+            let steps = batches.iter().map(|b| b.step.clone()).collect::<Vec<_>>();
+            let first = batches[0].step.pre.to_z();
+            let end = batches.last().unwrap().end.to_z();
+            let measured = fold::retained_sizes(&ClearingStep::blank(ACCOUNTS, ROWS), &steps, &first, &end)?;
+            Ok(json!({"backend":"nova", "workload":name, "retained":measured}))
+        }
         [mode, name, count] if mode == "plan" => {
             let batches = workload(name, count.parse().map_err(io_error)?)?;
             let first = &batches[0].step.pre;
@@ -419,7 +427,7 @@ fn run(args: &[String]) -> Result<Value, String> {
                 _ => Err("unknown proof backend".into()),
             }
         }
-        _ => Err("usage: shz-proof-runtime plan WORKLOAD COUNT | export WORKLOAD ZERO_BASED_BATCH FILE.r1cs | export-nullifier FOLD FILE.r1cs | nova-key FILE | (prove|verify) BACKEND WORKLOAD COUNT DIRECTORY | (warp|arc)-public-fixture WORKLOAD COUNT FILE | (warp|arc)-verify-public EXPECTED_JSON DIRECTORY | warp-terminal-archive EXPECTED_JSON SOURCE TARGET".into()),
+        _ => Err("usage: shz-proof-runtime plan WORKLOAD COUNT | export WORKLOAD ZERO_BASED_BATCH FILE.r1cs | export-nullifier FOLD FILE.r1cs | nova-key FILE | nova-witness WORKLOAD COUNT | (prove|verify) BACKEND WORKLOAD COUNT DIRECTORY | (warp|arc)-public-fixture WORKLOAD COUNT FILE | (warp|arc)-verify-public EXPECTED_JSON DIRECTORY | warp-terminal-archive EXPECTED_JSON SOURCE TARGET".into()),
     }
 }
 

@@ -2,7 +2,7 @@
 
 ## Comparative workload
 
-The 2-batch funded clearing drill reproduces the archive. Larger runs on the bounded-cycle workload consume prefixes of one deterministic, continuous venue path. Exploratory random-walk receipts carry the distinct `walk` workload name. Compare end-to-end times including setup, proof generation, merges, terminal verification and I/O as well as steady-state stage timings. The process peak RSS measurement is sampled on the prover and verifier separately. CPU-only runs report VRAM as unavailable. Bankroll, on-chain dispute and settlement cost fields stay unavailable until measured with a defined policy and a compiled verifier.
+The 2-batch funded clearing drill reproduces the archive. Larger runs on the bounded-cycle workload consume prefixes of one deterministic, continuous venue path. Exploratory random-walk receipts carry the distinct `walk` workload name. Compare end-to-end times including setup, proof generation, merges, terminal verification and I/O as well as steady-state stage timings. For long Nova folds the benchmark also reports a rate across the middle 80% of recorded step timestamps. That window measures the folding stage. The process peak RSS measurement is sampled on the prover and verifier separately. CPU-only runs report VRAM as unavailable. Bankroll, on-chain dispute and settlement cost fields stay unavailable until measured with a defined policy and a compiled verifier.
 
 | Backend | Cost model on the same clearing semantics | Qualification |
 | --- | --- | --- |
@@ -46,4 +46,4 @@ Let `L_i` be the release latency of batch `i` and `e_i` the sats reserved until 
 
 ## Hardware
 
-The local device reported `NVIDIA GeForce RTX 5080 Laptop GPU`, 16,303 MiB and driver 577.05. The 48 GB M4 is a candidate host for memory-heavy CPU runs and would need a separately qualified Metal path for GPU acceleration. The Colab notebook records the selected CPU and GPU and verifies CPU artifacts on A100/H100 hosts. Neither Nova 0.76 nor this WARP adapter dispatches a CUDA or Metal kernel. GPU performance and VRAM scaling remain unmeasured.
+The local device reported `NVIDIA GeForce RTX 5080 Laptop GPU`, 16,303 MiB, driver 577.05 and CUDA compute capability 12.0. The 48 GB M4 is a candidate host for memory-heavy CPU runs and would need a separately qualified Metal path for GPU acceleration. The Colab notebook records the selected CPU and GPU and verifies CPU artifacts on A100/H100 hosts. The current implementations are CPU-only. GPU performance and VRAM scaling remain unmeasured.

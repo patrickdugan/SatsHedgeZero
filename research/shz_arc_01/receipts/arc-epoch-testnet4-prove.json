@@ -1,0 +1,13 @@
+{
+  "backend": "arc-full-opening",
+  "batches": 2,
+  "opening_bytes": 27933216,
+  "parameters_sha256": "ad73622c3984af198bf5995c9029e4b8ace99260c7aee7f36a0adced3344e042",
+  "proof_bytes": 28105568,
+  "proof_sha256": "58cc908d95c2a94c076c4797a21e56f031a4e4ae1c0412c3a61c90d9bc469add",
+  "prove_seconds": 20.1273719,
+  "setup_seconds": 10.8179105,
+  "statement_sha256": "983ef78e7fe0418cfea62dac4c2a0a971a2ed47641e574019644ee6e7eac83f2",
+  "status": "pending separate verification",
+  "workload": "journal:research/lightninger_dlc_batcher/artifacts/epochs/testnet4/SHZ-BTCUSD-20261128T0315Z/seg0/venue_batches.json"
+}

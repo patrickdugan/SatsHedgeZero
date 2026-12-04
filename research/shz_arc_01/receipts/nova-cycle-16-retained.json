@@ -1,0 +1,13 @@
+{
+  "backend": "nova",
+  "retained": {
+    "fold_seconds": 18.9795177,
+    "primary_relaxed_witness_bytes": 28891952,
+    "recursive_state_bytes": 29905080,
+    "secondary_relaxed_witness_bytes": 673936,
+    "secondary_step_witness_bytes": 336680,
+    "steps": 16,
+    "total_witness_bytes": 29902568
+  },
+  "workload": "cycle"
+}

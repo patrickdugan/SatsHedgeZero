@@ -55,6 +55,7 @@ jobs:
           runtime/target/release/shz-proof-runtime export drill 1 "$RUNNER_TEMP/shz-arc-01/export1.r1cs" > "$RUNNER_TEMP/shz-arc-01/export1.json"
           cmp "$RUNNER_TEMP/shz-arc-01/export0.r1cs" "$RUNNER_TEMP/shz-arc-01/export1.r1cs"
           runtime/target/release/shz-proof-runtime export-nullifier 2 "$RUNNER_TEMP/shz-arc-01/nullifier.r1cs" > "$RUNNER_TEMP/shz-arc-01/nullifier.json"
+          runtime/target/release/shz-proof-runtime nova-witness drill 2 > "$RUNNER_TEMP/shz-arc-01/nova-retained.json"
       - name: Verify WARP merge, interrupted replay, and reordered children
         env:
           SHZ_PQ_EXPERIMENT: '1'

@@ -64,5 +64,9 @@
   "arc_paper": {
     "url": "https://opencryptology.org/2024/1731/versions/20260428T172000Z.pdf",
     "sha256": "954f495a2521817a68a0be378dd6cdfd719ecc74cd10f52cb338b923f8cf21bf"
+  },
+  "qrom_reduction_paper": {
+    "url": "https://opencryptology.org/2025/2166/versions/20260428T172000Z.pdf",
+    "sha256": "2cfb88c76732d9f39f4b1943b4aabc0390dd3d17830d91d910c38e16e4bb5a30"
   }
 }

@@ -21,6 +21,7 @@ cargo +1.96.1 test --release --locked --all-features --manifest-path runtime/Car
   warp::tests::rejects_malformed_and_substituted_artifacts -- --ignored --exact
 runtime/target/release/shz-proof-runtime export drill 0 /tmp/clearing.r1cs
 runtime/target/release/shz-proof-runtime export-nullifier 2 /tmp/mnr05-nullifier-terminal.r1cs
+runtime/target/release/shz-proof-runtime nova-witness drill 2
 ```
 
 `benchmark.py` activates WARP only for its child processes and runs the two processes separately. Its per-run JSON captures actual timings, observed process peak RSS and hashes. It records unsupported configurations explicitly. Batch count 2 uses the first two committed clearing transitions of the venue liquidation drill, matching the archived baseline. Larger counts default to a continuous venue workload with common prefixes and balanced opening and closing windows. The original seeded random walk remains available with `--larger-workload walk`. Its high-leverage random path depleted fixture capacity at the longest test, so the scaling suite uses bounded exposures. The scaling suite uses fixture trades and prices. A separate qualification imports adjacent recorded Testnet4 venue batches from the DLC batcher journal.
@@ -66,3 +67,5 @@ runtime/target/release/shz-proof-runtime warp-verify-public /tmp/expected-306-30
 - [Colab A100/H100 qualification notebook](colab_scaling.ipynb)
 
 The small Nova proof and statement in `receipts/` can be verified without repeating the proof. Copy `nova-drill-2.proof.bin` and `nova-drill-2.statement.bin` into one directory as `proof.bin` and `statement.bin`. Run `shz-proof-runtime nova-key DIRECTORY/verifier.bin`, then `shz-proof-runtime verify nova drill 2 DIRECTORY`. The verifier key is regenerated from the clearing relation, checked against the archived key hash, and excluded from Git because of its size.
+
+`nova-witness` reports the serialized Nova 0.76 retained witness components after the ordinary recursive check. The command emits sizes and timing. It serializes the intermediate state only in process memory.
