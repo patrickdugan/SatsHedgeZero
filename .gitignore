@@ -2,6 +2,8 @@
 research/**/target/
 research/**/node_modules/
 **/*.rs.bk
+__pycache__/
+*.py[cod]
 .DS_Store
 
 .system_generated/

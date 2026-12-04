@@ -1,0 +1,37 @@
+{
+  "algorithm": "BIP340 + ML-DSA-65; both required",
+  "architecture": "x86_64",
+  "backend": "PQClean portable C via pqcrypto-mldsa 0.1.2",
+  "debug_assertions": false,
+  "hybrid_intent_sign_us_mean": 843.53125,
+  "hybrid_intent_verify_us_mean": 254.09375,
+  "hybrid_keygen_us_mean": 360.0,
+  "hybrid_public_key_bytes": 1984,
+  "hybrid_signature_bytes": 3373,
+  "intent_payload_bytes": 256,
+  "iterations": 32,
+  "measurement_scope": "single local process wall clock; throughput capacity and production SLAs unmeasured",
+  "os": "linux",
+  "schema": "shz-pq-benchmark-v1",
+  "signed_intent_wire_bytes": 3845,
+  "three_member_certificate_verify_us_mean": 991.4375,
+  "three_member_certificate_wire_bytes": 10459,
+  "recorded_on": "2026-12-04",
+  "environment": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "concurrent_builds_and_proof_work": true,
+    "timings_are_diagnostic": true
+  },
+  "command": "cargo run --release --locked -p shz-pq --example pq_hybrid_benchmark",
+  "source_sha256": {
+    "Cargo.lock": "356629b5bd0dcd723e6a8d7a005df6272143af216c22123b9475eab06c704ad8",
+    "crates/shz-pq/Cargo.toml": "ff780064d1ec4a71ef3ecd546621406e4b7fb291a5b379c0658ba3bc80800d09",
+    "crates/shz-pq/src/crypto.rs": "57cd2cfecff1204227198fcea20cac4bd510e0c12bb41ce9b3833c8337f25ec7",
+    "crates/shz-pq/src/intent.rs": "ff23c0f722bbcb42d085c1d99cb5b04657674609f81390fadc5cfb550ab5559b",
+    "crates/shz-pq/src/oracle.rs": "a8f081c3d5eea72d36212d659f6287c12dda846ae8d1dbc61c77b7e2f8fc1bda",
+    "crates/shz-pq/src/replay.rs": "d115a993596024dc086f3a76db21dbd286b46112ef434528039f9cfb3a687bcb",
+    "crates/shz-pq/examples/pq_hybrid_benchmark.rs": "eb24f3ea86b069fc23e1736fb6ffabf1b167e4f483723acb97e0dcd3ccf2ac2d"
+  }
+}

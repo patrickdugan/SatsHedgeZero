@@ -1,0 +1,92 @@
+name: shz-pq-scale-ladder
+
+on:
+  push:
+    branches: ["feat/**", "research/**", "main"]
+    paths:
+      - "research/pq_proof_runtime/scale_ladder.py"
+      - "research/pq_proof_runtime/tests/test_scale_ladder.py"
+      - ".github/workflows/shz-pq-scale-ladder.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: mono-8, rows: 8, leaf: 8, memory: 6442450944}
+          - {case: mono-16, rows: 16, leaf: 16, memory: 8589934592}
+          - {case: mono-32, rows: 32, leaf: 32, memory: 12884901888}
+          - {case: shards-64, rows: 64, leaf: 4, memory: 3221225472}
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_INCREMENTAL: 0
+      RAYON_NUM_THREADS: 2
+      CASE: ${{ matrix.case }}
+      ROWS: ${{ matrix.rows }}
+      LEAF: ${{ matrix.leaf }}
+      MEMORY: ${{ matrix.memory }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Receipt regressions and host resource inventory
+        run: |
+          mkdir -p artifacts/pq-scale
+          git rev-parse HEAD > artifacts/pq-scale/revision.txt
+          lscpu > artifacts/pq-scale/cpu.txt
+          free -b > artifacts/pq-scale/memory.txt
+          python3 -m unittest discover -s research/pq_proof_runtime/tests -v 2>&1 | tee artifacts/pq-scale/tests.txt
+      - name: Build native fixture exporter and proof engine
+        run: |
+          cargo build --locked --release -p shz-proof-runtime --example shard_exports
+          cargo build --locked --release --manifest-path research/pq_proof_runtime/spartan_smoke/Cargo.toml --bin nova_row
+          sha256sum research/pq_proof_runtime/spartan_smoke/target/release/nova_row | cut -d ' ' -f1 > artifacts/pq-scale/binary.sha256
+      - name: Generate and pin independently signed synthetic leaves
+        run: |
+          total="$ROWS"
+          if [ "$CASE" != "shards-64" ]; then total=$((2 * ROWS)); fi
+          target/release/examples/shard_exports artifacts/pq-scale/native "$total" "$LEAF" > artifacts/pq-scale/plan.sha256
+      - name: Derive reference key, prove target, replay with key pin
+        if: matrix.case != 'shards-64'
+        run: |
+          python3 research/pq_proof_runtime/scale_ladder.py \
+            --plan artifacts/pq-scale/native --plan-sha256 "$(cat artifacts/pq-scale/plan.sha256)" \
+            --binary research/pq_proof_runtime/spartan_smoke/target/release/nova_row \
+            --binary-sha256 "$(cat artifacts/pq-scale/binary.sha256)" \
+            --out artifacts/pq-scale/run --memory-bytes "$MEMORY" --timeout-seconds 900
+      - name: Prove and independently replay all sixteen four-row shards
+        if: matrix.case == 'shards-64'
+        run: |
+          python3 research/pq_proof_runtime/shard_suite.py \
+            --plan artifacts/pq-scale/native --plan-sha256 "$(cat artifacts/pq-scale/plan.sha256)" \
+            --binary research/pq_proof_runtime/spartan_smoke/target/release/nova_row \
+            --binary-sha256 "$(cat artifacts/pq-scale/binary.sha256)" \
+            --out artifacts/pq-scale/run --memory-bytes "$MEMORY"
+      - name: Print actual result receipt
+        if: always()
+        run: |
+          for f in artifacts/pq-scale/run/ladder.json artifacts/pq-scale/run/collection.json; do
+            if [ -f "$f" ]; then cat "$f"; fi
+          done
+      - name: Retain evidence even on failed resource or proof gate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shz-pq-scale-${{ matrix.case }}-${{ github.sha }}
+          path: |
+            artifacts/pq-scale/**
+            !artifacts/pq-scale/**/verifying-key.bin
+          if-no-files-found: error
+          retention-days: 30

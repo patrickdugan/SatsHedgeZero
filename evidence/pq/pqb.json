@@ -1,0 +1,434 @@
+{
+  "schema": "shz-pq-03-pqb-reproduction/v2",
+  "source_url": "https://github.com/fireblocks-labs/pqb",
+  "source_commit": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+  "archive_sha256": "95ffa4d9bc51451e5356e6c4d05a05bd456114c079e3478315a55d0973c8bd6b",
+  "source_manifest_sha256": "a31c103fccdb4cd2344f1f7a71f6fc1e6c4328cb3c3bf72eabaeb51de15f4bd0",
+  "tracked_files_extracted": 136,
+  "extraction": "git archive pinned commit",
+  "working_tree_files_executed": false,
+  "upstream_bytecode_cache_files_executed": false,
+  "isolated_dependencies": {
+    "manifest_sha256": "02a3188259a3480f12e59f0ff27256c0162909ef41a154b53c6f54eb891d02ac",
+    "files_staged": 20,
+    "bytecode_files_excluded": 8,
+    "bytecode_cache_files_executed": false,
+    "site_pth_files_processed": false
+  },
+  "worker_sha256": "1fb4f6772421481639eba895557b3e2875af6e0bdebe3bbc34f5c2d9feeedaab",
+  "runner_sha256": "17b082971a63597d16fe60be4a97865d4c1b7953dd437906c8722688f0559456",
+  "mode": "smoke",
+  "returncode": 0,
+  "worker_returncode": 0,
+  "timed_out": false,
+  "interrupted": false,
+  "timeout_seconds": 180.0,
+  "elapsed_seconds": 9.824667823999789,
+  "test_log": "Building pinned PQB construction fixtures and checking seed guards.\ntest_a_missing_output_is_refused (test_guards.TestFundingMustBeLive.test_a_missing_output_is_refused) ... ok\ntest_a_witness_for_another_outpoint_is_refused (test_guards.TestFundingMustBeLive.test_a_witness_for_another_outpoint_is_refused) ... ok\ntest_an_unconfirmed_output_is_refused (test_guards.TestFundingMustBeLive.test_an_unconfirmed_output_is_refused) ... ok\ntest_confirmed_and_unspent_passes (test_guards.TestFundingMustBeLive.test_confirmed_and_unspent_passes) ... ok\ntest_a_mainnet_esplora_called_regtest_is_refused (test_guards.TestRegtestClaim.test_a_mainnet_esplora_called_regtest_is_refused) ... ok\ntest_a_real_regtest_esplora_is_believed (test_guards.TestRegtestClaim.test_a_real_regtest_esplora_is_believed) ... ok\ntest_a_seed_bound_to_another_script_refuses_to_build_this_one (test_guards.TestSeedReuse.test_a_seed_bound_to_another_script_refuses_to_build_this_one)\nThe header names the script the seed belongs to (realistically: a seed copied from ... ok\ntest_a_seed_file_names_its_script (test_guards.TestSeedReuse.test_a_seed_file_names_its_script) ... ok\ntest_init_never_overwrites_an_existing_seed (test_guards.TestSeedReuse.test_init_never_overwrites_an_existing_seed) ... ok\ntest_the_real_build_refuses_a_rehearsal_seed (test_guards.TestSeedReuse.test_the_real_build_refuses_a_rehearsal_seed) ... ok\ntest_the_same_script_can_be_rebuilt_from_its_seed (test_guards.TestSeedReuse.test_the_same_script_can_be_rebuilt_from_its_seed) ... ok\ntest_every_config_rebuilds_to_its_published_sha256 (test_reproduction.TestPublishedArtefacts.test_every_config_rebuilds_to_its_published_sha256)\nThe generator still emits the exact bytes the research published. ... ok\ntest_geometry_matches_bitcoin_cores_own_measurements (test_reproduction.TestPublishedArtefacts.test_geometry_matches_bitcoin_cores_own_measurements)\nOpcodes, bytes and peak stack, against the golden Core itself produced. ... ok\ntest_the_shipped_script_is_inside_the_consensus_caps (test_reproduction.TestPublishedArtefacts.test_the_shipped_script_is_inside_the_consensus_caps) ... ok\ntest_a_public_seed_lock_refuses_to_be_built_by_accident (test_reproduction.TestSeeding.test_a_public_seed_lock_refuses_to_be_built_by_accident) ... ok\ntest_a_seed_changes_the_script_but_not_its_cost (test_reproduction.TestSeeding.test_a_seed_changes_the_script_but_not_its_cost) ... ok\ntest_a_short_seed_is_refused (test_reproduction.TestSeeding.test_a_short_seed_is_refused) ... ok\ntest_every_secret_actually_changes (test_reproduction.TestSeeding.test_every_secret_actually_changes) ... ok\ntest_merged_rows_cannot_be_seeded (test_reproduction.TestSeeding.test_merged_rows_cannot_be_seeded) ... ok\ntest_the_same_seed_rebuilds_the_same_script (test_reproduction.TestSeeding.test_the_same_seed_rebuilds_the_same_script) ... ok\ntest_every_version_is_frozen (test_versions.TestRegistry.test_every_version_is_frozen) ... ok\ntest_latest_is_the_last_version_and_the_default (test_versions.TestRegistry.test_latest_is_the_last_version_and_the_default) ... ok\ntest_naming_a_version (test_versions.TestRegistry.test_naming_a_version) ... ok\ntest_the_generator_options_come_from_the_registry (test_versions.TestRegistry.test_the_generator_options_come_from_the_registry) ... ok\ntest_one_child_backs_one_script_per_network (test_bip85.TestSeedBinding.test_one_child_backs_one_script_per_network) ... ok\ntest_the_binding_message_is_frozen (test_bip85.TestSeedBinding.test_the_binding_message_is_frozen) ... ok\ntest_the_version_is_required (test_bip85.TestSeedBinding.test_the_version_is_required) ... ok\ntest_all_rules_pass_on_every_recommended_row (test_rules.TestRulesPassOnGoodScripts.test_all_rules_pass_on_every_recommended_row) ... ok\ntest_core_accepts_every_recommended_row (test_rules.TestRulesPassOnGoodScripts.test_core_accepts_every_recommended_row) ... ok\ntest_r5_only_skips_because_the_puzzles_are_elided (test_rules.TestRulesPassOnGoodScripts.test_r5_only_skips_because_the_puzzles_are_elided) ... ok\ntest_R1_fires_on_the_live_mainnet_defect (test_rules.TestNegativeControls.test_R1_fires_on_the_live_mainnet_defect)\nOP_CHECKMULTISIG where OP_CHECKMULTISIGVERIFY was meant. ... ok\ntest_R1_admits_only_a_script_final_OP_CHECKMULTISIG (test_rules.TestNegativeControls.test_R1_admits_only_a_script_final_OP_CHECKMULTISIG)\nv1 ends in the last round's OP_CHECKMULTISIG: its result is the final stack top, which ... ok\ntest_R3_fires_when_FindAndDelete_matches_nothing (test_rules.TestNegativeControls.test_R3_fires_when_FindAndDelete_matches_nothing)\nA PUSHDATA1-encoded table: the script still verifies, the round binds no entropy. ... ok\ntest_R2_fires_when_the_selection_index_is_unclamped (test_rules.TestNegativeControls.test_R2_fires_when_the_selection_index_is_unclamped)\nAn index a witness can drive past the table reaches the unopened menu commitments. ... ok\ntest_R4_fires_on_a_wrong_hashtype (test_rules.TestNegativeControls.test_R4_fires_on_a_wrong_hashtype)\nThe byte that pins the sighash mode, flipped to SIGHASH_SINGLE in one dummy signature. ... ok\ntest_R7_fires_on_an_arithmetic_progression_menu (test_rules.TestNegativeControls.test_R7_fires_on_an_arithmetic_progression_menu)\nTwo revealed entries publish the whole menu: 12.00 SEC bits, measured. ... ok\ntest_K0_fires_on_the_public_research_seed (test_rules.TestNegativeControls.test_K0_fires_on_the_public_research_seed) ... ok\ntest_C0_fires_when_a_script_is_over_a_cap (test_rules.TestNegativeControls.test_C0_fires_when_a_script_is_over_a_cap) ... ok\ntest_a_single_class_digest_verifies_in_both_tails (test_single_filter_core.TestSingleClassInAnOp0Tail.test_a_single_class_digest_verifies_in_both_tails) ... ok\ntest_dersig_is_still_enforced_there (test_single_filter_core.TestSingleClassInAnOp0Tail.test_dersig_is_still_enforced_there)\nThe tail still checks what it is for: a non-DER digest fails under consensus. ... ok\ntest_the_bug_condition_holds (test_single_filter_core.TestSingleClassInAnOp0Tail.test_the_bug_condition_holds) ... ok\ntest_the_filter_still_applies_to_a_verify_form_check (test_single_filter_core.TestSingleClassInAnOp0Tail.test_the_filter_still_applies_to_a_verify_form_check)\nNegative control, the theft itself: a VERIFY-form check on a SINGLE-class signature ... ok\ntest_the_op0_result_is_false_even_for_a_signature_the_bug_validates (test_single_filter_core.TestSingleClassInAnOp0Tail.test_the_op0_result_is_false_even_for_a_signature_the_bug_validates)\nA real signature over the bug's constant 1, SINGLE-class: under OP_0 the check is ... ok\ntest_these_are_the_shipped_tails (test_single_filter_core.TestSingleClassInAnOp0Tail.test_these_are_the_shipped_tails) ... ok\ntest_a_failing_final_multisig_rejects (test_rules.TestFinalCheckMultisigInCore.test_a_failing_final_multisig_rejects) ... ok\n\n----------------------------------------------------------------------\nRan 45 tests in 7.253s\n\nOK\n",
+  "log_sha256": "2df8e7a0ec810d8405338283695c781d9b60d60abb0340b029229194de032294",
+  "passed": true,
+  "tests_run": 45,
+  "tests_skipped": 0,
+  "tests_completed": 45,
+  "tests_passed": 45,
+  "gpu_grinding_performed": false,
+  "funds_used": false,
+  "broadcast_performed": false,
+  "production_enabled": false,
+  "scope": "pinned offline construction, linked Core fixture checks, and guard regressions",
+  "details": {
+    "phase": "complete",
+    "mode": "smoke",
+    "network_attempts_blocked": [],
+    "python_isolated": true,
+    "site_import_disabled": true,
+    "bytecode_write_disabled": true,
+    "network_guard": {
+      "kind": "Python audit hook",
+      "worker_socket_access_blocked": true,
+      "shell_os_system_blocked": true,
+      "native_child_process_network_sandboxed": false,
+      "scope": "Python worker; selected tracked Core helper executables run as local subprocesses"
+    },
+    "dependency": {
+      "name": "coincurve",
+      "version": "21.0.0"
+    },
+    "construction": {
+      "complete": true,
+      "known_public_fixture_seed": true,
+      "frozen": {
+        "script_sha256": "c921210b7c1b357ccda9afc13d676f169f2255d5fe2a02d87ff2f48c0679bc1c",
+        "script_bytes": 4696,
+        "opcodes": 199,
+        "peak_stack_model": 307,
+        "puzzles_elided": true,
+        "matches_upstream_published_sha256": true
+      },
+      "real_puzzle_fixture": {
+        "seed_derivation": "SHA256('SHZ/PQ03/PQB/synthetic-fixture/v1'.encode())",
+        "script_hex": "74013e8876a9140fe098a7962bcb878262914f4f3887eab6374b0288ad6eada800ac14e2b1dc80ac2b23225ff5b03ca73c86c97b2af9e614561f650fd93ccb6699b3f70e93c560880d9e4c24148dcb25a602b88979e9e348f49283d5dfd798691a1459235b89352f4cd23fcaa97826ecfd860409aa4414ced56bc3f03e8b310ef295549df8163ec9c37a8e14a7bcf37bbcbc1eb70796ea7b6ff6edc1598702ee148e3ae8da96a39b4641d900a0780d3096b0debe771464a33bd686551eefa3edb0b9fadd24d8edc786ca149eb5efd47e59e0691f219fb9bf7ed159b74fa7fc14d535ef967014f0a67e8552c0db788cb8a07b31d014e81a752c84701f6878a8bfc79275d26168f8e381145ef1d1b2a90ceca839a13906b1ba2e4231c9debf5e7a5ba37a5d7aa7885109300602010102010101144b6048bb41f044ee1e2a9813286c2316995b24380930060201010201020114666163ad861d802ef620fed11a2f150aad7f937b0930060201010201030114d7bf2a3724a890dd67f29501b9d04621976f85700930060201010201040114cf8870f873f16c1e31ce84a3e6a516dd7f7d26c0093006020101020105011443cdf8137f45f192e0463743f6973bd79e96ab3809300602010102010601145e3a3333e5790416cf6218ef32436a8a6ab97ce70930060201010201070114ac080c4fcfc3afe52ae1c0378eed23709a0e246e09300602010102010801140ffaa734fbf6c659dbe4bc12637b2dcd49a3763009300602010102010901148af9e258efe4f358f223e271f80031d52285840509300602010102010a011454606799a56bd57e0f566809280c01899ec837b909300602010102010b0114d4f3852038983cad1f9095c452bbcdbd89ee0d5709300602010102010c01144c681ae2f03de2b8933935b3eca38ebf7106331209300602010102010d0114ee0082c80c317aea00e44eb27931538f472420f809300602010102010e011481e6c138bda0f08cb7d18714cfc7f60350fbd5f509300602010102010f011477b81f454add06d8f947a8a6a8252b4e3ffcc3b709300602010102011001143bcbdac171a4c09ead5328f881e8d02ddd9e714b093006020101020111011433024cf7521cac4157100e5d79958ca52ac65d5209300602010102011201147389bf07e19c0dfb4f98d9009eec013c1638a1d00930060201010201130114725824c8624adaf3a7fda7ac6715a1f75bb77a0b093006020101020114011476c309d5a0bc877eb8bcbfc8d282e5a2ecc238560930060201010201150114e881692a6e243d08e996172522fe35a7369a571209300602010102011601141806284a2e6f9df59606b23d9dab511bf9c5112809300602010102011701144c8553de1b2c361894e352cf24b2faf84947c76509300602010102011801141199b787556d7f0f7731eb5db66904c757485e4d0930060201010201190114eddaae50a0d00578694fea6e94a24062ef67426509300602010102011a011417c42db53b40bf0b8487dfdd41357a1b5a7bbd0609300602010102011b0114fec34ced6167f62d51fad70f96aed0b83cba84ed09300602010102011c0114e67ea3e9aa39b310b593531c524b9179cf3a739c09300602010102011d0114bca815b4057b23d5f5ea326c4da7d4d80ed66d2209300602010102011e0114d7c7fc48c31d989b39d6987f7ae9aa4f2cf3c8aa09300602010102011f011448df996f09d158e556e012266d4712e84261136d093006020101020120011439b30c4ea59b54a220664d5970627e386258e2550930060201010201210114621876b023976c8db28fde24132d5c788714b5df0930060201010201220114d611a188b2755e434e7c4fb774b35a9b2731c1fd09300602010102012301147e8b9f90f567b14980ee0aa8553b1501f1ccf1e009300602010102012401148a1b6fb87ecba0ae74ac3191957d528f8d5f315d093006020101020125011498f1ec584570d2e6916cba2b44df9b1e4cefb5de09300602010102012601144bc6ec693c0194715c47d485b332cabaa0340ca8093006020101020127011476d72d0a21b7aa3790d1c5e6d5ae08403d0f71f40930060201010201280114a0c32287c623ab3439fd81aa4d0dfa35051b950509300602010102012901144c6928be1c7c3b92c666586f0806880b4dd5b09a09300602010102012a0114fa6f07dbf54ca2cf14e93a2bf49acc960296583809300602010102012b011418dbc7d7aa8f1022197b868f3c81ca55c0b1f1e409300602010102012c0114a67e2ace3863cdf07fc7f9bee2884b20e929465609300602010102012d01144e4f878b06ae57229fa9f9bf50fd3bb0dec6aa1709300602010102012e011410b206eb174a2fd17596375b72bac9949ddf866109300602010102012f01142dfde47534e70b009d2eed7d2687c411318befa409300602010102013001147f77d43eac5e275ab0461c57c1d91c1bdff465ca0930060201010201310114cfadb0e217d4f9ddd10e3442bd83d14070e36847093006020101020132011408df6f8426c83b279332b33167789cc644c3c4f80930060201010201330114bc66d0507e7f1578d57cffe7351f19f216f4ffea09300602010102013401145b37f03dcf0bba8880890fdee4aba28340b5867409300602010102013501148769ab0e3227f97de2de1891f76e52527138fd2f09300602010102013601145e6953e0342a97fc7fb9b1936656269824991fbd09300602010102013701143bdee6d69f58bfee2613d8c9181e2ba21b06602c0930060201010201380114397b3b499b67b8c1a423204f120f46c31a43da020930060201010201390114bf9d71073e21f23f1c9002e65ab9d59f38e05ff309300602010102013a0114253df62388f88fadd8bfd676e97b834be6c6cdc309300602010102013b01140c475e83076356cadd9aca5d7bf52f6971a529a109300602010102013c0114cd9634820e34ef47d1e79f4d6106f671f35e46b709300602010102013d01147c748fc6e8ab04c2de8894839151e4278d0f82c509300602010102013e0114e30a98abccdab2c61138500c499818ab9ff9c20309300602010102013f01146b40d07c63dbf5adea6d46c29b7b35d9127382b1093006020101020140011480892c8f57021c86b788eaa8cb91a1e74f9ff5880930060201010201410114c5035572bce5c2a10ef141be2307be14733bf25f09300602010102014201141a393ff700f04cdbf22d234500504d79c49a7e890930060201010201430114e5d9a21bd3341cb28abf8566ead1bbb61d25a2b00930060201010201440114cee77a2f4e8e3cb01d4d7667277770020b9d2ca70930060201010201450114732bfded5a30688186e80083e2f4e16201e81aaf0930060201010201460114769dee842fa6cd3d1ecb2fa390a527da3ea510c209300602010102014701148d6b941b093e826f6f4dcdfec08bcac8ed49bc60093006020101020148011467a1d31f587b05213ce4a07e3bde8dd8cec24153093006020101020149011416d37697606964c7448c642b1f322043b5dc5b8509300602010102014a01148965633981d72ddfab02444cd352ac36829b3e0309300602010102014b0114bc30ae7eac324ed0f76650983876560f1e8297bd09300602010102014c0114a8cb6747468231e4763b535ce30880cc7ca2e98d09300602010102014d0114f57853e26e6e659fc78a985da124a939fb290b2209300602010102014e0114a0d4bd9a60df4cc05e0f24e9cdeca074fcd1ac4f09300602010102014f0114628e15de35e2cd26b59fbe389837ae03a692639b0930060201010201500114878526f79b886fdb0f5efdad35a90e4b7c91c0c60930060201010201510114127ecf5ae1d0ce86d7b99c019c6da10ce885ccf209300602010102015201148f8a5157897bf51791bdf4778e8949cc6d533bb80930060201010201530114095e9fe3090cbf65b7474ee50d586382bf8997fe09300602010102015401149d32cd2e9eff7e0268bc1c1100babe8e70ec07c309300602010102015501142bf43f6c4fb7df587f6a6d76a0615e377121bb180930060201010201560114272decbe675047df63be5aa12d6271e124214c1d0930060201010201570114b6d3e813f10590f6dee245ac514c8f1559a3af4909300602010102015801146da30ca83d1ca0679d7a8cb3c5134bc2d085c1700930060201010201590114c5fc8908ff1710d74f9f46986ca505cc5d8dfbed09300602010102015a01144c5c07d14dcc1a4a16fa8a1ff98479a9611d520609300602010102015b0114841bfbe22fac6818e99ea99cd157ddcdac35ffeb09300602010102015c0114b5a87a9ffe8830a6c16ffba9ddc440390311612009300602010102015d0114c749141b7fb77c03d41fcb386ce93004916dc04b09300602010102015e011425e55cb6ed30786fad8a18c44fc388949c73ffb709300602010102015f011471fe2ee28124e01b6f938fec4bbd3d8cb774d021093006020101020160011442c296c50ddd42aee7c5c29eef2c121bbb9acf2009300602010102016101148651cde887c6d365e3428c3abf6dadad845f45c309300602010102016201144cebedef5010c1f576eaab80abbb70bbaa95dbf909300602010102016301142b14b298699b0ecbcde0e3ee57865661e3223b730930060201010201640114de5e89142676b67f27f110016c9a47f1e4e4c6c30930060201010201650114429e05995d421a69ef5e3fd3b862951ff9dbd04f09300602010102016601141f2c322822d6dc15577273b88390419ddcd360e40930060201010201670114a1d2d60c9c33562c6924d563b4d9bb9d54c557050930060201010201680114171ca44140730572aad35e3c546cf43c074dc00e0930060201010201690114544af0ef4f29492f347adfb6e763771f5181079609300602010102016a011493bc0fe5a9ba7f7bb1c518ef9db56032b37f76a509300602010102016b0114666cc9d32f8301539e207fa8367467bca670688c09300602010102016c0114f8561ceeccaae0593bd15f5555e92de110ca496609300602010102016d01146a3081d7cfaa20cebade3e64ba36a5d6e21c5fc51471d5ef29f1b1dbe55420543cb5cd416b7dc088bc14d17466be58998aaef6c3d90d893a57dc296c4c9a14ae8b389a98263f8368dcdc6f99001a995714a31e14036c3f8b2b1c3683b8896381b63c08ec4ed7457014549facca07564466778469732321431ca978c7ff147d7769610f652228a0b696eb9c8226d81911cd0b14ad493ac5911eb5403a3ae7f343fd0d5fc9b7671914bebfbbf7562b4159ab1c56132e62580c00a7500914ff792816b3425737e44e4e7a8d46082276b6383014923fd585cfd9feaba6acd4ba53397f589ddddf62141f8ab3c48a88fbb837881fe3c1b399d263789343145a40999a903b86d22e38df0d2b5171fd1c94d86b141e10d04648208671783cccb9325e55f8416c8cef14a6272e37a6f1444c01088eb9b5725b13c2a7cdb91456cc17fc41e6aaac32701f38067ee2bfb9443e8314a9f11cd271d8622a7990c8ac37c9acec48e38e9b0002fc007a7679020e017aa9887a02fc007a7679020d017aa9887a02fc007a7679020c017aa9887a02fc007a7679020b017aa9887a02fc007a7679020a017aa9887a02fc007a76790209017aa9887a02fc007a76790208017aa9887a02fc007a76790207017aa9887a02fa007a0118a37a02fa007a7da78859021e017a021e017a021e017a021e017a021e017a021e017a021e017a021e017a021f017a76a800ac7559af144142df9258aca62fd8eee8ade0cb95dc0feb39c2148f28efe3ce636817bd85c3c68850f00c9aa9be091466382e606cf90fdcd34837a22896ce1f5a4806e514af81b0c49c3ab0672ee2fdf857583dd7fbfee7621490fe05ae1f1421a0d068f6ef290758f6dcaf4e9f143290c1f6dd6573a08a57e96ebe01540868be789114842d2d31627cfb1602168729bccfa5b71a0e4b39143d87031828d9bf65fb1535c58e78d41010f58a3b142fecdc3d7fb00444e8ca8432bf30b2b4bd5463c6143b8bceed5ecf37fbe8ada810a3b89a21977a01fa1436059a70eedac96a6dfac148f4b3d9612e6b27fd148a306ef10348da78c509701cbc811c7eb39d6fdf144cb7794e73fdd0bed3c6305434ff7c932b1d8b9a140125a6f4f3064160585ee834986e47d8a271c19114d5d939eb3cb7b46af8a46d686e658aa68bf389ad1471f2bdb11d1986f91af5ebd0a86a4c4171c1770a000201017a7679020b017aa6887a0201017a7679020a017aa6887a0201017a76790209017aa6887a0201017a76790208017aa6887a0201017a76790207017aa6887a0201017a76790206017aa6887a0201017a76790205017aa6887a0201017a76790204017aa6887a0201017a76790203017aa6887a02ff007a0119a37a02ff007a7da7885a0208017a0208017a0208017a0208017a0208017a0208017a0208017a0208017a0208017a0209017a8201218876a800ac755aae",
+        "script_sha256": "81e1739ade47cb2c191792e8acddd37bad3ae471e2ae69746c26d988a8fd7a88",
+        "script_bytes": 4696,
+        "opcodes": 199,
+        "peak_stack_model": 307,
+        "puzzles_elided": false,
+        "seed_restore_matches": true,
+        "different_seed_changes_script": true,
+        "cosignature_key_matches_script": true,
+        "funding_authorized": false
+      },
+      "fundability_guards": [
+        {
+          "case": "public_seed_refused:main",
+          "passed": true
+        },
+        {
+          "case": "public_seed_refused:mainnet",
+          "passed": true
+        },
+        {
+          "case": "public_seed_refused:testnet4",
+          "passed": true
+        },
+        {
+          "case": "public_seed_refused:regtest",
+          "passed": true
+        },
+        {
+          "case": "public_seed_refused:unknown",
+          "passed": true
+        },
+        {
+          "case": "elided_puzzles_refused:main",
+          "passed": true
+        },
+        {
+          "case": "elided_puzzles_refused:mainnet",
+          "passed": true
+        },
+        {
+          "case": "elided_puzzles_refused:testnet4",
+          "passed": true
+        },
+        {
+          "case": "elided_puzzles_refused:unknown",
+          "passed": true
+        }
+      ],
+      "unground_spend": {
+        "transaction_bytes": 1509,
+        "vsize_upper_bound_untightened": 1585,
+        "scriptsig_bytes": 1425,
+        "core_verify_script": false,
+        "core_error": "Non-canonical DER signature",
+        "puzzles_solved": false,
+        "broadcast_authorized": false
+      },
+      "elided_rehearsal_spend": {
+        "transaction_bytes": 1509,
+        "core_verify_script": true,
+        "core_error": "No error",
+        "find_and_delete_python": [
+          0,
+          8,
+          9
+        ],
+        "find_and_delete_core": [
+          0,
+          8,
+          9
+        ],
+        "puzzles_elided": true,
+        "full_pqb_spend_verified": false
+      }
+    },
+    "consensus_oracle": {
+      "level": "core-linked",
+      "can_verify_script": true,
+      "description": "Bitcoin Core's own VerifyScript/SignatureHash/FindAndDelete/GetOp",
+      "executables": [
+        {
+          "name": "sxlab",
+          "bytes": 4311296,
+          "sha256": "14f15032ef55bac224c45d4d16a91f0e26794344af5730cc623e9704ad265620",
+          "source": "tracked binary from pinned git archive"
+        },
+        {
+          "name": "t03lab",
+          "bytes": 4232928,
+          "sha256": "8b8cda58adb3caa235db1d0bb0d20f81485f9abf596fe6aa6fd500de725e90b8",
+          "source": "tracked binary from pinned git archive"
+        }
+      ],
+      "upstream_core_build_pin": "bitcoin-core 4519933391dd23dbf1a4eceec6dd53d2e9e71cc3 (2026-09-03)\nlibevent 2.1, statically linked. Wrappers compiled at -O1.",
+      "binary_rebuilt_from_core_source": false,
+      "stock_core_transaction_mining_performed": false
+    },
+    "test_selection": [
+      "test_guards",
+      "test_reproduction.TestPublishedArtefacts.test_every_config_rebuilds_to_its_published_sha256",
+      "test_reproduction.TestPublishedArtefacts.test_geometry_matches_bitcoin_cores_own_measurements",
+      "test_reproduction.TestPublishedArtefacts.test_the_shipped_script_is_inside_the_consensus_caps",
+      "test_reproduction.TestSeeding",
+      "test_versions.TestRegistry",
+      "test_bip85.TestSeedBinding",
+      "test_rules.TestRulesPassOnGoodScripts",
+      "test_rules.TestNegativeControls.test_R1_fires_on_the_live_mainnet_defect",
+      "test_rules.TestNegativeControls.test_R1_admits_only_a_script_final_OP_CHECKMULTISIG",
+      "test_rules.TestNegativeControls.test_R3_fires_when_FindAndDelete_matches_nothing",
+      "test_rules.TestNegativeControls.test_R2_fires_when_the_selection_index_is_unclamped",
+      "test_rules.TestNegativeControls.test_R4_fires_on_a_wrong_hashtype",
+      "test_rules.TestNegativeControls.test_R7_fires_on_an_arithmetic_progression_menu",
+      "test_rules.TestNegativeControls.test_K0_fires_on_the_public_research_seed",
+      "test_rules.TestNegativeControls.test_C0_fires_when_a_script_is_over_a_cap",
+      "test_single_filter_core",
+      "test_rules.TestFinalCheckMultisigInCore"
+    ],
+    "excluded_expensive_checks": [
+      "24-row regression",
+      "random/worst-case spend size search",
+      "short co-signature scan",
+      "GPU puzzle grinding"
+    ],
+    "slow_test_switch_enabled": false,
+    "unittest": {
+      "complete": true,
+      "tests_run": 45,
+      "tests_completed": 45,
+      "tests_passed": 45,
+      "tests_skipped": 0,
+      "cases": [
+        {
+          "id": "test_guards.TestFundingMustBeLive.test_a_missing_output_is_refused",
+          "outcome": "passed",
+          "elapsed_seconds": 0.00031641800023862743
+        },
+        {
+          "id": "test_guards.TestFundingMustBeLive.test_a_witness_for_another_outpoint_is_refused",
+          "outcome": "passed",
+          "elapsed_seconds": 0.00021519999972952064
+        },
+        {
+          "id": "test_guards.TestFundingMustBeLive.test_an_unconfirmed_output_is_refused",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0003007539999089204
+        },
+        {
+          "id": "test_guards.TestFundingMustBeLive.test_confirmed_and_unspent_passes",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0001864290002231428
+        },
+        {
+          "id": "test_guards.TestRegtestClaim.test_a_mainnet_esplora_called_regtest_is_refused",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0007222419999379781
+        },
+        {
+          "id": "test_guards.TestRegtestClaim.test_a_real_regtest_esplora_is_believed",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0002339460002076521
+        },
+        {
+          "id": "test_guards.TestSeedReuse.test_a_seed_bound_to_another_script_refuses_to_build_this_one",
+          "outcome": "passed",
+          "elapsed_seconds": 0.11122882799963918
+        },
+        {
+          "id": "test_guards.TestSeedReuse.test_a_seed_file_names_its_script",
+          "outcome": "passed",
+          "elapsed_seconds": 0.05770970200001102
+        },
+        {
+          "id": "test_guards.TestSeedReuse.test_init_never_overwrites_an_existing_seed",
+          "outcome": "passed",
+          "elapsed_seconds": 0.11615132299994002
+        },
+        {
+          "id": "test_guards.TestSeedReuse.test_the_real_build_refuses_a_rehearsal_seed",
+          "outcome": "passed",
+          "elapsed_seconds": 0.167708599999969
+        },
+        {
+          "id": "test_guards.TestSeedReuse.test_the_same_script_can_be_rebuilt_from_its_seed",
+          "outcome": "passed",
+          "elapsed_seconds": 0.11022223700001632
+        },
+        {
+          "id": "test_reproduction.TestPublishedArtefacts.test_every_config_rebuilds_to_its_published_sha256",
+          "outcome": "passed",
+          "elapsed_seconds": 0.05303660099980334
+        },
+        {
+          "id": "test_reproduction.TestPublishedArtefacts.test_geometry_matches_bitcoin_cores_own_measurements",
+          "outcome": "passed",
+          "elapsed_seconds": 0.05733977399995638
+        },
+        {
+          "id": "test_reproduction.TestPublishedArtefacts.test_the_shipped_script_is_inside_the_consensus_caps",
+          "outcome": "passed",
+          "elapsed_seconds": 0.00029893999999330845
+        },
+        {
+          "id": "test_reproduction.TestSeeding.test_a_public_seed_lock_refuses_to_be_built_by_accident",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0002438769997752388
+        },
+        {
+          "id": "test_reproduction.TestSeeding.test_a_seed_changes_the_script_but_not_its_cost",
+          "outcome": "passed",
+          "elapsed_seconds": 0.1613401600002362
+        },
+        {
+          "id": "test_reproduction.TestSeeding.test_a_short_seed_is_refused",
+          "outcome": "passed",
+          "elapsed_seconds": 0.00029028099970673793
+        },
+        {
+          "id": "test_reproduction.TestSeeding.test_every_secret_actually_changes",
+          "outcome": "passed",
+          "elapsed_seconds": 0.10997967000002973
+        },
+        {
+          "id": "test_reproduction.TestSeeding.test_merged_rows_cannot_be_seeded",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0003499989998090314
+        },
+        {
+          "id": "test_reproduction.TestSeeding.test_the_same_seed_rebuilds_the_same_script",
+          "outcome": "passed",
+          "elapsed_seconds": 0.11039450599992051
+        },
+        {
+          "id": "test_versions.TestRegistry.test_every_version_is_frozen",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0003694990000440157
+        },
+        {
+          "id": "test_versions.TestRegistry.test_latest_is_the_last_version_and_the_default",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0002478320002410328
+        },
+        {
+          "id": "test_versions.TestRegistry.test_naming_a_version",
+          "outcome": "passed",
+          "elapsed_seconds": 0.00024916199981817044
+        },
+        {
+          "id": "test_versions.TestRegistry.test_the_generator_options_come_from_the_registry",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0004386059999887948
+        },
+        {
+          "id": "test_bip85.TestSeedBinding.test_one_child_backs_one_script_per_network",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0006645590001426172
+        },
+        {
+          "id": "test_bip85.TestSeedBinding.test_the_binding_message_is_frozen",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0003770739999708894
+        },
+        {
+          "id": "test_bip85.TestSeedBinding.test_the_version_is_required",
+          "outcome": "passed",
+          "elapsed_seconds": 0.00027833499962071073
+        },
+        {
+          "id": "test_rules.TestRulesPassOnGoodScripts.test_all_rules_pass_on_every_recommended_row",
+          "outcome": "passed",
+          "elapsed_seconds": 1.0251310389999162
+        },
+        {
+          "id": "test_rules.TestRulesPassOnGoodScripts.test_core_accepts_every_recommended_row",
+          "outcome": "passed",
+          "elapsed_seconds": 0.6877770609999061
+        },
+        {
+          "id": "test_rules.TestRulesPassOnGoodScripts.test_r5_only_skips_because_the_puzzles_are_elided",
+          "outcome": "passed",
+          "elapsed_seconds": 1.0127017589998104
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_R1_fires_on_the_live_mainnet_defect",
+          "outcome": "passed",
+          "elapsed_seconds": 0.05524113799992847
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_R1_admits_only_a_script_final_OP_CHECKMULTISIG",
+          "outcome": "passed",
+          "elapsed_seconds": 0.05662747699989268
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_R3_fires_when_FindAndDelete_matches_nothing",
+          "outcome": "passed",
+          "elapsed_seconds": 1.0004660939998757
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_R2_fires_when_the_selection_index_is_unclamped",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0673740329998509
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_R4_fires_on_a_wrong_hashtype",
+          "outcome": "passed",
+          "elapsed_seconds": 0.07358168099972318
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_R7_fires_on_an_arithmetic_progression_menu",
+          "outcome": "passed",
+          "elapsed_seconds": 0.05575314900033845
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_K0_fires_on_the_public_research_seed",
+          "outcome": "passed",
+          "elapsed_seconds": 0.07711811700028193
+        },
+        {
+          "id": "test_rules.TestNegativeControls.test_C0_fires_when_a_script_is_over_a_cap",
+          "outcome": "passed",
+          "elapsed_seconds": 0.07456924600001003
+        },
+        {
+          "id": "test_single_filter_core.TestSingleClassInAnOp0Tail.test_a_single_class_digest_verifies_in_both_tails",
+          "outcome": "passed",
+          "elapsed_seconds": 0.4243141519996243
+        },
+        {
+          "id": "test_single_filter_core.TestSingleClassInAnOp0Tail.test_dersig_is_still_enforced_there",
+          "outcome": "passed",
+          "elapsed_seconds": 0.10369818299977851
+        },
+        {
+          "id": "test_single_filter_core.TestSingleClassInAnOp0Tail.test_the_bug_condition_holds",
+          "outcome": "passed",
+          "elapsed_seconds": 0.21035742000003665
+        },
+        {
+          "id": "test_single_filter_core.TestSingleClassInAnOp0Tail.test_the_filter_still_applies_to_a_verify_form_check",
+          "outcome": "passed",
+          "elapsed_seconds": 0.6067325379999602
+        },
+        {
+          "id": "test_single_filter_core.TestSingleClassInAnOp0Tail.test_the_op0_result_is_false_even_for_a_signature_the_bug_validates",
+          "outcome": "passed",
+          "elapsed_seconds": 0.27035595600000306
+        },
+        {
+          "id": "test_single_filter_core.TestSingleClassInAnOp0Tail.test_these_are_the_shipped_tails",
+          "outcome": "passed",
+          "elapsed_seconds": 0.0016570839998166775
+        },
+        {
+          "id": "test_rules.TestFinalCheckMultisigInCore.test_a_failing_final_multisig_rejects",
+          "outcome": "passed",
+          "elapsed_seconds": 0.31494801600001665
+        }
+      ],
+      "current_test": null,
+      "failures": 0,
+      "errors": 0,
+      "successful": true
+    }
+  }
+}

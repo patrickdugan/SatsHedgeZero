@@ -1,0 +1,15 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "schema": "shz-pq-prove-01/process-resources/v1",
+  "wall_seconds": 3.388279951000186,
+  "peak_rss_bytes": 483819520,
+  "user_cpu_seconds": 2.451378,
+  "system_cpu_seconds": 0.915963,
+  "address_space_limit_bytes": 3221225472,
+  "timeout_seconds": 600,
+  "binary_sha256": "a0bd444dd1fec452b871edd0c54e86a2f0e1747808398e5185f8902999ad74b7",
+  "export_sha256": "0b3c85262d31d85518615fabcca6319b788eed0732701b3b0e8735a461bc2357",
+  "visible_cpus": 9,
+  "rayon_num_threads": null
+}

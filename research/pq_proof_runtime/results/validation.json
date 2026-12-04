@@ -1,0 +1,46 @@
+{
+  "schema": "shz-pq-05-validation/v1",
+  "checked_date": "2026-12-04",
+  "runtime_tests_passed": 10,
+  "standalone_rust_tests_passed": 9,
+  "python_adapter_and_measurement_tests_passed": 16,
+  "rustfmt_runtime_passed": true,
+  "rustfmt_standalone_passed": true,
+  "native_total_row_workloads": [
+    64,
+    256,
+    1024,
+    4096
+  ],
+  "actual_nova_v2_proof_rows": [
+    1,
+    2,
+    4
+  ],
+  "independent_retained_proof_replays": [
+    1,
+    2,
+    4
+  ],
+  "hardened_wrapper_real_proof_receipt": "nova-v2/rows-1-hardened-wrapper/process-resource.json",
+  "eight_row_setup_attempts": [
+    {
+      "path": "nova-v2/rows-8/process-resource.json",
+      "exit_code": -9
+    },
+    {
+      "path": "nova-v2/rows-8-quiet-retry/process-resource.json",
+      "exit_code": -9
+    }
+  ],
+  "synthetic_arithmetic_constraint_workloads": [
+    64,
+    256,
+    1024,
+    4096
+  ],
+  "recursive_aggregation_verified": false,
+  "post_quantum_settlement_qualified": false,
+  "gpu_measured": false,
+  "upstream_qualification": "upstream-qualification.json"
+}

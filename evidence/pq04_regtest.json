@@ -1,0 +1,155 @@
+{
+  "schema": "shz-pq04-regtest-receipt/v1",
+  "bitcoin_core": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "network": "regtest",
+  "setup": {
+    "cet_count": 4,
+    "funding_authorization": "classical-ecdsa-2-of-2",
+    "funding_sats": 25010000,
+    "known_test_keys": true,
+    "maturity_height": 130,
+    "network": "regtest",
+    "plan_hash": "12c08ca2f835f74760a32424425b1a593cc68ae1daacf43d73fdbd3f240aa37f",
+    "policy_hash": "8fe2279b3f17fa08ca494e218f40f62c1d1c739709418c944ccc9953db71aa01",
+    "pq_custody": false,
+    "range_prices": [
+      1,
+      4,
+      6,
+      9
+    ],
+    "refund_height": 140,
+    "schema": "shz-pq04-regtest-fixture/v1",
+    "script_pubkey_hex": "002007b667e14ca5d25cd71193e51ac259e80a442e3ed06bf83d280d300d2f3790d3",
+    "witness_script_hex": "63028c00b1755221024d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d076621031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f52ae6763028200b1755221024d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d076621031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f52afa82096b006bde40a7a0d4d6701a2414573171c8037e8fb159288b8f04a192d04e713876ba820cdca8c0e397c4164e9987aa91b7954424289c390681d7de0a177218608016c1d876ba8201c3d1d040a4ebb50800197c1f7d51567993b079a41c21eafcfcd48d5fa8f8a84876ba8203627aa2e4b385200f6c9a343fb39fb530e783810532c0c5d5faad2562f215a2d876ba820e1664835bbf20169bed5d42e5292466bbd40ff168ea40fb03f7c5d21cc621d62876b6c6c936c936c936c9353a26763028200b1755221024d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d076621031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f52afa820619bb029cad26cdeee490447b59b7a7887e698ef7653ae4b597c36b31c2bad40876ba82023e29cf938434c7d4b9e96a317e1cce7de77281799193dd063db00223de03cce876ba8201e1416899d91a52ab1b9c411671f06f2f2daf46af0a6a0705be68d89698e0d3c876ba82074487f114116232edae16356ee65cb9103cd315140967a67debe21dc39d3c725876ba82018d05d394e7f07dcf47a9a3900aa8b9ee778fe4030d6e4a720d5a1f51600a266876b6c6c936c936c936c9353a26763028200b1755221024d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d076621031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f52afa820a939fe904576f9004f037e6a597df8df145a81e429d278215f84ac12e4ae7e3b876ba820dbe4e2ea582a87fc34247a1f5ef39457ef3756affb52a534eaaf2ef0516916e3876ba820c941d1e839d5d48f53725d4f536b317a9d7a6c59b78c0ed995588962d06968ce876ba8204e102f4c992ff2c7bdaf0b8f29ecd08510ba3b424319e41a6abbe05cf2dbeabc876ba820d917c519e289543bdea7aa0bb1cc8331c40242ff8a1654cb586c2f3bfc602e33876b6c6c936c936c936c9353a267028200b1755221024d4b6cd1361032ca9bd2aeb9d900aa4d45d9ead80ac9423374c451a7254d076621031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f52afa8203e498d213355fc2730b3ef014cab92e540ae94fa36f75865cdec30f83d0a5b01876ba82084e735787c3a1a66b6e45d56199fc74f6baa7b32c26d612ad799a402ed359c75876ba8202e5580a240d16a95b3c1ae24f0d0a416c03dade71519bd5720390d93d42844f8876ba82076566af3425f401c32111945bfbc58cc6773407a973988f5275b6294af4b08ef876ba820546a159b3b664fc9d0677f91e79c2be8d60e274b8ce2eeafe7f2d3d1619c0b35876b6c6c936c936c936c9353a268686868"
+  },
+  "accepted": [
+    {
+      "case": "cet_branch_0",
+      "txid": "aec86756156bf2708c3c0bfe4289f5125a130515cd510846e712030436dff7a3",
+      "vsize": 435,
+      "weight": 1740,
+      "fee_sats": 10000,
+      "funding_txid": "8c34309476a68b8df485334768560c97beeef30f1657f6ec2fc7eff6ed2a1997",
+      "block_hash": "180ca4823ab19918bb6295aeb42acf050c3f944f8d4836f3bf1528df9e19e9a7",
+      "confirmations": 11
+    },
+    {
+      "case": "cet_branch_1",
+      "txid": "f9031a18ce9147911d7493d4e4d1054b4ef997c61283f5061954969877b67951",
+      "vsize": 467,
+      "weight": 1866,
+      "fee_sats": 10000,
+      "funding_txid": "4d86501b1ad1a42683802db5d03cc6e36b6e0bd5e8afa59cb42c3669258858e8",
+      "block_hash": "180ca4823ab19918bb6295aeb42acf050c3f944f8d4836f3bf1528df9e19e9a7",
+      "confirmations": 11
+    },
+    {
+      "case": "cet_branch_2",
+      "txid": "3c8c01c10a2aa2590bfd89d198deefc1a7af2775d2edf1fc29f09672737b69da",
+      "vsize": 467,
+      "weight": 1865,
+      "fee_sats": 10000,
+      "funding_txid": "ef00c0ef74ce70e1bb183a6c375860d285b2411a11d65b985511c42519e0a68e",
+      "block_hash": "180ca4823ab19918bb6295aeb42acf050c3f944f8d4836f3bf1528df9e19e9a7",
+      "confirmations": 11
+    },
+    {
+      "case": "cet_branch_3",
+      "txid": "29e36192aa6b2f931195083460ed986eb422db44128d580110bd3cbaa177dbe8",
+      "vsize": 467,
+      "weight": 1866,
+      "fee_sats": 10000,
+      "funding_txid": "ee74034b41d88bb222fae5be13fbec69eb592990a0dc31a81a7c47f10e6a7163",
+      "block_hash": "180ca4823ab19918bb6295aeb42acf050c3f944f8d4836f3bf1528df9e19e9a7",
+      "confirmations": 11
+    },
+    {
+      "case": "cet_other_quorum",
+      "txid": "cacbe9b71f70492e981176977f399e1e1d525becbc4ddf0b52740ea311afd819",
+      "vsize": 467,
+      "weight": 1866,
+      "fee_sats": 10000,
+      "funding_txid": "aae74ce1e0e49f791d0af08564d400cb193fb90119191e11e2d03e86243b7e42",
+      "block_hash": "180ca4823ab19918bb6295aeb42acf050c3f944f8d4836f3bf1528df9e19e9a7",
+      "confirmations": 11
+    },
+    {
+      "case": "cet_all_five",
+      "txid": "e0b76d8638911c45760d4faf6c06b9549458afa74938b07fb55f6d1802e7ec1a",
+      "vsize": 483,
+      "weight": 1929,
+      "fee_sats": 10000,
+      "funding_txid": "53af1143b65472ef304e8e941493e604eeda02897166a76ab4265bd114b5f918",
+      "block_hash": "180ca4823ab19918bb6295aeb42acf050c3f944f8d4836f3bf1528df9e19e9a7",
+      "confirmations": 11
+    },
+    {
+      "case": "unilateral_presigned_refund",
+      "txid": "e975dbd10bd2945cac910410edaefda752ed48ed873b553b4c7ce0641232a54c",
+      "vsize": 441,
+      "weight": 1761,
+      "fee_sats": 10000,
+      "funding_txid": "c3110a2eb257e7cfccb47b7128c628dfb93bc5d7e41ab631aeb512f16cbb18d0",
+      "block_hash": "5a46f188281717ec8db474b007fb9ca550089c187125514cd650c45ebc1e3c7f",
+      "confirmations": 1
+    }
+  ],
+  "rejections": [
+    {
+      "case": "cet_before_maturity",
+      "rejected": true,
+      "reason": "non-final"
+    },
+    {
+      "case": "refund_before_expiry",
+      "rejected": true,
+      "reason": "non-final"
+    },
+    {
+      "case": "only_two_valid_hash_openings",
+      "rejected": true,
+      "reason": "mempool-script-verify-flag-failed (Script evaluated without error but finished with a false/empty top stack element)"
+    },
+    {
+      "case": "same_opening_counted_twice",
+      "rejected": true,
+      "reason": "mempool-script-verify-flag-failed (Script evaluated without error but finished with a false/empty top stack element)"
+    },
+    {
+      "case": "openings_for_different_outcome",
+      "rejected": true,
+      "reason": "mempool-script-verify-flag-failed (Script evaluated without error but finished with a false/empty top stack element)"
+    },
+    {
+      "case": "missing_counterparty_signature",
+      "rejected": true,
+      "reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+    },
+    {
+      "case": "redirected_payout",
+      "rejected": true,
+      "reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+    },
+    {
+      "case": "refund_still_immature_after_cet_window",
+      "rejected": true,
+      "reason": "non-final"
+    },
+    {
+      "case": "replay_spent_funding_outpoint",
+      "rejected": true,
+      "reason": "txn-already-known"
+    }
+  ],
+  "passed": true,
+  "consensus_script_execution": true,
+  "oracle_hybrid_signatures_verified": true,
+  "pq_transaction_authorization": false,
+  "presigning_ceremony": {
+    "funding_signers_offline": true,
+    "presigned_templates": 35
+  },
+  "production_ready": false,
+  "final_height": 141
+}

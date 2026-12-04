@@ -1,0 +1,105 @@
+{
+  "schema": "shz-pq-validation/v1",
+  "recorded_on": "2026-12-04",
+  "base_commit": "c9f6e934c8194ad34aa30d41d6b9a2a271b5dd49",
+  "rust_workspace": {
+    "command": "CARGO_BUILD_JOBS=1 cargo test --workspace --locked",
+    "exit_code": 0,
+    "passed": 380,
+    "failed": 0,
+    "ignored": 3,
+    "ignored_reasons": [
+      "test ldk_batches_survive_node_crashes_mid_settlement ... ignored, needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>",
+      "test ldk_capability_reconciles_lost_response_from_durable_monitors ... ignored, needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>",
+      "test ldk_lanes_move_the_cleared_net_amounts ... ignored, needs Bitcoin Core: SHZ_BITCOIND=<path to bitcoind>"
+    ]
+  },
+  "clippy": {
+    "command": "CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1 cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "exit_code": 0,
+    "existing_cargo_manifest_warning": "unused dependency shz-utxoref in crates/shz-ln-testnet4/Cargo.toml",
+    "prior_attempt": "disk exhausted while writing an incremental query cache; disposable caches removed and final run passed"
+  },
+  "python_migration": {
+    "command": "python3 -m unittest discover -s research/pq_migration -p 'test_*.py' -v",
+    "passed": 18,
+    "exit_code": 0
+  },
+  "new_crate_tests": {
+    "shz_pq": {
+      "unit": 1,
+      "adversarial_integration": 20,
+      "compile_fail_doctests": 2
+    },
+    "shz_hdc": {
+      "unit": 12
+    },
+    "shz_pq_channel": {
+      "unit": 12
+    },
+    "shz_proof_runtime": {
+      "integration": 10
+    },
+    "shz_utxoref_new_pq_cases": 5
+  },
+  "scope": "local source tree validation; branch CI reported separately",
+  "log_sha256": {
+    "workspace-tests.log": "4a43cc0f45a7c2d74cdcbaaa5a54a4fd7df34b4e62c86d6a04cc85baa9f25ff1",
+    "workspace-clippy.log": "f0cb3b378ceca1b17ebd3b7869378fac1ec3c3afb6689e384c981546dda7dc01",
+    "python-migration.log": "9cdfc8282319785f0b477fc476fe1eaf3a8b91742eb44506d4108efe1cd96317",
+    "python-proof-tools.log": "f294d15e1297fe7a0026d918c90edd6f6bfe12f85631638d78bb3141381e617f"
+  },
+  "reviewed_source_sha256": {
+    "Cargo.toml": "726bcf8d01d04e18d609a1d472347f22d48cd757a576bc7000572252c68a76f2",
+    "Cargo.lock": "356629b5bd0dcd723e6a8d7a005df6272143af216c22123b9475eab06c704ad8",
+    "crates/shz-pq-channel/src/lib.rs": "7fb90231e0eb922ddc112627159c376f6222643b4df3875818e7ffa929e8b30c",
+    "crates/shz-pq-channel/src/signing_fence.rs": "293dfeb3dd2b01eaead0f782fe8fcbc903cf07c3ff0e73a59b9c4f55d526f648",
+    "crates/shz-utxoref/src/pq.rs": "d80144b173e9093e7fccb582048ebb027d1166fd45db53000b9e98f45ebfe084",
+    "crates/shz-proof-runtime/src/lib.rs": "4c5924cd4c102c906728d5f94958ce1a19be32b2ccbd57701cf05122d09640d5",
+    "research/pq_proof_runtime/spartan_smoke/src/lib.rs": "c307b86d17fbe0364b6d597c3e376b72dd49f43fe7ccc6eb72cf0593e7298173",
+    "research/pq_proof_runtime/spartan_smoke/src/bin/nova_row.rs": "75d5bbf722dba2e8165ccffc3ebbc7e8b6fb51321a14d0efad15aa635090fd7b",
+    "research/pq_proof_runtime/measure_nova.py": "b7c20b701af445daf19149e12b21b2eb052853433083a3a16c24901425364d1f",
+    ".github/workflows/shz-pq-ci.yml": "b59c158c80ef0a158e9ef2cb57597d8df6d1179f9890813ee20a7b9c74a516c1"
+  },
+  "hdc_regtest": {
+    "receipt": "evidence/pq04_regtest.json",
+    "core_version": "31.1",
+    "confirmed_spends": 7,
+    "adversarial_rejections": 9
+  },
+  "pqb": {
+    "receipt": "evidence/pq/pqb.json",
+    "upstream_tests_passed": 45,
+    "skipped": 0,
+    "full_puzzle_spend_completed": false
+  },
+  "shrincs": {
+    "receipt": "evidence/pq/shrincs.json",
+    "real_signatures_verified": 5,
+    "negative_controls_rejected": 25
+  },
+  "python_proof_tools": {
+    "command": "python3 -m unittest discover -s research/pq_proof_runtime/tests -v",
+    "passed": 16,
+    "exit_code": 0,
+    "scope": "9 external Nova adapter tests and7 measured-proof wrapper tests"
+  },
+  "standalone_hash_proof_tests": {
+    "passed": 9,
+    "scope": "3 SHA/Boolean gate tests and6 independent coherent relation tests",
+    "receipt": "research/pq_proof_runtime/results/validation.json"
+  },
+  "hash_proofs": {
+    "relation": "lnmarkets/sha256-transcript-accounting/v2, initial-batch specialization",
+    "verified_row_counts": [
+      1,
+      2,
+      4
+    ],
+    "rows8_attempts": 2,
+    "rows8_observed_exit_signal": 9,
+    "gpu_used": false,
+    "recursive_settlement_qualified": false
+  },
+  "log_normalization": "Trailing blank lines removed from workspace-tests.log; test output otherwise retained."
+}

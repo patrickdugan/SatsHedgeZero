@@ -1,0 +1,23 @@
+test_archive_refuses_a_different_commit (test_pqb_runner.PqbRunnerTests.test_archive_refuses_a_different_commit) ... ok
+test_archive_refuses_tracked_importable_bytecode (test_pqb_runner.PqbRunnerTests.test_archive_refuses_tracked_importable_bytecode) ... ok
+test_archive_uses_committed_source_and_excludes_untracked_bytecode (test_pqb_runner.PqbRunnerTests.test_archive_uses_committed_source_and_excludes_untracked_bytecode) ... ok
+test_dependencies_are_copied_without_bytecode (test_pqb_runner.PqbRunnerTests.test_dependencies_are_copied_without_bytecode) ... ok
+test_python_socket_attempt_is_blocked_before_connecting (test_pqb_runner.PqbRunnerTests.test_python_socket_attempt_is_blocked_before_connecting) ... ok
+test_skips_and_subtest_failures_are_not_counted_as_passes (test_pqb_runner.PqbRunnerTests.test_skips_and_subtest_failures_are_not_counted_as_passes) ... ok
+test_timeout_keeps_stdout_and_partial_evidence (test_pqb_runner.PqbRunnerTests.test_timeout_keeps_stdout_and_partial_evidence) ... ok
+test_assume_unchanged_cannot_hide_a_modified_module (test_source_pin.SourcePinTests.test_assume_unchanged_cannot_hide_a_modified_module) ... ok
+test_timestamp_valid_untracked_bytecode_cannot_replace_source (test_source_pin.SourcePinTests.test_timestamp_valid_untracked_bytecode_cannot_replace_source) ... ok
+test_wrong_commit_rejected_before_execution (test_source_pin.SourcePinTests.test_wrong_commit_rejected_before_execution) ... ok
+test_concurrent_signers_get_distinct_burned_indices (test_stateful_counter.CounterTests.test_concurrent_signers_get_distinct_burned_indices) ... ok
+test_dynamic_sqlite_types_fail_closed_without_advancing (test_stateful_counter.CounterTests.test_dynamic_sqlite_types_fail_closed_without_advancing) ... ok
+test_invalid_capacity_and_key_do_not_create_files (test_stateful_counter.CounterTests.test_invalid_capacity_and_key_do_not_create_files) ... ok
+test_invalid_or_missing_floor_rejected (test_stateful_counter.CounterTests.test_invalid_or_missing_floor_rejected) ... ok
+test_key_substitution_missing_and_recreation_rejected (test_stateful_counter.CounterTests.test_key_substitution_missing_and_recreation_rejected) ... ok
+test_reservation_survives_restart_and_exhaustion (test_stateful_counter.CounterTests.test_reservation_survives_restart_and_exhaustion) ... ok
+test_rollback_detected_against_external_floor (test_stateful_counter.CounterTests.test_rollback_detected_against_external_floor) ... ok
+test_trusted_capacity_is_required_and_bound_on_reopen (test_stateful_counter.CounterTests.test_trusted_capacity_is_required_and_bound_on_reopen) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.730s
+
+OK

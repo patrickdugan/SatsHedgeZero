@@ -1,0 +1,49 @@
+{
+  "schema": "shz-pq-sources/v1",
+  "checked_on": "2026-12-04",
+  "sources": [
+    {
+      "id": "bip360",
+      "url": "https://github.com/bitcoin/bips/blob/1c7f8c0385d6984efd52e6e05f9cc087f9608b54/bip-0360.mediawiki",
+      "commit": "1c7f8c0385d6984efd52e6e05f9cc087f9608b54",
+      "file_sha256": "d010d3ec60bc04a049960b62939433a75301c57d88c9e77ecc9a48f4fd0cafcd",
+      "status": "Draft 0.12.1; depth-zero path succeeds unconditionally; activation required"
+    },
+    {
+      "id": "bolt3",
+      "url": "https://github.com/lightning/bolts/blob/191462825ae341f0a27098765c075f01ca9bc6c2/03-transactions.md",
+      "commit": "191462825ae341f0a27098765c075f01ca9bc6c2"
+    },
+    {
+      "id": "pqb",
+      "url": "https://github.com/fireblocks-labs/pqb/tree/e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+      "commit": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+      "status": "research; legacy bare-script construction; miner-direct relay; GPU grind unmeasured"
+    },
+    {
+      "id": "shrincs",
+      "url": "https://github.com/SHRINCS/shrincs-bip/tree/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7",
+      "commit": "ab78e53e09736576adc53a76a0e6aa0efbc8b6b7",
+      "file_sha256": "d8667220c12ebc861b8c3c0711ac366c7ed8417e743dfb8349d86422763c0995",
+      "status": "experimental variable-time Python reference"
+    },
+    {
+      "id": "fips204",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "implementation": "pqcrypto-mldsa=0.1.2 / PQClean; exact Cargo.lock"
+    },
+    {
+      "id": "fips205",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "implementation": "fips205=0.5.0; exact Cargo.lock"
+    },
+    {
+      "id": "las",
+      "url": "https://eprint.iacr.org/2020/845"
+    },
+    {
+      "id": "proof-backends",
+      "path": "../pq_proof_runtime/sources.json"
+    }
+  ]
+}

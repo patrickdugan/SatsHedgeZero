@@ -1,0 +1,273 @@
+{
+  "adversarial_checks": [
+    {
+      "mutation": "journal_public_byte",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "journal_digest",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "initial_chain",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "final_chain",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "transcript_digest",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "final_payout",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 4
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 4
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 4
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 4
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 5
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 5
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 5
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 5
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 6
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 6
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 6
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 6
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 7
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 7
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 7
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 7
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 1
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 2
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 3
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 4
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 5
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 6
+    },
+    {
+      "mutation": "next_row_predecessor_chain",
+      "r1cs_rejected": true,
+      "row": 7
+    }
+  ],
+  "bitvm_dispute_cost_measured": false,
+  "circuit_includes_journal_hash": true,
+  "constraints": 3761696,
+  "export_sha256": "758b62c48913ba2a31338bb7a8f7d0448f6aa4d04f9e23837b3da9fb5ab49c9b",
+  "external_native_validation_required": true,
+  "full_signature_or_nullifier_relation_in_circuit": false,
+  "gpu_used": false,
+  "hardware_5080_measured": false,
+  "initial_state_unrolled": true,
+  "journal_bytes": 276,
+  "journal_sha256": "fde6471ab3d0f65763fde0ee9d3058d6f854ac717a2acf3a391dcc1c2b54d0f6",
+  "measured_peak_gpu_bytes": null,
+  "measured_peak_rss_bytes": 588550144,
+  "native_relation": "lnmarkets/sha256-transcript-accounting/v2",
+  "nonzero_matrix_entries": 20729173,
+  "padded_constraints": 4194304,
+  "padded_witness_variables": 4194304,
+  "persisted_proof_verified": false,
+  "proof_verified": false,
+  "proves_journal_hash": false,
+  "public_field_elements": 628,
+  "public_inputs_bytes": 2520,
+  "public_inputs_sha256": "c0cbb1c9a91360adbae4a3090d3f88c82ac0efd78c96843bd1e409ef5f10365d",
+  "r1cs_satisfied": true,
+  "recursive_accumulation": false,
+  "relation": "shz/nova-v2-initial-batch/koalabear/v1",
+  "rows": 8,
+  "samples_per_case": 1,
+  "schema": "shz-pq-prove-01/nova-v2-initial-batch/v1",
+  "security": {
+    "configured_classical_bits": 116,
+    "field": "KoalaBear with quintic extension",
+    "hash": "Poseidon2",
+    "quantum_security_bits_established": null,
+    "soundness_assumption": "JohnsonBound"
+  },
+  "status": "setup_started",
+  "synthesis_seconds": 2.200367873,
+  "timings_are_diagnostic": true,
+  "transcript_bytes_per_row": 600,
+  "upstream_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+  "whir_parameters": {
+    "folding_factor": 8,
+    "folding_schedule": "Some(ConstantFromSecondRound { first: 8, rest: 4 })",
+    "pow_bits": 22,
+    "rs_domain_initial_reduction_factor": 8,
+    "starting_log_inv_rate": 1
+  },
+  "witness_variables": 3682616,
+  "zero_knowledge_mode": false
+}

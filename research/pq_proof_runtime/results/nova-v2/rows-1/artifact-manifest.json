@@ -1,0 +1,20 @@
+{
+  "schema": "shz-pq-prove-01/retained-artifacts/v1",
+  "rows": 1,
+  "export_sha256": "0b3c85262d31d85518615fabcca6319b788eed0732701b3b0e8735a461bc2357",
+  "verifier_key_sha256": "08c621db47753d63eed123a22169335c07156b196c2efdc35c3a8862642e7121",
+  "verifier_key_bytes": 73056413,
+  "verifier_key_regenerated_on_replay": true,
+  "artifacts": {
+    "proof.bin": {
+      "sha256": "26d239ffb4e2768b0cb4b87613e5e8fb4c7ae6abd484272f4c910151e99f521f",
+      "bytes": 485287
+    },
+    "public-inputs.bin": {
+      "sha256": "6e7047a3f6d7ae2366a1054ca0bb1cbd3ad76d6f9cf337b07b776180a01291df",
+      "bytes": 1624
+    }
+  },
+  "independent_replay_receipt": "verification.json",
+  "raw_measurement_receipt": "report.json"
+}

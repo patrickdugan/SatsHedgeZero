@@ -1,0 +1,122 @@
+{
+  "adversarial_checks": [
+    {
+      "mutation": "journal_public_byte",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "journal_digest",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "initial_chain",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "final_chain",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "transcript_digest",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "final_payout",
+      "r1cs_rejected": true
+    },
+    {
+      "mutation": "signed_transcript_signature",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "transcript_trader_amount",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "funding_outpoint",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "amount_bit_51",
+      "r1cs_rejected": true,
+      "row": 0
+    },
+    {
+      "mutation": "journal_public_byte",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "journal_digest",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "initial_chain",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "final_chain",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "transcript_digest",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "final_payout",
+      "proof_rejected": true
+    },
+    {
+      "mutation": "witness_commitment",
+      "proof_rejected": true
+    }
+  ],
+  "bitvm_dispute_cost_measured": false,
+  "circuit_includes_journal_hash": true,
+  "constraints": 662747,
+  "export_sha256": "0b3c85262d31d85518615fabcca6319b788eed0732701b3b0e8735a461bc2357",
+  "external_native_validation_required": true,
+  "full_signature_or_nullifier_relation_in_circuit": false,
+  "gpu_used": false,
+  "hardware_5080_measured": false,
+  "initial_state_unrolled": true,
+  "journal_bytes": 276,
+  "journal_sha256": "6c7a9fc1a6d0d3b700fe2ef909f6622fe2417c4b9af331b43e98b676f8fb5421",
+  "measured_peak_gpu_bytes": null,
+  "measured_peak_rss_bytes": 483819520,
+  "native_relation": "lnmarkets/sha256-transcript-accounting/v2",
+  "nonzero_matrix_entries": 3652799,
+  "persisted_proof_verified": true,
+  "proof_bytes": 485287,
+  "proof_sha256": "26d239ffb4e2768b0cb4b87613e5e8fb4c7ae6abd484272f4c910151e99f521f",
+  "proof_verified": true,
+  "prove_seconds": 0.758783558,
+  "proves_journal_hash": true,
+  "public_field_elements": 404,
+  "r1cs_satisfied": true,
+  "recursive_accumulation": false,
+  "relation": "shz/nova-v2-initial-batch/koalabear/v1",
+  "rows": 1,
+  "samples_per_case": 1,
+  "schema": "shz-pq-prove-01/nova-v2-initial-batch/v1",
+  "security": {
+    "configured_classical_bits": 116,
+    "field": "KoalaBear with quintic extension",
+    "hash": "Poseidon2",
+    "quantum_security_bits_established": null,
+    "soundness_assumption": "JohnsonBound"
+  },
+  "setup_seconds": 0.933092372,
+  "status": "proof_verified",
+  "synthesis_seconds": 0.154687812,
+  "total_seconds": 3.359660097,
+  "transcript_bytes_per_row": 600,
+  "upstream_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+  "verifier_key_bytes": 73056413,
+  "verifier_key_sha256": "08c621db47753d63eed123a22169335c07156b196c2efdc35c3a8862642e7121",
+  "verify_seconds": 0.220356341,
+  "witness_variables": 648473,
+  "zero_knowledge_mode": false
+}

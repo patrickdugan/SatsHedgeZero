@@ -1,0 +1,141 @@
+{
+  "bitcoin_pq_consensus_verified": false,
+  "closed_pin": {
+    "closed": true,
+    "earliest_exit_height": 644,
+    "pending_proposal_sha256": null,
+    "sequence": 2,
+    "state_sha256": [
+      139,
+      173,
+      149,
+      97,
+      39,
+      126,
+      76,
+      225,
+      216,
+      171,
+      96,
+      238,
+      176,
+      87,
+      1,
+      72,
+      136,
+      241,
+      3,
+      47,
+      197,
+      81,
+      191,
+      5,
+      152,
+      119,
+      169,
+      41,
+      247,
+      159,
+      223,
+      247
+    ]
+  },
+  "durable_signing_fence": true,
+  "exit_plan": {
+    "balances_sats": [
+      60000,
+      59000
+    ],
+    "bitcoin_pq_consensus_verified": false,
+    "earliest_height": 644,
+    "fee_sats": 1000,
+    "state_sha256": [
+      139,
+      173,
+      149,
+      97,
+      39,
+      126,
+      76,
+      225,
+      216,
+      171,
+      96,
+      238,
+      176,
+      87,
+      1,
+      72,
+      136,
+      241,
+      3,
+      47,
+      197,
+      81,
+      191,
+      5,
+      152,
+      119,
+      169,
+      41,
+      247,
+      159,
+      223,
+      247
+    ]
+  },
+  "hypothetical_two_signature_witness_at_2sat_vb": {
+    "exceeds_legacy_stack_item_limit": true,
+    "fee_sats": 8098,
+    "hypothetical_encoding_only": true,
+    "vbytes": 4049,
+    "weight": 16193
+  },
+  "implementation": "fips205=0.5.0",
+  "keygen_two_keys_seconds": 0.154378403,
+  "lightning_interop_verified": false,
+  "network_connections": 0,
+  "primitive": "FIPS-205 SLH-DSA-SHA2-128s",
+  "production_gate_closed": true,
+  "public_fixture_seed_only": true,
+  "records": [
+    {
+      "operation": "fund",
+      "sequence": 0,
+      "signature_bytes_each": 7856,
+      "signature_sha256": [
+        "9527689befcc29808ecfd716e94e6b4c8039195fc3a9c0323ee106a0fa134ab1",
+        "f180970915f6f884f940bcb01abba64c3a3ea001a4fad1507d6ac5cad92de84d"
+      ],
+      "state_sha256": "562c65a424d6717e2159a7f10bc2643136cafa9e09a41ce857bbfc477891a4bd",
+      "two_signature_sign_seconds": 0.590984228,
+      "verify_and_apply_seconds": 0.00058166
+    },
+    {
+      "operation": "update",
+      "sequence": 1,
+      "signature_bytes_each": 7856,
+      "signature_sha256": [
+        "9a9ea002256e9e7c80d3c2e104d8c2adc0a22b45b0c0c231e3fb0840608df19a",
+        "a35d6eaa2d6d451062330d110f1fbbd24646974fd6e501c98d1559f3ec8bedd7"
+      ],
+      "state_sha256": "3b8dacdeb4230ef8f7b160bda5ee83ae2b506efef7ac31d68d82310282be35a2",
+      "two_signature_sign_seconds": 0.604386378,
+      "verify_and_apply_seconds": 0.001015957
+    },
+    {
+      "operation": "splice",
+      "sequence": 2,
+      "signature_bytes_each": 7856,
+      "signature_sha256": [
+        "5497662983f38075b0270e87192c962a9ca52f4ad9af51348c8f071f1db5b8c6",
+        "833d0f077ec663a309430dde68c3fd284f63b4186ef34a0135a5735d7a1972e0"
+      ],
+      "state_sha256": "8bad9561277e4ce1d8ab60eeb057014888f1032fc551bf059877a929f79fdff7",
+      "two_signature_sign_seconds": 0.592829359,
+      "verify_and_apply_seconds": 0.000622067
+    }
+  ],
+  "recovery_verify_seconds": 0.000540376,
+  "schema": "shz-pq-06-slh-channel/v1"
+}
