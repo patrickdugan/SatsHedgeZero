@@ -1,0 +1,160 @@
+{
+  "binary_sha256": "088a3796ab8d3f864657e119fa556c6833ae09f2a8860d126faec7a35a43310f",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "signing_workers": 16,
+  "profile": "SLH-DSA-SHA2-128s, four-of-five independent openings",
+  "fee_model": "10 sat/vB, single-input estimated funding and exact CET witness",
+  "peak_vram_bytes": null,
+  "cases": [
+    {
+      "cet_fee_sats_range_at_10_sat_per_vb": [
+        42240,
+        42240
+      ],
+      "cet_vsize_range": [
+        4224,
+        4224
+      ],
+      "cet_witness_bytes_range": [
+        16440,
+        16440
+      ],
+      "cets": 64,
+      "compile_contract_and_oracle_ns": 272547,
+      "complete_pair_bytes_with_refund": 1021280,
+      "funding_1in_1out_p2wpkh_estimated_vsize": 122,
+      "funding_estimated_fee_sats_at_10_sat_per_vb": 1220,
+      "oracle_manifest_bytes": 10921,
+      "prepare_unsigned_cets_ns": 16872,
+      "signed_package_measurement": {
+        "bytes": 1021280,
+        "sign_ns": 2870898189,
+        "verified_pairs": 65,
+        "verify_ns": 25579278,
+        "worker_count": 16
+      },
+      "unsigned_cets_bytes": 7232,
+      "peak_rss_bytes_observed": 4845568
+    },
+    {
+      "cet_fee_sats_range_at_10_sat_per_vb": [
+        42400,
+        42400
+      ],
+      "cet_vsize_range": [
+        4240,
+        4240
+      ],
+      "cet_witness_bytes_range": [
+        16506,
+        16506
+      ],
+      "cets": 256,
+      "compile_contract_and_oracle_ns": 789337,
+      "complete_pair_bytes_with_refund": 4037984,
+      "funding_1in_1out_p2wpkh_estimated_vsize": 122,
+      "funding_estimated_fee_sats_at_10_sat_per_vb": 1220,
+      "oracle_manifest_bytes": 43369,
+      "prepare_unsigned_cets_ns": 64352,
+      "signed_package_measurement": {
+        "bytes": 4037984,
+        "sign_ns": 10351761352,
+        "verified_pairs": 257,
+        "verify_ns": 102342840,
+        "worker_count": 16
+      },
+      "unsigned_cets_bytes": 28928,
+      "peak_rss_bytes_observed": 8282112
+    },
+    {
+      "cet_fee_sats_range_at_10_sat_per_vb": [
+        42250,
+        42560
+      ],
+      "cet_vsize_range": [
+        4225,
+        4256
+      ],
+      "cet_witness_bytes_range": [
+        16570,
+        16570
+      ],
+      "cets": 1024,
+      "compile_contract_and_oracle_ns": 3178370,
+      "complete_pair_bytes_with_refund": 16104800,
+      "funding_1in_1out_p2wpkh_estimated_vsize": 122,
+      "funding_estimated_fee_sats_at_10_sat_per_vb": 1220,
+      "oracle_manifest_bytes": 173161,
+      "prepare_unsigned_cets_ns": 235867,
+      "signed_package_measurement": {
+        "bytes": 16104800,
+        "sign_ns": 49258604550,
+        "verified_pairs": 1025,
+        "verify_ns": 418571860,
+        "worker_count": 16
+      },
+      "unsigned_cets_bytes": 115681,
+      "peak_rss_bytes_observed": 20987904
+    },
+    {
+      "cet_fee_sats_range_at_10_sat_per_vb": [
+        42410,
+        42720
+      ],
+      "cet_vsize_range": [
+        4241,
+        4272
+      ],
+      "cet_witness_bytes_range": [
+        16634,
+        16634
+      ],
+      "cets": 4096,
+      "compile_contract_and_oracle_ns": 13482311,
+      "complete_pair_bytes_with_refund": 64372064,
+      "funding_1in_1out_p2wpkh_estimated_vsize": 122,
+      "funding_estimated_fee_sats_at_10_sat_per_vb": 1220,
+      "oracle_manifest_bytes": 692329,
+      "prepare_unsigned_cets_ns": 1012511,
+      "signed_package_measurement": {
+        "bytes": 64372064,
+        "sign_ns": 197625590527,
+        "verified_pairs": 4097,
+        "verify_ns": 1967612268,
+        "worker_count": 16
+      },
+      "unsigned_cets_bytes": 462662,
+      "peak_rss_bytes_observed": 72835072
+    },
+    {
+      "cet_fee_sats_range_at_10_sat_per_vb": [
+        42560,
+        42880
+      ],
+      "cet_vsize_range": [
+        4256,
+        4288
+      ],
+      "cet_witness_bytes_range": [
+        16570,
+        16698
+      ],
+      "cets": 19192,
+      "compile_contract_and_oracle_ns": 74787975,
+      "complete_pair_bytes_with_refund": 301560416,
+      "funding_1in_1out_p2wpkh_estimated_vsize": 122,
+      "funding_estimated_fee_sats_at_10_sat_per_vb": 1220,
+      "oracle_manifest_bytes": 3243553,
+      "prepare_unsigned_cets_ns": 5205246,
+      "signed_package_measurement": {
+        "bytes": 301560416,
+        "sign_ns": 2553829980144,
+        "verified_pairs": 19193,
+        "verify_ns": 13216338413,
+        "worker_count": 16
+      },
+      "unsigned_cets_bytes": 2167146,
+      "peak_rss_bytes_observed": 326840320
+    }
+  ]
+}

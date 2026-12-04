@@ -63,6 +63,16 @@ The synthetic scale fixture splits dyadic intervals to reach the requested count
 
 The same single-input, single-output no-change funding estimate applies to each scale case. A P2WPKH funding input and one P2MR output weigh up to 122 vB, or 1,220 sats at the stated example rate. The regtest spends used fixed fee reserves. Network-fee forecasts, liquidity during a refund race and a durable independent recovery package remain deployment obligations.
 
+The Linux fixture also generated both native SLH-DSA-SHA2-128s signatures for every CET and refund in all five scale cases. It verified every pair against its exact settlement transaction. The CPU run used 16 signing workers. Other workloads shared the host, so the timings describe these runs. Peak RSS is sampled from the fixture process. The chain-admission measurements above come from the separate funded regtest fixture. [Signed scale receipt](receipts/hash-dlc-signed-scale-linux.json)
+
+| CETs | Verified pairs, including refund | Signing s | Verification s | Peak RSS MiB |
+| ---: | ---: | ---: | ---: | ---: |
+| 64 | 65 | 2.87 | 0.026 | 4.6 |
+| 256 | 257 | 10.35 | 0.102 | 7.9 |
+| 1,024 | 1,025 | 49.26 | 0.419 | 20.0 |
+| 4,096 | 4,097 | 197.63 | 1.968 | 69.5 |
+| 19,192 | 19,193 | 2,553.83 | 13.216 | 311.7 |
+
 ## Reproduction
 
 ```sh
