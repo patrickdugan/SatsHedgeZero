@@ -4,7 +4,7 @@
 // Orders are IntentV7 signed in this browser (crypto.js: id in JS, BIP340 signing in sign.wasm);
 // the venue's V4 option acknowledgements arrive as pending signatures and are signed by the
 // page's autoSign like perpetual acks. TESTNET ONLY; USDT moves through a simulated adapter.
-import { signIntentV7, signTransfer } from './crypto.js';
+import { signTransfer } from './crypto.js';
 
 // ---------------------------------------------------------------- pure helpers (node-tested)
 export const PRESETS = {
@@ -247,8 +247,7 @@ function renderTicket() {
 function nextSeq() { o.seq = Math.max(o.seq + 1, Date.now() * 1000, (o.ctx?.st.account?.sequences?.option ?? 0) + 1); return o.seq; }
 async function sendIntent(fields) {
   const st = o.ctx.st, a = st.account;
-  const { intent } = await signIntentV7({ owner: st.owner, channel: { txid: a.outpoint.txid, vout: a.outpoint.vout }, sequence: nextSeq(), expires_us: (Date.now() + 120e3) * 1000, ...fields }, st.template, st.key);
-  return o.ctx.api('/api/options/intents', { intent });
+  return o.ctx.submitDeskOrder('option', { owner: st.owner, channel: { txid: a.outpoint.txid, vout: a.outpoint.vout }, sequence: nextSeq(), expires_us: (Date.now() + 120e3) * 1000, ...fields });
 }
 async function submitTicket(legs, lim) {
   try {

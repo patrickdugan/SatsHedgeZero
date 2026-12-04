@@ -487,7 +487,8 @@ impl Venue {
 pub fn intent_v7_from_json(j: &Value, scope: Scope, router: u32) -> Result<IntentV7, String> {
     let s = |k: &str| j[k].as_str().ok_or_else(|| format!("missing {k}"));
     let u = |k: &str| j[k].as_u64().ok_or_else(|| format!("missing {k}"));
-    let version = j["version"].as_u64().unwrap_or(OPTION_INTENT_VERSION as u64) as u32;
+    let version = u32::try_from(j["version"].as_u64().unwrap_or(OPTION_INTENT_VERSION as u64))
+        .map_err(|_| "version does not fit u32")?;
     let action = match s("action")? {
         "post" => Action::Post,
         "take" => Action::Take,
@@ -518,7 +519,11 @@ pub fn intent_v7_from_json(j: &Value, scope: Scope, router: u32) -> Result<Inten
         version,
         scope,
         router,
-        channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+        channel: BtcOutPoint {
+            txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?,
+            vout: u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+                .map_err(|_| "vout does not fit u32")?,
+        },
         owner: parse_key(s("owner")?)?,
         sequence: u("sequence")?,
         expires_us: u("expires_us")?,
@@ -533,20 +538,22 @@ pub fn intent_v7_from_json(j: &Value, scope: Scope, router: u32) -> Result<Inten
 
 impl Venue {
 
+    #[cfg(test)]
     pub fn option_submit(&mut self, i: IntentV7) -> Result<Value, String> {
-        self.option_submit_with(i, None)
+        self.option_submit_with(i, super::OrderSigner::Owner)
     }
 
-    /// `option_submit`, signed by the owner or by the agent of `grant`.
-    pub fn option_submit_with(&mut self, i: IntentV7, grant: Option<Key>) -> Result<Value, String> {
+    pub(crate) fn option_submit_with(&mut self, i: IntentV7, signer: super::OrderSigner) -> Result<Value, String> {
         self.opt()?;
         self.wallet_check(&i.owner)?;
         let id = i.id();
         let now = now_us().max(self.desk_clock());
         let series: Vec<Key> = i.legs.iter().map(|l| l.series).collect();
-        let out = match grant {
-            Some(g) => self.router.submit_option_agent(i.clone(), now, g),
-            None => self.router.submit_option(i.clone(), now),
+        let out = match signer {
+            super::OrderSigner::Agent(grant) => self.router.submit_option_agent(i.clone(), now, grant),
+            super::OrderSigner::Owner => self.router.submit_option(i.clone(), now),
+            #[cfg(feature = "pq-authorization")]
+            super::OrderSigner::Hybrid(authorization) => self.router.submit_option_pq(i.clone(), now, authorization),
         }
         .map_err(opt_err)?;
         let cancelled = if let OptionOutcome::Cancelled(t) = &out { Some(*t) } else { None };

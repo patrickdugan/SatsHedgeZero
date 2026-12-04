@@ -243,7 +243,7 @@ pub struct Venue {
     coll_log: Vec<Value>,
 }
 
-enum OrderSigner {
+pub(crate) enum OrderSigner {
     Owner,
     Agent(Key),
     #[cfg(feature = "pq-authorization")]
@@ -779,11 +779,33 @@ impl Venue {
     }
 
     #[cfg(feature = "pq-authorization")]
+    pub(crate) fn enable_pq_desk_orders(&mut self) -> Result<bool, String> {
+        self.router.enable_pq_desk_orders().map_err(|e| e.to_string())
+    }
+
+    #[cfg(feature = "pq-authorization")]
     pub fn pq_order_message(&self, order: &IntentV6) -> Result<Option<Value>, String> {
         use shz_dex::routing::pq_orders::OrderAuthorization;
-        let Some(epoch) = self.router.pq_order_epoch(&order.owner).map_err(|e| e.to_string())?
+        self.pq_order_context(&order.owner, |deployment| OrderAuthorization::new(order, deployment))
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn pq_desk_order_message(
+        &self, owner: &Key, authorization: impl FnOnce(Key) -> shz_dex::routing::pq_orders::OrderAuthorization,
+    ) -> Result<Option<Value>, String> {
+        if !self.router.pq_desk_orders_required(owner).map_err(|e| e.to_string())? {
+            return Ok(None);
+        }
+        self.pq_order_context(owner, authorization)
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    fn pq_order_context(
+        &self, owner: &Key, authorization: impl FnOnce(Key) -> shz_dex::routing::pq_orders::OrderAuthorization,
+    ) -> Result<Option<Value>, String> {
+        let Some(epoch) = self.router.pq_order_epoch(owner).map_err(|e| e.to_string())?
         else { return Ok(None) };
-        let authorization = OrderAuthorization::new(order, self.router.config_hash());
+        let authorization = authorization(self.router.config_hash());
         let intent = authorization.intent();
         Ok(Some(json!({
             "epoch": epoch, "deployment": h(&intent.deployment), "principal": h(&intent.principal),
@@ -1398,10 +1420,12 @@ impl Venue {
     pub(crate) fn pq_policy_view(&self, owner: &Key) -> Result<Option<Value>, String> {
         let public_key = self.router.pq_order_public_key(owner).map_err(|e| e.to_string())?;
         let settlement = self.router.pq_settlement_required(owner).map_err(|e| e.to_string())?;
+        let desk_orders = self.router.pq_desk_orders_required(owner).map_err(|e| e.to_string())?;
         Ok(public_key.map(|public_key| json!({
             "deployment": h(&self.router.config_hash()),
             "public_key": public_key,
             "settlement": settlement,
+            "desk_orders": desk_orders,
         })))
     }
 

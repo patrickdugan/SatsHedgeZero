@@ -79,10 +79,15 @@ pub fn spot_intent_from_json(j: &Value, scope: Scope, router: u32, pair: &Key) -
         _ => return Err("buy (bool) or side (buy|sell) required".into()),
     };
     Ok(SpotIntent {
-        version: j["version"].as_u64().unwrap_or(SPOT_INTENT_VERSION as u64) as u32,
+        version: u32::try_from(j["version"].as_u64().unwrap_or(SPOT_INTENT_VERSION as u64))
+            .map_err(|_| "version does not fit u32")?,
         scope,
         router,
-        channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+        channel: BtcOutPoint {
+            txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?,
+            vout: u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+                .map_err(|_| "vout does not fit u32")?,
+        },
         owner: parse_key(j["owner"].as_str().ok_or("missing owner")?)?,
         sequence: u("sequence")?,
         expires_us: u("expires_us")?,
@@ -171,19 +176,21 @@ impl Venue {
         spot_intent_from_json(j, self.scope, ROUTER_ID, &self.spot_st()?.id)
     }
 
+    #[cfg(test)]
     pub fn spot_submit(&mut self, i: SpotIntent) -> Result<Value, String> {
-        self.spot_submit_with(i, None)
+        self.spot_submit_with(i, super::OrderSigner::Owner)
     }
 
-    /// `spot_submit`, signed by the owner or by the agent of `grant`.
-    pub fn spot_submit_with(&mut self, i: SpotIntent, grant: Option<Key>) -> Result<Value, String> {
+    pub(crate) fn spot_submit_with(&mut self, i: SpotIntent, signer: super::OrderSigner) -> Result<Value, String> {
         self.spot_st()?;
         self.wallet_check(&i.owner)?;
         let id = i.id();
         let now = now_us().max(self.router.options().ok().flatten().map(|d| d.clock()).unwrap_or(0));
-        let out = match grant {
-            Some(g) => self.router.submit_spot_agent(i.clone(), now, g),
-            None => self.router.submit_spot(i.clone(), now),
+        let out = match signer {
+            super::OrderSigner::Agent(grant) => self.router.submit_spot_agent(i.clone(), now, grant),
+            super::OrderSigner::Owner => self.router.submit_spot(i.clone(), now),
+            #[cfg(feature = "pq-authorization")]
+            super::OrderSigner::Hybrid(authorization) => self.router.submit_spot_pq(i.clone(), now, authorization),
         }
         .map_err(spot_err)?;
         let (status, outcome, batch_n, cancelled) = match out {

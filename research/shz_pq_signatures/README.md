@@ -22,6 +22,19 @@ Each enrolled perpetual account requires both signatures. Classical-only owner a
 
 For rollback detection, give the venue `--router-minimum-tip PATH` with the trusted `records` and hex `digest` of a previously acknowledged router tip. Store this pin independently of the journal and backups. The venue refuses a restored prefix that omits the pin. A restore without a sufficiently recent pin still depends on trusted storage.
 
+## Option and spot order admission
+
+Start the feature-enabled venue with `--pq-desk-orders` to extend hybrid order admission to options and spot. Activation is journaled once and applies to new orders for enrolled accounts. Earlier classical orders replay under their original policy. New classical orders and agent-signed orders for enrolled accounts are refused after activation. Unenrolled accounts use the existing order flow.
+
+`POST /api/options/intent-id` and `POST /api/spot/intent-id` return the same signing context as perpetual orders. Both market encoders sign the classical order ID with BIP340. The SLH-DSA envelope binds the canonical option or spot payload, including the legs and per-asset limits or the pair, side, quantity and price. Option and spot payloads have distinct domain prefixes, and cancellation has a distinct action. Send the envelope as hex `authorization` on the corresponding `/intents` request. The browser computes both signing messages locally from the market's canonical order encoder.
+
+The durable router verifies both signatures before recording the order, then re-verifies them on journal replay under the epoch active at submission. Option and spot share the existing per-channel order sequence. Settlement acknowledgements follow the separate settlement policy.
+
+```sh
+cargo test --release --locked -p shz-venue --features pq-authorization hybrid_desk_orders
+node --test ui/venue/test/pq_signer.test.mjs ui/venue/test/options.test.mjs ui/venue/test/spot.test.mjs
+```
+
 ## Hybrid settlement authorization
 
 Start the feature-enabled venue with `--pq-settlement` to require hybrid owner signatures for enrolled accounts at settlement. The router journals activation once and enforces it on every subsequent startup. It replays records before activation under the policy in force when they were written. Enroll or rotate the same SLH-DSA key with `--pq-order-policy PATH`. Unenrolled owners continue to use BIP340.

@@ -1,5 +1,9 @@
 //! The hash-based half of HFT-06 perpetual order authorization.
-use super::{Action, BtcOutPoint, Key, tiered::IntentV6};
+use super::{
+    Action, BtcOutPoint, Key,
+    options::{IntentV7, SpotIntent},
+    tiered::IntentV6,
+};
 use serde::{Deserialize, Serialize};
 use shz_pq_signatures::{Algorithm, Envelope, Error, Intent, Policy, PublicKey};
 
@@ -97,16 +101,56 @@ pub struct OrderAuthorization {
 
 impl OrderAuthorization {
     pub fn new(order: &IntentV6, deployment: Key) -> Self {
-        let action = match order.action {
+        Self::from_fields(
+            deployment,
+            order.owner,
+            order.id(),
+            order.action,
+            b"Lightninger HFT-06 perpetual intent v1\0",
+            order.signing_payload(),
+        )
+    }
+
+    pub fn option(order: &IntentV7, deployment: Key) -> Self {
+        Self::from_fields(
+            deployment,
+            order.owner,
+            order.id(),
+            order.action,
+            b"Lightninger HFT-06 option intent v1\0",
+            order.signing_payload(),
+        )
+    }
+
+    pub fn spot(order: &SpotIntent, deployment: Key) -> Self {
+        Self::from_fields(
+            deployment,
+            order.owner,
+            order.id(),
+            order.action,
+            b"Lightninger HFT-06 spot intent v1\0",
+            order.signing_payload(),
+        )
+    }
+
+    fn from_fields(
+        deployment: Key,
+        principal: Key,
+        request_id: Key,
+        action: Action,
+        domain: &[u8],
+        fields: Vec<u8>,
+    ) -> Self {
+        let action = match action {
             Action::Post | Action::Take => shz_pq_signatures::Action::TradeIntent,
             Action::Cancel => shz_pq_signatures::Action::CancelIntent,
         };
-        let mut payload = b"Lightninger HFT-06 perpetual intent v1\0".to_vec();
-        payload.extend(order.signing_payload());
+        let mut payload = domain.to_vec();
+        payload.extend(fields);
         Self {
             deployment,
-            principal: order.owner,
-            request_id: order.id(),
+            principal,
+            request_id,
             action,
             payload,
         }

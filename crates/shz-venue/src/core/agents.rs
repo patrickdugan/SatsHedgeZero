@@ -483,8 +483,8 @@ impl Venue {
         u.minute.push_back(now);
         let res = match o {
             AgentOrder::Perp(i) => self.submit_with(i, Some(grant)),
-            AgentOrder::Option(i) => self.option_submit_with(i, Some(grant)),
-            AgentOrder::Spot(i) => self.spot_submit_with(i, Some(grant)),
+            AgentOrder::Option(i) => self.option_submit_with(i, super::OrderSigner::Agent(grant)),
+            AgentOrder::Spot(i) => self.spot_submit_with(i, super::OrderSigner::Agent(grant)),
         };
         let u = self.agents.as_mut().unwrap().usage.entry(grant).or_default();
         match res {

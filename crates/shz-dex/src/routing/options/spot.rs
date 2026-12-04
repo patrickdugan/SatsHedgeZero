@@ -59,13 +59,14 @@ pub struct SpotIntent{
  pub action:Action,pub pair:Key,pub buy:bool,pub qty_sats:u64,pub price:u64,pub cancel_target:Key,pub signature:Bip340Signature,
 }
 impl SpotIntent{
- pub fn id(&self)->Key{
+ pub(crate) fn signing_payload(&self)->Vec<u8>{
   let mut b=Vec::new();u32b(&mut b,self.version);self.scope.put(&mut b);u32b(&mut b,self.router);put_op(&mut b,&self.channel);
   b.extend(self.owner);u64b(&mut b,self.sequence);u64b(&mut b,self.expires_us);
   b.push(match self.action{Action::Post=>1,Action::Take=>2,Action::Cancel=>3});
   b.extend(self.pair);b.push(self.buy as u8);u64b(&mut b,self.qty_sats);u64b(&mut b,self.price);b.extend(self.cancel_target);
-  tagged_hash(SPOT_INTENT_TAG,&b)
+  b
  }
+ pub fn id(&self)->Key{tagged_hash(SPOT_INTENT_TAG,&self.signing_payload())}
  pub fn signed(mut self,sk:&Key)->R<Self>{self.owner=public(sk);self.signature=sign(sk,&self.id())?;Ok(self)}
 }
 

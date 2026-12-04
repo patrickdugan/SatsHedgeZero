@@ -1,5 +1,5 @@
 // SHZ venue trading page. No frameworks. TESTNET ONLY: keys live in localStorage.
-import { hex, unhex, pubkey, p2trAddress, bip340Sign, signIntent, randomKey } from './crypto.js';
+import { hex, unhex, pubkey, p2trAddress, bip340Sign, signIntent, signIntentV7, signSpotIntent, randomKey } from './crypto.js';
 import { createBackup, describePublicKey, MAX_BACKUP_BYTES, restoreSigner, selectPolicy, SHAKE_128F } from './pq_signer.js';
 import { planTakes, describe as riskText } from './liquidate.js';
 import { connectNostr, lnurlStart, lnurlFinish, nostrAvailable, weblnInfo } from './wallet.js';
@@ -497,6 +497,22 @@ async function submit(intent) {
   if (st.owner !== owner || st.key !== key) throw new Error('The order account changed while signing');
   return api('/api/intents', { intent: signed, authorization });
 }
+
+async function submitDeskOrder(market, order) {
+  const { owner, key, template, pqSigner } = st;
+  const policy = pqPolicy();
+  const sign = market === 'option' ? signIntentV7 : signSpotIntent;
+  const { intent } = await sign(order, template, key);
+  let authorization;
+  if (policy?.desk_orders) {
+    if (!pqSigner) throw new Error('Unlock the enrolled SLH-DSA backup in the wallet panel');
+    authorization = await pqSigner.signOrder(intent, template, policy, market);
+  }
+  if (st.owner !== owner || st.key !== key || st.pqSigner !== pqSigner || walletExpired()) {
+    throw new Error('The order account changed while signing');
+  }
+  return api(market === 'option' ? '/api/options/intents' : '/api/spot/intents', { intent, authorization });
+}
 async function placeOrder() {
   const msg = $('omsg'); msg.className = 'msg'; msg.textContent = 'Signing…';
   try {
@@ -541,9 +557,9 @@ async function init() {
     try { await setKey(unhex(k), w); } catch { store.del(KEY_STORE); }
   }
   await pollAll(); refreshBatches(); reconnectWs(); renderAll();
-  const optOn = await Opt.init({ api, st, refreshAccount, renderBottom });
+  const optOn = await Opt.init({ api, st, refreshAccount, renderBottom, submitDeskOrder });
   // Spot rides on the options desk: its view joins the product switch when the venue runs --spot.
-  if (optOn && await Spot.init({ api, st, refreshAccount, renderBottom })) {
+  if (optOn && await Spot.init({ api, st, refreshAccount, renderBottom, submitDeskOrder })) {
     Opt.setView(Opt.savedView() === 'spot' ? 'spot' : Opt.savedView() === 'options' ? 'options' : 'perps', { spot: Spot.shown });
     $('spotbook').onclick = (e) => { const r = e.target.closest('.row[data-sp]'); if (r) Spot.pickPrice(r.dataset.sp); };
   }

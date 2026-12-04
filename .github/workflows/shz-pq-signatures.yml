@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: node --test ui/venue/test/crypto.test.mjs ui/venue/test/pq_signer.test.mjs ui/venue/test/wallet.test.mjs
+      - run: node --test ui/venue/test/crypto.test.mjs ui/venue/test/pq_signer.test.mjs ui/venue/test/wallet.test.mjs ui/venue/test/options.test.mjs ui/venue/test/spot.test.mjs
       - run: cargo test --release --locked -p shz-venue --features pq-authorization hybrid_
       - run: cargo test --release --locked -p shz-venue --features pq-authorization spot_round_commit_abort_and_restart
       - name: Test durable order and settlement authorization

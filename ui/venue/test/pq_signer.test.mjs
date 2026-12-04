@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { hex } from '../crypto.js';
-import { createBackup, describePublicKey, restoreSigner, selectPolicy, settlementAuthorization, SHAKE_128F } from '../pq_signer.js';
+import { hex, unhex } from '../crypto.js';
+import { createBackup, describePublicKey, orderAuthorization, restoreSigner, selectPolicy, settlementAuthorization, SHAKE_128F } from '../pq_signer.js';
 
 function fixture() {
   const owner = '2a'.repeat(32);
@@ -56,6 +56,31 @@ test('the public policy pin refuses rollback, missing enrollment and deployment 
   assert.throws(() => selectPolicy({ ...first, deployment: '22'.repeat(32) }, first), /conflicts/);
   assert.throws(() => selectPolicy({ ...first, public_key: record(2, '66') }, first), /conflicts/);
   assert.throws(() => selectPolicy(rotated, { ...first, settlement: true }), /conflicts/);
+  assert.throws(() => selectPolicy(rotated, { ...first, desk_orders: true }), /conflicts/);
+});
+
+test('the WASM signer authorizes option and spot posts, takes, and cancels with distinct canonical payloads', async () => {
+  const backup = createBackup(SHAKE_128F, 13n);
+  const signer = await restoreSigner(backup);
+  try {
+    const policy = { deployment: 'a2'.repeat(32), public_key: signer.publicKey, desk_orders: true };
+    for (const [market, file] of [['option', 'options_vector.json'], ['spot', 'spot_vector.json']]) {
+      const template = JSON.parse(await readFile(new URL(file, import.meta.url), 'utf8'));
+      for (const { id, intent } of template.intents) {
+        const context = await orderAuthorization(intent, template, policy, market);
+        assert.equal(context.request_id, id);
+        assert.equal(context.principal, intent.owner);
+        assert.equal(context.action, intent.action === 'cancel' ? 2 : 1);
+        assert.ok(new TextDecoder().decode(unhex(context.payload_hex)).startsWith(`Lightninger HFT-06 ${market} intent v1\0`));
+        const proof = await signer.signOrder(intent, template, policy, market);
+        assert.equal(proof.length, 34_206);
+      }
+      await assert.rejects(signer.signOrder(template.intents[0].intent, template, { ...policy, desk_orders: false }, market), /No active/);
+    }
+  } finally {
+    signer.close();
+    backup.fill(0);
+  }
 });
 
 test('the real WASM signer authorizes the exact pending approval and ack digests', async () => {

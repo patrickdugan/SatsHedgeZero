@@ -16,6 +16,8 @@ use super::pq_orders::OrderPolicy;
 #[cfg(feature = "pq-authorization")]
 mod pq_settlement;
 #[cfg(feature = "pq-authorization")]
+mod pq_desk_orders;
+#[cfg(feature = "pq-authorization")]
 mod pq_wallet_link;
 #[cfg(feature = "pq-authorization")]
 use super::wallet_link::WalletLinkClaim;
@@ -97,6 +99,8 @@ struct State{
  #[cfg(feature = "pq-authorization")]
  pq_settlement:bool,
  #[cfg(feature = "pq-authorization")]
+ pq_desk_orders:bool,
+ #[cfg(feature = "pq-authorization")]
  pq_wallet_links:BTreeMap<Key,WalletLinkClaim>,
 }
 /// A staged option batch: the desk as it is after the batch, the BTC pool's dust (its only
@@ -130,6 +134,8 @@ impl State{
    #[cfg(feature = "pq-authorization")]
    pq_settlement:false,
    #[cfg(feature = "pq-authorization")]
+   pq_desk_orders:false,
+   #[cfg(feature = "pq-authorization")]
    pq_wallet_links:BTreeMap::new(),
   })
  }
@@ -151,6 +157,7 @@ impl State{
   if let Event::PqWalletLink { claim, authorization } = event {
    self.check_pq_wallet_link(claim,authorization)?;
   }
+  self.check_pq_desk_order(event)?;
   self.check_pq_settlement(event)
  }
  fn tag(&self)->&'static [u8]{if self.clearing.is_some(){TIERED_ACK_TAG_V3}else if self.netting{TIERED_ACK_TAG_V2}else{TIERED_ACK_TAG}}
@@ -318,6 +325,15 @@ impl State{
    Event::PqWalletLink{claim,..}=>{
     self.pq_wallet_links.insert(claim.owner,claim);Ok(Reply::Unit)
    },
+   #[cfg(feature = "pq-authorization")]
+   Event::EnablePqDeskOrders=>{
+    if self.pq_desk_orders{return Err(TierReject::Replay)}
+    self.pq_desk_orders=true;Ok(Reply::Unit)
+   },
+   #[cfg(feature = "pq-authorization")]
+   Event::SubmitOptionPq{intent,now,..}=>self.apply(Event::SubmitOption{intent,now}),
+   #[cfg(feature = "pq-authorization")]
+   Event::SubmitSpotPq{intent,now,..}=>self.apply(Event::SubmitSpot{intent,now}),
    Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one(now)?)),
    Event::Register{allocation,lane}=>{self.register(allocation,lane)?;Ok(Reply::Unit)},
    Event::Hold{on}=>{self.router.set_emergency_hold(on);Ok(Reply::Unit)},
@@ -528,6 +544,12 @@ enum Event{
  PqSettlement{event:Box<Event>,evidence:Vec<SettlementEvidence>},
  #[cfg(feature = "pq-authorization")]
  PqWalletLink{claim:WalletLinkClaim,authorization:String},
+ #[cfg(feature = "pq-authorization")]
+ EnablePqDeskOrders,
+ #[cfg(feature = "pq-authorization")]
+ SubmitOptionPq{intent:IntentV7,now:u64,authorization:String},
+ #[cfg(feature = "pq-authorization")]
+ SubmitSpotPq{intent:SpotIntent,now:u64,authorization:String},
  Process{now:u64},
  Hold{on:bool},
  Register{allocation:Allocation,lane:LaneRec},
@@ -628,7 +650,7 @@ impl DurableTieredRouter{
    #[cfg(feature = "pq-authorization")]
    state.check_pq_event(&event).map_err(|_|TieredDurableError::Corrupt)?;
    #[cfg(feature = "pq-authorization")]
-   let must_apply=matches!(&event,Event::SetPqOrderKey{..}|Event::EnablePqSettlement);
+   let must_apply=matches!(&event,Event::SetPqOrderKey{..}|Event::EnablePqSettlement|Event::EnablePqDeskOrders);
    let result=state.apply(event);
    #[cfg(feature = "pq-authorization")]
    if must_apply&&result.is_err(){return Err(TieredDurableError::Corrupt)}

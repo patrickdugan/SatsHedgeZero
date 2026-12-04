@@ -83,7 +83,7 @@ async fn main() {
             })
         }).transpose()?;
         #[cfg(not(feature = "pq-authorization"))]
-        if a.contains_key("pq-order-policy") || a.contains_key("pq-settlement") {
+        if a.contains_key("pq-order-policy") || a.contains_key("pq-settlement") || a.contains_key("pq-desk-orders") {
             return Err("PQ authorization options require the pq-authorization build feature".into());
         }
         let venue = core::Venue::open_at_tip(&state, group, relay.clone(), minimum)?;
@@ -103,6 +103,9 @@ async fn main() {
             }
             if a.contains_key("pq-settlement") {
                 venue.enable_pq_settlement()?;
+            }
+            if a.contains_key("pq-desk-orders") {
+                venue.enable_pq_desk_orders()?;
             }
             venue
         };
