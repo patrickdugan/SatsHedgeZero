@@ -10,6 +10,8 @@ pub mod positions;
 pub mod clearing;
 pub mod options;
 pub mod agents;
+#[cfg(feature = "pq-authorization")]
+pub mod pq_orders;
 use serde::{Serialize,Deserialize};
 pub use coalescer::{Batch, BatchApproval, ChannelObligation, ChannelPayout, COALESCE_US};
 use crate::OrderSide;

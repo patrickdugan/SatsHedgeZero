@@ -2,6 +2,16 @@
 
 The first SIG-01 slice implements application authorization with BIP340, four SLH-DSA SHAKE profiles and an opt-in ML-DSA comparison. The crate takes a receiver-owned policy and a caller-provided entropy source. The application must supply canonical action bytes and commit request consumption together with the resulting state change.
 
+## Perpetual order admission
+
+Build the venue with `cargo build --locked -p shz-venue --features pq-authorization`. Start it with `--pq-order-policy PATH` to enroll or rotate one account using the operator-controlled JSON fields `owner` (the 32-byte account key as hex) and `public_key` (the full hex `SHZK` record for one SLH-DSA key). The router journals enrollment, requires a strictly higher epoch for a change, and restores the active policy on restart. An exact provisioning retry is idempotent.
+
+For an enrolled account, `POST /api/intent-id` returns the existing BIP340 identifier and a `pq` object with the expected epoch and the exact authorization input. Sign the BIP340 identifier as before. For the SLH-DSA signature, use the provisioned key policy and the deployment, principal, action, request identifier and `payload_hex` from the trusted venue's `pq` object. The deployment is the independently selected router configuration hash. The perpetual order payload uses the same canonical economic fields as the BIP340 identifier. Send the original intent and a hex `authorization` envelope to `POST /api/intents`. This covers perpetual posts, takes and cancellations.
+
+Each enrolled perpetual account requires both signatures. Classical-only owner and agent perpetual submissions are refused after enrollment. The journal records the accepted command with its envelope and verifies the envelope again on replay. The existing allocation-lane sequence and journal commit form the one-use check. Invalid SLH-DSA envelopes and consumed sequences are rejected before the envelope is stored. Venue queues are rebuilt from the router's due times and arrival order on restart.
+
+For rollback detection, give the venue `--router-minimum-tip PATH` with the trusted `records` and hex `digest` of a previously acknowledged router tip. Store this pin independently of the journal and backups. The venue refuses a restored prefix that omits the pin. A restore without a sufficiently recent pin still depends on trusted storage. Option and spot orders, batch approvals, channel acknowledgements and wallet-link certificates require separate authorization seams.
+
 ## Reproduce native measurements
 
 ```sh
@@ -12,7 +22,27 @@ python -m pip install psutil==7.2.2
 python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench /tmp/signature-cpu.json --lattice
 ```
 
-Each algorithm runs in a separate CPU process. The Rust example measures key generation, signing plus encoding, and decoding plus verification of the same persisted wire representation in memory. The receipt includes individual timings and sampled peak resident memory. Signing and verification here cover a single local policy and a constant-size synthetic trading intent. Venue admission, browser performance, hardware acceleration and consensus spending require separate experiments.
+Each algorithm runs in a separate CPU process. The Rust example measures key generation, signing plus encoding, and decoding plus verification of the same wire representation in memory. The receipt includes individual timings and sampled peak resident memory. Signing and verification here cover a single local policy and a constant-size synthetic trading intent. Browser performance, hardware acceleration and consensus spending require separate experiments.
+
+Pass `--order-test PATH` to the harness to include the compiled HFT-06 admission benchmark. The workflow obtains the path from Cargo's JSON test build output. Both profiles execute 25 synthetic maker/taker matches on separate durable routers, then reopen their journals and check the fill count. Admission includes verification and journal persistence. The benchmark prepares the signatures before the timed segment so the signing delay is measured separately in the primitive cases. Execution timing covers processing already-admitted orders.
+
+The Windows HFT-06 receipt records 50 admissions per profile. These are medians from one run using the same matcher and workload.
+
+| Authorization | Admission ms | Execution ms | Extra binary envelope bytes per order | Final journal bytes |
+| --- | ---: | ---: | ---: | ---: |
+| BIP340 | 1.141 | 0.916 | 0 | 82,921 |
+| BIP340 and SLH-DSA-SHAKE-128f | 15.723 | 1.113 | 17,103 | 1,794,833 |
+
+The current hex field adds 34,206 HTTP payload bytes per hybrid order before JSON framing. The full envelope is retained for independent verification during journal replay. These results measure the durable router and exclude HTTP, browser signing and network latency.
+
+```sh
+build=$(mktemp)
+cargo +1.96.1 test --release --locked -p shz-dex --features pq-authorization \
+  --test hft06_tiered_durable --no-run --message-format=json > "$build"
+order_test=$(jq -r 'select(.reason == "compiler-artifact" and .target.name == "hft06_tiered_durable" and .executable != null) | .executable' "$build")
+python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench \
+  /tmp/signature-and-admission-cpu.json --lattice --order-test "$order_test"
+```
 
 The first Windows CPU receipt used five samples per algorithm. Times below are medians in milliseconds.
 
@@ -34,7 +64,9 @@ Public key records encode ASCII `SHZK`, an 8-bit version of one, a 64-bit big-en
 
 The signed bytes start with the domain string `Lightninger authorization v1` and a zero byte. They then include the active epoch, the complete ordered algorithm/key list, the 32-byte deployment and principal identifiers, the action byte, a 32-byte request identifier, the big-endian 32-bit payload length and the entire payload. The limit is 64 KiB. FIPS signing also uses the non-NUL domain string as its context. The application chooses the expected deployment, principal, policy and action independently of the envelope.
 
-An AND policy accepts exactly its configured signer set and current epoch, with every signature valid over the same intent. The verifier rejects a stripped entry, key changes or a relabelled epoch even when the available signature is otherwise cryptographically valid. Replay of the exact same bytes requires an application-level one-use check. Persist request consumption in the same transaction as admission, account effects or channel acknowledgement, and restore it consistently with the trusted key registry. The native tests cover malformed data, cross-action and cross-request substitution, downgrade, epoch changes and entropy failure. Persistent venue admission, restored backups and a concurrent signer state machine remain open.
+An AND policy accepts exactly its configured signer set and current epoch, with every signature valid over the same intent. The verifier rejects a stripped entry, key changes or a relabelled epoch even when the available signature is otherwise cryptographically valid. Replay of exact same bytes requires an application-level one-use check. The perpetual router does this with the allocation sequence in its journal. Other application actions must commit their own request consumption with the corresponding state effects. Tests cover malformed data, cross-action and cross-request substitution, downgrade, key replacement, epoch changes, entropy failure and concurrent retries. Stateful signature backup and device recovery remain open.
+
+Lean 4.19.0 checks the single-lane admission model with `lean research/shz_pq_signatures/formal/OrderAuthorization.lean`. In the model an enrolled lane requires both verifiers and the exact epoch. Admission consumes the sequence, a rotation increases the active epoch while preserving the consumed sequence, and an old-epoch envelope remains invalid. The Rust recovery tests separately check journal replay and refusal of a restored prefix below an independent pin.
 
 One option for high-frequency authorization is to sign a Merkle root over (m) exact ordered intents. A receiver that caches the authenticated root amortizes one signature verification over (m) actions and checks a membership path per action. It still consumes each request identifier independently. A safe format needs separate leaf and branch domains, an exact leaf count and index, and the same deployment, principal and policy epoch binding as a single action. This batches fixed actions. Session delegation instead authorizes a constrained future signer and requires an explicit instrument scope, notional and rate limits, expiry, revocation and a separate replay namespace.
 
@@ -52,7 +84,7 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 
 | Track | Classification | Evidence required for migration |
 | --- | --- | --- |
-| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. New authorization is experimental under current consensus. | Integrate the verified policy into venue, DEX and browser entry points with durable replay controls and production key rotation. Qualify SHRINCS and SHRIMPS against their pinned implementations. |
+| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid perpetual authorization is experimental under current consensus. | Extend the policy to browser signing and the other application actions. Qualify SHRINCS and SHRIMPS against their pinned implementations. |
 | SIG-02 oracle confederation | Independent hash quorum certificates are an off-chain experiment under current consensus. | Verify membership and distinct signers, bind event and outcome, rotate epochs, and validate slashing under the actual NEAR custody and finality rules. |
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
 | SIG-04 DLCs | Hash-conditioned unilateral settlement requires new protocol research. | Define exact settlement transactions, oracle commitment and release rules, refund liveness and how shared outcome prefixes constrain payouts. |

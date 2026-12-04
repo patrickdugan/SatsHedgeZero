@@ -237,17 +237,37 @@ async fn api(app: &App, method: &str, path: &str, query: &str, head: &str, body:
         (_, true, "/api/intent-id") => {
             let v = app.venue.lock().await;
             match v.intent_from_json(&jb["intent"]) {
-                Ok(i) => (200, json!({"id": hex::encode(i.id())})),
+                Ok(i) => {
+                    #[cfg(feature = "pq-authorization")]
+                    match v.pq_order_message(&i) {
+                        Ok(Some(message)) => return (200, json!({"id": hex::encode(i.id()), "pq": message})),
+                        Ok(None) => (),
+                        Err(e) => return err(409, e),
+                    }
+                    (200, json!({"id": hex::encode(i.id())}))
+                }
                 Err(e) => err(400, e),
             }
         }
         (_, true, "/api/intents") => {
             let mut v = app.venue.lock().await;
             match v.intent_from_json(&jb["intent"]) {
-                Ok(i) => match v.submit(i) {
-                    Ok(x) => (200, x),
-                    Err(e) => err(409, e),
-                },
+                Ok(i) => {
+                    if let Some(value) = jb.get("authorization") {
+                        #[cfg(feature = "pq-authorization")]
+                        return match value.as_str() {
+                            Some(encoded) if encoded.len() <= 2 * shz_dex::routing::pq_orders::MAX_ENVELOPE_BYTES =>
+                                wrap(v.submit_pq(i, encoded.to_owned())),
+                            _ => err(400, "expected a bounded hex authorization envelope"),
+                        };
+                        #[cfg(not(feature = "pq-authorization"))]
+                        {
+                            let _ = value;
+                            return err(409, "post-quantum order authorization is off on this venue");
+                        }
+                    }
+                    wrap(v.submit(i))
+                }
                 Err(e) => err(400, e),
             }
         }
@@ -718,6 +738,76 @@ async fn ws(app: Arc<App>, stream: TcpStream) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "pq-authorization")]
+    #[tokio::test]
+    async fn hybrid_intent_api_accepts_a_bound_envelope_and_restores_the_queue() {
+        use rand_core::OsRng;
+        use shz_dex::routing::{public, tiered::IntentV6};
+        use shz_dlc::bip340_sign;
+        use shz_pq_signatures::{Action, Algorithm, Envelope, Intent, Policy, SigningKey};
+
+        let dir = std::env::temp_dir().join(format!("shz-venue-pq-{}-{}", std::process::id(), now_us()));
+        let mut venue = Venue::open(&dir, [7; 32], "http://127.0.0.1:9".into()).unwrap();
+        let legacy_key = [23; 32];
+        let owner = public(&legacy_key);
+        let draft = venue.register_draft(owner, "demo", None, None).unwrap();
+        let digest = parse_key(draft["allocation_digest"].as_str().unwrap()).unwrap();
+        venue.register(draft["draft_id"].as_str().unwrap(), bip340_sign(&legacy_key, &digest).unwrap()).unwrap();
+        let received_us = now_us();
+        venue.ingest_packet(crate::core::PacketRec {
+            seq: 1, slot_us: received_us - 300_000, status: "VALID".into(),
+            median_e8: Some(100_000 * 100_000_000), digest: [66; 32], signers: json!([]),
+            verified: true, received_us,
+        }).unwrap();
+        let signer = SigningKey::generate(Algorithm::SlhDsaShake128f, 5, &mut OsRng).unwrap();
+        venue.set_pq_order_key(owner, hex::encode(signer.public_key().encode())).unwrap();
+        let mut order = json!({
+            "owner": hex::encode(owner), "channel": draft["outpoint"], "sequence": 1,
+            "expires_us": now_us() + 30_000_000,
+            "action": "post", "side": "short", "tier": "standard",
+            "quantity": 100, "limit_usd": 100_000, "leverage_bps": 10_000,
+            "max_fee_ppm": 0, "max_fee_sats": 10_000, "max_mark_age_us": 5_000_000
+        });
+        let typed: IntentV6 = venue.intent_from_json(&order).unwrap();
+        let id = typed.id();
+        order["signature"] = json!(hex::encode(bip340_sign(&legacy_key, &id).unwrap().to_bytes()));
+        let mut overflow = order.clone();
+        overflow["leverage_bps"] = json!((1u64 << 32) + 10_000);
+        assert!(venue.intent_from_json(&overflow).is_err());
+        let app = App {
+            venue: Arc::new(Mutex::new(venue)), events: broadcast::channel(16).0,
+            ui_dir: dir.join("ui"), mempool_api: String::new(),
+            agent: Arc::new(crate::agent_api::ApiState::with_rate(0.01, crate::agent_api::BURST)),
+        };
+        let bare = serde_json::to_vec(&json!({"intent": order})).unwrap();
+        let (status, response) = api(&app, "POST", "/api/intent-id", "", "", &bare).await;
+        assert_eq!(status, 200, "{response}");
+        assert_eq!(api(&app, "POST", "/api/intents", "", "", &bare).await.0, 409);
+        let message = &response["pq"];
+        let parse = |field: &str| parse_key(message[field].as_str().unwrap()).unwrap();
+        let payload = hex::decode(message["payload_hex"].as_str().unwrap()).unwrap();
+        let signed_intent = Intent {
+            deployment: parse("deployment"), principal: parse("principal"),
+            request_id: parse("request_id"), action: Action::TradeIntent, payload: &payload,
+        };
+        assert_eq!(message["action"], Action::TradeIntent as u8);
+        let policy = Policy::all(5, vec![signer.public_key().clone()]).unwrap();
+        let signature = signer.sign(&policy, &signed_intent, &mut OsRng).unwrap();
+        let envelope = Envelope::assemble(5, vec![signature]).unwrap();
+        let body = serde_json::to_vec(&json!({"intent": order, "authorization": hex::encode(envelope.encode())})).unwrap();
+        let (status, admission) = api(&app, "POST", "/api/intents", "", "", &body).await;
+        assert_eq!(status, 200, "{admission}");
+        drop(app);
+
+        let mut restored = Venue::open(&dir, [7; 32], "http://127.0.0.1:9".into()).unwrap();
+        assert_eq!(restored.intents[&id].status, "queued");
+        assert_eq!(restored.pq_order_message(&typed).unwrap().unwrap()["epoch"], 5);
+        restored.tick().unwrap();
+        assert_eq!(restored.intents[&id].status, "resting");
+        drop(restored);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     /// Status code of one raw request on a fresh connection (the front end serves one per connection).
     async fn status(addr: std::net::SocketAddr, req: String) -> (u16, Vec<u8>) {

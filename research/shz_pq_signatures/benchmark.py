@@ -14,30 +14,53 @@ from pathlib import Path
 import psutil
 
 
-def measure(binary, algorithm, samples):
+def capture(command, env=None):
     with tempfile.TemporaryFile() as output:
-        process = subprocess.Popen([binary, algorithm, str(samples)], stdout=output)
-        watcher = psutil.Process(process.pid)
+        process = subprocess.Popen(command, stdout=output, env=env)
         peak = 0
-        while process.poll() is None:
-            try:
+        try:
+            watcher = psutil.Process(process.pid)
+            while process.poll() is None:
                 memory = watcher.memory_info()
                 peak = max(peak, getattr(memory, "peak_wset", memory.rss))
-            except psutil.NoSuchProcess:
-                break
-            time.sleep(0.002)
+                time.sleep(0.002)
+        except psutil.NoSuchProcess:
+            pass
         if process.wait():
-            raise RuntimeError(f"benchmark failed for {algorithm}")
+            output.seek(0)
+            raise RuntimeError(f"benchmark failed: {output.read().decode(errors='replace')}")
         output.seek(0)
-        record = json.load(output)
-    record["peak_rss_bytes_observed"] = peak or None
-    for operation in ("keygen_ns", "sign_and_encode_ns", "decode_and_verify_ns"):
+        return output.read(), peak or None
+
+
+def summarize(record, name, operations, samples, peak):
+    record["peak_rss_bytes_observed"] = peak
+    for operation in operations:
         values = record[operation]
         if len(values) != samples or min(values) <= 0:
-            raise RuntimeError(f"invalid timings for {algorithm} {operation}")
+            raise RuntimeError(f"invalid timings for {name} {operation}")
         record[f"{operation}_median"] = statistics.median(values)
         record[f"{operation}_ops_per_second"] = 1e9 * samples / sum(values)
     return record
+
+
+def measure(binary, algorithm, samples):
+    output, peak = capture([binary, algorithm, str(samples)])
+    operations = ("keygen_ns", "sign_and_encode_ns", "decode_and_verify_ns")
+    return summarize(json.loads(output), algorithm, operations, samples, peak)
+
+
+def measure_orders(binary, profile):
+    env = dict(os.environ, SHZ_PQ_ADMISSION_PROFILE=profile)
+    command = [binary, "--ignored", "--exact", "pq_orders::measure_durable_order_admission",
+               "--nocapture", "--test-threads=1"]
+    output, peak = capture(command, env)
+    marker = b"SHZ_PQ_ADMISSION "
+    line, = (line.partition(marker)[2] for line in output.splitlines() if marker in line)
+    record = json.loads(line)
+    if record["profile"] != profile or record["samples"] != 2 * record["matched_rounds"]:
+        raise RuntimeError(f"unexpected coverage for {profile}")
+    return summarize(record, profile, ("admission_ns", "execution_ns"), record["samples"], peak)
 
 
 def main():
@@ -46,6 +69,7 @@ def main():
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--lattice", action="store_true")
+    parser.add_argument("--order-test", type=Path, help="compiled hft06_tiered_durable test binary")
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
@@ -65,6 +89,13 @@ def main():
         "peak_vram_bytes": None,
         "cases": [measure(binary, algorithm, args.samples) for algorithm in algorithms],
     }
+    if args.order_test:
+        orders = args.order_test.resolve(strict=True)
+        report["order_admission"] = {
+            "binary_sha256": hashlib.sha256(orders.read_bytes()).hexdigest(),
+            "engine": "durable HFT-06, matched synthetic perpetuals",
+            "cases": [measure_orders(orders, profile) for profile in ("legacy", "hybrid")],
+        }
     with args.receipt.open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(report, indent=2) + "\n")
 

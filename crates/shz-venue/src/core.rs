@@ -14,7 +14,7 @@ use shz_dex::{
     OrderSide,
     routing::{
         Action, Allocation, Balance, Batch, BatchApproval, Policy, Registry, Scope, Share,
-        durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, Lane, Phase},
+        durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, JournalTip, Lane, Phase},
         ln_fees::{FeeLedger, GroupCommit, RecipientPolicy},
         public,
         tiered::{
@@ -231,6 +231,13 @@ pub struct Venue {
     coll_log: Vec<Value>,
 }
 
+enum OrderSigner {
+    Owner,
+    Agent(Key),
+    #[cfg(feature = "pq-authorization")]
+    Hybrid(String),
+}
+
 fn venue_scope(keys: &Keys) -> (Scope, Policy) {
     let p = Policy {
         network: tagged_hash(b"SHZ/VENUE/NETWORK/V1", b"testnet4"),
@@ -245,9 +252,26 @@ pub fn demo_outpoint(owner: &Key) -> BtcOutPoint {
 }
 
 impl Venue {
+    #[cfg(test)]
     pub fn open(state: &Path, group_key: Key, relay_url: String) -> Result<Self, String> {
+        Self::open_at_tip(state, group_key, relay_url, None)
+    }
+
+    pub fn open_at_tip(
+        state: &Path,
+        group_key: Key,
+        relay_url: String,
+        minimum: Option<JournalTip>,
+    ) -> Result<Self, String> {
+        let jpath = state.join("router.wal");
+        if minimum.is_some() && !jpath.is_file() {
+            return Err("router journal missing for the configured minimum tip".into());
+        }
         std::fs::create_dir_all(state).map_err(|e| e.to_string())?;
         let seed_path = state.join("venue.seed");
+        if jpath.exists() && !seed_path.is_file() {
+            return Err("venue seed missing for the existing router journal".into());
+        }
         if !seed_path.exists() {
             let mut s = [0u8; 32];
             getrandom(&mut s)?;
@@ -266,9 +290,8 @@ impl Venue {
         };
         let recipients = FeeRecipients { oracle: public(&keys.named("rcpt-oracle")), router: public(&keys.named("rcpt-router")) };
         let registry = Registry::new(scope, public(&keys.authority_sk), vec![]).map_err(|e| format!("{e:?}"))?;
-        let jpath = state.join("router.wal");
         let mut router = if jpath.exists() {
-            DurableTieredRouter::open(&jpath, &registry, cfg.clone(), vec![], recipients, None).map_err(|e| format!("router journal: {e}"))?
+            DurableTieredRouter::open(&jpath, &registry, cfg.clone(), vec![], recipients, minimum).map_err(|e| format!("router journal: {e}"))?
         } else {
             DurableTieredRouter::create(&jpath, &registry, cfg.clone(), vec![], recipients).map_err(|e| format!("router journal: {e}"))?
         };
@@ -374,13 +397,23 @@ impl Venue {
     }
 
     /// Rebuild the read views from the router's own journaled state after a restart:
-    /// resting quotes, sealed batches with their fills, and the signatures each
+    /// queued intents, resting quotes, sealed batches with their fills, and the signatures each
     /// unresolved batch still needs. Packets and rejected intents are not retained.
     fn restore_from_router(&mut self) -> Result<(), String> {
         let r = self.router.router().map_err(|e| e.to_string())?;
         let now = now_us();
         let quotes: Vec<(IntentV6, u64)> = r.resting_quotes().into_iter().map(|(i, q)| (i.clone(), q)).collect();
+        let queued: Vec<_> = r.queued_orders().map(|(key, i)| {
+            (key, i.clone(), key.0 - r.due_delay_us(i.tier, i.action))
+        }).collect();
         let last_batch = r.batch_sequence();
+        for (key, i, accepted_us) in queued {
+            self.arrival = self.arrival.max(key.1);
+            let id = i.id();
+            let q = if i.action == Action::Cancel { &mut self.pending_cancels } else { &mut self.pending_queue };
+            q.insert(key, id);
+            self.intents.insert(id, IntentRec { intent: i, status: "queued".into(), remaining: 0, accepted_us, reason: Some("restored".into()) });
+        }
         for (i, remaining) in quotes {
             self.intents.insert(i.id(), IntentRec { intent: i, status: "resting".into(), remaining, accepted_us: now, reason: Some("restored".into()) });
         }
@@ -687,7 +720,9 @@ impl Venue {
         Ok(IntentV6 {
             scope: self.scope,
             router: ROUTER_ID,
-            channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+            channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?,
+                vout: u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+                    .map_err(|_| "vout does not fit u32")? },
             owner: parse_key(s("owner")?)?,
             sequence: u("sequence")?,
             expires_us: u("expires_us")?,
@@ -699,8 +734,8 @@ impl Venue {
             execution_policy: self.router_policy_id(),
             quantity: u("quantity")?,
             limit_usd: u("limit_usd")?,
-            leverage_bps: u("leverage_bps")? as u32,
-            max_fee_ppm: u("max_fee_ppm")? as u32,
+            leverage_bps: u32::try_from(u("leverage_bps")?).map_err(|_| "leverage_bps does not fit u32")?,
+            max_fee_ppm: u32::try_from(u("max_fee_ppm")?).map_err(|_| "max_fee_ppm does not fit u32")?,
             max_fee_sats: u("max_fee_sats")?,
             max_mark_age_us: u("max_mark_age_us")?,
             early_window_opt_in: j["early_window_opt_in"].as_bool().unwrap_or(false),
@@ -715,6 +750,34 @@ impl Venue {
 
     /// `submit`, signed by the owner (`grant == None`) or by the agent of `grant` (router agent path).
     pub fn submit_with(&mut self, i: IntentV6, grant: Option<Key>) -> Result<Value, String> {
+        self.admit_order(i, grant.map_or(OrderSigner::Owner, OrderSigner::Agent))
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub fn set_pq_order_key(&mut self, owner: Key, key_hex: String) -> Result<bool, String> {
+        self.router.set_pq_order_key(owner, key_hex).map_err(|e| e.to_string())
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub fn pq_order_message(&self, order: &IntentV6) -> Result<Option<Value>, String> {
+        use shz_dex::routing::pq_orders::OrderAuthorization;
+        let Some(epoch) = self.router.pq_order_epoch(&order.owner).map_err(|e| e.to_string())?
+        else { return Ok(None) };
+        let authorization = OrderAuthorization::new(order, self.router.config_hash());
+        let intent = authorization.intent();
+        Ok(Some(json!({
+            "epoch": epoch, "deployment": h(&intent.deployment), "principal": h(&intent.principal),
+            "request_id": h(&intent.request_id), "action": intent.action as u8,
+            "payload_hex": h(intent.payload)
+        })))
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub fn submit_pq(&mut self, i: IntentV6, authorization: String) -> Result<Value, String> {
+        self.admit_order(i, OrderSigner::Hybrid(authorization))
+    }
+
+    fn admit_order(&mut self, i: IntentV6, signer: OrderSigner) -> Result<Value, String> {
         self.wallet_check(&i.owner)?;
         if i.action != Action::Cancel {
             self.collateral_gate(&i.owner)?;
@@ -732,9 +795,11 @@ impl Venue {
         let id = i.id();
         let ent = (i.tier != FeedTier::Standard).then(|| self.entitlements.get(&i.entitlement_digest).cloned()).flatten();
         let now = now_us().max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
-        let due = match grant {
-            Some(g) => self.router.submit_agent(i.clone(), ent, now, g),
-            None => self.router.submit(i.clone(), ent, now),
+        let due = match signer {
+            OrderSigner::Agent(g) => self.router.submit_agent(i.clone(), ent, now, g),
+            OrderSigner::Owner => self.router.submit(i.clone(), ent, now),
+            #[cfg(feature = "pq-authorization")]
+            OrderSigner::Hybrid(authorization) => self.router.submit_pq(i.clone(), ent, now, authorization),
         }
         .map_err(|e| format!("{e}"))?;
         self.arrival += 1;

@@ -11,6 +11,8 @@ use super::clearing::{self,BatchClearing,ClearPlan,ClearingState};
 use super::tiered::*;
 use super::agents::{AgentBook,AgentGrant,AgentRevocation,INSTRUMENT_OPTIONS,INSTRUMENT_PERPS,INSTRUMENT_SPOT};
 use super::options::{OptionBatchKind,IntentV7,OptionAckBundle,OptionBatch,OptionOutcome,OptionsDesk,Series,SettleAsset,SpotIntent,SpotPair,option_ack_message};
+#[cfg(feature = "pq-authorization")]
+use super::pq_orders::OrderPolicy;
 use shz_dlc::{OracleAnnouncement,OracleAttestation};
 use std::{fs::{File,OpenOptions},io::{self,Write},path::Path};
 use thiserror::Error;
@@ -82,6 +84,8 @@ struct State{
  ownerless_expiry:bool,
  /// Delegated agent keys (`agents`), switched on by a journaled `EnableAgents`.
  agents:Option<AgentBook>,
+ #[cfg(feature = "pq-authorization")]
+ pq_orders:BTreeMap<Key,OrderPolicy>,
 }
 /// A staged option batch: the desk as it is after the batch, the BTC pool's dust (its only
 /// effect on the shared BTC ledger, applied as a delta so perpetual resolutions in between
@@ -108,7 +112,27 @@ impl State{
   u64b(&mut b,map.len()as u64);
   for (&(txid,vout),l) in &map{b.extend(txid);u32b(&mut b,vout);b.extend(l.peer);b.extend(l.monitor);put_head(&mut b,&l.head);}
   let config=tagged_hash(b"SHZ/HFT06/WAL-CONFIG/V1",&b);
-  Ok(Self{router,lanes:map,recipients,config,batches:BTreeMap::new(),next_resolution:1,oracle_paid:0,router_paid:0,fee_receipts:BTreeSet::new(),netting:false,clearing:None,options:None,option_acks:false,pending_option:None,last_option_resolution:None,ownerless_expiry:false,agents:None})
+  Ok(Self{router,lanes:map,recipients,config,batches:BTreeMap::new(),next_resolution:1,oracle_paid:0,router_paid:0,fee_receipts:BTreeSet::new(),netting:false,clearing:None,options:None,option_acks:false,pending_option:None,last_option_resolution:None,ownerless_expiry:false,agents:None,
+   #[cfg(feature = "pq-authorization")]
+   pq_orders:BTreeMap::new(),
+  })
+ }
+ #[cfg(feature = "pq-authorization")]
+ fn next_order_policy(&self, owner: &Key, encoded: &str) -> Result<Option<OrderPolicy>,TierReject> {
+  let next=OrderPolicy::from_hex(encoded).map_err(|_|TierReject::Signature)?;
+  if let Some(current)=self.pq_orders.get(owner) {
+   if current.key()==next.key(){return Ok(None)}
+   if current.key().epoch()>=next.key().epoch(){return Err(TierReject::Replay)}
+  }
+  Ok(Some(next))
+ }
+ #[cfg(feature = "pq-authorization")]
+ fn check_pq_event(&self, event: &Event) -> Result<(),TierReject> {
+  if let Event::SubmitPq { intent, authorization, .. } = event {
+   let policy=self.pq_orders.get(&intent.owner).ok_or(TierReject::Signature)?;
+   policy.verify(intent,self.config,authorization).map_err(|_|TierReject::Signature)?;
+  }
+  Ok(())
  }
  fn tag(&self)->&'static [u8]{if self.clearing.is_some(){TIERED_ACK_TAG_V3}else if self.netting{TIERED_ACK_TAG_V2}else{TIERED_ACK_TAG}}
  fn plan_clearing(&self,batch:&Batch,disposition:Disposition)->R<Option<ClearPlan>>{
@@ -245,7 +269,21 @@ impl State{
  fn apply(&mut self,event:Event)->Result<Reply,TierReject>{
   match event{
    Event::Mark{mark,now}=>{self.router.ingest_mark(mark,now)?;Ok(Reply::Unit)},
-   Event::Submit{intent,entitlement,now}=>Ok(Reply::Due(self.router.submit(intent,entitlement.as_ref(),now)?)),
+   Event::Submit{intent,entitlement,now}=>{
+    #[cfg(feature = "pq-authorization")]
+    if self.pq_orders.contains_key(&intent.owner){return Err(TierReject::Signature)}
+    Ok(Reply::Due(self.router.submit(intent,entitlement.as_ref(),now)?))
+   },
+   #[cfg(feature = "pq-authorization")]
+   Event::SetPqOrderKey{owner,encoded}=>{
+    let next=self.next_order_policy(&owner,&encoded)?.ok_or(TierReject::Replay)?;
+    self.pq_orders.insert(owner,next);Ok(Reply::Unit)
+   },
+   #[cfg(feature = "pq-authorization")]
+   Event::SubmitPq{intent,entitlement,now,..}=>{
+    // The envelope was checked before append and is checked again on replay.
+    Ok(Reply::Due(self.router.submit(intent,entitlement.as_ref(),now)?))
+   },
    Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one(now)?)),
    Event::Register{allocation,lane}=>{self.register(allocation,lane)?;Ok(Reply::Unit)},
    Event::Hold{on}=>{self.router.set_emergency_hold(on);Ok(Reply::Unit)},
@@ -340,6 +378,8 @@ impl State{
     Ok(Reply::Pulled(ids,dropped))
    },
    Event::SubmitAgent{intent,entitlement,now,grant}=>{
+    #[cfg(feature = "pq-authorization")]
+    if self.pq_orders.contains_key(&intent.owner){return Err(TierReject::Signature)}
     let book=self.agents.as_ref().ok_or(TierReject::Scope)?;
     let g=book.authorize(&grant,INSTRUMENT_PERPS,&intent.channel,&intent.owner,now.max(self.router.clock_us()))?.agent;
     if intent.action==Action::Cancel{book.own_order(&grant,&intent.cancel_target)?}
@@ -444,6 +484,10 @@ impl State{
 enum Event{
  Mark{mark:MarkView,now:u64},
  Submit{intent:IntentV6,entitlement:Option<Entitlement>,now:u64},
+ #[cfg(feature = "pq-authorization")]
+ SetPqOrderKey{owner:Key,encoded:String},
+ #[cfg(feature = "pq-authorization")]
+ SubmitPq{intent:IntentV6,entitlement:Option<Entitlement>,now:u64,authorization:String},
  Process{now:u64},
  Hold{on:bool},
  Register{allocation:Allocation,lane:LaneRec},
@@ -541,7 +585,14 @@ impl DurableTieredRouter{
    if payload.len()>MAX_FRAME{return Err(TieredDurableError::Corrupt)}
    let event:Event=serde_json::from_slice(&payload).map_err(|_|TieredDurableError::Corrupt)?;
    // Rejected calls were journaled too (clock may have advanced).
-   let _=state.apply(event);
+   #[cfg(feature = "pq-authorization")]
+   state.check_pq_event(&event).map_err(|_|TieredDurableError::Corrupt)?;
+   #[cfg(feature = "pq-authorization")]
+   let must_apply=matches!(&event,Event::SetPqOrderKey{..});
+   let result=state.apply(event);
+   #[cfg(feature = "pq-authorization")]
+   if must_apply&&result.is_err(){return Err(TieredDurableError::Corrupt)}
+   let _=result;
    tip=next;found|=minimum==Some(tip);
   }
   if !found{return Err(TieredDurableError::Rollback)}
@@ -557,6 +608,8 @@ impl DurableTieredRouter{
   }
  }
  fn record(&mut self,event:Event)->D<Reply>{
+  #[cfg(feature = "pq-authorization")]
+  self.state.check_pq_event(&event)?;
   self.append(&event)?;
   Ok(self.state.apply(event)?)
  }
@@ -573,7 +626,30 @@ impl DurableTieredRouter{
  pub fn ack_message(&self,sequence:u64,disposition:Disposition,ack:&ChannelAck)->D<Key>{self.ready()?;Ok(self.state.message(sequence,disposition,ack).map_err(TierReject::from)?)}
  pub fn ingest_mark(&mut self,mark:MarkView,now:u64)->D<()>{self.record(Event::Mark{mark,now}).map(|_|())}
  pub fn submit(&mut self,intent:IntentV6,entitlement:Option<Entitlement>,now:u64)->D<u64>{
+  #[cfg(feature = "pq-authorization")]
+  if self.state.pq_orders.contains_key(&intent.owner){return Err(TierReject::Signature.into())}
   match self.record(Event::Submit{intent,entitlement,now})?{Reply::Due(x)=>Ok(x),_=>unreachable!()}
+ }
+ /// Operator-provisioned, monotone SLH-DSA key enrollment for perpetual orders.
+ #[cfg(feature = "pq-authorization")]
+ pub fn set_pq_order_key(&mut self, owner: Key, encoded: String) -> D<bool> {
+  self.ready()?;
+  if self.state.next_order_policy(&owner,&encoded)?.is_none(){return Ok(false)}
+  self.record(Event::SetPqOrderKey{owner,encoded})?;
+  Ok(true)
+ }
+ #[cfg(feature = "pq-authorization")]
+ pub fn pq_order_epoch(&self, owner: &Key) -> D<Option<u64>> {
+  self.ready()?;
+  Ok(self.state.pq_orders.get(owner).map(|policy|policy.key().epoch()))
+ }
+ #[cfg(feature = "pq-authorization")]
+ pub fn submit_pq(&mut self,intent:IntentV6,entitlement:Option<Entitlement>,now:u64,authorization:String)->D<u64>{
+  self.ready()?;
+  self.state.router.check_order_sequence(&intent)?;
+  match self.record(Event::SubmitPq{intent,entitlement,now,authorization})?{
+   Reply::Due(x)=>Ok(x),_=>unreachable!()
+  }
  }
  pub fn process_one(&mut self,now:u64)->D<Option<TierOutcome>>{match self.record(Event::Process{now})?{Reply::Outcome(x)=>Ok(x),_=>unreachable!()}}
  /// Add an account and its lane to a live venue. Journaled and fsynced before it is applied.
