@@ -30,6 +30,8 @@ pub enum MarginError {
     InvalidParameter(&'static str),
     #[error("price bit-width {0} must be in 4..=30")]
     InvalidBitWidth(u8),
+    #[error("CET compression exceeded the configured range limit")]
+    CetLimit,
 }
 
 /// Collateral asset backing the DLC funding UTXO / Lightning subchannel.
@@ -362,77 +364,82 @@ pub fn compress_cet_ranges(
     num_bits: u8,
     max_payout_error_sats: u64,
 ) -> Result<Vec<CompressedCetRange>, MarginError> {
+    compress_cet_ranges_bounded(spec, num_bits, max_payout_error_sats, usize::MAX)
+}
+
+pub fn compress_cet_ranges_bounded(
+    spec: &InverseContractSpec,
+    num_bits: u8,
+    max_payout_error_sats: u64,
+    max_ranges: usize,
+) -> Result<Vec<CompressedCetRange>, MarginError> {
     if !(4..=30).contains(&num_bits) {
         return Err(MarginError::InvalidBitWidth(num_bits));
     }
-    let mut out = Vec::new();
-    let mut prefix_buf = Vec::with_capacity(num_bits as usize);
-    let max_domain_price = (1u64 << num_bits) - 1;
-    compress_dyadic_node(
+    let mut compressor = CetCompression {
         spec,
         num_bits,
         max_payout_error_sats,
+        max_ranges,
+        ranges: Vec::new(),
+    };
+    compressor.visit(
         0,
-        max_domain_price,
-        &mut prefix_buf,
-        &mut out,
-    );
-    Ok(out)
+        (1u64 << num_bits) - 1,
+        &mut Vec::with_capacity(num_bits as usize),
+    )?;
+    Ok(compressor.ranges)
 }
 
-fn compress_dyadic_node(
-    spec: &InverseContractSpec,
+struct CetCompression<'a> {
+    spec: &'a InverseContractSpec,
     num_bits: u8,
-    max_error_sats: u64,
-    min_price: u64,
-    max_price: u64,
-    prefix: &mut Vec<u8>,
-    out: &mut Vec<CompressedCetRange>,
-) {
-    let low_split = spec.payout_at_price(min_price);
-    let high_split = spec.payout_at_price(max_price);
-    let spread = high_split.long_sats.saturating_sub(low_split.long_sats);
+    max_payout_error_sats: u64,
+    max_ranges: usize,
+    ranges: Vec<CompressedCetRange>,
+}
 
-    // Since representative midpoint payout sits halfway between low_split and high_split,
-    // worst-case error on [min_price, max_price] is ceil(spread / 2).
-    // Always split the root (depth 0) so every compressed CET binds at least one oracle digit.
-    if !prefix.is_empty()
-        && (min_price == max_price
-            || prefix.len() == num_bits as usize
-            || spread.div_ceil(2) <= max_error_sats)
-    {
-        let total = spec.total_collateral_sats();
-        let rep_long = ((low_split.long_sats as u128 + high_split.long_sats as u128) / 2) as u64;
-        let payout = PayoutSplit {
-            long_sats: rep_long,
-            short_sats: total - rep_long,
-            protocol_fee_sats: 0,
-        };
-        out.push(CompressedCetRange {
-            prefix_bits: prefix.clone(),
-            min_price_usd: min_price,
-            max_price_usd: max_price,
-            payout,
-        });
-        return;
+impl CetCompression<'_> {
+    fn visit(&mut self, min_price: u64, max_price: u64, prefix: &mut Vec<u8>) -> Result<(), MarginError> {
+        let low_split = self.spec.payout_at_price(min_price);
+        let high_split = self.spec.payout_at_price(max_price);
+        let spread = high_split.long_sats.saturating_sub(low_split.long_sats);
+
+        // The midpoint payout is within ceil(spread / 2) of either endpoint.
+        // Split the root so every CET commits to at least one oracle digit.
+        if !prefix.is_empty()
+            && (min_price == max_price
+                || prefix.len() == self.num_bits as usize
+                || spread.div_ceil(2) <= self.max_payout_error_sats)
+        {
+            if self.ranges.len() == self.max_ranges {
+                return Err(MarginError::CetLimit);
+            }
+            let total = self.spec.total_collateral_sats();
+            let rep_long = ((low_split.long_sats as u128 + high_split.long_sats as u128) / 2) as u64;
+            let payout = PayoutSplit {
+                long_sats: rep_long,
+                short_sats: total - rep_long,
+                protocol_fee_sats: 0,
+            };
+            self.ranges.push(CompressedCetRange {
+                prefix_bits: prefix.clone(),
+                min_price_usd: min_price,
+                max_price_usd: max_price,
+                payout,
+            });
+            return Ok(());
+        }
+        let mid = min_price + ((max_price - min_price) >> 1);
+        prefix.push(0);
+        self.visit(min_price, mid, prefix)?;
+        prefix.pop();
+
+        prefix.push(1);
+        self.visit(mid + 1, max_price, prefix)?;
+        prefix.pop();
+        Ok(())
     }
-
-    let mid = min_price + ((max_price - min_price) >> 1);
-    prefix.push(0);
-    compress_dyadic_node(spec, num_bits, max_error_sats, min_price, mid, prefix, out);
-    prefix.pop();
-
-    prefix.push(1);
-    compress_dyadic_node(
-        spec,
-        num_bits,
-        max_error_sats,
-        mid + 1,
-        max_price,
-        prefix,
-        out,
-    );
-    prefix.pop();
 }
 
 /// Decomposes `price_usd` (clamped to `2^num_bits - 1`) into `num_bits` MSB-first binary digits (`0` or `1`).

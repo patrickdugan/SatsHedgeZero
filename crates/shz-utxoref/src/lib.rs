@@ -4,6 +4,8 @@
 //! 2. `UTXORef` PnL Batch Netting (`b = A * g`), Edmonds-Karp capacitated vault routing
 //!    (eliminating greedy-allocation starvation), and durable pre-signing reservation book.
 
+#[cfg(feature = "experimental-p2mr")]
+pub mod hash_dlc;
 pub mod mnr02;
 pub mod mnr03;
 pub mod n_party_packer;

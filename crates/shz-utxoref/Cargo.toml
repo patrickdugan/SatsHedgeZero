@@ -27,3 +27,7 @@ experimental-p2mr = ["dep:fips205", "dep:rand_core"]
 [[example]]
 name = "pq_reserve_fixture"
 required-features = ["experimental-p2mr"]
+
+[[example]]
+name = "hash_dlc_lab"
+required-features = ["experimental-p2mr"]

@@ -473,6 +473,48 @@ impl Certificate {
     }
 }
 
+/// Authenticate a Hash Discreet Contract commitment against a frozen five-member
+/// opening registry. A subsequent roster change cannot replace a funded leaf.
+pub fn pin_hash_dlc_manifest(
+    announcement: &Certificate,
+    remaining_members: &[Vote; 2],
+    roster: &Roster,
+    manifest: &shz_dlc::hash_contract::Manifest,
+    expected_maturity_us: u64,
+) -> Result<Hash, Error> {
+    let Statement::EventCommitment {
+        event,
+        maturity_us,
+        commitment,
+    } = &announcement.statement
+    else {
+        return Err(Error::Event);
+    };
+    let scope = manifest.event();
+    if roster.revoked.contains(&true)
+        || scope.deployment != roster.deployment
+        || scope.roster_epoch != roster.epoch
+        || *event != scope.id
+        || *maturity_us != expected_maturity_us
+        || *commitment != manifest.root()
+    {
+        return Err(Error::Event);
+    }
+    announcement.verify(roster)?;
+    let prepared = roster.prepare(&announcement.statement)?;
+    let mut positions = [false; 5];
+    for vote in &announcement.votes {
+        positions[usize::from(vote.member - 1)] = true;
+    }
+    for vote in remaining_members {
+        roster.verify_vote(&prepared, vote)?;
+        if std::mem::replace(&mut positions[usize::from(vote.member - 1)], true) {
+            return Err(Error::Quorum);
+        }
+    }
+    Ok(*commitment)
+}
+
 /// The application supplies a conservative trusted time and separately pinned
 /// rosters for the announcement and attestation when an event spans rotation.
 pub fn verify_attestation(
@@ -666,6 +708,72 @@ mod tests {
             commitment: [3; 32],
             outcome_e8,
         }
+    }
+
+    #[test]
+    fn hash_dlc_manifest_needs_a_distinct_vote_from_each_member() {
+        use shz_dlc::hash_contract::{Entry, Event, Manifest, Prefix};
+
+        let (config, keys) = setup(1);
+        let roster = Roster::new(config).unwrap();
+        let event = Event {
+            deployment: roster.deployment(),
+            id: [44; 32],
+            roster_epoch: 1,
+            price_bits: 8,
+            maturity_height: 400,
+        };
+        let manifest = Manifest::new(
+            event,
+            vec![Entry {
+                prefix: Prefix { start: 0, depth: 1 },
+                locks: [1, 2, 3, 4, 5].map(|i| [i; 32]),
+            }],
+        )
+        .unwrap();
+        let statement = Statement::EventCommitment {
+            event: event.id,
+            maturity_us: 12_000,
+            commitment: manifest.root(),
+        };
+        let prepared = roster.prepare(&statement).unwrap();
+        let [one, two, three, four, five] = [1u8, 2, 3, 4, 5].map(|member| {
+            roster
+                .sign(
+                    &prepared,
+                    member,
+                    &keys[usize::from(member - 1)],
+                    &mut OsRng,
+                )
+                .unwrap()
+        });
+        let certificate =
+            Certificate::assemble(&roster, statement, [one.clone(), two, three]).unwrap();
+        assert!(matches!(
+            pin_hash_dlc_manifest(
+                &certificate,
+                &[four.clone(), one],
+                &roster,
+                &manifest,
+                12_000,
+            ),
+            Err(Error::Quorum)
+        ));
+        assert!(
+            pin_hash_dlc_manifest(
+                &certificate,
+                &[four.clone(), five.clone()],
+                &roster,
+                &manifest,
+                11_999,
+            )
+            .is_err()
+        );
+        assert_eq!(
+            pin_hash_dlc_manifest(&certificate, &[four, five], &roster, &manifest, 12_000,)
+                .unwrap(),
+            manifest.root()
+        );
     }
 
     #[test]

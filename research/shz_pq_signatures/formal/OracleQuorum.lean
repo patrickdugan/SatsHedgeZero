@@ -71,4 +71,27 @@ theorem slashConservesBond (bond challenger treasury other : Nat) :
   have bound := Nat.div_le_self bond 2
   omega
 
+def commonCount (left right : RosterMask) : Nat :=
+  ([0, 1, 2, 3, 4] : List (Fin 5)).countP (fun i => member left i && member right i)
+
+theorem openingQuorumsIntersectInThree :
+    ∀ left right : RosterMask, 4 ≤ voteCount left → 4 ≤ voteCount right → 3 ≤ commonCount left right := by
+  native_decide
+
+theorem openingQuorumsShareAnHonestMember :
+    ∀ left right faulty : RosterMask, 4 ≤ voteCount left → 4 ≤ voteCount right →
+      voteCount faulty ≤ 2 → ∃ i : Fin 5, common left right i ∧ member faulty i = false := by
+  native_decide
+
+theorem openingDecisionsAgree {Decision : Type} (left right faulty : RosterMask)
+    (leftDecision rightDecision : Decision)
+    (opened : Fin 5 → Decision → Prop)
+    (oneHonestDecision : ∀ i a b, member faulty i = false → opened i a → opened i b → a = b)
+    (hl : 4 ≤ voteCount left) (hr : 4 ≤ voteCount right) (hf : voteCount faulty ≤ 2)
+    (ol : ∀ i, member left i = true → opened i leftDecision)
+    (orr : ∀ i, member right i = true → opened i rightDecision) :
+    leftDecision = rightDecision := by
+  obtain ⟨i, ⟨il, ir⟩, honest⟩ := openingQuorumsShareAnHonestMember left right faulty hl hr hf
+  exact oneHonestDecision i leftDecision rightDecision honest (ol i il) (orr i ir)
+
 end ShzOracleQuorum

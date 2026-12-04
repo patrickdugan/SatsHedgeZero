@@ -179,7 +179,7 @@ def peak_resident_bytes(pid):
     return int(remaining.split()[0]) * 1024 if marker else None
 
 
-def qualify(core, fixture_binary, experimental=True):
+def qualify(core, fixture_binary, experimental=True, *, scenario=run_chain):
     with tempfile.TemporaryDirectory(prefix="shz-pq-reserve-") as directory:
         datadir = Path(directory)
         port = local_port()
@@ -199,7 +199,7 @@ def qualify(core, fixture_binary, experimental=True):
                 def call(method, *params, **kw):
                     return rpc(port, cookie, method, *params, **kw)
 
-                report = run_chain(call, fixture_binary, experimental)
+                report = scenario(call, fixture_binary, experimental)
                 report["core_peak_rss_bytes"] = peak_resident_bytes(process.pid)
             except Exception:
                 log.seek(0)

@@ -1119,6 +1119,7 @@ version = "0.2.0"
 dependencies = [
  "borsh",
  "hex",
+ "hmac",
  "k256",
  "rand_core 0.6.4",
  "serde",
@@ -1126,6 +1127,7 @@ dependencies = [
  "sha2",
  "shz-margin",
  "thiserror",
+ "zeroize",
 ]
 
 [[package]]

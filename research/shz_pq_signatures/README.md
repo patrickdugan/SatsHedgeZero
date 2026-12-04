@@ -1,5 +1,7 @@
 # Lightninger post-quantum signatures
 
+The [SIG-04 Hash DLC study](HASH_DLC.md) covers hash-conditioned settlement and refunds, exact transaction authorization, cooperative rollover and netting, and CET scale measurements.
+
 The [SIG-03 collateral study](BITCOIN_COLLATERAL.md) documents the versioned reserve descriptors, unsigned migration planner, activation gates and private-regtest qualification.
 
 The [SIG-02 oracle prototype](ORACLE_QUORUM.md) qualifies independent SLH-DSA votes over the public FROST relay packet, offline membership rotation, event attestations and local bond accounting.

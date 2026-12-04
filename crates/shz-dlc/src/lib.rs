@@ -20,6 +20,8 @@ use shz_margin::{
 };
 use thiserror::Error;
 
+pub mod hash_contract;
+
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum DlcError {
     #[error("margin error: {0}")]

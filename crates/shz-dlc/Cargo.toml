@@ -10,12 +10,14 @@ description = "BIP-340 Schnorr adaptor signatures, Vanilla BTC P2TR DLC descript
 [dependencies]
 borsh.workspace = true
 hex.workspace = true
+hmac.workspace = true
 k256.workspace = true
 rand_core.workspace = true
 serde.workspace = true
 sha2.workspace = true
 shz-margin.workspace = true
 thiserror.workspace = true
+zeroize = "1"
 
 [dev-dependencies]
 serde_json.workspace = true

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import psutil
 
+from hash_dlc_benchmark import measure_hash_dlc
 from oracle_benchmark import qualify as qualify_oracle
 from reserve_regtest import qualify as qualify_reserve
 
@@ -77,6 +78,7 @@ def main():
     parser.add_argument("--oracle-relay", type=Path, help="compiled shz-pq-oracle-relay binary")
     parser.add_argument("--reserve-core", type=Path, help="pinned experimental bitcoind binary")
     parser.add_argument("--reserve-fixture", type=Path, help="compiled pq_reserve_fixture example")
+    parser.add_argument("--hash-dlc-fixture", type=Path, help="compiled hash_dlc_lab example")
     args = parser.parse_args()
     if args.samples < 1:
         parser.error("--samples must be positive")
@@ -117,6 +119,8 @@ def main():
         report["reserve_regtest"] = qualify_reserve(
             args.reserve_core.resolve(strict=True), args.reserve_fixture.resolve(strict=True),
         )
+    if args.hash_dlc_fixture:
+        report["hash_dlc"] = measure_hash_dlc(args.hash_dlc_fixture)
     with args.receipt.open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(report, indent=2) + "\n")
 

@@ -50,16 +50,10 @@ impl RegtestDeployment {
             return Err(Error::Signature);
         }
         let digest = tapsighash(policy, tx, index, path)?;
-        let signature = key
-            .try_sign_with_rng(rng, &digest, &[], true)
-            .map_err(|_| Error::Signature)?;
+        let signature = sign_digest(key, &digest, rng)?;
         let spending = policy.path(path);
         let control = spending.control_block.as_ref().ok_or(Error::Signature)?;
-        Ok(vec![
-            signature.to_vec(),
-            spending.script.clone(),
-            control.clone(),
-        ])
+        Ok(vec![signature, spending.script.clone(), control.clone()])
     }
 
     pub fn verify(
@@ -78,16 +72,32 @@ impl RegtestDeployment {
         if script != &spending.script || Some(control) != spending.control_block.as_ref() {
             return Err(Error::Signature);
         }
-        let signature: &[u8; SIG_LEN] = signature
-            .as_slice()
-            .try_into()
-            .map_err(|_| Error::Signature)?;
-        let key = PublicKey::try_from_bytes(key).map_err(|_| Error::Signature)?;
-        if !key.verify(&digest, signature, &[]) {
-            return Err(Error::Signature);
-        }
-        Ok(())
+        verify_digest(key, &digest, signature)
     }
+}
+
+pub(crate) fn sign_digest(
+    key: &PrivateKey,
+    digest: &[u8; 32],
+    rng: &mut impl CryptoRngCore,
+) -> Result<Vec<u8>, Error> {
+    Ok(key
+        .try_sign_with_rng(rng, digest, &[], true)
+        .map_err(|_| Error::Signature)?
+        .to_vec())
+}
+
+pub(crate) fn verify_digest(
+    key: [u8; 32],
+    digest: &[u8; 32],
+    signature: &[u8],
+) -> Result<(), Error> {
+    let signature: &[u8; SIG_LEN] = signature.try_into().map_err(|_| Error::Signature)?;
+    let key = PublicKey::try_from_bytes(key).map_err(|_| Error::Signature)?;
+    if !key.verify(digest, signature, &[]) {
+        return Err(Error::Signature);
+    }
+    Ok(())
 }
 
 fn tapsighash(
