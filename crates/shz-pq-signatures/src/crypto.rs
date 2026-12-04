@@ -24,6 +24,44 @@ pub struct SigningKey {
 }
 
 impl SigningKey {
+    /// Restore from FIPS 205's SK.seed, SK.prf and PK.seed in that order.
+    /// Each component must have been generated with cryptographic entropy.
+    pub fn restore_slh(algorithm: Algorithm, epoch: u64, seeds: &[u8]) -> Result<Self, Error> {
+        let n = algorithm
+            .slh_seed_part_bytes()
+            .ok_or(Error::UnsupportedAlgorithm)?;
+        if seeds.len() != 3 * n {
+            return Err(Error::Malformed);
+        }
+        let (seed, rest) = seeds.split_at(n);
+        let (prf, public_seed) = rest.split_at(n);
+        macro_rules! restore {
+            ($set:ident, $variant:ident, $size:literal) => {{
+                let (public, secret) =
+                    <fips205::$set::KG as fips205::traits::KeyGen>::keygen_from_seed::<$size>(
+                        seed.try_into().map_err(|_| Error::Malformed)?,
+                        prf.try_into().map_err(|_| Error::Malformed)?,
+                        public_seed.try_into().map_err(|_| Error::Malformed)?,
+                    );
+                (
+                    fips205::traits::SerDes::into_bytes(public).to_vec(),
+                    Secret::$variant(Box::new(secret)),
+                )
+            }};
+        }
+        let (bytes, secret) = match algorithm {
+            Algorithm::SlhDsaShake128s => restore!(slh_dsa_shake_128s, Shake128s, 16),
+            Algorithm::SlhDsaShake128f => restore!(slh_dsa_shake_128f, Shake128f, 16),
+            Algorithm::SlhDsaShake192s => restore!(slh_dsa_shake_192s, Shake192s, 24),
+            Algorithm::SlhDsaShake256s => restore!(slh_dsa_shake_256s, Shake256s, 32),
+            _ => return Err(Error::UnsupportedAlgorithm),
+        };
+        Ok(Self {
+            public: PublicKey::new(algorithm, epoch, &bytes)?,
+            secret,
+        })
+    }
+
     pub fn generate(
         algorithm: Algorithm,
         epoch: u64,

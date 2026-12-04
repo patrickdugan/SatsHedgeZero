@@ -12,6 +12,37 @@ Each enrolled perpetual account requires both signatures. Classical-only owner a
 
 For rollback detection, give the venue `--router-minimum-tip PATH` with the trusted `records` and hex `digest` of a previously acknowledged router tip. Store this pin independently of the journal and backups. The venue refuses a restored prefix that omits the pin. A restore without a sufficiently recent pin still depends on trusted storage. Option and spot orders, batch approvals, channel acknowledgements and wallet-link certificates require separate authorization seams.
 
+## Browser order signer
+
+The feature-enabled testing venue shows an SLH-DSA order key panel under the wallet. Creating a SHAKE-128f backup downloads a private seed file and shows the public `SHZK` record for operator enrollment. To trade, unlock the enrolled backup from that panel. The browser's existing BIP340 signer signs the order ID. Its separate `sign-pq.wasm` instance signs an envelope over the locally encoded order fields and pinned deployment and key epoch. The browser refuses a missing or older policy after seeing an enrollment, and it clears the loaded SLH-DSA key when the user locks the signer or switches accounts.
+
+The seed file contains ASCII `SHZB`, version one, the algorithm byte, an eight-byte big-endian epoch, then FIPS 205's `SK.seed`, `SK.prf` and `PK.seed` in that order. The browser draws these from Web Crypto and recomputes the same public key on restore. Import accepts all four supported SHAKE profiles. The backup is plaintext. The page persists only public SLH-DSA policy metadata, and the separate WASM instance keeps the loaded private key for the session. Each signature uses fresh Web Crypto hedging entropy, and the WASM exchange clears the input buffer on success or rejection. The testnet BIP340 wallet retains its existing key-storage behavior.
+
+```sh
+CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_LTO=true \
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 CARGO_PROFILE_RELEASE_PANIC=abort \
+CARGO_PROFILE_RELEASE_STRIP=true \
+  cargo +1.99.0 build --release --locked -p shz-wasm-sign \
+    --features pq-authorization --target wasm32-unknown-unknown
+cp target/wasm32-unknown-unknown/release/shz_wasm_sign.wasm ui/venue/sign-pq.wasm
+node --test ui/venue/test/crypto.test.mjs ui/venue/test/pq_signer.test.mjs
+
+cargo +1.96.1 build --release --locked -p shz-venue --features pq-authorization
+node research/shz_pq_signatures/browser-benchmark.mjs \
+  /path/to/chromium target/release/shz-venue /tmp/shz-browser.json 3
+```
+
+The Chromium fixture runs on localhost with a synthetic account and a locally signed test-oracle packet. It checks that the browser and venue agree on the canonical intent, then verifies a hybrid post and cancellation through the actual venue and through the page's wallet and order controls. It also checks rejection of a classical-only post, reuse of a post envelope for cancellation, and an exact replay. The benchmark measures a warm WASM module with fresh instances. SLH-DSA restoration recomputes the public key. Browser signing time includes order and envelope encoding. The memory field reports WASM linear-memory capacity in the signer instance.
+
+The Chromium 158 Windows receipt used three samples per profile. The existing BIP340 browser flow took a median 2.6 ms to encode, sign and self-check an intent. Its key generation and public-key derivation took 0.6 ms. The new WASM module is 254,358 bytes and reached 1,245,184 bytes of linear-memory capacity per instance during this run.
+
+| SLH-DSA profile | Restore ms | Sign and encode ms | Envelope bytes |
+| --- | ---: | ---: | ---: |
+| SHAKE-128s | 588.0 | 4,420.0 | 7,871 |
+| SHAKE-128f | 9.7 | 222.2 | 17,103 |
+| SHAKE-192s | 719.2 | 4,902.0 | 16,239 |
+| SHAKE-256s | 294.6 | 3,671.5 | 29,807 |
+
 ## Reproduce native measurements
 
 ```sh
@@ -22,7 +53,7 @@ python -m pip install psutil==7.2.2
 python research/shz_pq_signatures/benchmark.py target/release/examples/signature_bench /tmp/signature-cpu.json --lattice
 ```
 
-Each algorithm runs in a separate CPU process. The Rust example measures key generation, signing plus encoding, and decoding plus verification of the same wire representation in memory. The receipt includes individual timings and sampled peak resident memory. Signing and verification here cover a single local policy and a constant-size synthetic trading intent. Browser performance, hardware acceleration and consensus spending require separate experiments.
+Each algorithm runs in a separate CPU process. The Rust example measures key generation, signing plus encoding, and decoding plus verification of the same wire representation in memory. The receipt includes individual timings and sampled peak resident memory. Signing and verification here cover a single local policy and a constant-size synthetic trading intent. Hardware acceleration and consensus spending require separate experiments.
 
 Pass `--order-test PATH` to the harness to include the compiled HFT-06 admission benchmark. The workflow obtains the path from Cargo's JSON test build output. Both profiles execute 25 synthetic maker/taker matches on separate durable routers, then reopen their journals and check the fill count. Admission includes verification and journal persistence. The benchmark prepares the signatures before the timed segment so the signing delay is measured separately in the primitive cases. Execution timing covers processing already-admitted orders.
 
@@ -84,7 +115,7 @@ One option for high-frequency authorization is to sign a Merkle root over (m) ex
 
 | Track | Classification | Evidence required for migration |
 | --- | --- | --- |
-| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid perpetual authorization is experimental under current consensus. | Extend the policy to browser signing and the other application actions. Qualify SHRINCS and SHRIMPS against their pinned implementations. |
+| SIG-01 BIP340 and off-chain hash authorization | Existing BIP340 baseline is deployable today. Hybrid perpetual authorization and browser signing are experimental under current consensus. | Extend the policy to the other application actions. Qualify SHRINCS and SHRIMPS against their pinned implementations. |
 | SIG-02 oracle confederation | Independent hash quorum certificates are an off-chain experiment under current consensus. | Verify membership and distinct signers, bind event and outcome, rotate epochs, and validate slashing under the actual NEAR custody and finality rules. |
 | SIG-03 settlement descriptors | Existing P2TR and P2WSH are deployable today under their existing assumptions. P2MR and proposed PQ signature leaves are soft-fork dependent. | Validate inventory, recovery, witness templates and fee models on regtest. Admission of experimental funding must be tied to a qualified consensus environment. |
 | SIG-04 DLCs | Hash-conditioned unilateral settlement requires new protocol research. | Define exact settlement transactions, oracle commitment and release rules, refund liveness and how shared outcome prefixes constrain payouts. |

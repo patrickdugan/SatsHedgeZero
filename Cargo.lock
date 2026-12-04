@@ -1310,8 +1310,11 @@ version = "0.2.0"
 dependencies = [
  "hex",
  "k256",
+ "rand_core 0.6.4",
  "sha2",
  "shz-dlc",
+ "shz-pq-signatures",
+ "zeroize",
 ]
 
 [[package]]

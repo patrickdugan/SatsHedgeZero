@@ -644,6 +644,11 @@ impl DurableTieredRouter{
   Ok(self.state.pq_orders.get(owner).map(|policy|policy.key().epoch()))
  }
  #[cfg(feature = "pq-authorization")]
+ pub fn pq_order_public_key(&self, owner: &Key) -> D<Option<String>> {
+  self.ready()?;
+  Ok(self.state.pq_orders.get(owner).map(|policy|hex::encode(policy.key().encode())))
+ }
+ #[cfg(feature = "pq-authorization")]
  pub fn submit_pq(&mut self,intent:IntentV6,entitlement:Option<Entitlement>,now:u64,authorization:String)->D<u64>{
   self.ready()?;
   self.state.router.check_order_sequence(&intent)?;

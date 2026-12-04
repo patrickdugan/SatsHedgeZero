@@ -3,9 +3,9 @@ name: shz-pq-signatures-cpu
 on:
   push:
     branches: ["research/shz-pq-signatures"]
-    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
+    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "crates/shz-wasm-sign/**", "ui/venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
   pull_request:
-    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
+    paths: ["crates/shz-pq-signatures/**", "crates/shz-dex/**", "crates/shz-venue/**", "crates/shz-wasm-sign/**", "ui/venue/**", "research/shz_pq_signatures/**", "Cargo.toml", "Cargo.lock", ".github/workflows/shz-pq-signatures.yml"]
 
 permissions:
   contents: read
@@ -23,6 +23,11 @@ jobs:
       - run: cargo fmt -p shz-pq-signatures --check
       - run: cargo test --release --locked -p shz-pq-signatures --no-default-features
       - run: cargo test --release --locked -p shz-pq-signatures --all-features
+      - run: cargo test --release --locked -p shz-wasm-sign --all-features
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --test ui/venue/test/crypto.test.mjs ui/venue/test/pq_signer.test.mjs
       - run: cargo test --release --locked -p shz-venue --features pq-authorization hybrid_intent_api
       - name: Test durable order authorization
         run: |

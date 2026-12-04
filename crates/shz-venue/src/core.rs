@@ -493,6 +493,7 @@ impl Venue {
             "router": ROUTER_ID,
             "tariff_version": self.cfg.tariff.version,
             "execution_policy": h(&self.router_policy_id()),
+            "pq_order_signing": cfg!(feature = "pq-authorization"),
             "tariff": {"maker_ppm": self.cfg.tariff.maker_ppm, "taker_ppm": self.cfg.tariff.taker_ppm},
             "max_mark_age_us": 15_000_000u64,
             "leverage_bps": {"min": 1_000, "max": 100_000},
@@ -1289,7 +1290,7 @@ impl Venue {
             .map(|p| json!({"id": p.id, "kind": p.kind, "message": h(&p.message), "context": p.context})).collect();
         let recent: Vec<Value> = self.intents.iter().filter(|(_, r)| r.intent.owner == *owner && r.status == "rejected").rev().take(20)
             .map(|(id, r)| intent_json(id, r)).collect();
-        json!({
+        let view = json!({
             "owner": h(owner), "label": a.label, "kind": a.kind, "outpoint": outpoint_json(&a.outpoint), "cap_sats": a.cap_sats,
             "balance": b.map(|b| balance_json(&b)),
             "position": self.position(owner), "open_orders": open, "fills": fills, "rejected": recent, "pending_signatures": pending,
@@ -1298,7 +1299,19 @@ impl Venue {
             "options": self.opts.as_ref().map(|_| self.options_account(owner)),
             "spot": self.spot.as_ref().map(|_| self.spot_account(owner)),
             "collateral": self.coll.as_ref().and_then(|_| self.collateral_view(owner).ok()),
-        })
+        });
+        #[cfg(feature = "pq-authorization")]
+        let view = {
+            let mut view = view;
+            if let Ok(Some(public_key)) = self.router.pq_order_public_key(owner) {
+                view["pq_order"] = json!({
+                    "deployment": h(&self.router.config_hash()),
+                    "public_key": public_key
+                });
+            }
+            view
+        };
+        view
     }
 
     pub fn status(&self) -> Value {

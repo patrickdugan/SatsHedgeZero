@@ -1,5 +1,6 @@
 // SHZ venue trading page. No frameworks. TESTNET ONLY: keys live in localStorage.
 import { hex, unhex, pubkey, p2trAddress, bip340Sign, signIntent, randomKey } from './crypto.js';
+import { createBackup, describePublicKey, MAX_BACKUP_BYTES, restoreSigner, selectPolicy, SHAKE_128F } from './pq_signer.js';
 import { planTakes, describe as riskText } from './liquidate.js';
 import { connectNostr, lnurlStart, lnurlFinish, nostrAvailable, weblnInfo } from './wallet.js';
 import { qrSvg } from './qr.js';
@@ -18,12 +19,13 @@ const SETTLING_NOTE = 'Your previous fill is still settling. Try again in a mome
 const KEY_STORE = 'shz.venue.key';
 const WALLET_STORE = 'shz.venue.wallet'; // {kind, wallet, expires_us}: which wallet authorized the stored trading key
 const TRADE_KEY_PREFIX = 'shz.venue.trade.'; // per-wallet trading key, kept across disconnects
+const PQ_POLICY_PREFIX = 'shz.venue.pq-policy.'; // public metadata only
 const TIERS = ['standard', 'intermediate', 'premium'];
 const MARKET = 'SHZ-BTCUSD-INV';
 
 const st = { template: null, mark: null, markAt: 0, book: { bids: [], asks: [] }, trades: [], account: null, batches: new Map(),
   key: null, wallet: null, owner: null, address: null, tier: 'standard', otype: 'limit', side: 'long', btab: 'positions', lastSeq: 0,
-  ws: null, wsOk: false, ents: new Map(), signing: new Set(), signed: new Set() };
+  ws: null, wsOk: false, ents: new Map(), signing: new Set(), signed: new Set(), pqSigner: null };
 
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -39,6 +41,7 @@ async function api(path, body) {
 
 // ---------- wallet ----------
 async function setKey(bytes, wallet = null) {
+  lockPqKey();
   st.key = bytes; st.owner = hex(pubkey(bytes)); st.address = await p2trAddress(unhex(st.owner), 'tb');
   st.wallet = wallet; if (wallet) store.set(WALLET_STORE, JSON.stringify(wallet)); else store.del(WALLET_STORE);
   store.set(KEY_STORE, hex(bytes)); st.account = null; st.signed.clear(); await refreshAccount(); reconnectWs(); renderAll();
@@ -70,9 +73,82 @@ function renderWallet() {
   on('wimpb', async () => { try { await setKey(unhex($('wimp').value.trim(), 32)); } catch (e) { wmsg(e.message, true); } });
   on('wdemo', () => register('demo', null));
   on('wutxob', () => { const m = /^([0-9a-fA-F]{64}):(\d+)$/.exec($('wutxo').value.trim()); if (!m) return wmsg('Expected txid:vout', true); register('utxo', { txid: m[1].toLowerCase(), vout: Number(m[2]) }); });
-  on('wforget', () => { if (confirm('Delete the key from this browser? Back it up first.')) { store.del(KEY_STORE); store.del(WALLET_STORE); st.key = st.owner = st.address = st.account = st.wallet = null; reconnectWs(); renderAll(); } });
+  on('wforget', () => { if (confirm('Delete the key from this browser? Back it up first.')) { lockPqKey(); store.del(KEY_STORE); store.del(WALLET_STORE); st.key = st.owner = st.address = st.account = st.wallet = null; reconnectWs(); renderAll(); } });
 }
 const wmsg = (t, err) => { const m = $('wmsg'); if (m) { m.textContent = t; m.className = 'msg ' + (err ? 'err' : 'ok'); } };
+
+function pqPolicy() {
+  if (!st.owner) return null;
+  const key = PQ_POLICY_PREFIX + st.owner;
+  const serialized = store.get(key);
+  const previous = JSON.parse(serialized ?? 'null');
+  const policy = selectPolicy(st.account?.pq_order, previous);
+  if (policy && JSON.stringify(policy) !== serialized) store.set(key, JSON.stringify(policy));
+  return policy;
+}
+
+function lockPqKey() {
+  if (st.pqSigner) st.pqSigner.close();
+  st.pqSigner = null;
+  $('pq-enrollment').value = '';
+  $('pq-enrollment-row').hidden = true;
+  $('pq-msg').textContent = '';
+}
+
+function renderPqWallet() {
+  $('pq-wallet').hidden = !st.owner || !st.template?.pq_order_signing;
+  if ($('pq-wallet').hidden) return;
+  try {
+    const policy = pqPolicy();
+    $('pq-status').textContent = policy
+      ? (st.pqSigner?.publicKey === policy.public_key ? 'Active order key unlocked' : 'Unlock the enrolled order key to trade')
+      : 'No SLH-DSA order key enrolled';
+  } catch (e) {
+    $('pq-status').textContent = e.message;
+  }
+  $('pq-lock').disabled = !st.pqSigner;
+}
+
+$('pq-backup').onchange = async (event) => {
+  const owner = st.owner, file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  let bytes;
+  try {
+    if (file.size > MAX_BACKUP_BYTES) throw new Error('Invalid SLH-DSA backup size');
+    bytes = new Uint8Array(await file.arrayBuffer());
+    const signer = await restoreSigner(bytes);
+    if (st.owner !== owner) { signer.close(); return; }
+    lockPqKey();
+    st.pqSigner = signer;
+    renderPqWallet();
+  } catch (e) { $('pq-msg').textContent = e.message; }
+  finally { bytes?.fill(0); }
+};
+$('pq-lock').onclick = () => { lockPqKey(); renderPqWallet(); };
+$('pq-generate').onclick = async () => {
+  const owner = st.owner;
+  $('pq-generate').disabled = true;
+  let backup, signer;
+  try {
+    const policy = pqPolicy();
+    const epoch = policy ? describePublicKey(policy.public_key).epoch + 1n : 1n;
+    backup = createBackup(SHAKE_128F, epoch);
+    signer = await restoreSigner(backup);
+    if (st.owner !== owner) return;
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([backup], { type: 'application/octet-stream' }));
+    link.href = url;
+    link.download = 'lightninger-slh-epoch-' + epoch + '.shzb';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('pq-enrollment').value = signer.publicKey;
+    $('pq-enrollment-row').hidden = false;
+    $('pq-msg').textContent = 'Keep the seed backup private. Give the public record to the venue operator for enrollment.';
+  } catch (e) { $('pq-msg').textContent = e.message; }
+  finally { signer?.close(); backup?.fill(0); $('pq-generate').disabled = false; }
+};
+
 async function register(kind, outpoint) {
   try {
     wmsg('Requesting allocation draft…');
@@ -85,8 +161,14 @@ async function register(kind, outpoint) {
 
 // ---------- data ----------
 async function refreshAccount() {
-  if (!st.owner) return;
-  try { st.account = await api('/api/account/' + st.owner); } catch (e) { if (e.status === 404) st.account = null; else return; }
+  const owner = st.owner;
+  if (!owner) return;
+  try {
+    const account = await api('/api/account/' + owner);
+    if (owner !== st.owner) return;
+    st.account = account;
+  } catch (e) { if (owner === st.owner && e.status === 404) st.account = null; else return; }
+  renderPqWallet();
   if (Coll.on()) await Coll.refresh();
   autoSign();
 }
@@ -219,7 +301,7 @@ function setCollateral(c) {
   const tag = document.querySelector('.brand .tag'); if (tag && c) tag.textContent = String(c.network).toUpperCase();
   if (!was && c) Coll.refresh().then(() => { renderWallet(); renderBottom(); });
 }
-function renderAll() { renderTop(); renderBook(); renderTrades(); renderBottom(); renderWallet(); renderEst(); renderWalletBtn(); }
+function renderAll() { renderTop(); renderBook(); renderTrades(); renderBottom(); renderWallet(); renderPqWallet(); renderEst(); renderWalletBtn(); }
 
 // ---------- wallet connect ----------
 const WALLET_NAMES = { nostr: 'Nostr', lnurl: 'Lightning (LNURL-auth)' };
@@ -302,6 +384,7 @@ function renderModal(view) {
 }
 function disconnectWallet() {
   // The trading key stays in per-wallet storage so reconnecting restores the same account.
+  lockPqKey();
   store.del(KEY_STORE); store.del(WALLET_STORE); st.key = st.owner = st.address = st.account = st.wallet = null; st.signed.clear();
   reconnectWs(); renderAll();
 }
@@ -368,9 +451,18 @@ function baseIntent(fields) {
     max_fee_ppm: 0, max_fee_sats: 0, max_mark_age_us: t.max_mark_age_us, early_window_opt_in: false, cancel_target: '0'.repeat(64), ...fields };
 }
 async function submit(intent) {
+  const owner = st.owner, key = st.key, template = st.template;
   const digest = await entitlementDigest(intent.tier);
-  const { intent: signed } = await signIntent(intent, st.template, st.key, digest);
-  return api('/api/intents', { intent: signed });
+  if (st.owner !== owner || st.key !== key) throw new Error('The order account changed while signing');
+  const { intent: signed } = await signIntent(intent, template, key, digest);
+  if (st.owner !== owner || st.key !== key) throw new Error('The order account changed while signing');
+  const policy = pqPolicy();
+  if (!policy && !st.pqSigner) return api('/api/intents', { intent: signed });
+  if (!policy) throw new Error('No active venue policy for the loaded SLH-DSA order key');
+  if (!st.pqSigner) throw new Error('Unlock the enrolled SLH-DSA backup in the wallet panel');
+  const authorization = await st.pqSigner.signOrder(signed, template, policy);
+  if (st.owner !== owner || st.key !== key) throw new Error('The order account changed while signing');
+  return api('/api/intents', { intent: signed, authorization });
 }
 async function placeOrder() {
   const msg = $('omsg'); msg.className = 'msg'; msg.textContent = 'Signing…';
@@ -385,7 +477,7 @@ async function placeOrder() {
 }
 async function cancelOrder(id) {
   const o = (st.account.open_orders || []).find((x) => x.id === id); if (!o) return;
-  try { await submit(baseIntent({ action: 'cancel', side: o.side, tier: o.tier, quantity: o.quantity, limit_usd: o.limit_usd, leverage_bps: o.leverage_bps, cancel_target: id })); await refreshAccount(); renderBottom(); }
+  try { await submit(baseIntent({ action: 'cancel', side: o.side, tier: 'standard', leverage_bps: 0, max_mark_age_us: 0, cancel_target: id })); await refreshAccount(); renderBottom(); }
   catch (err) { const calm = settling(err); $('omsg').className = calm ? 'msg note' : 'msg err'; $('omsg').textContent = calm ? SETTLING_NOTE : 'Cancel: ' + err.message; }
 }
 

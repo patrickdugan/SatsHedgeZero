@@ -26,6 +26,16 @@ pub enum Algorithm {
 }
 
 impl Algorithm {
+    /// The FIPS 205 parameter `n`, for the supported SLH-DSA profiles.
+    pub const fn slh_seed_part_bytes(self) -> Option<usize> {
+        match self {
+            Self::SlhDsaShake128s | Self::SlhDsaShake128f => Some(16),
+            Self::SlhDsaShake192s => Some(24),
+            Self::SlhDsaShake256s => Some(32),
+            _ => None,
+        }
+    }
+
     pub const fn public_key_bytes(self) -> usize {
         match self {
             Self::Bip340 | Self::SlhDsaShake128s | Self::SlhDsaShake128f => 32,
