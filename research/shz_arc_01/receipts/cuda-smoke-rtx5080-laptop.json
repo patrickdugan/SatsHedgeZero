@@ -1,0 +1,12 @@
+{
+  "scope": "CUDA driver memory-copy smoke test",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "cuda_driver_api_version": 12090,
+  "cuda_allocatable_total_bytes_reported": 17094475776,
+  "cuda_free_bytes_before_copy_reported": 12723840614,
+  "round_trip_bytes": 16777216,
+  "round_trip_sha256": "b9bdd9fd627d1f67fd5e4eba6dce6e0be0410612e9eee146fe1a5a36a91c69be",
+  "prover_kernel_executed": false,
+  "verified": true
+}

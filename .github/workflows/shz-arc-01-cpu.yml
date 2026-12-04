@@ -51,10 +51,23 @@ jobs:
           SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime prove warp "$journal" 2 "$RUNNER_TEMP/shz-arc-01/warp-live-306-307" > "$RUNNER_TEMP/shz-arc-01/live-306-307-prove.json"
           SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-public-fixture "$journal" 2 "$RUNNER_TEMP/shz-arc-01/live-306-307-claim.json"
           SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime warp-verify-public "$RUNNER_TEMP/shz-arc-01/live-306-307-claim.json" "$RUNNER_TEMP/shz-arc-01/warp-live-306-307" > "$RUNNER_TEMP/shz-arc-01/live-306-307-verify.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime prove arc "$journal" 2 "$RUNNER_TEMP/shz-arc-01/arc-live-306-307" > "$RUNNER_TEMP/shz-arc-01/arc-live-306-307-prove.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime arc-public-fixture "$journal" 2 "$RUNNER_TEMP/shz-arc-01/arc-live-306-307-claim.json"
+          SHZ_PQ_EXPERIMENT=1 runtime/target/release/shz-proof-runtime arc-verify-public "$RUNNER_TEMP/shz-arc-01/arc-live-306-307-claim.json" "$RUNNER_TEMP/shz-arc-01/arc-live-306-307" > "$RUNNER_TEMP/shz-arc-01/arc-live-306-307-verify.json"
           runtime/target/release/shz-proof-runtime export drill 0 "$RUNNER_TEMP/shz-arc-01/export0.r1cs" > "$RUNNER_TEMP/shz-arc-01/export0.json"
           runtime/target/release/shz-proof-runtime export drill 1 "$RUNNER_TEMP/shz-arc-01/export1.r1cs" > "$RUNNER_TEMP/shz-arc-01/export1.json"
           cmp "$RUNNER_TEMP/shz-arc-01/export0.r1cs" "$RUNNER_TEMP/shz-arc-01/export1.r1cs"
           runtime/target/release/shz-proof-runtime export-nullifier 2 "$RUNNER_TEMP/shz-arc-01/nullifier.r1cs" > "$RUNNER_TEMP/shz-arc-01/nullifier.json"
+          echo "517f0bee3edb85778e565cd4c6fed5d3c59c58ff25b23f8d54f8843c486753c8  $RUNNER_TEMP/shz-arc-01/export0.r1cs" | sha256sum -c -
+          echo "bb590be30839d5aed2f8e186a8ad8356a9aff1376efee05f6b10b9c3d97c65e6  $RUNNER_TEMP/shz-arc-01/nullifier.r1cs" | sha256sum -c -
+          echo "107cf27634e87a4ffe8c97abc38277f7405272737ef93cbac8b4fed21fa755a7  $RUNNER_TEMP/shz-arc-01/nova-drill-2/statement.bin" | sha256sum -c -
+          test "$(wc -c < "$RUNNER_TEMP/shz-arc-01/nova-drill-2/proof.bin")" -eq 13112
+          archived="$RUNNER_TEMP/shz-arc-01/archived-nova-drill-2"
+          mkdir "$archived"
+          cp receipts/nova-drill-2.proof.bin "$archived/proof.bin"
+          cp receipts/nova-drill-2.statement.bin "$archived/statement.bin"
+          ln "$RUNNER_TEMP/shz-arc-01/nova-drill-2/verifier.bin" "$archived/verifier.bin"
+          runtime/target/release/shz-proof-runtime verify nova drill 2 "$archived" > "$RUNNER_TEMP/shz-arc-01/archived-nova-drill-2-verify.json"
           runtime/target/release/shz-proof-runtime nova-witness drill 2 > "$RUNNER_TEMP/shz-arc-01/nova-retained.json"
       - name: Verify WARP merge, interrupted replay, and reordered children
         env:

@@ -1,6 +1,6 @@
 # SHZ-ARC-01 post-quantum clearing research mode
 
-The standalone `shz-proof-runtime` reuses the existing Lightninger clearing circuit and settlement statement codec. Nova remains the reference backend. WARP is a separately compiled and explicitly enabled research backend. Its terminal verifier opens the entire folded witness, so this result establishes a native research path with a direct decider. Compact, private or production settlement remains incomplete.
+The standalone `shz-proof-runtime` reuses the existing Lightninger clearing circuit and settlement statement codec. Nova remains the reference backend. WARP and Arc are separately compiled, explicitly enabled research backends. Their terminal verifiers open full folded witnesses. Compact, private or production settlement remains incomplete.
 
 The preparation branch and commit `52be775d316ecebba92a8bd69bb22bc225d31ce4` were unavailable from GitHub and no attachment was present in the workspace. `SEAMS.md` and `IMPLEMENTATION_PROMPT.md` are reconstructions from main `c9f6e934c8194ad34aa30d41d6b9a2a271b5dd49` and the primary sources. The reported 20 prep tests and 32 source hashes could not be independently checked. The WARP research mode pins upstream main `655e7d5f61d70122d0323dede8477c74a2a725bf` as the audited base and PR #27 head `c18741a5b5273fdd6559685e5b9ceb65a76bd611` as the implementation, including `6de1fb6e37e27db25af026baeaaebf6f7da47605`. The standalone lockfile pins `ark-codes` `62cd597d5ea9ecf202b4c5b9d24575cfaf895eb5` and `effsc` `9e55dc3a020fe9e94a7617628587685eb39b32ce`, and records all crate checksums.
 
@@ -24,7 +24,7 @@ runtime/target/release/shz-proof-runtime export-nullifier 2 /tmp/mnr05-nullifier
 runtime/target/release/shz-proof-runtime nova-witness drill 2
 ```
 
-`benchmark.py` activates WARP only for its child processes and runs the two processes separately. Its per-run JSON captures actual timings, observed process peak RSS and hashes. It records unsupported configurations explicitly. Batch count 2 uses the first two committed clearing transitions of the venue liquidation drill, matching the archived baseline. Larger counts default to a continuous venue workload with common prefixes and balanced opening and closing windows. The original seeded random walk remains available with `--larger-workload walk`. Its high-leverage random path depleted fixture capacity at the longest test, so the scaling suite uses bounded exposures. The scaling suite uses fixture trades and prices. A separate qualification imports adjacent recorded Testnet4 venue batches from the DLC batcher journal.
+`benchmark.py` activates the research backends in its child processes and runs each prover and verifier separately. Its per-run JSON captures actual timings, observed process peak RSS and hashes. It records unsupported configurations explicitly. Batch count 2 uses the first two committed clearing transitions of the venue liquidation drill, matching the archived baseline. Larger counts default to a continuous venue workload with common prefixes and balanced opening and closing windows. The original seeded random walk remains available with `--larger-workload walk`. Its high-leverage random path depleted fixture capacity at the longest test, so the scaling suite uses bounded exposures. The scaling suite uses fixture trades and prices. Separate qualification imports adjacent recorded batches from the DLC batcher journal and a Testnet4 epoch journal.
 
 For a shorter WARP merge test:
 
@@ -65,6 +65,8 @@ runtime/target/release/shz-proof-runtime warp-verify-public /tmp/expected-306-30
 - [Measured CPU results](RESULTS.md)
 - [Freshly verified upstream source hashes](source_hashes.json)
 - [Colab A100/H100 qualification notebook](colab_scaling.ipynb)
+
+On a local NVIDIA device, run `python cuda_smoke.py` from `research/shz_arc_01` to check driver access and an exact 16 MiB memory-copy round trip. The current prover benchmarks run on CPU.
 
 The small Nova proof and statement in `receipts/` can be verified without repeating the proof. Copy `nova-drill-2.proof.bin` and `nova-drill-2.statement.bin` into one directory as `proof.bin` and `statement.bin`. Run `shz-proof-runtime nova-key DIRECTORY/verifier.bin`, then `shz-proof-runtime verify nova drill 2 DIRECTORY`. The verifier key is regenerated from the clearing relation, checked against the archived key hash, and excluded from Git because of its size.
 

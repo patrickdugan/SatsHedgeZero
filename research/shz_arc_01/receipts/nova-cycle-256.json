@@ -125,5 +125,13 @@
       "workload": "cycle"
     }
   },
-  "status": "verified"
+  "status": "verified",
+  "prove_log_sha256": "d1ddffc987a9214e88c4442fed9b4dddff1ea50da6312e341cec298ff7510e51",
+  "middle_fold_rate": {
+    "first_completed_step": 26,
+    "last_completed_step": 230,
+    "seconds": 314.2,
+    "batches_per_second": 0.6492679821769574
+  },
+  "process_throughput_batches_per_second": 0.42998812224325733
 }
