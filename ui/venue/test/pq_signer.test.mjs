@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { hex } from '../crypto.js';
-import { createBackup, describePublicKey, restoreSigner, selectPolicy, SHAKE_128F } from '../pq_signer.js';
+import { createBackup, describePublicKey, restoreSigner, selectPolicy, settlementAuthorization, SHAKE_128F } from '../pq_signer.js';
 
 function fixture() {
   const owner = '2a'.repeat(32);
@@ -55,6 +55,34 @@ test('the public policy pin refuses rollback, missing enrollment and deployment 
   assert.throws(() => selectPolicy(first, rotated), /conflicts/);
   assert.throws(() => selectPolicy({ ...first, deployment: '22'.repeat(32) }, first), /conflicts/);
   assert.throws(() => selectPolicy({ ...first, public_key: record(2, '66') }, first), /conflicts/);
+  assert.throws(() => selectPolicy(rotated, { ...first, settlement: true }), /conflicts/);
+});
+
+test('the real WASM signer authorizes the exact pending approval and ack digests', async () => {
+  const backup = createBackup(SHAKE_128F, 12n);
+  const signer = await restoreSigner(backup);
+  try {
+    const { order } = fixture();
+    const policy = { deployment: 'a2'.repeat(32), public_key: signer.publicKey, settlement: true };
+    const message = '2b'.repeat(32);
+    const approval = { kind: 'batch_approval', message };
+    const ack = { kind: 'channel_ack', message };
+    const option = { kind: 'option_ack', message };
+    assert.deepEqual(settlementAuthorization(approval, order.owner, policy), {
+      deployment: policy.deployment, public_key: policy.public_key, principal: order.owner,
+      request_id: message, payload_hex: message, action: 3,
+    });
+    assert.equal(settlementAuthorization(ack, order.owner, policy).action, 4);
+    assert.equal(settlementAuthorization(option, order.owner, policy).action, 4);
+    for (const pending of [approval, ack, option]) {
+      assert.equal(signer.signSettlement(pending, order.owner, policy).length, 34_206);
+    }
+    assert.throws(() => signer.signSettlement(approval, order.owner, { ...policy, settlement: false }), /no hybrid/);
+    assert.throws(() => signer.signSettlement({ kind: 'unsupported', message }, order.owner, policy), /Unsupported/);
+  } finally {
+    signer.close();
+    backup.fill(0);
+  }
 });
 
 test('the WASM exchange erases input on rejection and clears the loaded key', async () => {

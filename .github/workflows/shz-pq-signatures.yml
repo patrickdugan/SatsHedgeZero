@@ -28,8 +28,9 @@ jobs:
         with:
           node-version: "24"
       - run: node --test ui/venue/test/crypto.test.mjs ui/venue/test/pq_signer.test.mjs
-      - run: cargo test --release --locked -p shz-venue --features pq-authorization hybrid_intent_api
-      - name: Test durable order authorization
+      - run: cargo test --release --locked -p shz-venue --features pq-authorization hybrid_
+      - run: cargo test --release --locked -p shz-venue --features pq-authorization spot_round_commit_abort_and_restart
+      - name: Test durable order and settlement authorization
         run: |
           cargo test --release --locked -p shz-dex --features pq-authorization --test hft06_tiered_durable
           cargo test --release --locked -p shz-dex --features pq-authorization --test hft06_tiered_durable --no-run --message-format=json > "$RUNNER_TEMP/order-build.jsonl"

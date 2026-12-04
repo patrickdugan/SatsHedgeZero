@@ -25,7 +25,7 @@ const MARKET = 'SHZ-BTCUSD-INV';
 
 const st = { template: null, mark: null, markAt: 0, book: { bids: [], asks: [] }, trades: [], account: null, batches: new Map(),
   key: null, wallet: null, owner: null, address: null, tier: 'standard', otype: 'limit', side: 'long', btab: 'positions', lastSeq: 0,
-  ws: null, wsOk: false, ents: new Map(), signing: new Set(), signed: new Set(), pqSigner: null };
+  ws: null, wsOk: false, ents: new Map(), signing: new Set(), pqSigner: null };
 
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -44,7 +44,7 @@ async function setKey(bytes, wallet = null) {
   lockPqKey();
   st.key = bytes; st.owner = hex(pubkey(bytes)); st.address = await p2trAddress(unhex(st.owner), 'tb');
   st.wallet = wallet; if (wallet) store.set(WALLET_STORE, JSON.stringify(wallet)); else store.del(WALLET_STORE);
-  store.set(KEY_STORE, hex(bytes)); st.account = null; st.signed.clear(); await refreshAccount(); reconnectWs(); renderAll();
+  store.set(KEY_STORE, hex(bytes)); st.account = null; await refreshAccount(); reconnectWs(); renderAll();
 }
 function renderWallet() {
   const w = $('wallet'), a = st.account;
@@ -101,7 +101,7 @@ function renderPqWallet() {
   try {
     const policy = pqPolicy();
     $('pq-status').textContent = policy
-      ? (st.pqSigner?.publicKey === policy.public_key ? 'Active order key unlocked' : 'Unlock the enrolled order key to trade')
+      ? (st.pqSigner?.publicKey === policy.public_key ? 'Active SLH-DSA key unlocked' : 'Unlock the enrolled SLH-DSA key')
       : 'No SLH-DSA order key enrolled';
   } catch (e) {
     $('pq-status').textContent = e.message;
@@ -122,6 +122,7 @@ $('pq-backup').onchange = async (event) => {
     lockPqKey();
     st.pqSigner = signer;
     renderPqWallet();
+    autoSign();
   } catch (e) { $('pq-msg').textContent = e.message; }
   finally { bytes?.fill(0); }
 };
@@ -291,7 +292,7 @@ function renderBottom() {
     const mine = [...new Set((a.fills || []).map((f) => f.batch_seq).filter((x) => x != null))].slice(0, 20);
     p.innerHTML = `<div style="padding:6px 10px" class="muted">Fills seal into 100 ms batches: sealed &rarr; prepared &rarr; committed. Signatures below are produced automatically by your browser key.</div>` +
       bottomTable(['Batch', 'Phase', 'Fills'], mine.map((s) => { const b = st.batches.get(s) || {}; const ph = b.phase || (a.fills.find((f) => f.batch_seq === s) || {}).batch_phase || 'sealed'; return `<tr><td><a href="explorer.html#/batch/${s}">#${s}</a></td><td><span class="phase ${esc(ph)}">${esc(ph)}</span></td><td>${b.fills ?? ''}</td></tr>`; })) +
-      bottomTable(['Pending signature', 'Kind', 'Message', 'Status'], pend.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.kind)}</td><td>${esc(short(x.message))}</td><td class="amber">${st.signed.has(x.id) ? 'signed, awaiting venue' : 'auto-signing…'}</td></tr>`));
+      bottomTable(['Pending signature', 'Kind', 'Message', 'Status'], pend.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.kind)}</td><td>${esc(short(x.message))}</td><td class="amber">${st.signing.has(x.id) ? 'signing…' : 'pending'}</td></tr>`));
   }
 }
 // --collateral-chain venues: the network tag and the Collateral tab follow the status.
@@ -385,7 +386,7 @@ function renderModal(view) {
 function disconnectWallet() {
   // The trading key stays in per-wallet storage so reconnecting restores the same account.
   lockPqKey();
-  store.del(KEY_STORE); store.del(WALLET_STORE); st.key = st.owner = st.address = st.account = st.wallet = null; st.signed.clear();
+  store.del(KEY_STORE); store.del(WALLET_STORE); st.key = st.owner = st.address = st.account = st.wallet = null;
   reconnectWs(); renderAll();
 }
 $('wbtn').onclick = () => openModal();
@@ -398,14 +399,32 @@ setInterval(() => { if (walletExpired()) { renderWallet(); renderWalletBtn(); } 
 // ---------- signing / orders ----------
 async function autoSign() {
   const a = st.account; if (!a || !st.key || walletExpired()) return;
-  const todo = (a.pending_signatures || []).filter((x) => !st.signing.has(x.id) && !st.signed.has(x.id));
+  const owner = st.owner, key = st.key, signer = st.pqSigner;
+  let policy;
+  try { policy = pqPolicy(); }
+  catch (e) { console.warn('settlement policy rejected', e); return; }
+  if (policy?.settlement && signer?.publicKey !== policy.public_key) return;
+  // Three maximum-size hex envelopes fit within the HTTP body's 256 KiB limit.
+  // A venue restart can reissue an ID whose partial signature was only held in memory.
+  const todo = (a.pending_signatures || []).filter((x) => !st.signing.has(x.id))
+    .slice(0, policy?.settlement ? 3 : undefined);
   if (!todo.length) return;
   for (const x of todo) st.signing.add(x.id);
   try {
     const items = [];
-    for (const x of todo) items.push({ id: x.id, signature: hex(await bip340Sign(unhex(x.message, 32), st.key)) });
-    await api('/api/signatures', { owner: st.owner, items });
-    for (const x of todo) st.signed.add(x.id);
+    for (const x of todo) {
+      const item = { id: x.id, signature: hex(await bip340Sign(unhex(x.message, 32), key)) };
+      if (policy?.settlement) {
+        const channel = x.context?.channel;
+        if (channel?.txid !== a.outpoint?.txid || channel?.vout !== a.outpoint?.vout) {
+          throw new Error('Settlement signature names another channel');
+        }
+        item.authorization = signer.signSettlement(x, owner, policy);
+      }
+      items.push(item);
+    }
+    if (st.owner !== owner || st.key !== key || st.pqSigner !== signer || walletExpired()) return;
+    await api('/api/signatures', { owner, items });
     refreshAccount().then(renderBottom);
   } catch (e) { console.warn('auto-sign failed', e); }
   finally { for (const x of todo) st.signing.delete(x.id); }

@@ -13,6 +13,10 @@ use super::agents::{AgentBook,AgentGrant,AgentRevocation,INSTRUMENT_OPTIONS,INST
 use super::options::{OptionBatchKind,IntentV7,OptionAckBundle,OptionBatch,OptionOutcome,OptionsDesk,Series,SettleAsset,SpotIntent,SpotPair,option_ack_message};
 #[cfg(feature = "pq-authorization")]
 use super::pq_orders::OrderPolicy;
+#[cfg(feature = "pq-authorization")]
+mod pq_settlement;
+#[cfg(feature = "pq-authorization")]
+use super::pq_orders::SettlementEvidence;
 use shz_dlc::{OracleAnnouncement,OracleAttestation};
 use std::{fs::{File,OpenOptions},io::{self,Write},path::Path};
 use thiserror::Error;
@@ -86,6 +90,8 @@ struct State{
  agents:Option<AgentBook>,
  #[cfg(feature = "pq-authorization")]
  pq_orders:BTreeMap<Key,OrderPolicy>,
+ #[cfg(feature = "pq-authorization")]
+ pq_settlement:bool,
 }
 /// A staged option batch: the desk as it is after the batch, the BTC pool's dust (its only
 /// effect on the shared BTC ledger, applied as a delta so perpetual resolutions in between
@@ -115,6 +121,8 @@ impl State{
   Ok(Self{router,lanes:map,recipients,config,batches:BTreeMap::new(),next_resolution:1,oracle_paid:0,router_paid:0,fee_receipts:BTreeSet::new(),netting:false,clearing:None,options:None,option_acks:false,pending_option:None,last_option_resolution:None,ownerless_expiry:false,agents:None,
    #[cfg(feature = "pq-authorization")]
    pq_orders:BTreeMap::new(),
+   #[cfg(feature = "pq-authorization")]
+   pq_settlement:false,
   })
  }
  #[cfg(feature = "pq-authorization")]
@@ -132,7 +140,7 @@ impl State{
    let policy=self.pq_orders.get(&intent.owner).ok_or(TierReject::Signature)?;
    policy.verify(intent,self.config,authorization).map_err(|_|TierReject::Signature)?;
   }
-  Ok(())
+  self.check_pq_settlement(event)
  }
  fn tag(&self)->&'static [u8]{if self.clearing.is_some(){TIERED_ACK_TAG_V3}else if self.netting{TIERED_ACK_TAG_V2}else{TIERED_ACK_TAG}}
  fn plan_clearing(&self,batch:&Batch,disposition:Disposition)->R<Option<ClearPlan>>{
@@ -143,7 +151,11 @@ impl State{
  }
  fn message(&self,sequence:u64,disposition:Disposition,ack:&ChannelAck)->R<Key>{
   let batch=&self.batches.get(&sequence).ok_or(Reject::UnknownOrder)?.batch;
-  if let Some(plan)=self.plan_clearing(batch,disposition)?{
+  let clearing=self.plan_clearing(batch,disposition)?;
+  self.lane_message(sequence,batch,disposition,ack,clearing.as_ref())
+ }
+ fn lane_message(&self,sequence:u64,batch:&Batch,disposition:Disposition,ack:&ChannelAck,clearing:Option<&ClearPlan>)->R<Key>{
+  if let Some(plan)=clearing{
    let i=batch.accounts().iter().position(|a|op(&a.channel)==op(&ack.channel)).ok_or(Reject::Allocation)?;
    return ack_message(self.tag(),&self.config,&self.recipients,sequence,batch,disposition,ack,Some(&plan.lanes[i].1),Some(&plan.report));
   }
@@ -284,6 +296,13 @@ impl State{
     // The envelope was checked before append and is checked again on replay.
     Ok(Reply::Due(self.router.submit(intent,entitlement.as_ref(),now)?))
    },
+   #[cfg(feature = "pq-authorization")]
+   Event::EnablePqSettlement=>{
+    if self.pq_settlement{return Err(TierReject::Replay)}
+    self.pq_settlement=true;Ok(Reply::Unit)
+   },
+   #[cfg(feature = "pq-authorization")]
+   Event::PqSettlement{event,..}=>self.apply(*event),
    Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one(now)?)),
    Event::Register{allocation,lane}=>{self.register(allocation,lane)?;Ok(Reply::Unit)},
    Event::Hold{on}=>{self.router.set_emergency_hold(on);Ok(Reply::Unit)},
@@ -488,6 +507,10 @@ enum Event{
  SetPqOrderKey{owner:Key,encoded:String},
  #[cfg(feature = "pq-authorization")]
  SubmitPq{intent:IntentV6,entitlement:Option<Entitlement>,now:u64,authorization:String},
+ #[cfg(feature = "pq-authorization")]
+ EnablePqSettlement,
+ #[cfg(feature = "pq-authorization")]
+ PqSettlement{event:Box<Event>,evidence:Vec<SettlementEvidence>},
  Process{now:u64},
  Hold{on:bool},
  Register{allocation:Allocation,lane:LaneRec},
@@ -588,7 +611,7 @@ impl DurableTieredRouter{
    #[cfg(feature = "pq-authorization")]
    state.check_pq_event(&event).map_err(|_|TieredDurableError::Corrupt)?;
    #[cfg(feature = "pq-authorization")]
-   let must_apply=matches!(&event,Event::SetPqOrderKey{..});
+   let must_apply=matches!(&event,Event::SetPqOrderKey{..}|Event::EnablePqSettlement);
    let result=state.apply(event);
    #[cfg(feature = "pq-authorization")]
    if must_apply&&result.is_err(){return Err(TieredDurableError::Corrupt)}

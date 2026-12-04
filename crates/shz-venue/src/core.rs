@@ -25,6 +25,8 @@ use shz_dex::{
     },
 };
 use shz_dlc::{Bip340Signature, BtcOutPoint, bip340_sign, bip340_verify, tagged_hash};
+#[cfg(feature = "pq-authorization")]
+use shz_dex::routing::pq_orders::{SettlementAction, SettlementEvidence};
 
 pub mod agents;
 pub mod collateral;
@@ -168,6 +170,10 @@ pub struct BatchRec {
     pub window: (u64, u64),
     approvals: BTreeMap<(Key, u32), Bip340Signature>,
     acks: Vec<ChannelAck>,
+    #[cfg(feature = "pq-authorization")]
+    pq_approvals: Vec<SettlementEvidence>,
+    #[cfg(feature = "pq-authorization")]
+    pq_acks: Vec<SettlementEvidence>,
     pub created_us: u64,
     /// Venue clock when this process saw the batch reach prepared / committed (or aborted,
     /// in `committed_us`, for a deadline abort).
@@ -185,6 +191,12 @@ pub struct PendingSig {
     pub kind: String,
     pub message: Key,
     pub context: Value,
+}
+
+pub(crate) struct SignatureItem {
+    pub id: String,
+    pub signature: Bip340Signature,
+    pub authorization: Option<String>,
 }
 
 pub struct Venue {
@@ -760,6 +772,11 @@ impl Venue {
     }
 
     #[cfg(feature = "pq-authorization")]
+    pub(crate) fn enable_pq_settlement(&mut self) -> Result<bool, String> {
+        self.router.enable_pq_settlement().map_err(|e| e.to_string())
+    }
+
+    #[cfg(feature = "pq-authorization")]
     pub fn pq_order_message(&self, order: &IntentV6) -> Result<Option<Value>, String> {
         use shz_dex::routing::pq_orders::OrderAuthorization;
         let Some(epoch) = self.router.pq_order_epoch(&order.owner).map_err(|e| e.to_string())?
@@ -824,9 +841,13 @@ impl Venue {
 
     /// Process everything due, seal batches, advance settlement.
     pub fn tick(&mut self) -> Result<(), String> {
+        self.tick_at(now_us())
+    }
+
+    pub(crate) fn tick_at(&mut self, now: u64) -> Result<(), String> {
         // Every router call is journaled and fsync'd, so call only when there is work:
         // a due intent, a resting quote to expire, or an elapsed batch window.
-        let now = now_us().max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
+        let now = now.max(self.router.router().map(|r| r.clock_us()).unwrap_or(0));
         let expired: Vec<Key> = self.intents.iter().filter(|(_, r)| r.status == "resting" && r.intent.expires_us <= now).map(|(k, _)| *k).collect();
         let due = |v: &Self| {
             v.pending_cancels.first_key_value().is_some_and(|(k, _)| k.0 <= now) || v.pending_queue.first_key_value().is_some_and(|(k, _)| k.0 <= now)
@@ -985,6 +1006,10 @@ impl Venue {
             window: b.window(),
             approvals: BTreeMap::new(),
             acks: vec![],
+            #[cfg(feature = "pq-authorization")]
+            pq_approvals: Vec::new(),
+            #[cfg(feature = "pq-authorization")]
+            pq_acks: Vec::new(),
             created_us: now_us(),
             prepared_us: None,
             committed_us: None,
@@ -995,17 +1020,39 @@ impl Venue {
         self.emit(json!({"type": "account"})); // approvals are now pending
     }
 
+    #[cfg(test)]
     pub fn add_signatures(&mut self, owner: Key, items: &[(String, Bip340Signature)]) -> Result<usize, String> {
+        let items = items.iter().map(|(id, signature)| SignatureItem {
+            id: id.clone(), signature: *signature, authorization: None,
+        }).collect::<Vec<_>>();
+        self.add_signature_items(owner, &items)
+    }
+
+    pub(crate) fn add_signature_items(&mut self, owner: Key, items: &[SignatureItem]) -> Result<usize, String> {
         self.wallet_check(&owner)?;
         let mut n = 0;
-        for (id, sig) in items {
+        for SignatureItem { id, signature: sig, authorization } in items {
             let Some(p) = self.pending.get(id).cloned() else { continue };
             if p.owner != owner {
                 return Err(format!("{id} belongs to another owner"));
             }
             bip340_verify(&owner, &p.message, sig).map_err(|_| format!("{id}: signature does not verify"))?;
+            #[cfg(feature = "pq-authorization")]
+            {
+                let action = match p.kind.as_str() {
+                    "batch_approval" => SettlementAction::BatchApproval,
+                    "channel_ack" | "option_ack" => SettlementAction::ChannelAcknowledgement,
+                    _ => return Err(format!("{id}: unsupported signature action")),
+                };
+                self.router.check_pq_settlement_signature(owner, action, &p.message, authorization.as_deref())
+                    .map_err(|e| format!("{id}: settlement authorization: {e}"))?;
+            }
+            #[cfg(not(feature = "pq-authorization"))]
+            if authorization.is_some() {
+                return Err("hybrid settlement authorization is unavailable".into());
+            }
             if p.kind == "option_ack" {
-                self.option_ack_signed(&p, *sig)?;
+                self.option_ack_signed(&p, *sig, authorization.as_deref())?;
                 self.pending.remove(id);
                 n += 1;
                 continue;
@@ -1017,10 +1064,24 @@ impl Venue {
             match p.kind.as_str() {
                 "batch_approval" => {
                     b.approvals.insert(key, *sig);
+                    #[cfg(feature = "pq-authorization")]
+                    if let Some(authorization) = authorization {
+                        b.pq_approvals.push(SettlementEvidence {
+                            channel: BtcOutPoint { txid: key.0, vout: key.1 },
+                            authorization: authorization.clone(),
+                        });
+                    }
                 }
                 "channel_ack" => {
                     if let Some(a) = b.acks.iter_mut().find(|a| (a.channel.txid, a.channel.vout) == key) {
                         a.signatures[0] = *sig;
+                        #[cfg(feature = "pq-authorization")]
+                        if let Some(authorization) = authorization {
+                            b.pq_acks.push(SettlementEvidence {
+                                channel: a.channel.clone(),
+                                authorization: authorization.clone(),
+                            });
+                        }
                     }
                 }
                 _ => {}
@@ -1049,9 +1110,17 @@ impl Venue {
                             signature: b.approvals[&(c.txid, c.vout)],
                         }).collect();
                         let delegated: Vec<(BtcOutPoint, Key)> = b.delegated.iter().map(|(k, g)| (BtcOutPoint { txid: k.0, vout: k.1 }, *g)).collect();
-                        if delegated.is_empty() {
-                            self.router.prepare(next, approvals).map_err(|e| format!("prepare: {e}"))?;
-                        } else if let Err(e) = self.router.prepare_delegated(next, approvals, delegated) {
+                        let has_delegates = !delegated.is_empty();
+                        #[cfg(feature = "pq-authorization")]
+                        let prepare = self.router.prepare_pq(next, approvals, delegated, b.pq_approvals.clone());
+                        #[cfg(not(feature = "pq-authorization"))]
+                        let prepare = if has_delegates {
+                            self.router.prepare_delegated(next, approvals, delegated)
+                        } else {
+                            self.router.prepare(next, approvals)
+                        };
+                        if let Err(e) = prepare {
+                            if !has_delegates { return Err(format!("prepare: {e}")); }
                             // The grant lapsed or was revoked after the agent signed: its
                             // approvals go back to the owner (or the deadline abort).
                             self.undelegate(next, false, &e.to_string());
@@ -1082,6 +1151,8 @@ impl Venue {
                         acks.push(ack);
                     }
                     let b = self.batches.get_mut(&next).unwrap();
+                    #[cfg(feature = "pq-authorization")]
+                    b.pq_approvals.clear();
                     b.acks = acks;
                     b.phase = "prepared".into();
                     b.prepared_us = Some(now_us());
@@ -1092,6 +1163,9 @@ impl Venue {
                     let bundle = AckBundle { sequence: next, batch: b.digest, disposition: Disposition::Commit, channels: b.acks.clone() };
                     let (phase, end) = (b.phase.clone(), b.window.1);
                     let delegated: Vec<(BtcOutPoint, Key)> = b.ack_delegated.iter().map(|(k, g)| (BtcOutPoint { txid: k.0, vout: k.1 }, *g)).collect();
+                    #[cfg(feature = "pq-authorization")]
+                    let res = self.router.resolve_pq(bundle.clone(), delegated, b.pq_acks.clone());
+                    #[cfg(not(feature = "pq-authorization"))]
                     let res = if delegated.is_empty() { self.router.resolve(bundle.clone()) } else { self.router.resolve_delegated(bundle.clone(), delegated) };
                     if let (Err(e), false) = (&res, b.ack_delegated.is_empty()) {
                         let e = e.to_string();
@@ -1108,6 +1182,8 @@ impl Venue {
                     }
                     let _ = self.ledger.observe_resolution(&self.router, &bundle, now);
                     let b = self.batches.get_mut(&next).unwrap();
+                    #[cfg(feature = "pq-authorization")]
+                    b.pq_acks.clear();
                     b.phase = "committed".into();
                     b.committed_us = Some(now_us());
                     self.emit(json!({"type": "batch", "seq": next, "phase": "committed"}));
@@ -1204,6 +1280,11 @@ impl Venue {
             }
         }
         let b = self.batches.get_mut(&next).unwrap();
+        #[cfg(feature = "pq-authorization")]
+        {
+            b.pq_approvals.clear();
+            b.pq_acks.clear();
+        }
         b.phase = "aborted".into();
         b.committed_us = Some(now_us());
         self.emit(json!({"type": "batch", "seq": next, "phase": "aborted"}));
@@ -1306,7 +1387,8 @@ impl Venue {
             if let Ok(Some(public_key)) = self.router.pq_order_public_key(owner) {
                 view["pq_order"] = json!({
                     "deployment": h(&self.router.config_hash()),
-                    "public_key": public_key
+                    "public_key": public_key,
+                    "settlement": self.router.pq_settlement_required(owner).unwrap_or(true)
                 });
             }
             view

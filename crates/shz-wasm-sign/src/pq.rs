@@ -36,8 +36,17 @@ impl Signer {
         let action = match action {
             1 => Action::TradeIntent,
             2 => Action::CancelIntent,
+            3 => Action::BatchApproval,
+            4 => Action::ChannelAcknowledgement,
             _ => return Err(Error::Malformed),
         };
+        if matches!(
+            action,
+            Action::BatchApproval | Action::ChannelAcknowledgement
+        ) && payload != request_id
+        {
+            return Err(Error::Malformed);
+        }
         let intent = Intent {
             deployment: *deployment,
             principal: *principal,
@@ -137,7 +146,7 @@ pub extern "C" fn shz_pq_restore(len: usize) -> usize {
     })
 }
 
-/// Sign a browser-framed order or cancellation. Return the encoded envelope's
+/// Sign a browser-framed order or settlement action. Return the encoded envelope's
 /// length in bytes. The input entropy is erased on success or failure.
 #[unsafe(no_mangle)]
 pub extern "C" fn shz_pq_sign(len: usize) -> usize {

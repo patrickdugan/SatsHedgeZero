@@ -1,4 +1,4 @@
-// Experimental perpetual-order signer. The backup is owned by the caller;
+// Experimental order and settlement signer. The backup is owned by the caller;
 // the loaded signing key remains in a separate, unshared WASM instance.
 import { concat, hex, intentId, intentPreimageParts, unhex } from './crypto.js';
 
@@ -39,6 +39,7 @@ function policyRecord(policy) {
   return {
     deployment: hex(unhex(policy.deployment, 32)),
     public_key: describePublicKey(policy.public_key).record,
+    ...(policy.settlement === true ? { settlement: true } : {}),
   };
 }
 
@@ -55,6 +56,7 @@ export function selectPolicy(current, pinned) {
     const before = describePublicKey(prior.public_key);
     const after = describePublicKey(live.public_key);
     if (live.deployment !== prior.deployment || after.epoch < before.epoch ||
+        (prior.settlement && !live.settlement) ||
         (after.epoch === before.epoch && live.public_key !== prior.public_key)) {
       throw new Error('The SLH-DSA policy conflicts with the browser pin');
     }
@@ -99,6 +101,18 @@ export async function orderAuthorization(order, template, policy) {
   };
 }
 
+export function settlementAuthorization(pending, owner, policy) {
+  const live = policyRecord(policy);
+  if (!live.settlement) throw new Error('The active policy has no hybrid settlement');
+  const action = { batch_approval: 3, channel_ack: 4, option_ack: 4 }[pending.kind];
+  if (action !== 3 && action !== 4) throw new Error('Unsupported settlement signature');
+  const message = hex(unhex(pending.message, 32));
+  return {
+    public_key: live.public_key, deployment: live.deployment, principal: hex(unhex(owner, 32)),
+    request_id: message, action, payload_hex: message,
+  };
+}
+
 class Signer {
   #wasm;
   #publicKey;
@@ -118,9 +132,16 @@ class Signer {
   }
 
   async signOrder(order, template, policy) {
-    const context = await orderAuthorization(order, template, policy);
+    return this.#sign(await orderAuthorization(order, template, policy));
+  }
+
+  signSettlement(pending, owner, policy) {
+    return this.#sign(settlementAuthorization(pending, owner, policy));
+  }
+
+  #sign(context) {
     if (!this.#wasm || context.public_key !== this.#publicKey) {
-      throw new Error('Unlock the SLH-DSA backup for the active order policy');
+      throw new Error('Unlock the SLH-DSA backup for the active policy');
     }
     const input = concat(
       new Uint8Array(32), unhex(context.deployment, 32), unhex(context.principal, 32),

@@ -1,5 +1,6 @@
 //! The hash-based half of HFT-06 perpetual order authorization.
-use super::{Action, Key, tiered::IntentV6};
+use super::{Action, BtcOutPoint, Key, tiered::IntentV6};
+use serde::{Deserialize, Serialize};
 use shz_pq_signatures::{Algorithm, Envelope, Error, Intent, Policy, PublicKey};
 
 /// The largest supported SLH-DSA order envelope fits within this transport limit.
@@ -40,15 +41,48 @@ impl OrderPolicy {
         deployment: Key,
         encoded: &str,
     ) -> Result<(), Error> {
+        self.verify_intent(
+            &OrderAuthorization::new(order, deployment).intent(),
+            encoded,
+        )
+    }
+
+    pub(super) fn verify_intent(&self, intent: &Intent<'_>, encoded: &str) -> Result<(), Error> {
         if encoded.len() > 2 * MAX_ENVELOPE_BYTES {
             return Err(Error::Malformed);
         }
         let envelope = Envelope::decode(&hex::decode(encoded).map_err(|_| Error::Malformed)?)?;
-        self.policy.verify(
-            &OrderAuthorization::new(order, deployment).intent(),
-            &envelope,
-        )
+        self.policy.verify(intent, &envelope)
     }
+}
+
+/// The legacy and PQ halves authorize the same settlement digest in distinct action domains.
+#[derive(Clone, Copy)]
+pub enum SettlementAction {
+    BatchApproval,
+    ChannelAcknowledgement,
+}
+
+impl SettlementAction {
+    pub fn intent<'a>(self, deployment: Key, owner: Key, message: &'a Key) -> Intent<'a> {
+        Intent {
+            deployment,
+            principal: owner,
+            request_id: *message,
+            action: match self {
+                Self::BatchApproval => shz_pq_signatures::Action::BatchApproval,
+                Self::ChannelAcknowledgement => shz_pq_signatures::Action::ChannelAcknowledgement,
+            },
+            payload: message,
+        }
+    }
+}
+
+/// The PQ evidence for one owner slot, journaled with the classical signatures.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SettlementEvidence {
+    pub channel: BtcOutPoint,
+    pub authorization: String,
 }
 
 /// Canonical signing input for the signer and receiver. The deployment value

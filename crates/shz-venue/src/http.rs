@@ -17,7 +17,7 @@ use tokio_tungstenite::tungstenite::{
     handshake::server::{Request, Response},
 };
 
-use crate::core::{MARKET, Venue, now_us, packet_json, parse_key, parse_sig, parse_tier, spot::SPOT_MARKET, trade_json};
+use crate::core::{MARKET, SignatureItem, Venue, now_us, packet_json, parse_key, parse_sig, parse_tier, spot::SPOT_MARKET, trade_json};
 
 pub struct App {
     pub venue: Arc<Mutex<Venue>>,
@@ -275,10 +275,18 @@ async fn api(app: &App, method: &str, path: &str, query: &str, head: &str, body:
             let owner = jb["owner"].as_str().map(parse_key);
             let items: Result<Vec<_>, String> = jb["items"]
                 .as_array()
-                .map(|a| a.iter().map(|it| Ok((it["id"].as_str().unwrap_or("").to_string(), parse_sig(it["signature"].as_str().unwrap_or(""))?))).collect())
+                .map(|a| a.iter().map(|it| {
+                    let authorization = it.get("authorization").map(|field| field.as_str()
+                        .map(str::to_owned).ok_or("authorization must be a string")).transpose()?;
+                    Ok(SignatureItem {
+                        id: it["id"].as_str().unwrap_or("").to_string(),
+                        signature: parse_sig(it["signature"].as_str().unwrap_or(""))?,
+                        authorization,
+                    })
+                }).collect())
                 .unwrap_or(Ok(vec![]));
             match (owner, items) {
-                (Some(Ok(o)), Ok(items)) => match app.venue.lock().await.add_signatures(o, &items) {
+                (Some(Ok(o)), Ok(items)) => match app.venue.lock().await.add_signature_items(o, &items) {
                     Ok(n) => (200, json!({"accepted": n})),
                     Err(e) => err(409, e),
                 },
@@ -806,6 +814,185 @@ mod tests {
         restored.tick().unwrap();
         assert_eq!(restored.intents[&id].status, "resting");
         drop(restored);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    #[tokio::test]
+    async fn hybrid_settlement_prepares_restarts_commits_and_fence_aborts() {
+        use rand_core::OsRng;
+        use shz_dex::routing::{pq_orders::SettlementAction, public, tiered_durable::ABORT_AFTER_US};
+        use shz_dlc::bip340_sign;
+        use shz_pq_signatures::{Algorithm, Envelope, Intent, Policy, SigningKey};
+
+        async fn request(addr: std::net::SocketAddr, method: &str, path: &str, body: &[u8]) -> (u16, Value) {
+            let header = format!(
+                "{method} {path} HTTP/1.1\r\nHost: venue\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+                body.len()
+            );
+            let mut stream = TcpStream::connect(addr).await.unwrap();
+            stream.write_all(header.as_bytes()).await.unwrap();
+            stream.write_all(body).await.unwrap();
+            let mut reply = Vec::new();
+            tokio::time::timeout(Duration::from_secs(5), stream.read_to_end(&mut reply)).await.unwrap().unwrap();
+            let split = reply.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+            let head = std::str::from_utf8(&reply[..split]).unwrap();
+            let code = head.split_whitespace().nth(1).unwrap().parse().unwrap();
+            (code, serde_json::from_slice(&reply[split + 4..]).unwrap())
+        }
+
+        async fn post(addr: std::net::SocketAddr, path: &str, value: Value) -> (u16, Value) {
+            request(addr, "POST", path, &serde_json::to_vec(&value).unwrap()).await
+        }
+
+        fn proof(signer: &SigningKey, intent: Intent<'_>) -> String {
+            let epoch = signer.public_key().epoch();
+            let policy = Policy::all(epoch, vec![signer.public_key().clone()]).unwrap();
+            let signature = signer.sign(&policy, &intent, &mut OsRng).unwrap();
+            hex::encode(Envelope::assemble(epoch, vec![signature]).unwrap().encode())
+        }
+
+        async fn trade(app: &App, addr: std::net::SocketAddr, stamp: u64, seq: u64, keys: &[([u8; 32], [u8; 32], Value)], signer: &SigningKey) {
+            app.venue.lock().await.ingest_packet(crate::core::PacketRec {
+                seq, slot_us: stamp - 300_000, status: "VALID".into(),
+                median_e8: Some(100_000 * 100_000_000), digest: [seq as u8; 32],
+                signers: json!([]), verified: true, received_us: stamp,
+            }).unwrap();
+            for (i, (secret, owner, outpoint)) in keys.iter().enumerate() {
+                let mut order = json!({
+                    "owner": hex::encode(owner), "channel": outpoint, "sequence": seq,
+                    "expires_us": stamp + 30_000_000, "tier": "standard",
+                    "action": if i == 0 { "post" } else { "take" },
+                    "side": if i == 0 { "short" } else { "long" },
+                    "quantity": 100, "limit_usd": 100_000, "leverage_bps": 10_000,
+                    "max_fee_ppm": 0, "max_fee_sats": 10_000, "max_mark_age_us": 5_000_000
+                });
+                let (status, response) = post(addr, "/api/intent-id", json!({"intent": order})).await;
+                assert_eq!(status, 200, "{response}");
+                let id = parse_key(response["id"].as_str().unwrap()).unwrap();
+                order["signature"] = json!(hex::encode(bip340_sign(secret, &id).unwrap().to_bytes()));
+                let mut body = json!({"intent": order});
+                if i == 0 {
+                    let context = &response["pq"];
+                    let parse = |name: &str| parse_key(context[name].as_str().unwrap()).unwrap();
+                    let payload = hex::decode(context["payload_hex"].as_str().unwrap()).unwrap();
+                    body["authorization"] = json!(proof(signer, Intent {
+                        deployment: parse("deployment"), principal: *owner, request_id: id,
+                        action: shz_pq_signatures::Action::TradeIntent, payload: &payload,
+                    }));
+                }
+                let (status, result) = post(addr, "/api/intents", body).await;
+                assert_eq!(status, 200, "{result}");
+                app.venue.lock().await.tick_at(stamp).unwrap();
+            }
+            let mut venue = app.venue.lock().await;
+            venue.tick_at(stamp + 200_000).unwrap();
+            assert_eq!(venue.batches[&seq].phase, "sealed");
+        }
+
+        async fn items(addr: std::net::SocketAddr, owner: [u8; 32], secret: &[u8; 32], expected: &str) -> (Value, [u8; 32], [u8; 32]) {
+            let path = format!("/api/account/{}", hex::encode(owner));
+            let (status, account) = request(addr, "GET", &path, &[]).await;
+            assert_eq!(status, 200, "{account}");
+            let pending = account["pending_signatures"].as_array().unwrap();
+            let item = pending.iter().find(|entry| entry["kind"] == expected).unwrap();
+            let digest = parse_key(item["message"].as_str().unwrap()).unwrap();
+            let signature = hex::encode(bip340_sign(secret, &digest).unwrap().to_bytes());
+            let deployment = account["pq_order"]["deployment"].as_str().map(|s| parse_key(s).unwrap()).unwrap_or_default();
+            (json!({"owner": hex::encode(owner), "items": [{"id": item["id"], "signature": signature}]}), digest, deployment)
+        }
+
+        let dir = std::env::temp_dir().join(format!("shz-venue-settlement-{}-{}", std::process::id(), now_us()));
+        let open = || Venue::open(&dir, [7; 32], "http://127.0.0.1:9".into()).unwrap();
+        let launch = |venue| {
+            let app = Arc::new(App {
+                venue: Arc::new(Mutex::new(venue)), events: broadcast::channel(16).0,
+                ui_dir: dir.join("ui"), mempool_api: String::new(),
+                agent: Arc::new(crate::agent_api::ApiState::with_rate(0.01, crate::agent_api::BURST)),
+            });
+            async move {
+                let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+                let addr = listener.local_addr().unwrap();
+                let server = tokio::spawn(serve(app.clone(), listener));
+                (app, addr, server)
+            }
+        };
+        let mut venue = open();
+        let keys = [[23; 32], [24; 32]].map(|secret| {
+            let owner = public(&secret);
+            let draft = venue.register_draft(owner, "demo", None, None).unwrap();
+            let digest = parse_key(draft["allocation_digest"].as_str().unwrap()).unwrap();
+            venue.register(draft["draft_id"].as_str().unwrap(), bip340_sign(&secret, &digest).unwrap()).unwrap();
+            (secret, owner, draft["outpoint"].clone())
+        });
+        let signer = SigningKey::generate(Algorithm::SlhDsaShake128f, 5, &mut OsRng).unwrap();
+        venue.set_pq_order_key(keys[0].1, hex::encode(signer.public_key().encode())).unwrap();
+        venue.enable_pq_settlement().unwrap();
+        let (app, addr, server) = launch(venue).await;
+        trade(&app, addr, now_us() + 500_000, 1, &keys, &signer).await;
+        let (mut secure, approval_digest, deployment) = items(addr, keys[0].1, &keys[0].0, "batch_approval").await;
+        let (legacy, _, _) = items(addr, keys[1].1, &keys[1].0, "batch_approval").await;
+        assert_eq!(post(addr, "/api/signatures", legacy).await.0, 200);
+        assert_eq!(post(addr, "/api/signatures", secure.clone()).await.0, 409);
+        let approval = proof(&signer, SettlementAction::BatchApproval.intent(deployment, keys[0].1, &approval_digest));
+        secure["items"][0]["authorization"] = json!(approval);
+        assert_eq!(post(addr, "/api/signatures", secure).await.0, 200);
+        assert_eq!(app.venue.lock().await.batches[&1].phase, "prepared");
+        let (partial, _, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
+        assert_eq!(post(addr, "/api/signatures", partial.clone()).await.0, 200);
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        drop(app);
+
+        let (app, addr, server) = launch(open()).await;
+        assert_eq!(app.venue.lock().await.batches[&1].phase, "prepared");
+        let (mut secure, ack_digest, deployment) = items(addr, keys[0].1, &keys[0].0, "channel_ack").await;
+        let (legacy, _, _) = items(addr, keys[1].1, &keys[1].0, "channel_ack").await;
+        assert_eq!(partial["items"][0]["id"], legacy["items"][0]["id"]);
+        assert_eq!(post(addr, "/api/signatures", legacy).await.0, 200);
+        secure["items"][0]["authorization"] = json!(approval);
+        assert_eq!(post(addr, "/api/signatures", secure.clone()).await.0, 409);
+        let ack = proof(&signer, SettlementAction::ChannelAcknowledgement.intent(deployment, keys[0].1, &ack_digest));
+        secure["items"][0]["authorization"] = json!(ack);
+        assert_eq!(post(addr, "/api/signatures", secure).await.0, 200);
+        assert_eq!(app.venue.lock().await.batches[&1].phase, "committed");
+
+        trade(&app, addr, now_us() + 1_000_000, 2, &keys, &signer).await;
+        let mut venue = app.venue.lock().await;
+        let deadline = venue.batches[&2].window.1 + ABORT_AFTER_US;
+        venue.tick_at(deadline - 1).unwrap();
+        assert_eq!(venue.batches[&2].phase, "sealed");
+        venue.tick_at(deadline).unwrap();
+        assert_eq!(venue.batches[&2].phase, "aborted");
+        assert_eq!(venue.balance(&keys[0].1).unwrap().pending, 0);
+        assert!(venue.pending.is_empty());
+        drop(venue);
+
+        trade(&app, addr, deadline + 500_000, 3, &keys, &signer).await;
+        let (mut secure, digest, deployment) = items(addr, keys[0].1, &keys[0].0, "batch_approval").await;
+        let (legacy, _, _) = items(addr, keys[1].1, &keys[1].0, "batch_approval").await;
+        let approval = proof(&signer, SettlementAction::BatchApproval.intent(deployment, keys[0].1, &digest));
+        secure["items"][0]["authorization"] = json!(approval);
+        assert_eq!(post(addr, "/api/signatures", legacy).await.0, 200);
+        assert_eq!(post(addr, "/api/signatures", secure).await.0, 200);
+        let mut venue = app.venue.lock().await;
+        let deadline = venue.batches[&3].window.1 + ABORT_AFTER_US;
+        venue.tick_at(deadline - 1).unwrap();
+        assert_eq!(venue.batches[&3].phase, "prepared");
+        venue.tick_at(deadline).unwrap();
+        assert_eq!(venue.batches[&3].phase, "aborted");
+        assert_eq!(venue.balance(&keys[0].1).unwrap().pending, 0);
+        assert!(venue.pending.is_empty());
+        drop(venue);
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        drop(app);
+        let venue = open();
+        assert_eq!(venue.batches[&1].phase, "committed");
+        assert_eq!(venue.batches[&2].phase, "aborted");
+        assert_eq!(venue.batches[&3].phase, "aborted");
+        assert_eq!(venue.account_view(&keys[0].1)["pq_order"]["settlement"], true);
+        drop(venue);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

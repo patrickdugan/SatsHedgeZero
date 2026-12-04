@@ -57,7 +57,7 @@ fn mark(seq:u64,t:u64)->MarkView{MarkView{packet_digest:[seq as u8+100;32],seq,p
 mod pq_orders {
     use super::*;
     use rand_core::OsRng;
-    use shz_dex::routing::pq_orders::OrderAuthorization;
+    use shz_dex::routing::pq_orders::{OrderAuthorization, SettlementAction, SettlementEvidence};
     use shz_pq_signatures::{Algorithm, Envelope, Policy as AuthorizationPolicy, SigningKey};
 
     fn key(epoch: u64) -> SigningKey {
@@ -70,6 +70,100 @@ mod pq_orders {
         let input = OrderAuthorization::new(order, domain);
         let signature = key.sign(&policy, &input.intent(), &mut OsRng).unwrap();
         hex::encode(Envelope::assemble(epoch, vec![signature]).unwrap().encode())
+    }
+
+    fn settlement_proof(
+        action: SettlementAction, deployment: Key, digest: Key, key: &SigningKey,
+    ) -> SettlementEvidence {
+        let epoch = key.public_key().epoch();
+        let policy = AuthorizationPolicy::all(epoch, vec![key.public_key().clone()]).unwrap();
+        let signature = key.sign(&policy, &action.intent(deployment, pk(1), &digest), &mut OsRng).unwrap();
+        SettlementEvidence {
+            channel: channel(1),
+            authorization: hex::encode(Envelope::assemble(epoch, vec![signature]).unwrap().encode()),
+        }
+    }
+
+    #[test]
+    fn activated_settlement_checks_both_actions_across_rotation_replay_and_abort() {
+        let temp = Temp::new();
+        let path = temp.path("settlement.wal");
+        let mut router = create(&path);
+        let historical = round(&mut router, 0);
+        fill_round(&mut router, 1, FeedTier::Standard, 1, 2, 500);
+        let batch = seal_round(&mut router, 1);
+        let will_abort = round(&mut router, 2);
+        let original = key(1);
+        let deployment = router.config_hash();
+        router.set_pq_order_key(pk(1), hex::encode(original.public_key().encode())).unwrap();
+        router.prepare(historical.sequence(), approvals(&historical)).unwrap();
+        assert!(router.resolve(ack(&router, &historical, Disposition::Commit)).unwrap());
+        drop(router);
+        let before_activation = temp.path("order-only.wal");
+        fs::copy(&path, &before_activation).unwrap();
+        let mut router = open(&path);
+
+        assert!(router.enable_pq_settlement().unwrap());
+        assert!(!router.enable_pq_settlement().unwrap());
+        let at_activation = router.tip().unwrap();
+        assert!(matches!(failure(reopen(&before_activation, Some(at_activation))), TieredDurableError::Rollback));
+        assert!(router.pq_settlement_required(&pk(1)).unwrap());
+        assert!(!router.pq_settlement_required(&pk(2)).unwrap());
+        let approval_digest = batch.approval_message(&channel(1)).unwrap();
+        let approval = settlement_proof(SettlementAction::BatchApproval, deployment, approval_digest, &original);
+        let wrong_action = settlement_proof(SettlementAction::ChannelAcknowledgement, deployment, approval_digest, &original);
+        let wrong_lane = SettlementEvidence { channel: channel(2), ..approval.clone() };
+        assert!(router.prepare(batch.sequence(), approvals(&batch)).is_err());
+        for evidence in [vec![wrong_action], vec![wrong_lane], vec![approval.clone(), approval.clone()]] {
+            assert!(matches!(
+                router.prepare_pq(batch.sequence(), approvals(&batch), Vec::new(), evidence),
+                Err(TieredDurableError::Rejected(TierReject::Signature))
+            ));
+        }
+        assert!(router.prepare_pq(
+            batch.sequence(), approvals(&batch), vec![(channel(1), [5; 32])], vec![approval.clone()],
+        ).is_err());
+        assert_eq!(router.tip().unwrap(), at_activation);
+        router.prepare_pq(batch.sequence(), approvals(&batch), Vec::new(), vec![approval]).unwrap();
+        let prepared = router.tip().unwrap();
+        drop(router);
+
+        let mut router = reopen(&path, Some(prepared)).unwrap();
+        assert_eq!(router.batch(batch.sequence()).unwrap().unwrap().1, Phase::Prepared);
+        let bundle = ack(&router, &batch, Disposition::Commit);
+        let lane = bundle.channels.iter().find(|lane| lane.channel == channel(1)).unwrap();
+        let digest = router.ack_message(batch.sequence(), Disposition::Commit, lane).unwrap();
+        let old_ack = settlement_proof(SettlementAction::ChannelAcknowledgement, deployment, digest, &original);
+        let rotated = key(2);
+        router.set_pq_order_key(pk(1), hex::encode(rotated.public_key().encode())).unwrap();
+        let pinned = router.tip().unwrap();
+        assert!(router.resolve(bundle.clone()).is_err());
+        assert!(router.resolve_pq(bundle.clone(), Vec::new(), vec![old_ack]).is_err());
+        let fresh = settlement_proof(SettlementAction::ChannelAcknowledgement, deployment, digest, &rotated);
+        let mut changed_bundle = bundle.clone();
+        let changed_lane = changed_bundle.channels.iter_mut().find(|lane| lane.channel == channel(1)).unwrap();
+        changed_lane.evidence[0] ^= 1;
+        let changed_digest = router.ack_message(batch.sequence(), Disposition::Commit, changed_lane).unwrap();
+        sign_all(1, &changed_digest, changed_lane);
+        assert!(router.resolve_pq(changed_bundle, Vec::new(), vec![fresh.clone()]).is_err());
+        assert_eq!(router.tip().unwrap(), pinned);
+        assert!(router.resolve_pq(bundle.clone(), Vec::new(), vec![fresh.clone()]).unwrap());
+        let committed = router.tip().unwrap();
+        assert!(!router.resolve_pq(bundle, Vec::new(), vec![fresh]).unwrap());
+        assert_eq!(router.tip().unwrap(), committed);
+        router.process_one(window_end(&will_abort) + ABORT_AFTER_US).unwrap();
+        let before_abort = router.head(&channel(1)).unwrap().unwrap();
+        assert!(router.expire(abort_without_owner(&router, &will_abort)).unwrap());
+        let after_abort = router.head(&channel(1)).unwrap().unwrap();
+        assert_eq!((before_abort.commitment, before_abort.state), (after_abort.commitment, after_abort.state));
+        let final_tip = router.tip().unwrap();
+        drop(router);
+
+        let router = reopen(&path, Some(final_tip)).unwrap();
+        assert_eq!(router.batch(historical.sequence()).unwrap().unwrap().1, Phase::Committed);
+        assert_eq!(router.batch(batch.sequence()).unwrap().unwrap().1, Phase::Committed);
+        assert_eq!(router.batch(will_abort.sequence()).unwrap().unwrap().1, Phase::Aborted);
+        assert_eq!(router.pq_order_epoch(&pk(1)).unwrap(), Some(2));
     }
 
     #[test]

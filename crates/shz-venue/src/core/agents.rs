@@ -583,6 +583,10 @@ impl Venue {
     }
 
     fn agent_may_sign(&self, grant: &Key, p: &super::PendingSig, now: u64) -> bool {
+        #[cfg(feature = "pq-authorization")]
+        if self.router.pq_settlement_required(&p.owner).unwrap_or(true) {
+            return false;
+        }
         let c = &p.context["channel"];
         let Ok(txid) = parse_key(c["txid"].as_str().unwrap_or("")) else { return false };
         let ch = BtcOutPoint { txid, vout: c["vout"].as_u64().unwrap_or(0) as u32 };
@@ -621,7 +625,7 @@ impl Venue {
             let key = (parse_key(c["txid"].as_str().unwrap_or("")).map_err(AgentError::from)?, c["vout"].as_u64().unwrap_or(0) as u32);
             match p.kind.as_str() {
                 "option_ack" => {
-                    self.option_ack_signed(&p, *sig)?;
+                    self.option_ack_signed(&p, *sig, None)?;
                     if let Some(st) = self.opts.as_mut() {
                         let n = p.context["option_batch"].as_u64().unwrap_or(0);
                         if let Some(r) = st.batches.iter_mut().find(|r| r.n == n) {

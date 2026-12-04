@@ -20,7 +20,23 @@ For an enrolled account, `POST /api/intent-id` returns the existing BIP340 ident
 
 Each enrolled perpetual account requires both signatures. Classical-only owner and agent perpetual submissions are refused after enrollment. The journal records the accepted command with its envelope and verifies the envelope again on replay. The existing allocation-lane sequence and journal commit form the one-use check. Invalid SLH-DSA envelopes and consumed sequences are rejected before the envelope is stored. Venue queues are rebuilt from the router's due times and arrival order on restart.
 
-For rollback detection, give the venue `--router-minimum-tip PATH` with the trusted `records` and hex `digest` of a previously acknowledged router tip. Store this pin independently of the journal and backups. The venue refuses a restored prefix that omits the pin. A restore without a sufficiently recent pin still depends on trusted storage. Option and spot orders, batch approvals, channel acknowledgements and wallet-link certificates require separate authorization seams.
+For rollback detection, give the venue `--router-minimum-tip PATH` with the trusted `records` and hex `digest` of a previously acknowledged router tip. Store this pin independently of the journal and backups. The venue refuses a restored prefix that omits the pin. A restore without a sufficiently recent pin still depends on trusted storage.
+
+## Hybrid settlement authorization
+
+Start the feature-enabled venue with `--pq-settlement` to require hybrid owner signatures for enrolled accounts at settlement. The router journals activation once and enforces it on every subsequent startup. It replays records before activation under the policy in force when they were written. Enroll or rotate the same SLH-DSA key with `--pq-order-policy PATH`. Unenrolled owners continue to use BIP340.
+
+For an enrolled owner, sign each pending item’s existing BIP340 digest with both keys. The hybrid intent uses that exact 32-byte digest as both the request ID and the payload. Its other fields are the router deployment, owner and action. The envelope must use the active key epoch. Use `BatchApproval` for preparing a perpetual batch and `ChannelAcknowledgement` for the perpetual resolution or a staged option or spot channel update. Send the envelope as hex `authorization` on the corresponding item in `POST /api/signatures`. The browser issues these approvals with the same unlocked signer used for orders.
+
+The journal binds each accepted envelope to its allocation lane and verifies it during replay. Partial submissions collected before a durable transition may need to be signed again after a restart. A batch that reaches its deadline can still release collateral without owner signatures through the existing peer and monitor abort path. Oracle-driven ownerless expiry uses the existing expiry rules. Option and spot order admission and wallet-link certificates are separate from this settlement policy.
+
+The synthetic localhost test submits perpetual orders, approvals and acknowledgements over HTTP, restarts between prepare and acknowledge, and replays committed and deadline-aborted batches. The spot test covers hybrid acknowledgement, settlement and replay. The durable-router tests also cover key rotation, misplaced or duplicate evidence, and exact retry handling.
+
+```sh
+cargo test --release --locked -p shz-venue --features pq-authorization hybrid_settlement
+cargo test --release --locked -p shz-venue --features pq-authorization spot_round_commit_abort_and_restart
+cargo test --release --locked -p shz-dex --features pq-authorization --test hft06_tiered_durable
+```
 
 ## Browser order signer
 

@@ -83,8 +83,8 @@ async fn main() {
             })
         }).transpose()?;
         #[cfg(not(feature = "pq-authorization"))]
-        if a.contains_key("pq-order-policy") {
-            return Err("--pq-order-policy requires the pq-authorization build feature".into());
+        if a.contains_key("pq-order-policy") || a.contains_key("pq-settlement") {
+            return Err("PQ authorization options require the pq-authorization build feature".into());
         }
         let venue = core::Venue::open_at_tip(&state, group, relay.clone(), minimum)?;
         #[cfg(feature = "pq-authorization")]
@@ -100,6 +100,9 @@ async fn main() {
                 let bytes = std::fs::read(path).map_err(|e| format!("PQ order policy: {e}"))?;
                 let policy: Policy = serde_json::from_slice(&bytes).map_err(|e| format!("PQ order policy: {e}"))?;
                 venue.set_pq_order_key(core::parse_key(&policy.owner)?, policy.public_key)?;
+            }
+            if a.contains_key("pq-settlement") {
+                venue.enable_pq_settlement()?;
             }
             venue
         };
