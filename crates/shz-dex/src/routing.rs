@@ -5,6 +5,7 @@ mod coalescer;
 pub mod durable;
 pub mod tiered;
 pub mod tiered_durable;
+pub mod wallet_link;
 pub mod ln_fees;
 pub mod positions;
 pub mod clearing;

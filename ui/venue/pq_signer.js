@@ -139,6 +139,15 @@ class Signer {
     return this.#sign(settlementAuthorization(pending, owner, policy));
   }
 
+  signWalletLink(message, owner, policy) {
+    const live = policyRecord(policy);
+    const digest = hex(unhex(message, 32));
+    return this.#sign({
+      public_key: live.public_key, deployment: live.deployment, principal: hex(unhex(owner, 32)),
+      request_id: digest, action: 5, payload_hex: digest,
+    });
+  }
+
   #sign(context) {
     if (!this.#wasm || context.public_key !== this.#publicKey) {
       throw new Error('Unlock the SLH-DSA backup for the active policy');

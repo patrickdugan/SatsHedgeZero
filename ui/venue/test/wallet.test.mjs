@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { hex, unhex, pubkey, bip340Sign, bip340Verify } from '../crypto.js';
 import { linkHash, linkEventTemplate, nostrEventId, connectNostr, lnurlStart, lnurlFinish, weblnInfo, nostrAvailable, NOSTR_KIND } from '../wallet.js';
+import { createBackup, restoreSigner, SHAKE_128F } from '../pq_signer.js';
 import { qrMatrix, encodeData, interleave, rsRemainder, alignPositions, formatBits, maskFns, rawModules, dataCodewords } from '../qr.js';
 
 const VECTOR = fileURLToPath(new URL('./nostr_vector.json', import.meta.url));
@@ -91,6 +92,46 @@ test('LNURL flow: start, poll pending then authed, trading key signs the link ha
 test('LNURL expiry surfaces as an error', async () => {
   const api = async () => ({ status: 'expired' });
   await assert.rejects(lnurlFinish({ api, tradeSecret: TRADE_SK, k1: 'ab'.repeat(32), sleep: async () => {} }), /expired/);
+});
+
+test('wallet-link flows recompute the digest and submit an envelope from the real WASM signer', async () => {
+  const backup = createBackup(SHAKE_128F, 3n);
+  const signer = await restoreSigner(backup);
+  try {
+    const trade = hex(pubkey(TRADE_SK));
+    const wallet = hex(pubkey(WALLET_SK));
+    const pq = { deployment: '13'.repeat(32), public_key: signer.publicKey };
+    const k1 = 'ab'.repeat(32);
+    const wallet33 = '02' + wallet;
+    const nostrHash = hex(await linkHash(NETWORK, 'nostr', unhex(wallet, 32), unhex(trade, 32), unhex(CHALLENGE, 32), EXPIRES));
+    const lnurlHash = hex(await linkHash(NETWORK, 'lnurl', unhex(wallet33, 33), unhex(trade, 32), unhex(k1, 32), EXPIRES));
+    const authorize = (owner, policy, hash) => {
+      assert.equal(owner, trade);
+      assert.deepEqual(policy, pq);
+      return signer.signWalletLink(hash, owner, policy);
+    };
+    const check = async (body, hash) => {
+      assert.ok(await bip340Verify(unhex(hash, 32), pubkey(TRADE_SK), unhex(body.session_signature, 64)));
+      assert.match(body.authorization, /^53485a53[0-9a-f]{32000,}$/);
+      return { trade_key: trade, link: { expires_us: EXPIRES } };
+    };
+    const nostr = stubNostr(WALLET_SK);
+    const challenge = { venue: NETWORK, hash: nostrHash, challenge: trade + '00'.repeat(16) + CHALLENGE, link_expires_us: EXPIRES, pq };
+    const api = (path, body) => path.endsWith('/challenge') ? challenge : check(body, nostrHash);
+    assert.equal((await connectNostr({ api, nostr, tradeSecret: TRADE_SK, authorize })).trade_key, trade);
+    await assert.rejects(connectNostr({
+      api: () => ({ ...challenge, hash: '14'.repeat(32) }), nostr, tradeSecret: TRADE_SK, authorize,
+    }), /digest mismatch/);
+    const status = { status: 'authed', venue: NETWORK, wallet: wallet33, hash: lnurlHash, link_expires_us: EXPIRES, pq };
+    const lnurlApi = (path, body) => path.includes('/status') ? status : check(body, lnurlHash);
+    assert.equal((await lnurlFinish({ api: lnurlApi, tradeSecret: TRADE_SK, k1, authorize })).trade_key, trade);
+    await assert.rejects(lnurlFinish({
+      api: () => ({ ...status, wallet: '03' + wallet }), tradeSecret: TRADE_SK, k1, authorize,
+    }), /digest mismatch/);
+  } finally {
+    signer.close();
+    backup.fill(0);
+  }
 });
 
 test('LNURL: an unsigned k1 stays pending on the venue, so the browser stops at its own expiry', async () => {

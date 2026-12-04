@@ -205,7 +205,7 @@ pub struct Venue {
     pub cfg: TieredConfig,
     pub group_key: Key,
     pub relay_url: String,
-    router: DurableTieredRouter,
+    pub(crate) router: DurableTieredRouter,
     ledger: FeeLedger,
     pub accounts: BTreeMap<Key, AccountMeta>,
     drafts: BTreeMap<String, Draft>,
@@ -404,6 +404,8 @@ impl Venue {
                 v.accounts.insert(owner, meta);
             }
         }
+        #[cfg(feature = "pq-authorization")]
+        v.restore_verified_wallet_links()?;
         v.restore_from_router()?;
         Ok(v)
     }
@@ -1384,16 +1386,23 @@ impl Venue {
         #[cfg(feature = "pq-authorization")]
         let view = {
             let mut view = view;
-            if let Ok(Some(public_key)) = self.router.pq_order_public_key(owner) {
-                view["pq_order"] = json!({
-                    "deployment": h(&self.router.config_hash()),
-                    "public_key": public_key,
-                    "settlement": self.router.pq_settlement_required(owner).unwrap_or(true)
-                });
+            if let Ok(Some(policy)) = self.pq_policy_view(owner) {
+                view["pq_order"] = policy;
             }
             view
         };
         view
+    }
+
+    #[cfg(feature = "pq-authorization")]
+    pub(crate) fn pq_policy_view(&self, owner: &Key) -> Result<Option<Value>, String> {
+        let public_key = self.router.pq_order_public_key(owner).map_err(|e| e.to_string())?;
+        let settlement = self.router.pq_settlement_required(owner).map_err(|e| e.to_string())?;
+        Ok(public_key.map(|public_key| json!({
+            "deployment": h(&self.router.config_hash()),
+            "public_key": public_key,
+            "settlement": settlement,
+        })))
     }
 
     pub fn status(&self) -> Value {

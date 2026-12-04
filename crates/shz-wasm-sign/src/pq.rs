@@ -38,11 +38,12 @@ impl Signer {
             2 => Action::CancelIntent,
             3 => Action::BatchApproval,
             4 => Action::ChannelAcknowledgement,
+            5 => Action::WalletLink,
             _ => return Err(Error::Malformed),
         };
         if matches!(
             action,
-            Action::BatchApproval | Action::ChannelAcknowledgement
+            Action::BatchApproval | Action::ChannelAcknowledgement | Action::WalletLink
         ) && payload != request_id
         {
             return Err(Error::Malformed);

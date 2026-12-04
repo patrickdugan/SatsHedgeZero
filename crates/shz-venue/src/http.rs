@@ -320,7 +320,7 @@ async fn api(app: &App, method: &str, path: &str, query: &str, head: &str, body:
             Ok(x) => (200, x),
             Err(e) => err(404, e),
         },
-        (_, true, "/api/wallet/lnurl/confirm") => match app.venue.lock().await.wallet_lnurl_confirm(jb["k1"].as_str().unwrap_or(""), jb["session_signature"].as_str().unwrap_or("")) {
+        (_, true, "/api/wallet/lnurl/confirm") => match app.venue.lock().await.wallet_lnurl_confirm(&jb) {
             Ok(x) => (200, x),
             Err(e) => err(409, e),
         },

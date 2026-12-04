@@ -16,6 +16,10 @@ use super::pq_orders::OrderPolicy;
 #[cfg(feature = "pq-authorization")]
 mod pq_settlement;
 #[cfg(feature = "pq-authorization")]
+mod pq_wallet_link;
+#[cfg(feature = "pq-authorization")]
+use super::wallet_link::WalletLinkClaim;
+#[cfg(feature = "pq-authorization")]
 use super::pq_orders::SettlementEvidence;
 use shz_dlc::{OracleAnnouncement,OracleAttestation};
 use std::{fs::{File,OpenOptions},io::{self,Write},path::Path};
@@ -92,6 +96,8 @@ struct State{
  pq_orders:BTreeMap<Key,OrderPolicy>,
  #[cfg(feature = "pq-authorization")]
  pq_settlement:bool,
+ #[cfg(feature = "pq-authorization")]
+ pq_wallet_links:BTreeMap<Key,WalletLinkClaim>,
 }
 /// A staged option batch: the desk as it is after the batch, the BTC pool's dust (its only
 /// effect on the shared BTC ledger, applied as a delta so perpetual resolutions in between
@@ -123,6 +129,8 @@ impl State{
    pq_orders:BTreeMap::new(),
    #[cfg(feature = "pq-authorization")]
    pq_settlement:false,
+   #[cfg(feature = "pq-authorization")]
+   pq_wallet_links:BTreeMap::new(),
   })
  }
  #[cfg(feature = "pq-authorization")]
@@ -139,6 +147,9 @@ impl State{
   if let Event::SubmitPq { intent, authorization, .. } = event {
    let policy=self.pq_orders.get(&intent.owner).ok_or(TierReject::Signature)?;
    policy.verify(intent,self.config,authorization).map_err(|_|TierReject::Signature)?;
+  }
+  if let Event::PqWalletLink { claim, authorization } = event {
+   self.check_pq_wallet_link(claim,authorization)?;
   }
   self.check_pq_settlement(event)
  }
@@ -303,6 +314,10 @@ impl State{
    },
    #[cfg(feature = "pq-authorization")]
    Event::PqSettlement{event,..}=>self.apply(*event),
+   #[cfg(feature = "pq-authorization")]
+   Event::PqWalletLink{claim,..}=>{
+    self.pq_wallet_links.insert(claim.owner,claim);Ok(Reply::Unit)
+   },
    Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one(now)?)),
    Event::Register{allocation,lane}=>{self.register(allocation,lane)?;Ok(Reply::Unit)},
    Event::Hold{on}=>{self.router.set_emergency_hold(on);Ok(Reply::Unit)},
@@ -511,6 +526,8 @@ enum Event{
  EnablePqSettlement,
  #[cfg(feature = "pq-authorization")]
  PqSettlement{event:Box<Event>,evidence:Vec<SettlementEvidence>},
+ #[cfg(feature = "pq-authorization")]
+ PqWalletLink{claim:WalletLinkClaim,authorization:String},
  Process{now:u64},
  Hold{on:bool},
  Register{allocation:Allocation,lane:LaneRec},

@@ -41,8 +41,9 @@ async function api(path, body) {
 
 // ---------- wallet ----------
 async function setKey(bytes, wallet = null) {
-  lockPqKey();
-  st.key = bytes; st.owner = hex(pubkey(bytes)); st.address = await p2trAddress(unhex(st.owner), 'tb');
+  const owner = hex(pubkey(bytes));
+  if (st.owner !== owner) lockPqKey();
+  st.key = bytes; st.owner = owner; st.address = await p2trAddress(unhex(owner), 'tb');
   st.wallet = wallet; if (wallet) store.set(WALLET_STORE, JSON.stringify(wallet)); else store.del(WALLET_STORE);
   store.set(KEY_STORE, hex(bytes)); st.account = null; await refreshAccount(); reconnectWs(); renderAll();
 }
@@ -78,13 +79,26 @@ function renderWallet() {
 const wmsg = (t, err) => { const m = $('wmsg'); if (m) { m.textContent = t; m.className = 'msg ' + (err ? 'err' : 'ok'); } };
 
 function pqPolicy() {
-  if (!st.owner) return null;
-  const key = PQ_POLICY_PREFIX + st.owner;
+  return st.owner ? selectAccountPolicy(st.owner, st.account?.pq_order) : null;
+}
+
+function selectAccountPolicy(owner, current) {
+  const key = PQ_POLICY_PREFIX + owner;
   const serialized = store.get(key);
   const previous = JSON.parse(serialized ?? 'null');
-  const policy = selectPolicy(st.account?.pq_order, previous);
+  const policy = selectPolicy(current, previous);
   if (policy && JSON.stringify(policy) !== serialized) store.set(key, JSON.stringify(policy));
   return policy;
+}
+
+async function authorizeWalletLink(owner, current, message, tradeSecret) {
+  const policy = selectAccountPolicy(owner, current);
+  if (!policy) return undefined;
+  if (st.owner !== owner) await setKey(tradeSecret);
+  if (st.owner !== owner || st.pqSigner?.publicKey !== policy.public_key) {
+    throw new Error('Unlock the enrolled SLH-DSA key for this trading account');
+  }
+  return st.pqSigner.signWalletLink(message, owner, policy);
 }
 
 function lockPqKey() {
@@ -353,7 +367,7 @@ function renderModal(view) {
         if (!nostrAvailable(window)) throw new Error('No NIP-07 extension found. Install Alby or nos2x and reload.');
         const pk = String(await window.nostr.getPublicKey()).toLowerCase();
         const tradeSecret = tradeKeyFor('nostr.' + pk);
-        const r = await connectNostr({ api, nostr: window.nostr, tradeSecret });
+        const r = await connectNostr({ api, nostr: window.nostr, tradeSecret, authorize: authorizeWalletLink });
         await finishConnect(r, tradeSecret);
       } catch (e) { if (modalView === 'nostr' && $('mstate')) $('mstate').outerHTML = err(e.message || String(e)); }
     })();
@@ -367,7 +381,7 @@ function renderModal(view) {
         const s = await lnurlStart({ api, tradeSecret, origin: location.origin });
         if (ctl.signal.aborted) return;
         $('mstate').outerHTML = `<div class="qrbox">${qrSvg(s.lnurl, { ecc: 'L', px: 5 })}</div><div class="mnote">Scan with a Lightning wallet that supports LNURL-auth. On this phone? <a href="lightning:${esc(s.lnurl)}">Open in wallet</a>. The code expires in 5 minutes.</div><textarea readonly rows="3" aria-label="LNURL" onclick="this.select()">${esc(s.lnurl)}</textarea><div id="mstate" class="msg">Waiting for the wallet…</div>`;
-        const r = await lnurlFinish({ api, tradeSecret, k1: s.k1, expiresUs: s.expires_us, signal: ctl.signal, onState: (x) => { const m = $('mstate'); if (m && x === 'authed') m.textContent = 'Wallet authenticated, finishing…'; } });
+        const r = await lnurlFinish({ api, tradeSecret, k1: s.k1, expiresUs: s.expires_us, authorize: authorizeWalletLink, signal: ctl.signal, onState: (x) => { const m = $('mstate'); if (m && x === 'authed') m.textContent = 'Wallet authenticated, finishing…'; } });
         await finishConnect(r, tradeSecret);
       } catch (e) {
         if (ctl.signal.aborted) return;

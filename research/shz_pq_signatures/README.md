@@ -28,7 +28,7 @@ Start the feature-enabled venue with `--pq-settlement` to require hybrid owner s
 
 For an enrolled owner, sign each pending item’s existing BIP340 digest with both keys. The hybrid intent uses that exact 32-byte digest as both the request ID and the payload. Its other fields are the router deployment, owner and action. The envelope must use the active key epoch. Use `BatchApproval` for preparing a perpetual batch and `ChannelAcknowledgement` for the perpetual resolution or a staged option or spot channel update. Send the envelope as hex `authorization` on the corresponding item in `POST /api/signatures`. The browser issues these approvals with the same unlocked signer used for orders.
 
-The journal binds each accepted envelope to its allocation lane and verifies it during replay. Partial submissions collected before a durable transition may need to be signed again after a restart. A batch that reaches its deadline can still release collateral without owner signatures through the existing peer and monitor abort path. Oracle-driven ownerless expiry uses the existing expiry rules. Option and spot order admission and wallet-link certificates are separate from this settlement policy.
+The journal binds each accepted envelope to its allocation lane and verifies it during replay. Partial submissions collected before a durable transition may need to be signed again after a restart. A batch that reaches its deadline can still release collateral without owner signatures through the existing peer and monitor abort path. Oracle-driven ownerless expiry uses the existing expiry rules.
 
 The synthetic localhost test submits perpetual orders, approvals and acknowledgements over HTTP, restarts between prepare and acknowledge, and replays committed and deadline-aborted batches. The spot test covers hybrid acknowledgement, settlement and replay. The durable-router tests also cover key rotation, misplaced or duplicate evidence, and exact retry handling.
 
@@ -36,6 +36,17 @@ The synthetic localhost test submits perpetual orders, approvals and acknowledge
 cargo test --release --locked -p shz-venue --features pq-authorization hybrid_settlement
 cargo test --release --locked -p shz-venue --features pq-authorization spot_round_commit_abort_and_restart
 cargo test --release --locked -p shz-dex --features pq-authorization --test hft06_tiered_durable
+```
+
+## Hybrid wallet-link certificates
+
+Once a browser trading key has an enrolled SLH-DSA key, both new wallet links and renewals require a hex `authorization` envelope alongside the BIP340 `session_signature`. This applies to `POST /api/wallet/nostr/link` and `POST /api/wallet/lnurl/confirm`. The challenge or authenticated status supplies the `pq` policy. The browser recomputes the existing wallet-link digest from the network, wallet protocol, wallet and trading keys, challenge nonce and certificate expiry. The `WalletLink` action signs that exact digest as both request ID and payload. Unlock the backup for the active trading account before linking or renewing.
+
+The venue verifies the external wallet proof before recording the hybrid trading-key certificate. Nostr wallets still use their own BIP340 event signature, and LNURL wallets use ECDSA over the challenge. A rejected envelope leaves the challenge available for a valid retry. The router replays both trading-key signatures under the epoch active at issuance, keeps the first wallet identity bound to the trading key, and requires a later expiry for renewals. Existing wallet links remain valid through their recorded expiry. Unenrolled trading keys continue to use the classical wallet-link flow.
+
+```sh
+cargo test --release --locked -p shz-venue --features pq-authorization hybrid_wallet_links
+node --test ui/venue/test/wallet.test.mjs
 ```
 
 ## Browser order signer
