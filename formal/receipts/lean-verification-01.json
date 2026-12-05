@@ -1,0 +1,1020 @@
+{
+  "allowed_logical_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "assurance": "Lean kernel checks hand-written mathematical models. Rust correspondence is reviewed and regression-tested; source hashes enforce review on drift. Full Rust-to-Lean refinement, cryptographic security, persistence, and node behavior remain separate obligations.",
+  "audit_rejection_checks": [
+    {
+      "case": "rust_source_drift",
+      "rejected": true
+    },
+    {
+      "case": "unmapped_model",
+      "rejected": true
+    },
+    {
+      "case": "commented_out_import",
+      "rejected": true
+    },
+    {
+      "case": "wrong_model_namespace",
+      "rejected": true
+    },
+    {
+      "case": "explicit_unsafe_compiler_name",
+      "rejected": true
+    },
+    {
+      "case": "proof_placeholder",
+      "rejected": true
+    },
+    {
+      "case": "custom_axiom",
+      "rejected": true
+    },
+    {
+      "case": "external_axiom_dependency",
+      "rejected": true
+    },
+    {
+      "case": "native_evaluation_axiom",
+      "rejected": true
+    },
+    {
+      "case": "unsafe_definition",
+      "rejected": true
+    }
+  ],
+  "audited_declarations": 367,
+  "audited_theorems_including_generated": 152,
+  "commands": [
+    "lake --wfail build",
+    "lake env lean -DwarningAsError=true Audit.lean"
+  ],
+  "excluded_lean_compiler_runtime_copies": 114,
+  "model_and_gate_sha256": {
+    "Audit.lean": "7cf75ceb89b64b4b2df402fb44090eba565811eb7e4018ea8a06d1113c1970f7",
+    "SatsHedgeZero.lean": "7d09a380b164b1272680bc37cfc79da3f4e5379ea4531b62dedf6aaf51cfecc6",
+    "SatsHedgeZero/LightningBudget.lean": "b257ca05670e843421a7263da715cea53955eb17e88e86adf8ea6358259a9c07",
+    "SatsHedgeZero/Margin.lean": "802b5056156d3d49a97a33c4a798a4299852d58d29157746ab82ad2e9b5319f2",
+    "SatsHedgeZero/PnlAccounting.lean": "9661d49eb61564f40555cfeadd8f7b36a886cd1bc50c5fd924df475a36ad2cfa",
+    "SatsHedgeZero/PnlReservation.lean": "8ac3aa0ea09419b09b0fe8eb2be67fba69cf48564cb1e7394a77ca01fc53f49b",
+    "lakefile.toml": "3a028f17fc6dd7281316e59f798dc1439a99eedaa84f9211c8988528f54c1f46",
+    "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "source-map.json": "a041120c7e9d2a33320e28f8d0c38ec8f2095a58c5d4f754fca8d18b7576794e",
+    "verify.py": "ad868b3ffd4b8063cc546597d99559e3cb0112493653b6cec9a4ef567883709e"
+  },
+  "models": [
+    "SatsHedgeZero/LightningBudget.lean",
+    "SatsHedgeZero/Margin.lean",
+    "SatsHedgeZero/PnlAccounting.lean",
+    "SatsHedgeZero/PnlReservation.lean"
+  ],
+  "rust_source_sha256": {
+    "crates/shz-ldk/src/durable_capability.rs": "cc0790008c43754158879e26b187c758d32f16b6faa9b786900b5b976003480a",
+    "crates/shz-margin/src/lib.rs": "1dda246d1b4cc5c7b6bc05073b570fbd67ec2c24dbade595c8072290285b5e07",
+    "crates/shz-margin/src/payoff.rs": "a1e8026a17c8322f10c1e96c9e1449538d724bf67c057b1af865dd5f0dc4cd61",
+    "crates/shz-utxoref/src/pnl_batch.rs": "fedf8d1e078df8dc8488680e4a4e768ae85df82a4651599b7fc7a87142a6a69c"
+  },
+  "schema": "satshedgezero-lean-verification/v1",
+  "source_theorem_count": 68,
+  "source_theorems": {
+    "SatsHedgeZero/LightningBudget.lean": [
+      "SatsHedgeZero.LightningBudget.reserve_requires_active",
+      "SatsHedgeZero.LightningBudget.claim_requires_active",
+      "SatsHedgeZero.LightningBudget.inactive_rejects_reserve_and_claim",
+      "SatsHedgeZero.LightningBudget.reserve_safe",
+      "SatsHedgeZero.LightningBudget.claim_preserves_hold",
+      "SatsHedgeZero.LightningBudget.cancel_claimed_rejected",
+      "SatsHedgeZero.LightningBudget.cancel_safe",
+      "SatsHedgeZero.LightningBudget.confirmedFailure_safe",
+      "SatsHedgeZero.LightningBudget.settle_safe",
+      "SatsHedgeZero.LightningBudget.observed_breach_freezes",
+      "SatsHedgeZero.LightningBudget.settlement_records_observed_spend",
+      "SatsHedgeZero.LightningBudget.settlement_within_allowance_releases_surplus",
+      "SatsHedgeZero.LightningBudget.unknown_keeps_full_hold",
+      "SatsHedgeZero.LightningBudget.safe_step",
+      "SatsHedgeZero.LightningBudget.safe_trace",
+      "SatsHedgeZero.LightningBudget.reachable_unfrozen_budget",
+      "SatsHedgeZero.LightningBudget.reachable_frozen_overspend"
+    ],
+    "SatsHedgeZero/Margin.lean": [
+      "SatsHedgeZero.Margin.clampLong_le",
+      "SatsHedgeZero.Margin.clampLong_eq_max_min",
+      "SatsHedgeZero.Margin.clampLong_monotone",
+      "SatsHedgeZero.Margin.split_conserves",
+      "SatsHedgeZero.Margin.split_bounded",
+      "SatsHedgeZero.Margin.payoutAtPrice_conserves",
+      "SatsHedgeZero.Margin.payoutAtPrice_zero",
+      "SatsHedgeZero.Margin.payoutAtPrice_fee_zero",
+      "SatsHedgeZero.Margin.clamped_cast_to_u64_exact",
+      "SatsHedgeZero.Margin.midpoint_between",
+      "SatsHedgeZero.Margin.midpoint_conserves",
+      "SatsHedgeZero.Margin.midpoint_error_bound",
+      "SatsHedgeZero.Margin.midpoint_u128_sum_safe",
+      "SatsHedgeZero.Margin.acceptedInputOverflows",
+      "SatsHedgeZero.Margin.acceptedLiquidationInputOverflows",
+      "SatsHedgeZero.Margin.acceptedShortLiquidationResultExceedsU64",
+      "SatsHedgeZero.Margin.payoff_numerator_u128_safe",
+      "SatsHedgeZero.Margin.payoff_denominator_u128_safe",
+      "SatsHedgeZero.Margin.payoff_collateral_u64_safe"
+    ],
+    "SatsHedgeZero/PnlAccounting.lean": [
+      "SatsHedgeZero.PnlAccounting.checkedStep_success",
+      "SatsHedgeZero.PnlAccounting.checkedStep_exact_conversion",
+      "SatsHedgeZero.PnlAccounting.checkedStep_conserves",
+      "SatsHedgeZero.PnlAccounting.checkedStep_preserves_floor_and_fits",
+      "SatsHedgeZero.PnlAccounting.above_u64_max_rejected",
+      "SatsHedgeZero.PnlAccounting.below_locked_floor_rejected",
+      "SatsHedgeZero.PnlAccounting.excessive_payout_rejected",
+      "SatsHedgeZero.PnlAccounting.accepted_intermediate_fits_i128",
+      "SatsHedgeZero.PnlAccounting.batch_conserves_with_deltas",
+      "SatsHedgeZero.PnlAccounting.balanced_batch_conserves",
+      "SatsHedgeZero.PnlAccounting.old_cast_wraps_max_plus_one",
+      "SatsHedgeZero.PnlAccounting.new_check_rejects_max_plus_one",
+      "SatsHedgeZero.PnlAccounting.wide_delta_comparison_accepts_bounded_result"
+    ],
+    "SatsHedgeZero/PnlReservation.lean": [
+      "SatsHedgeZero.PnlReservation.noReplay_iff",
+      "SatsHedgeZero.PnlReservation.reserve_success",
+      "SatsHedgeZero.PnlReservation.reserve_epoch_is_next_and_fits",
+      "SatsHedgeZero.PnlReservation.reserve_rejects_exhausted_epoch",
+      "SatsHedgeZero.PnlReservation.reserve_rejects_consumed_obligation",
+      "SatsHedgeZero.PnlReservation.reserve_rejects_spent_outpoint",
+      "SatsHedgeZero.PnlReservation.confirm_success",
+      "SatsHedgeZero.PnlReservation.confirmation_checks_reserved_digest_and_epoch",
+      "SatsHedgeZero.PnlReservation.confirmation_records_supplied_entries",
+      "SatsHedgeZero.PnlReservation.confirmation_history_membership",
+      "SatsHedgeZero.PnlReservation.confirmation_records_reserved_entries",
+      "SatsHedgeZero.PnlReservation.confirmation_reserved_history_membership",
+      "SatsHedgeZero.PnlReservation.confirmation_cannot_repeat_without_a_new_reservation",
+      "SatsHedgeZero.PnlReservation.step_preserves_history",
+      "SatsHedgeZero.PnlReservation.trace_preserves_history",
+      "SatsHedgeZero.PnlReservation.historical_obligation_reuse_rejected",
+      "SatsHedgeZero.PnlReservation.historical_outpoint_reuse_rejected",
+      "SatsHedgeZero.PnlReservation.confirmed_obligation_cannot_be_reserved_again",
+      "SatsHedgeZero.PnlReservation.confirmed_outpoint_cannot_be_reserved_again"
+    ]
+  },
+  "status": "passed",
+  "theorems": [
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.cancel_claimed_rejected"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.cancel_safe"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.claim_preserves_hold"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.claim_requires_active"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.confirmedFailure_safe"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.inactive_rejects_reserve_and_claim"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.observed_breach_freezes"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.reachable_frozen_overspend"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.reachable_unfrozen_budget"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.reserve_requires_active"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.reserve_safe"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.safe_step"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.safe_trace"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.settle_safe"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.settlement_records_observed_spend"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.settlement_within_allowance_releases_surplus"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.unknown_keeps_full_hold"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.acceptedInputOverflows"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.acceptedLiquidationInputOverflows"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.acceptedShortLiquidationResultExceedsU64"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_eq_max_min"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_le"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_monotone"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clamped_cast_to_u64_exact"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_between"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_conserves"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_error_bound"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_u128_sum_safe"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.payoff_collateral_u64_safe"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.payoff_denominator_u128_safe"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.payoff_numerator_u128_safe"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.payoutAtPrice_conserves"
+    },
+    {
+      "axioms": [
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.payoutAtPrice_fee_zero"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.Margin.payoutAtPrice_zero"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.split_bounded"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.split_conserves"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.above_u64_max_rejected"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.accepted_intermediate_fits_i128"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.balanced_batch_conserves"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.batch_conserves_with_deltas"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.below_locked_floor_rejected"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_conserves"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_exact_conversion"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_preserves_floor_and_fits"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_success"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.excessive_payout_rejected"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.new_check_rejects_max_plus_one"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.old_cast_wraps_max_plus_one"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.wide_delta_comparison_accepts_bounded_result"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirm_success"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmation_cannot_repeat_without_a_new_reservation"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmation_checks_reserved_digest_and_epoch"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmation_history_membership"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmation_records_reserved_entries"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmation_records_supplied_entries"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmation_reserved_history_membership"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmed_obligation_cannot_be_reserved_again"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmed_outpoint_cannot_be_reserved_again"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.historical_obligation_reuse_rejected"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.historical_outpoint_reuse_rejected"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.noReplay_iff"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.reserve_epoch_is_next_and_fits"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.reserve_rejects_consumed_obligation"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.reserve_rejects_exhausted_epoch"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.reserve_rejects_spent_outpoint"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.reserve_success"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.step_preserves_history"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.trace_preserves_history"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Safe.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Status.ofNat_toCtorIdx"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.cancel.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.cancel_safe._proof_12"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.claim.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.confirmedFailure_safe._proof_12"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.instDecidableEqStatus._proof_10"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.instDecidableEqStatus._proof_11"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.reserve.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.reserve_safe._proof_12"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.settle_safe._proof_12"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.settle_safe._proof_13"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.settle_safe._proof_14"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.settlement_within_allowance_releases_surplus._proof_12"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_eq_max_min._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_eq_max_min._proof_6"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_eq_max_min._proof_7"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_le._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_le._proof_6"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_le._proof_7"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clampLong_monotone._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.clamped_cast_to_u64_exact._proof_5"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.midpoint.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.midpointSplit.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_between._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_conserves._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_error_bound._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.midpoint_u128_sum_safe._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.payoff_collateral_u64_safe._proof_5"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.payoutAtPrice.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.split.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.split_bounded._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.Margin.split_conserves._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.balanced_batch_conserves._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.batch_conserves_with_deltas._proof_5"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_conserves._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_exact_conversion._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_success._proof_5"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.checkedStep_success._proof_6"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.totalDelta.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.totalEquity.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.totalNext.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.totalPayout.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.confirmedBook.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.noReplay.eq_1"
+    },
+    {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.noReplay_iff._proof_26"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.reserve.eq_1"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.step_preserves_history._proof_26"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Scope.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.Scope.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Scope.mk.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.State.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.LightningBudget.State.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.State.mk.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Status.cancelled.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Status.claimed.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Status.confirmedFailed.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Status.reserved.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.LightningBudget.Status.settled.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.Payout.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.Margin.Payout.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.Payout.mk.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.Margin.Payout.total.eq_1"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.Account.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.Account.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.Account.mk.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.Row.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlAccounting.Row.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlAccounting.Row.mk.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Book.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.Book.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Book.mk.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.frozen.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.ready.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.reserved.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.reserved.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.reserved.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.signed.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.signed.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Phase.signed.sizeOf_spec"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Snapshot.mk.inj"
+    },
+    {
+      "axioms": [
+        "propext"
+      ],
+      "declaration": "SatsHedgeZero.PnlReservation.Snapshot.mk.injEq"
+    },
+    {
+      "axioms": [],
+      "declaration": "SatsHedgeZero.PnlReservation.Snapshot.mk.sizeOf_spec"
+    }
+  ],
+  "toolchain": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)"
+}
