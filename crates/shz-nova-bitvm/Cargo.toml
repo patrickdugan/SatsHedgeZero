@@ -9,6 +9,7 @@ description = "MIT native LNMarkets batch statement verifier, 600B Nova v2 trans
 
 [dependencies]
 borsh.workspace = true
+fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-shake-128f"], optional = true }
 hex.workspace = true
 k256.workspace = true
 serde.workspace = true
@@ -20,3 +21,13 @@ shz-margin.workspace = true
 shz-oracle.workspace = true
 shz-utxoref.workspace = true
 thiserror.workspace = true
+
+[features]
+pqsb-regtest = ["dep:fips205", "shz-utxoref/pqsb-regtest"]
+
+[dev-dependencies]
+rand_core.workspace = true
+
+[[example]]
+name = "pqsb_reserve_lab"
+required-features = ["pqsb-regtest"]

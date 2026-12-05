@@ -1,0 +1,8 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Executable SHA256 f59b0c515f65dbf96526279d77fb43152f76bdd77f5fb94f387b75139fafe68c
+'Pqsb02.at_most_one_distinct_artifact' depends on axioms: [propext]
+'Pqsb02.immutable_payment' depends on axioms: [propext]
+'Pqsb02.identical_replay' depends on axioms: [propext]
+'Pqsb02.reorg_keeps_fence' does not depend on any axioms
+'Pqsb02.exposed_has_witness' depends on axioms: [propext, Quot.sound]
+'Pqsb02.unilateral_under_existing_exit' depends on axioms: [propext]
