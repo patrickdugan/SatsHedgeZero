@@ -49,8 +49,14 @@ jobs:
         run: |
           PYTHONPATH=research/pqsb_01 python3 -c 'import os; from pathlib import Path; from run_accelerated import build; build(Path(os.environ["PQSB_SOURCE"]), "cpu", Path(os.environ["RUNNER_TEMP"]) / "pqsb-nonce-review")'
           PQSB_NONCE_BINARY="$RUNNER_TEMP/pqsb-nonce-review" python3 -m unittest discover -s research/pqsb_01 -p 'test_*.py' -v 2>&1 | tee "$RECEIPTS/unit-tests.log"
+          python3 -m unittest discover -s research/pqsb_01/extensions/tests -p 'test_*.py' -v 2>&1 | tee "$RECEIPTS/extension-tests.log"
           python3 research/pqsb_01/custody.py --receipt "$RECEIPTS/custody_demo.json"
           python3 research/pqsb_01/parameter_frontier.py --upstream "$PQSB_SOURCE" --output-dir "$RECEIPTS" --samples 5000
+          python3 research/pqsb_01/extensions/analysis/capital_model.py --research research/pqsb_01 --upstream "$PQSB_SOURCE" --output-dir "$RECEIPTS/extensions"
+      - name: Check exact integer tensor SHA256d parity on CPU
+        run: |
+          python3 -m pip install numpy==2.3.5
+          python3 research/pqsb_01/extensions/analysis/tensor_sha_probe.py --backend numpy --batch 2048 --repeats 3 --require-platform cpu --receipt "$RECEIPTS/extensions/tensor_numpy.json"
       - name: Install verified Bitcoin Core archive and build consensus verifier
         run: |
           curl -fsSL -o "$RUNNER_TEMP/bitcoin-31.1.tar.gz" https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
@@ -60,6 +66,9 @@ jobs:
       - name: Exercise real PQSB reserve custody and protected rollover
         run: |
           python3 research/pqsb_01/run_custody_regtest.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/custody_regtest.json" --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify" 2>&1 | tee "$RECEIPTS/custody-regtest.log"
+      - name: Recover ambiguous delivery, replace a confirming block, and roll over twice
+        run: |
+          python3 research/pqsb_01/run_delivery_regtest.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/delivery_regtest.json" --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify" 2>&1 | tee "$RECEIPTS/delivery-regtest.log"
       - name: Reproduce upstream tests and private regtest demos
         run: |
           python3 research/pqsb_01/run_upstream.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/upstream_replay.json" --bitcoind "$RUNNER_TEMP/bitcoin-31.1/bin/bitcoind" --verifier "$PQSB_SOURCE/pqai-btc-everything/implementation-app/verifier/target/release/qsb_verify"
@@ -106,6 +115,9 @@ jobs:
           export PATH="$RUNNER_TEMP/lean-4.36.0-linux/bin:$PATH"
           export TMPDIR="$GITHUB_WORKSPACE/.formal-tmp"
           python3 research/pqsb_01/formal_audit.py --source "$PQSB_SOURCE" --receipt "$RECEIPTS/formal_build.json" --require-build --timeout-seconds 1800
+      - name: Prove the Legacy boundary recurrence and exhaust its finite controls
+        run: |
+          python3 research/pqsb_01/extensions/formal/legacy_boundary.py --source "$PQSB_SOURCE" --research research/pqsb_01 --lean "$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" --receipt "$RECEIPTS/legacy_boundary.json"
       - name: Save proof build receipt
         if: always()
         uses: actions/upload-artifact@v4

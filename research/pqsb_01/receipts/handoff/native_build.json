@@ -1,0 +1,31 @@
+{
+  "backend": "cpu",
+  "upstream": {
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "worktree_python_executed": false,
+    "upstream_bytecode_executed": false,
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true
+  },
+  "compiler": "/usr/bin/g++",
+  "compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-O2",
+    "-std=gnu++17",
+    "-x",
+    "c++",
+    "-DQSB_HOST_BUILD",
+    "-pthread",
+    "-DQSB_X86_SHA",
+    "-msha",
+    "-msse4.1"
+  ],
+  "kernel_sha256": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+  "binary_sha256": "fccc5eddfb2f4fbd8652032aa55681de8262b5fde6312f393f1070526956f95d",
+  "build_seconds": 51.7200106629989,
+  "compiler_stderr": ""
+}

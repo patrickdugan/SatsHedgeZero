@@ -1,0 +1,43 @@
+{
+  "schema": "pqsb01-legacy124-replay-v1",
+  "created_utc": "2026-12-05T01:14:35.995210+00:00",
+  "source": {
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "worktree_python_executed": false,
+    "upstream_bytecode_executed": false,
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true
+  },
+  "nonce_mode": "upstream_locktime_sequence",
+  "security_target": "124-bit classical in-flight search under upstream assumptions",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "qsb2",
+    "legacy",
+    "demo",
+    "--level",
+    "124",
+    "--D",
+    "56",
+    "--solver",
+    "/tmp/shz-pqsb-source-2zcmxj82/pqai-btc-everything/implementation-app/solver/search_shani_cpu"
+  ],
+  "returncode": 0,
+  "wall_seconds": 26.647452773000623,
+  "stdout": "lock: D = (56, 56, 56, 56), four components: scalar vectors of 30, 37, 40, 43, a list of 206 entries opening 4, 4, 4, 9,987 bytes, 199 operations; 2^28.7 signing trials, 2^124.0 classical forgery work\nnode: /Satoshi:31.1.0/\nfunding, mempool under default relay rules: refused, scriptpubkey\nsearch: search_shani_cpu\n  found by search_shani_cpu in 25.2 s (10.6 s nonce, 5.4, 5.2, 3.9 s subsets, in the solver): 307,635,534 nonce tries, 41,821,827, 38,471,492, 30,112,408 subset tries, each up to its hit; 1 nonce(s) that passed component 0; scalars [21, 32, 39, 4]\nspend: 1,751 bytes, 57 items; model: accepted, peak stack 617; consensus library: accepted\nspend, mempool under default relay rules: refused, scriptsig-size\nthe same scriptSig paying one satoshi less: model OP_CHECKSIGVERIFY at byte 38; consensus library REFUSED\nspend mined with generateblock: True\ntxid 8475135dd722857ed0c66c74e2b8321dbf1bfe9d209b8a5e9ac79c810fb6f1a7; sequence 49188386, locktime 500000000; search 25.2 s, 418,041,261 tries\n",
+  "stderr": "",
+  "solver_sha256": "5da34b611b5c605009aef5158a3ba1247577692194617398e81c72019073a63d",
+  "verifier_sha256": "1a9f7706211ee12965c2cabc3f340e4a363ade9a69a9bcfff68702ea13aa8659",
+  "cpu_available_logical": 9,
+  "cpu_run_count": 1,
+  "host_was_shared": true,
+  "gpu_executed": false,
+  "mainnet_actions": false,
+  "passed": false
+}

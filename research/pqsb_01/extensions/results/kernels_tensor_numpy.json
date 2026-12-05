@@ -1,0 +1,26 @@
+{
+  "backend": "numpy",
+  "batch": 2048,
+  "device": "cpu",
+  "digest_stream_sha256": "707de212b712feac4bb3e3d503de1b01fef206be7944b06cf4c1e8ce0114df23",
+  "first_call_seconds_including_jax_compile": 0.012105017998692347,
+  "host_platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "input_bytes": 65536,
+  "median_sha256d32_per_second": 173220.07491406603,
+  "parity_lanes": 2048,
+  "parity_passed": true,
+  "placement_seconds": 0.0,
+  "readback_seconds": 3.8974998460616916e-05,
+  "repeats": 3,
+  "rng": "public deterministic test vectors; never use these as wallet signing randomness",
+  "schema": "pqsb01-tensor-sha-component-v1",
+  "scope": "32-byte-message SHA256d component only; outputs are public parity vectors",
+  "versions": {
+    "numpy": "2.3.5"
+  },
+  "warm_seconds": [
+    0.014202125999872806,
+    0.008570986001359415,
+    0.011823110000477755
+  ]
+}

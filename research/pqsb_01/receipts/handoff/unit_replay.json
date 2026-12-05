@@ -1,0 +1,10 @@
+{
+  "tests": 70,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 1.1674183120012458,
+  "passed": true,
+  "scope": "fresh replay of inherited tests before handoff additions",
+  "base_commit": "274d126e3adf810108e3ee8afd91f71db33923d3"
+}

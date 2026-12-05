@@ -1,0 +1,207 @@
+{
+  "schema": "pqsb01-lightninger-target-map-v1",
+  "inspected_date": "2026-12-05",
+  "repository": "https://github.com/patrickdugan/SatsHedgeZero",
+  "product": "Lightninger",
+  "main_commit": "c9f6e934c8194ad34aa30d41d6b9a2a271b5dd49",
+  "research_baseline_commit": "274d126e3adf810108e3ee8afd91f71db33923d3",
+  "research_baseline_branch": "research/pqsb-01",
+  "handoff_branch": "research/pqsb-01-lightninger-handoff",
+  "handoff_commit": "resolve_from_supplied_handoff_checkout",
+  "upstream": {
+    "repository": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb"
+  },
+  "proposed_runtime_crate": "crates/shz-pqsb",
+  "proposed_venue_feature": "pqsb-reserve-regtest",
+  "allowed_runtime_networks": [
+    "regtest"
+  ],
+  "mainnet_actions": false,
+  "source_paths": {
+    "venue_main": "crates/shz-venue/src/main.rs",
+    "venue_state": "crates/shz-venue/src/core.rs",
+    "collateral": "crates/shz-venue/src/core/collateral.rs",
+    "http": "crates/shz-venue/src/http.rs",
+    "batcher": "research/lightninger_dlc_batcher/src/bin/shz_batcher.rs",
+    "durable_authority": "crates/shz-ldk/src/durable_capability.rs",
+    "ui": [
+      "ui/venue/collateral.js",
+      "ui/venue/settle.js",
+      "ui/venue/venue.js",
+      "ui/venue/settings.js"
+    ],
+    "sdk_python": "sdk/python/lightninger/client.py",
+    "sdk_typescript": "sdk/ts/src/client.ts",
+    "research": "research/pqsb_01",
+    "existing_workflow": ".github/workflows/shz-pqsb-01.yml"
+  },
+  "concurrent_branches": [
+    {
+      "branch": "research/shz-pq-signatures",
+      "commit": "1288a2cf65caf97a56861f004627a0277d61cfa7",
+      "pr": 49,
+      "overlap": "real hybrid authorization; reserve migration and settlement descriptors"
+    },
+    {
+      "branch": "feat/shz-pq-01-06",
+      "commit": "d9c9738b84bf29f160159dc913bab60b83b730d2",
+      "pr": 45,
+      "overlap": "PQ migration family; separate channel signing fence"
+    },
+    {
+      "branch": "research/shz-pq-07-compact-signatures",
+      "commit": "65ddf2eb2707555a6a27cbab18bab01909db3827",
+      "pr": 47,
+      "overlap": "different API occupying crates/shz-pq-signatures on PR45 base"
+    },
+    {
+      "branch": "research/shz-arc-01-pq-mode",
+      "commit": "9a8ce1c570330dd7fc0c3c3b044b2e3c603804ae",
+      "pr": 46,
+      "overlap": "proof research with separate activation boundary"
+    }
+  ],
+  "baseline_ci": {
+    "head": "274d126e3adf810108e3ee8afd91f71db33923d3",
+    "pqsb_run": "https://github.com/patrickdugan/SatsHedgeZero/actions/runs/47440477961",
+    "conclusion": "success",
+    "jobs": [
+      "cpu-and-regtest",
+      "lean-kernel"
+    ],
+    "observed_not_reexecuted_by_map_agent": true
+  },
+  "baseline_files": [
+    ".github/workflows/shz-pqsb-01.yml",
+    "research/pqsb_01/.gitignore",
+    "research/pqsb_01/README.md",
+    "research/pqsb_01/RTX5080.md",
+    "research/pqsb_01/accelerated_nonce.py",
+    "research/pqsb_01/cuda_compile.py",
+    "research/pqsb_01/custody.py",
+    "research/pqsb_01/custody_design.md",
+    "research/pqsb_01/formal_audit.py",
+    "research/pqsb_01/formal_review.md",
+    "research/pqsb_01/kernel_parity.md",
+    "research/pqsb_01/kernel_parity.py",
+    "research/pqsb_01/nonce_reference.py",
+    "research/pqsb_01/nonce_search.cu",
+    "research/pqsb_01/parameter_frontier.md",
+    "research/pqsb_01/parameter_frontier.py",
+    "research/pqsb_01/pinned_source.py",
+    "research/pqsb_01/receipts/cuda_compile.json",
+    "research/pqsb_01/receipts/cuda_compile_12_9_failure.json",
+    "research/pqsb_01/receipts/custody_demo.json",
+    "research/pqsb_01/receipts/custody_regtest.json",
+    "research/pqsb_01/receipts/custody_tests.json",
+    "research/pqsb_01/receipts/formal_audit.json",
+    "research/pqsb_01/receipts/formal_audit_tmpfs_failure.json",
+    "research/pqsb_01/receipts/formal_audit_workspace_initial.json",
+    "research/pqsb_01/receipts/kernel_parity.json",
+    "research/pqsb_01/receipts/lean_toolchain.json",
+    "research/pqsb_01/receipts/legacy124_cpu.json",
+    "research/pqsb_01/receipts/local_tests.json",
+    "research/pqsb_01/receipts/nonce_accelerated_cpu.json",
+    "research/pqsb_01/receipts/nonce_reference.json",
+    "research/pqsb_01/receipts/nonce_review_tests.json",
+    "research/pqsb_01/receipts/parameter_frontier.csv",
+    "research/pqsb_01/receipts/parameter_frontier.json",
+    "research/pqsb_01/receipts/selection_conformance.json",
+    "research/pqsb_01/receipts/upstream_replay.json",
+    "research/pqsb_01/run_accelerated.py",
+    "research/pqsb_01/run_custody_regtest.py",
+    "research/pqsb_01/run_reference.py",
+    "research/pqsb_01/run_upstream.py",
+    "research/pqsb_01/selection_conformance.py",
+    "research/pqsb_01/sources.json",
+    "research/pqsb_01/test_custody.py",
+    "research/pqsb_01/test_custody_adapter.py",
+    "research/pqsb_01/test_formal_checks.py",
+    "research/pqsb_01/test_kernel_parity.py",
+    "research/pqsb_01/test_nonce_reference.py",
+    "research/pqsb_01/test_parameter_frontier.py"
+  ],
+  "inspected_worktrees": [
+    {
+      "path": "/workspace/scratch/27fec483bc32/target-satshedge",
+      "git_status": ""
+    },
+    {
+      "path": "/workspace/scratch/27fec483bc32/target-pqsb-existing",
+      "git_status": ""
+    }
+  ],
+  "new_reference_files": [
+    "research/pqsb_01/reserve_delivery.py",
+    "research/pqsb_01/test_reserve_delivery.py",
+    "research/pqsb_01/run_delivery_regtest.py"
+  ],
+  "delivery_api": {
+    "create": "DeliveryStore.create(path, vault, expected_txid=...)",
+    "reopen": "DeliveryStore(path, reopened_vault)",
+    "methods": [
+      "broadcast(node)",
+      "reconcile(node)",
+      "status()"
+    ],
+    "node_contract": "call(method, *params)",
+    "default_max_scan_blocks": 4096,
+    "states": [
+      "queued",
+      "attempting",
+      "unknown",
+      "submitted",
+      "mempool",
+      "missing",
+      "confirmed"
+    ],
+    "confirmation_fields": [
+      "height",
+      "blockhash"
+    ],
+    "tip_fields": [
+      "height",
+      "blockhash"
+    ],
+    "signer_callback": false
+  },
+  "delivery_unit_tests": {
+    "command": "python3 -m unittest -v test_reserve_delivery.py",
+    "tests": 18,
+    "passed": 18,
+    "failures": 0,
+    "errors": 0,
+    "executed_by_map_agent": true
+  },
+  "gaps_for_sol": [
+    "persistent encrypted secret keystore before funding",
+    "global pool registry and duplicate funding quarantine",
+    "independent monotone fence deployment",
+    "Rust custody and outbox port",
+    "venue state and operator CLI wiring",
+    "strict versioned schemas and SDK canonical vectors",
+    "receiver-owned mutation authorization policy",
+    "indexed chain observer preserving snapshot identity",
+    "finality depth and reorg accounting",
+    "bounded CPFP ownership and relay policy",
+    "migration encumbrance and fresh destination checks",
+    "conservative measured-capacity admission policy"
+  ],
+  "scope_notes": [
+    "No mainnet workflow",
+    "No GPU rate inferred from compilation",
+    "No Metal run claimed",
+    "Small regtest security profile remains experimental",
+    "Full serialized Bitcoin Script correctness is beyond finite selection checks",
+    "Outbox replay cannot renew key-use authority"
+  ],
+  "documents": {
+    "LIGHTNINGER_MAP.md": {
+      "sha256": "9fb29c0a9e362c3ac5262bd70856c20461c6b27208004eecf5c3eb4e3ee1df2b"
+    },
+    "SOL_INTEGRATION_NOTES.md": {
+      "sha256": "5aeb6eea34efe65d4818af3adf4287c162c425d97c05c7ddb2d1b98789d48d70"
+    }
+  }
+}

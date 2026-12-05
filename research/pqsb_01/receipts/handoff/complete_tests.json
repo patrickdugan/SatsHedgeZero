@@ -1,0 +1,62 @@
+{
+  "schema": "pqsb01.handoff-unit-suites.v1",
+  "recorded_utc": "2026-12-05T01:20:44.284536+00:00",
+  "python": "3.12.16",
+  "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "suite_results": [
+    {
+      "suite": "core",
+      "tests": 88,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": true,
+      "seconds": 1.085143057998721,
+      "log_sha256": "e81cb23039569dbab6774ee8f5a29b1e14dd8bcedf977a2c92df3ee6a164c2e1"
+    },
+    {
+      "suite": "extensions",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "passed": true,
+      "seconds": 0.05337705499914591,
+      "log_sha256": "5bef443f87868df80c0049341861d058cd71413fc0d0f75641c8b7003422f1b4"
+    }
+  ],
+  "source_sha256": {
+    "accelerated_nonce.py": "94174e258c9f0e86216b3168292971bd6eeee01e748bfd420e4fee54362078ef",
+    "cuda_compile.py": "3782144cf92ff9437dd464bd8a79798fdd230cc0088ca0db710969e3467a2761",
+    "custody.py": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692",
+    "extensions/analysis/capital_model.py": "0ffbaf0fad9bf494ecd0d6c27b2ddccd23d87578f94ebc80d175d98eba28c263",
+    "extensions/analysis/nonce_transport_probe.py": "52adc3fcbdd6ae131ae2040f6255c56f10bc032cd0ebb753372b6dc4ea0a4411",
+    "extensions/analysis/tensor_sha_probe.py": "7f2d95692b040fac0249b3652ba1586fbefc7f708f35514559b70164242b7828",
+    "extensions/formal/LegacyBoundary.lean": "5c4a8b5842323c479653bac3e592ed258fe3a2fa70ae89416260216d7c83cf2b",
+    "extensions/formal/legacy_boundary.py": "eab6fd49101970a5ebab61bf01178af2ee6a1b18d742484046c0283888feb376",
+    "extensions/tests/test_parameters_capital.py": "527f842987ee251da38f974ec804f49f3f5cc1dcaaf7f038dff9223b4a4ee070",
+    "extensions/tests/test_selection_model.py": "95f4f9bbf4529d1f0b8d8105d6e1ca958701b556b96638cfe65764db0c27e9fd",
+    "formal_audit.py": "5e092b6a24988bddb9c54863cd74423fbaa6496fbbe2092be80df3573e4bf84e",
+    "kernel_parity.py": "81cbbdcaeb9b1a5f4a0289ed979dde942c3b15065d74c4733b126a2b38cc6a2e",
+    "nonce_reference.py": "4f9654aec827ab260db850e59060c64fe75026beb17ea76633099e641a703976",
+    "nonce_search.cu": "993a4c98e9c594f79e54f6e8ae8ebecb62c55338d80405184563300606a8b461",
+    "parameter_frontier.py": "a17fc238a3df7fb4b2f248c81d0a0b3fdfcd2e7027f5be147717dc41ca50aedf",
+    "pinned_source.py": "9851388c448e71f400233e4b89eec8f001d3bf9bc68376177bbd170bf1764098",
+    "reserve_delivery.py": "c4ca28b97c2fb883a7fc44a129deb7d9b041b041554e7b33555763dc55e1e5c8",
+    "run_accelerated.py": "3bfa58a03ded8b076cda8210d3d823cc31ab57868c5677dd38b5f2a1e8f3fc56",
+    "run_custody_regtest.py": "0a9a74d58082cdc29b8420e16404d7f6dcfbdaa03b74f48be944671726eae643",
+    "run_delivery_regtest.py": "54dfacf5285c73967d058d61cb408b707cfc313ee14c8fc8e5b06a45298fb696",
+    "run_reference.py": "fe9e2abfdd17c7013f8b160ce977e5d8da062c253348d6fdeeec6550b9901d69",
+    "run_upstream.py": "2522bef96c8ef3df5c45d325ef68b754410c0ea4b674a965234843fddd8f03d2",
+    "selection_conformance.py": "9f93dc9507a788cd252a9043f2ddafefed82b990b76d625fa5ac21935e3db396",
+    "test_custody.py": "43cedf212312d01ce59e55ae5fb075ee14200b7550fd5ee0b9ec69d766cbea4a",
+    "test_custody_adapter.py": "1a1ca5044378f0f0c8e25c820ad13f4a9362542c2a162ba9048a8cb2de8e961e",
+    "test_formal_checks.py": "40a2f69651720455f62ae6e2bcb2d7ab8cd06f212e20313b00e37bfafe4bce83",
+    "test_kernel_parity.py": "145c3f09d22bd6fffd2942cf1e588ee1c5d49298fcb74a6106d9b5294f14789e",
+    "test_nonce_reference.py": "48bf42e4fc33cf10123f2a2932f13f30e86baaec8c1781740bf9f5d1b5427504",
+    "test_parameter_frontier.py": "ece6a708275f224e2cfc3eec86c295083976b74382146cfa0b125ab582d54ed0",
+    "test_reserve_delivery.py": "3ca37eadafd28a0afa0ef6ec888d6cf7f78219814319e8c279d6205e69f2b61f"
+  },
+  "tests_total": 107,
+  "passed": true
+}
