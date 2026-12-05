@@ -1,0 +1,58 @@
+{
+  "schema": "pqsb01.handoff-evidence-index.v1",
+  "baseline_commit": "274d126e3adf810108e3ee8afd91f71db33923d3",
+  "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "executed_scope": {
+    "unit_tests": 107,
+    "unit_skips": 0,
+    "private_core_delivery": true,
+    "real_cpfp": true,
+    "equal_height_reorg": true,
+    "fresh_pool_second_spend": true,
+    "legacy124_cpu_single_run": true,
+    "random_nonce_cpu_spends": 3,
+    "conditional_lean_theorems": 4,
+    "legacy_patterns": 131070,
+    "prefix_sha256d_parity": 98304,
+    "tensor_sha256d_lanes": 2048
+  },
+  "unexecuted_hardware": [
+    "RTX 5080 CUDA device",
+    "Apple M4 Metal device",
+    "TPU device"
+  ],
+  "open_proof_scope": [
+    "guard extraction from arbitrary accepting Legacy Script traces",
+    "full serialized Script refinement",
+    "concrete quantum-query composition"
+  ],
+  "receipts": {
+    "extensions/results/capital_scenarios.json": "59e0c91489c2a108a914ce0d592b6f3ca779b4462be5b73bd732dda6dd854363",
+    "extensions/results/formal_legacy_boundary.json": "6315e1f1acdb6749f2a98a18db59fad02c987d0b57f7e225c3cbadacec769fed",
+    "extensions/results/formal_source_review.json": "21a5f8dd7faecaa0fc37be3a8d3222d3a158ee512a10a49a624e6dc44470fdbd",
+    "extensions/results/kernels_host_transport.json": "b088dad05454f6e5ee32f0a3bcb673b1551d07186a34b12fbfee73fae95d0394",
+    "extensions/results/kernels_tensor_numpy.json": "c9328ff4289493bd35a8d52bd7f964d77c5cb4053e655cf4a1924c0a78a38682",
+    "extensions/results/kernels_traffic_scenarios.json": "fdc56e06c1da3af6d6316c369b1ad7386d0d39127b239cec39a61aeb51024a52",
+    "extensions/results/parameters_capital_tests.json": "4017334e25f69b4ffb3119f294036a669d5bd1bc1594568e96204a1d9a698ccd",
+    "extensions/results/parameters_comparison.json": "e33f680d71277469b2668dc68690152145a60386fd1c0f79121080d8a1e524c8",
+    "receipts/handoff/accelerated_cpu_replay.json": "f1b006f681716fe9f0d51d3322f2b2a2c61f80fb9476790fe6ddbbff2649c5cf",
+    "receipts/handoff/complete_tests.json": "e38e8745c0d78d11b809a6fbf0b16a422234c300a568f5ef74ecb30682130fa0",
+    "receipts/handoff/core-tests.log": "e81cb23039569dbab6774ee8f5a29b1e14dd8bcedf977a2c92df3ee6a164c2e1",
+    "receipts/handoff/delivery_regtest.json": "a8d37bb9c0eef4c6f7a47fa5b7bd61951dbc59126699c2ba36e21e7f047ae09c",
+    "receipts/handoff/extensions-tests.log": "5bef443f87868df80c0049341861d058cd71413fc0d0f75641c8b7003422f1b4",
+    "receipts/handoff/formal_source_replay.json": "129c753cf6b50a3197791cd5c0aeacc698a9b67fbf2f84b8f2d1a42f86351a56",
+    "receipts/handoff/legacy124_cpu_replay.json": "74c48081498310dcd59aa7717c62bc2f4a6b8787c6b5a16cee7859e60503859e",
+    "receipts/handoff/legacy124_initial_recorder.json": "29f06cc5be6a90285f33473b865894d5fc337b982458bab0f0b9d02cd7d5c923",
+    "receipts/handoff/legacy_boundary_replay.json": "6dc115575c85b8dbeb4c4071ceed8939aa495fa35ff7bfbda4028565f9252ab0",
+    "receipts/handoff/native_build.json": "c336fd2f485002938a6170e2a28e998b5fcec4490ff0cffd49b77bcb3a309265",
+    "receipts/handoff/unit-replay.log": "d0683f36cc9fd9fdf78df1505bc366b548d1ce4d8baee9b8583859c2f7b13cb6",
+    "receipts/handoff/unit_replay.json": "f3dec5f941c031986fd3a245cbd0b39746c6738015779088ad1ba907de8d207a"
+  },
+  "inherited_evidence": {
+    "receipts/formal_audit.json": "beea608c7f3dce55ccfcae812e0e6bc346b1306233b2eaed2b2e4b1ecd88a0cb",
+    "receipts/selection_conformance.json": "d854ed017c0dd553f2de17dcc79960bd0e52ee9c182c2379f96a45f478140de8",
+    "receipts/parameter_frontier.json": "cf56caf4127e8a7aa3e7374e76d44916329c2a9366aa8b8708895fe3e9c9dd11",
+    "receipts/kernel_parity.json": "2e148374d3c82e4f794a8025ea5388661c9cb194ac4787fb335503cfb6aa3d61",
+    "receipts/cuda_compile.json": "fc824fec8b870892ca75c9ae8c5119a793c4ea6e99ec589a39886a66b3edd215"
+  }
+}

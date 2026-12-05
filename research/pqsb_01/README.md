@@ -4,6 +4,12 @@ This folder turns Espresso Systems' PQSB paper into a reproducible experiment fo
 
 The upstream source is fixed at [`944bc932151ea61bfd4774b6855a36a2b96b62bb`](https://github.com/EspressoSystems/PQSB/tree/944bc932151ea61bfd4774b6855a36a2b96b62bb). Experiments execute an extracted Git tree whose file set and blob hashes are checked against that commit. Local export attributes, modified worktree files, and Python bytecode cannot substitute for the recorded source.
 
+## Lightninger handoff
+
+The continuation in [HANDOFF.md](HANDOFF.md) adds durable transaction delivery, recovery after an ambiguous broadcast, block-hash reorg tracking, a real CPFP child, and a second reserve spend after restoring fresh key material. It also adds the conditional Legacy boundary proof, shared-budget reserve analysis, host transport measurements and an exact integer tensor SHA256d probe. [SOL_PROMPT.md](SOL_PROMPT.md) specifies the venue, Rust, SDK and UI integration against the inspected Lightninger tree.
+
+The original evidence below retains its execution provenance. Fresh observations and their limits appear in the handoff; the continuation includes 107 local unit tests across the original and added suites.
+
 ## What ran
 
 The committed JSON receipts describe the machine and inputs used for each observation. Replaying a command makes a fresh receipt; timing and signature-search length will vary.

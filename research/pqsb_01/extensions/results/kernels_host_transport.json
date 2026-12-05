@@ -1,0 +1,167 @@
+{
+  "entropy_and_file_io": [
+    {
+      "batch_trials": 65536,
+      "median_file_roundtrip_trials_per_second": 35883848.375975624,
+      "median_file_write_read_bytes_per_second": 2296566296.06244,
+      "median_rng_bytes_per_second": 376634614.0385811,
+      "median_rng_trials_per_second": 11769831.688705659,
+      "nonce_bytes": 2097152,
+      "runs": [
+        {
+          "file_write_read_seconds": 0.01813129500078503,
+          "rng_seconds": 0.011898200998984976
+        },
+        {
+          "file_write_read_seconds": 0.0018263370002387092,
+          "rng_seconds": 0.0054583439996349625
+        },
+        {
+          "file_write_read_seconds": 0.0017735599994921358,
+          "rng_seconds": 0.005568133999986458
+        }
+      ]
+    },
+    {
+      "batch_trials": 262144,
+      "median_file_roundtrip_trials_per_second": 36651122.262907065,
+      "median_file_write_read_bytes_per_second": 2345671824.826052,
+      "median_rng_bytes_per_second": 351729903.102144,
+      "median_rng_trials_per_second": 10991559.471942,
+      "nonce_bytes": 8388608,
+      "runs": [
+        {
+          "file_write_read_seconds": 0.06194668200078013,
+          "rng_seconds": 0.04114715399919078
+        },
+        {
+          "file_write_read_seconds": 0.0071524140003020875,
+          "rng_seconds": 0.02361920099974668
+        },
+        {
+          "file_write_read_seconds": 0.005855818000782165,
+          "rng_seconds": 0.02384957299909729
+        }
+      ]
+    },
+    {
+      "batch_trials": 1048576,
+      "median_file_roundtrip_trials_per_second": 25642889.235390842,
+      "median_file_write_read_bytes_per_second": 1641144911.065014,
+      "median_rng_bytes_per_second": 268870727.5973767,
+      "median_rng_trials_per_second": 8402210.237418022,
+      "nonce_bytes": 33554432,
+      "runs": [
+        {
+          "file_write_read_seconds": 0.23108712100111006,
+          "rng_seconds": 0.1563905019993399
+        },
+        {
+          "file_write_read_seconds": 0.040891491998991114,
+          "rng_seconds": 0.11915709499953664
+        },
+        {
+          "file_write_read_seconds": 0.031939262999003404,
+          "rng_seconds": 0.12479763899864338
+        }
+      ]
+    }
+  ],
+  "entropy_source": "secrets.token_bytes backed by the operating-system CSPRNG",
+  "file_io_scope": "temporary file plus immediate read through page cache; no fsync or durable-storage claim",
+  "fixed_prefix_sha256d": [
+    {
+      "cached_seconds": [
+        0.004931594001391204,
+        0.004818470999452984,
+        0.004676907999964897
+      ],
+      "candidates": 8192,
+      "digest_stream_sha256": "95856363fdd7f2b433eb03fba6ae2a56cce4368250bd6fc9085e54a4504a6fbe",
+      "median_ratio_naive_over_cached": 1.0767785053868946,
+      "naive_seconds": [
+        0.005203734999668086,
+        0.00518842600104108,
+        0.004960742999173817
+      ],
+      "parity_comparisons": 24576,
+      "parity_passed": true,
+      "prefix_bytes": 0,
+      "repetitions": 3,
+      "scope": "Python hashlib/OpenSSL SHA256d microbenchmark; upstream solvers already cache prefixes",
+      "tail_bytes": 32
+    },
+    {
+      "cached_seconds": [
+        0.005452692999824649,
+        0.004873675999988336,
+        0.0044952789994567866
+      ],
+      "candidates": 8192,
+      "digest_stream_sha256": "d3cab28ca0d8f3d35f8db9fda34c02adf4a91f6e49b7a20a24b36666b6952377",
+      "median_ratio_naive_over_cached": 1.4405315414853246,
+      "naive_seconds": [
+        0.007020684000963229,
+        0.007069416000376805,
+        0.006584220998774981
+      ],
+      "parity_comparisons": 24576,
+      "parity_passed": true,
+      "prefix_bytes": 256,
+      "repetitions": 3,
+      "scope": "Python hashlib/OpenSSL SHA256d microbenchmark; upstream solvers already cache prefixes",
+      "tail_bytes": 32
+    },
+    {
+      "cached_seconds": [
+        0.004584496999086696,
+        0.004664624999350053,
+        0.005021551000027102
+      ],
+      "candidates": 8192,
+      "digest_stream_sha256": "588444846321b872dcaded7697d30a0cd5eba29a0bb1dbc226364983c2adb445",
+      "median_ratio_naive_over_cached": 3.784295201067196,
+      "naive_seconds": [
+        0.016564495001148316,
+        0.01885995700104104,
+        0.01765231799981848
+      ],
+      "parity_comparisons": 24576,
+      "parity_passed": true,
+      "prefix_bytes": 1984,
+      "repetitions": 3,
+      "scope": "Python hashlib/OpenSSL SHA256d microbenchmark; upstream solvers already cache prefixes",
+      "tail_bytes": 32
+    },
+    {
+      "cached_seconds": [
+        0.004717971998616122,
+        0.004684212999563897,
+        0.005189718000110588
+      ],
+      "candidates": 8192,
+      "digest_stream_sha256": "fb123f0feb27091a7bb8e6f29b8e44acaf47f6ab016d99b05ef0cace8736f6a4",
+      "median_ratio_naive_over_cached": 14.249265578476747,
+      "naive_seconds": [
+        0.06775315500090073,
+        0.06722763600009785,
+        0.06691695699919364
+      ],
+      "parity_comparisons": 24576,
+      "parity_passed": true,
+      "prefix_bytes": 9984,
+      "repetitions": 3,
+      "scope": "Python hashlib/OpenSSL SHA256d microbenchmark; upstream solvers already cache prefixes",
+      "tail_bytes": 32
+    }
+  ],
+  "gpu_executed": false,
+  "metal_executed": false,
+  "passed": true,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "schema": "pqsb01-host-transport-v1",
+  "single_process": true,
+  "tpu_executed": false,
+  "visible_cpus": 9
+}

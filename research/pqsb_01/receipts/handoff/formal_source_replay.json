@@ -1,0 +1,143 @@
+{
+  "schema": "pqsb01-formal-audit-v1",
+  "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "recorded_at": "2026-12-05T01:14:10.568093+00:00",
+  "script_sha256": "5e092b6a24988bddb9c54863cd74423fbaa6496fbbe2092be80df3573e4bf84e",
+  "scan": {
+    "source_files_verified": 87,
+    "lean_files": 78,
+    "theorem_keywords": 687,
+    "findings": [],
+    "projects": [
+      {
+        "path": "pqsb-lean",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "manifest_sha256": "48a2067eab3fad4e1f438e8ba2b6e68eec6b64c88a59912b1946764a73cfd727",
+        "dependencies": [
+          {
+            "name": "mathlib",
+            "url": "https://github.com/leanprover-community/mathlib4",
+            "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          },
+          {
+            "name": "plausible",
+            "url": "https://github.com/leanprover-community/plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "url": "https://github.com/leanprover-community/LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "url": "https://github.com/leanprover-community/import-graph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "url": "https://github.com/leanprover-community/ProofWidgets4",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "url": "https://github.com/leanprover-community/aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "url": "https://github.com/leanprover-community/quote4",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "url": "https://github.com/leanprover-community/batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "url": "https://github.com/leanprover/lean4-cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      {
+        "path": "Paper/introspection-lean",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "manifest_sha256": "8c8b91343bb4854b05a3ae163db947a7dad846dc731dfa21b0bfca6eb5f78e5d",
+        "dependencies": [
+          {
+            "name": "VCVio",
+            "url": "https://github.com/Verified-zkEVM/VCVio",
+            "rev": "341b29d92a73002b3593a9ef34f0ad1cbd6126d1"
+          },
+          {
+            "name": "mathlib",
+            "url": "https://github.com/leanprover-community/mathlib4",
+            "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          },
+          {
+            "name": "QuantumFoundations",
+            "url": "https://github.com/lean-crypto-foundations/QuantumFoundations",
+            "rev": "5ecbeec205ce3e9e4a5b7cb900c181884856ba19"
+          },
+          {
+            "name": "PolyFun",
+            "url": "https://github.com/Verified-zkEVM/PolyFun",
+            "rev": "0e115dce980124b319ab1c08fd4eb37bb3b3292e"
+          },
+          {
+            "name": "plausible",
+            "url": "https://github.com/leanprover-community/plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "url": "https://github.com/leanprover-community/LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "url": "https://github.com/leanprover-community/import-graph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "url": "https://github.com/leanprover-community/ProofWidgets4",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "url": "https://github.com/leanprover-community/aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "url": "https://github.com/leanprover-community/quote4",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "url": "https://github.com/leanprover-community/batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "cslib",
+            "url": "https://github.com/leanprover/cslib",
+            "rev": "22b39634cb3dc80d829683ad1f65c5680b722309"
+          },
+          {
+            "name": "Cli",
+            "url": "https://github.com/leanprover/lean4-cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      }
+    ],
+    "status": "source_scan_clean",
+    "proves_security": false
+  },
+  "build": {
+    "status": "not_requested"
+  }
+}

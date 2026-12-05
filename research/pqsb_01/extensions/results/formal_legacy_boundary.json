@@ -1,0 +1,642 @@
+{
+  "schema": "pqsb01.legacy-boundary.v1",
+  "recorded_utc": "2026-12-05T01:15:30.945581+00:00",
+  "evidence_origin": "executed in this task",
+  "patterns": {
+    "domain": "all Boolean witness-extraction patterns for t=1..max_t",
+    "max_t": 16,
+    "totals": {
+      "passed_boundary_guards": 16,
+      "patterns": 131070,
+      "der_signature_as_public_key": 16,
+      "overlong_index": 131038
+    },
+    "families": [
+      {
+        "selectors": 1,
+        "patterns": 2,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1
+        }
+      },
+      {
+        "selectors": 2,
+        "patterns": 4,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 2
+        }
+      },
+      {
+        "selectors": 3,
+        "patterns": 8,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 6
+        }
+      },
+      {
+        "selectors": 4,
+        "patterns": 16,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 14
+        }
+      },
+      {
+        "selectors": 5,
+        "patterns": 32,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 30
+        }
+      },
+      {
+        "selectors": 6,
+        "patterns": 64,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 62
+        }
+      },
+      {
+        "selectors": 7,
+        "patterns": 128,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 126
+        }
+      },
+      {
+        "selectors": 8,
+        "patterns": 256,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 254
+        }
+      },
+      {
+        "selectors": 9,
+        "patterns": 512,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 510
+        }
+      },
+      {
+        "selectors": 10,
+        "patterns": 1024,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 1022
+        }
+      },
+      {
+        "selectors": 11,
+        "patterns": 2048,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 2046
+        }
+      },
+      {
+        "selectors": 12,
+        "patterns": 4096,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 4094
+        }
+      },
+      {
+        "selectors": 13,
+        "patterns": 8192,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 8190
+        }
+      },
+      {
+        "selectors": 14,
+        "patterns": 16384,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 16382
+        }
+      },
+      {
+        "selectors": 15,
+        "patterns": 32768,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 32766
+        }
+      },
+      {
+        "selectors": 16,
+        "patterns": 65536,
+        "outcomes": {
+          "passed_boundary_guards": 1,
+          "der_signature_as_public_key": 1,
+          "overlong_index": 65534
+        }
+      }
+    ],
+    "negative_controls": {
+      "omit_index_guard": {
+        "pattern": [
+          true,
+          true
+        ],
+        "accepted": true,
+        "reason": "passed_boundary_guards",
+        "index_rejection_offset": null,
+        "extracted": 2,
+        "opening_checks": 2
+      },
+      "omit_key_guard": {
+        "pattern": [
+          false,
+          false,
+          true
+        ],
+        "accepted": true,
+        "reason": "passed_boundary_guards",
+        "index_rejection_offset": null,
+        "extracted": 1,
+        "opening_checks": 3
+      }
+    },
+    "scope": "arithmetic recurrence; no bytecode or arbitrary-witness completeness claim"
+  },
+  "production_depths": {
+    "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "legacy_source_sha256": "7db7e94c5cea3c26ca4fe448e744f189f86b0395eb58afcf065096cf3ab24321",
+    "source": {
+      "url": "https://github.com/EspressoSystems/PQSB",
+      "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+      "execution_source": "git archive",
+      "worktree_python_executed": false,
+      "upstream_bytecode_executed": false,
+      "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+      "git_blob_files_verified": 63,
+      "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+      "local_export_attributes_checked": true
+    },
+    "source_loader_sha256": "9851388c448e71f400233e4b89eec8f001d3bf9bc68376177bbd170bf1764098",
+    "parameter_sets": 7,
+    "fixed_fetch_equalities_checked": 168,
+    "rows": [
+      {
+        "level": 92,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 4,
+            "zeta": 564,
+            "fixed_index_depths": [
+              568,
+              567,
+              566,
+              565
+            ],
+            "fixed_opening_depths": [
+              573,
+              571,
+              569,
+              567
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 563,
+            "fixed_index_depths": [
+              567,
+              566,
+              565,
+              564
+            ],
+            "fixed_opening_depths": [
+              572,
+              570,
+              568,
+              566
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 4,
+            "zeta": 562,
+            "fixed_index_depths": [
+              566,
+              565,
+              564,
+              563
+            ],
+            "fixed_opening_depths": [
+              571,
+              569,
+              567,
+              565
+            ]
+          }
+        ]
+      },
+      {
+        "level": 100,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 4,
+            "zeta": 564,
+            "fixed_index_depths": [
+              568,
+              567,
+              566,
+              565
+            ],
+            "fixed_opening_depths": [
+              573,
+              571,
+              569,
+              567
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 563,
+            "fixed_index_depths": [
+              567,
+              566,
+              565,
+              564
+            ],
+            "fixed_opening_depths": [
+              572,
+              570,
+              568,
+              566
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 4,
+            "zeta": 562,
+            "fixed_index_depths": [
+              566,
+              565,
+              564,
+              563
+            ],
+            "fixed_opening_depths": [
+              571,
+              569,
+              567,
+              565
+            ]
+          }
+        ]
+      },
+      {
+        "level": 108,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 4,
+            "zeta": 564,
+            "fixed_index_depths": [
+              568,
+              567,
+              566,
+              565
+            ],
+            "fixed_opening_depths": [
+              573,
+              571,
+              569,
+              567
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 563,
+            "fixed_index_depths": [
+              567,
+              566,
+              565,
+              564
+            ],
+            "fixed_opening_depths": [
+              572,
+              570,
+              568,
+              566
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 4,
+            "zeta": 562,
+            "fixed_index_depths": [
+              566,
+              565,
+              564,
+              563
+            ],
+            "fixed_opening_depths": [
+              571,
+              569,
+              567,
+              565
+            ]
+          }
+        ]
+      },
+      {
+        "level": 116,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 4,
+            "zeta": 564,
+            "fixed_index_depths": [
+              568,
+              567,
+              566,
+              565
+            ],
+            "fixed_opening_depths": [
+              573,
+              571,
+              569,
+              567
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 563,
+            "fixed_index_depths": [
+              567,
+              566,
+              565,
+              564
+            ],
+            "fixed_opening_depths": [
+              572,
+              570,
+              568,
+              566
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 4,
+            "zeta": 562,
+            "fixed_index_depths": [
+              566,
+              565,
+              564,
+              563
+            ],
+            "fixed_opening_depths": [
+              571,
+              569,
+              567,
+              565
+            ]
+          }
+        ]
+      },
+      {
+        "level": 124,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 4,
+            "zeta": 564,
+            "fixed_index_depths": [
+              568,
+              567,
+              566,
+              565
+            ],
+            "fixed_opening_depths": [
+              573,
+              571,
+              569,
+              567
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 563,
+            "fixed_index_depths": [
+              567,
+              566,
+              565,
+              564
+            ],
+            "fixed_opening_depths": [
+              572,
+              570,
+              568,
+              566
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 4,
+            "zeta": 562,
+            "fixed_index_depths": [
+              566,
+              565,
+              564,
+              563
+            ],
+            "fixed_opening_depths": [
+              571,
+              569,
+              567,
+              565
+            ]
+          }
+        ]
+      },
+      {
+        "level": 132,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 4,
+            "zeta": 573,
+            "fixed_index_depths": [
+              577,
+              576,
+              575,
+              574
+            ],
+            "fixed_opening_depths": [
+              582,
+              580,
+              578,
+              576
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 572,
+            "fixed_index_depths": [
+              576,
+              575,
+              574,
+              573
+            ],
+            "fixed_opening_depths": [
+              581,
+              579,
+              577,
+              575
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 4,
+            "zeta": 571,
+            "fixed_index_depths": [
+              575,
+              574,
+              573,
+              572
+            ],
+            "fixed_opening_depths": [
+              580,
+              578,
+              576,
+              574
+            ]
+          }
+        ]
+      },
+      {
+        "level": 140,
+        "slots": [
+          {
+            "slot": 1,
+            "selectors": 3,
+            "zeta": 577,
+            "fixed_index_depths": [
+              580,
+              579,
+              578
+            ],
+            "fixed_opening_depths": [
+              584,
+              582,
+              580
+            ]
+          },
+          {
+            "slot": 2,
+            "selectors": 4,
+            "zeta": 577,
+            "fixed_index_depths": [
+              581,
+              580,
+              579,
+              578
+            ],
+            "fixed_opening_depths": [
+              586,
+              584,
+              582,
+              580
+            ]
+          },
+          {
+            "slot": 3,
+            "selectors": 5,
+            "zeta": 576,
+            "fixed_index_depths": [
+              581,
+              580,
+              579,
+              578,
+              577
+            ],
+            "fixed_opening_depths": [
+              587,
+              585,
+              583,
+              581,
+              579
+            ]
+          }
+        ]
+      }
+    ],
+    "scope": "generated fixed depths and integer size inequalities"
+  },
+  "lean": {
+    "status": "passed",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "compiler_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "proof_sha256": "5c4a8b5842323c479653bac3e592ed258fe3a2fa70ae89416260216d7c83cf2b",
+    "returncode": 0,
+    "axiom_reports": [
+      {
+        "theorem": "PQSB01.no_early_extraction",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "theorem": "PQSB01.first_crossing",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "theorem": "PQSB01.opening_fetch_below",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "theorem": "PQSB01.accepted_boundary_has_no_extraction",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ],
+    "unexpected_axioms": [],
+    "output": "'PQSB01.no_early_extraction' depends on axioms: [propext, Quot.sound]\n'PQSB01.first_crossing' depends on axioms: [propext, Quot.sound]\n'PQSB01.opening_fetch_below' depends on axioms: [propext, Quot.sound]\n'PQSB01.accepted_boundary_has_no_extraction' depends on axioms: [propext, Quot.sound]\n",
+    "scope": "four theorem dependencies; compiler imports use the installed standard library"
+  },
+  "full_script_conformance_proved": false,
+  "quantum_security_proved": false,
+  "elapsed_seconds": 1.498664
+}
