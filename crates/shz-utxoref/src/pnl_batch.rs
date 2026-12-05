@@ -379,8 +379,8 @@ pub fn solve_and_verify_pnl_batch(
 
     for a in &snapshot.accounts {
         let b_i = net_deltas[&a.id];
-        let max_payout = b_i.max(0) as u64;
-        if a.payout_sats > max_payout {
+        let max_payout = b_i.max(0);
+        if (a.payout_sats as i128) > max_payout {
             return Err(UtxoRefError::AccountingViolation(
                 "payout_sats exceeds positive net PnL in current batch",
             ));
@@ -391,7 +391,8 @@ pub fn solve_and_verify_pnl_batch(
                 "post-batch equity falls below locked_sats",
             ));
         }
-        let e_next = e_next_i128 as u64;
+        let e_next = u64::try_from(e_next_i128)
+            .map_err(|_| UtxoRefError::AccountingViolation("post-batch equity overflow"))?;
         post_equities.insert(a.id.clone(), e_next);
         direct_payouts.insert(a.id.clone(), a.payout_sats);
         let entry = vault_retained_demand.get_mut(&a.vault_id).unwrap();
@@ -626,15 +627,28 @@ impl DurablePnlBatchBook {
             BookAuthState::Frozen { .. } => return Err(UtxoRefError::BookFrozen),
             _ => return Err(UtxoRefError::ReservationActive),
         }
-        if snapshot.epoch_id != self.last_settled_epoch + 1
+        if self.last_settled_epoch.checked_add(1) != Some(snapshot.epoch_id)
             || snapshot.previous_state_root != self.ledger_state_root
         {
             return Err(UtxoRefError::PriorLedgerMismatch);
         }
-        // Ensure snapshot carries accumulated replay sets
+        // Check the book's own history even if the caller omits it from the snapshot.
         for ob in &snapshot.obligations {
             if self.consumed_obligation_ids.contains(&ob.id) {
                 return Err(UtxoRefError::ReplayDetected("obligation already settled in book"));
+            }
+        }
+
+        let prior_spent: BTreeSet<_> = self
+            .spent_outpoints
+            .iter()
+            .map(|o| (o.txid, o.vout))
+            .collect();
+        for utxo in snapshot.vaults.iter().flat_map(|v| &v.utxos) {
+            if prior_spent.contains(&(utxo.outpoint.txid, utxo.outpoint.vout)) {
+                return Err(UtxoRefError::ReplayDetected(
+                    "vault UTXO already settled in book",
+                ));
             }
         }
 
@@ -718,6 +732,14 @@ impl DurablePnlBatchBook {
             return Err(UtxoRefError::BookFrozen);
         }
 
+        // Replay history must come from the exact snapshot accepted before signing.
+        // Keep the signed reservation intact on a mismatched confirmation request.
+        if settled_snapshot.epoch_id != epoch_id
+            || settled_snapshot.snapshot_hash() != verified_batch.snapshot_hash
+        {
+            return Err(UtxoRefError::SnapshotMismatch);
+        }
+
         verified_batch.evidence_flags.execution_verified = true;
         self.last_settled_epoch = epoch_id;
         self.ledger_state_root = verified_batch.next_accounting_state_root;
@@ -741,5 +763,239 @@ impl DurablePnlBatchBook {
         self.state = BookAuthState::Frozen {
             reason: reason.to_string(),
         };
+    }
+}
+
+#[cfg(test)]
+mod lean_verification_regressions {
+    use super::*;
+
+    fn snapshot() -> PnlBatchSnapshotV1 {
+        PnlBatchSnapshotV1 {
+            network: "regtest".into(),
+            epoch_id: 1,
+            previous_state_root: [7; 32],
+            netting_sets: vec![NettingSetSpec {
+                id: "btc".into(),
+                collateral: CollateralAsset::VanillaBtc,
+            }],
+            vaults: vec![VaultRecord {
+                id: "vault".into(),
+                netting_set_id: "btc".into(),
+                change_script_pubkey: vec![0x51],
+                fee_sats: 0,
+                protected_sats: 0,
+                utxos: vec![FundedVaultUtxo {
+                    outpoint: BtcOutPoint {
+                        txid: [1; 32],
+                        vout: 0,
+                    },
+                    sats: 100,
+                    script_pubkey: vec![0x51],
+                }],
+            }],
+            accounts: ["debtor", "creditor"]
+                .into_iter()
+                .map(|id| AccountRecord {
+                    id: id.into(),
+                    netting_set_id: "btc".into(),
+                    vault_id: "vault".into(),
+                    equity_sats: 50,
+                    locked_sats: 0,
+                    payout_sats: 0,
+                    payout_script_pubkey: None,
+                })
+                .collect(),
+            obligations: vec![RealizedObligation {
+                id: "transfer-1".into(),
+                netting_set_id: "btc".into(),
+                from_account_id: "debtor".into(),
+                to_account_id: "creditor".into(),
+                sats: 10,
+            }],
+            consumed_obligation_ids: vec![],
+            spent_outpoints: vec![],
+            routes: vec![],
+        }
+    }
+
+    fn sign(book: &mut DurablePnlBatchBook, snapshot: &PnlBatchSnapshotV1) {
+        let head = book.head_hash;
+        let reserved = book.reserve_before_signing(&head, snapshot).unwrap();
+        book.record_signed_outcome(&reserved, Ok(("fixture-txid".into(), vec![1])))
+            .unwrap();
+    }
+
+    #[test]
+    fn reservation_rejects_book_spent_input_when_snapshot_omits_history() {
+        let first = snapshot();
+        let mut book = DurablePnlBatchBook::new_genesis("book", first.previous_state_root);
+        sign(&mut book, &first);
+        let head = book.head_hash;
+        book.confirm_active_chain(&head, "fixture-txid", &first)
+            .unwrap();
+
+        let mut replay = first;
+        replay.epoch_id = 2;
+        replay.previous_state_root = book.ledger_state_root;
+        replay.obligations[0].id = "transfer-2".into();
+        assert!(replay.spent_outpoints.is_empty());
+        let before = book.state.clone();
+        let head = book.head_hash;
+        assert_eq!(
+            book.reserve_before_signing(&head, &replay),
+            Err(UtxoRefError::ReplayDetected(
+                "vault UTXO already settled in book"
+            ))
+        );
+        assert_eq!(book.state, before);
+        assert_eq!(book.head_hash, head);
+    }
+
+    #[test]
+    fn confirmation_binds_snapshot_before_changing_book_history() {
+        let first = snapshot();
+        let mut omitted_obligation = first.clone();
+        omitted_obligation.obligations.clear();
+        let mut substituted_input = first.clone();
+        substituted_input.vaults[0].utxos[0].outpoint.txid = [9; 32];
+        let mut substituted_epoch = first.clone();
+        substituted_epoch.epoch_id += 1;
+        for altered in [omitted_obligation, substituted_input, substituted_epoch] {
+            let mut book = DurablePnlBatchBook::new_genesis("book", first.previous_state_root);
+            sign(&mut book, &first);
+            let before = book.state.clone();
+            let head = book.head_hash;
+            assert_eq!(
+                book.confirm_active_chain(&head, "fixture-txid", &altered),
+                Err(UtxoRefError::SnapshotMismatch)
+            );
+            assert_eq!(book.state, before);
+            assert_eq!(book.head_hash, head);
+            assert_eq!(book.last_settled_epoch, 0);
+            assert_eq!(book.ledger_state_root, first.previous_state_root);
+            assert!(book.consumed_obligation_ids.is_empty());
+            assert!(book.spent_outpoints.is_empty());
+            // The signed reservation remains available for the correct confirmation.
+            book.confirm_active_chain(&head, "fixture-txid", &first)
+                .unwrap();
+            assert!(book.consumed_obligation_ids.contains("transfer-1"));
+            assert_eq!(
+                book.spent_outpoints,
+                vec![first.vaults[0].utxos[0].outpoint.clone()]
+            );
+        }
+    }
+
+    #[test]
+    fn confirmed_history_grows_and_blocks_obligation_replay() {
+        let first = snapshot();
+        let mut book = DurablePnlBatchBook::new_genesis("book", first.previous_state_root);
+        sign(&mut book, &first);
+        let head = book.head_hash;
+        book.confirm_active_chain(&head, "fixture-txid", &first)
+            .unwrap();
+        let old_obligations = book.consumed_obligation_ids.clone();
+        let old_inputs = book.spent_outpoints.clone();
+
+        let mut second = first.clone();
+        second.epoch_id = 2;
+        second.previous_state_root = book.ledger_state_root;
+        second.vaults[0].utxos[0].outpoint.txid = [2; 32];
+        let head = book.head_hash;
+        assert!(matches!(
+            book.reserve_before_signing(&head, &second),
+            Err(UtxoRefError::ReplayDetected(_))
+        ));
+        second.obligations[0].id = "transfer-2".into();
+        sign(&mut book, &second);
+        assert_eq!(book.consumed_obligation_ids, old_obligations);
+        assert_eq!(book.spent_outpoints, old_inputs);
+        let head = book.head_hash;
+        book.confirm_active_chain(&head, "fixture-txid", &second)
+            .unwrap();
+        assert_eq!(
+            book.consumed_obligation_ids,
+            BTreeSet::from(["transfer-1".into(), "transfer-2".into()])
+        );
+        assert_eq!(
+            book.spent_outpoints,
+            vec![
+                first.vaults[0].utxos[0].outpoint.clone(),
+                second.vaults[0].utxos[0].outpoint.clone()
+            ]
+        );
+        book.freeze_on_reorg("fixture reorg");
+        assert_eq!(book.consumed_obligation_ids.len(), 2);
+        assert_eq!(book.spent_outpoints.len(), 2);
+    }
+
+    #[test]
+    fn post_equity_above_u64_is_rejected_before_narrowing() {
+        let mut snap = snapshot();
+        snap.vaults[0].utxos[0].sats = 1;
+        snap.accounts[0].equity_sats = 1;
+        snap.accounts[1].equity_sats = u64::MAX;
+        snap.obligations[0].sats = 1;
+        assert_eq!(
+            solve_and_verify_pnl_batch(&snap, &snap.snapshot_hash()),
+            Err(UtxoRefError::AccountingViolation(
+                "post-batch equity overflow"
+            ))
+        );
+    }
+
+    #[test]
+    fn post_equity_at_u64_max_remains_exact() {
+        let mut snap = snapshot();
+        snap.vaults[0].utxos[0].sats = u64::MAX;
+        snap.accounts[0].equity_sats = 1;
+        snap.accounts[1].equity_sats = u64::MAX - 1;
+        snap.obligations[0].sats = 1;
+        let verified = solve_and_verify_pnl_batch(&snap, &snap.snapshot_hash()).unwrap();
+        assert_eq!(verified.post_account_equities["creditor"], u64::MAX);
+        assert_eq!(verified.post_account_equities["debtor"], 0);
+        assert_eq!(verified.vault_residuals_sats["vault"], u64::MAX);
+    }
+
+    #[test]
+    fn payout_limit_uses_full_width_net_delta() {
+        let mut snap = snapshot();
+        snap.vaults[0].utxos[0].sats = u64::MAX;
+        snap.accounts[0].equity_sats = u64::MAX;
+        snap.accounts[1].equity_sats = 0;
+        let mut second_debtor = snap.accounts[0].clone();
+        second_debtor.id = "second-debtor".into();
+        second_debtor.equity_sats = 1;
+        snap.accounts.push(second_debtor);
+        snap.obligations[0].sats = u64::MAX;
+        let mut second_obligation = snap.obligations[0].clone();
+        second_obligation.id = "transfer-2".into();
+        second_obligation.from_account_id = "second-debtor".into();
+        second_obligation.sats = 1;
+        snap.obligations.push(second_obligation);
+        snap.accounts[1].payout_sats = 1;
+        snap.accounts[1].payout_script_pubkey = Some(vec![0x51]);
+        // The creditor's PnL is 2^64. Its one-sat payout leaves u64::MAX equity;
+        // global demand then exceeds u64. Narrowing PnL early rejects the wrong relation.
+        assert_eq!(
+            solve_and_verify_pnl_batch(&snap, &snap.snapshot_hash()),
+            Err(UtxoRefError::AccountingViolation("sink demand overflow"))
+        );
+    }
+
+    #[test]
+    fn exhausted_epoch_counter_rejects_without_wrap_or_panic() {
+        let mut snap = snapshot();
+        let mut book = DurablePnlBatchBook::new_genesis("book", snap.previous_state_root);
+        book.last_settled_epoch = u64::MAX;
+        snap.epoch_id = 0;
+        let head = book.head_hash;
+        assert_eq!(
+            book.reserve_before_signing(&head, &snap),
+            Err(UtxoRefError::PriorLedgerMismatch)
+        );
+        assert_eq!(book.head_hash, head);
+        assert_eq!(book.state, BookAuthState::Ready);
     }
 }

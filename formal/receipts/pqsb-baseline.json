@@ -1,0 +1,58 @@
+{
+  "schema": "satshedgezero-existing-lean-replay/v1",
+  "scope": "Abstract reserve lifecycle. scriptVerified is a supplied Boolean; signature/script execution, persistence and implementation refinement remain external.",
+  "source_commit": "25a1a03653c556de95c2f6fd0678b7997768a18d",
+  "source_path": "research/pqsb_02/formal/Reserve.lean",
+  "source_repository": "patrickdugan/SatsHedgeZero",
+  "source_sha256": "69307ad02f651b511e583d4f4ca7286923725c9d05770c8dd4c729b510d8fc09",
+  "source_theorem_count": 14,
+  "status": "passed",
+  "theorems": {
+    "Pqsb02.artifact_preserved": [
+      "propext"
+    ],
+    "Pqsb02.at_most_one_distinct_artifact": [
+      "propext"
+    ],
+    "Pqsb02.claim_preserved": [
+      "propext"
+    ],
+    "Pqsb02.exposed_has_witness": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Pqsb02.identical_replay": [
+      "propext"
+    ],
+    "Pqsb02.immutable_payment": [
+      "propext"
+    ],
+    "Pqsb02.initial_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Pqsb02.no_unilateral_without_independent_exit": [
+      "propext"
+    ],
+    "Pqsb02.release_is_verified_and_conserved": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Pqsb02.reorg_keeps_fence": [],
+    "Pqsb02.trace_artifact": [
+      "propext"
+    ],
+    "Pqsb02.unilateral_under_existing_exit": [
+      "propext"
+    ],
+    "Pqsb02.valid_reachable": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Pqsb02.valid_step": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "toolchain": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)"
+}
