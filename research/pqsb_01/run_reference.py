@@ -54,7 +54,7 @@ def mutate_spend(lock, tx, amount):
     return variants
 
 
-def run(args):
+def run(args, *, lock_factory=None, search_impl=None):
     receipt = {
         "schema": "shz-pqsb-01/reference/v1", "created_utc": datetime.now(timezone.utc).isoformat(),
         "host": {"platform": platform.platform(), "python": platform.python_version(),
@@ -79,7 +79,7 @@ def run(args):
         if args.bitcoind:
             os.environ["BITCOIN_BIN"] = str(args.bitcoind.resolve().parent)
             check.bitcoind = lambda: str(args.bitcoind.resolve())
-            node = check.Node(port=free_port(), extra=("-connect=0", "-dnsseed=0"))
+            node = check.Node(port=free_port(), extra=("-networkactive=0", "-connect=0", "-dnsseed=0"))
             receipt["core"] = {"binary_sha256": sha256(args.bitcoind),
                                "version": node.call("getnetworkinfo")["subversion"],
                                "chain": node.call("getblockchaininfo")["chain"],
@@ -90,7 +90,7 @@ def run(args):
             receipt["core"] = {"status": "not_run", "reason": "no bitcoind binary supplied"}
         try:
             for run_index in range(args.runs):
-                lock = pins.PinLock.level(args.level)
+                lock = pins.PinLock.level(args.level) if lock_factory is None else lock_factory(pins)
                 amount = 100_000
                 outpoint, dest = ("ab" * 32, 0), b"\x00\x14" + bytes(20)
                 spk = b"\x00\x20" + hashlib.sha256(lock.script).digest()
@@ -106,7 +106,8 @@ def run(args):
                 tx.inputs.append(Input(*outpoint, sequence=0xfffffffd))
                 tx.outputs.append((amount - 2_000, dest))
                 parity = digest_parity(lock, tx, amount, args.parity_vectors)
-                solution, timing = search(lock, tx, amount, args.max_trials, args.timeout_seconds)
+                solver = search if search_impl is None else search_impl
+                solution, timing = solver(lock, tx, amount, args.max_trials, args.timeout_seconds)
                 entry = {"run": run_index, "parameters": {"commitments": lock.n, "positions": lock.h,
                          "pins": lock.k, "limits": list(lock.D), "script_bytes": len(lock.script),
                          "counted_operations": lock.ops(), "classical_forgery_target_bits": -math.log2(lock.forgery_bound()),
@@ -119,9 +120,11 @@ def run(args):
                 assembled = time.perf_counter()
                 tx.inputs[0].witness = lock.witness(tx, amount, solution)
                 entry["witness_assembly_seconds"] = time.perf_counter() - assembled
+                verify_started = time.perf_counter()
                 good, why, peak = model.run(lock.script, tx.inputs[0].witness[:-1], tx, 0, amount, legacy=False)
                 c = check.consensus_output(tx.serialize().hex(), spk, amount)
                 relay = model.p2wsh_relay_rules(tx.inputs[0].witness)
+                entry["verification_seconds"] = time.perf_counter() - verify_started
                 entry.update(model_accepted=good, model_reason=why, model_peak_stack=peak,
                              consensus_library_accepted=c, model_relay_errors=relay,
                              arrangements=lock.left, txid=tx.txid(), transaction_hex=tx.serialize().hex(),

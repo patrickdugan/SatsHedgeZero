@@ -1,0 +1,25 @@
+{
+  "schema": "shz-pqsb02-deferred-hardware-v1",
+  "upstream": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "core_archive_sha256_linux_x86_64": "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e",
+  "devices": {
+    "rtx5080": {"backend": "cuda", "cuda_arch": "sm_120"},
+    "rtx3050": {"backend": "cuda", "cuda_arch": "sm_86"},
+    "metal": {"backend": "metal", "cuda_arch": null}
+  },
+  "arms": [
+    {"id": "legacy124", "kind": "legacy_upstream", "level": 124},
+    {"id": "segwit_upstream80", "kind": "segwit_upstream", "level": 80},
+    {"id": "segwit_upstream87", "kind": "segwit_upstream", "level": 87},
+    {"id": "segwit_upstream88", "kind": "segwit_upstream", "level": 88},
+    {"id": "segwit_upstream95", "kind": "segwit_upstream", "level": 95},
+    {"id": "nonce64", "kind": "uniform_nonce", "level": 64},
+    {"id": "nonce80", "kind": "uniform_nonce", "level": 80},
+    {"id": "nonce87", "kind": "uniform_nonce", "level": 87},
+    {"id": "nonce88", "kind": "uniform_nonce", "level": 88},
+    {"id": "nonce91", "kind": "uniform_nonce", "level": 91, "layout": [110, 4, [54, 59, 59, 59, 59, 59, 59, 59]]},
+    {"id": "nonce95", "kind": "uniform_nonce", "level": 95},
+    {"id": "five_pin85", "kind": "uniform_nonce", "level": 85, "layout": [99, 5, [55, 59, 59, 59, 59, 59, 59, 59]]},
+    {"id": "five_pin93", "kind": "uniform_nonce", "level": 93, "layout": [99, 5, [54, 59, 59, 59, 59, 59, 59, 59]]}
+  ]
+}

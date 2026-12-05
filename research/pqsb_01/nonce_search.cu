@@ -120,6 +120,7 @@ static void nonce_load(const char *path, NonceJob *j) {
     fclose(f);
 }
 
+#ifndef PQSB_NONCE_LIBRARY
 int main(int argc, char **argv) {
     if (argc < 4 || argc > 6) {
         fprintf(stderr, "usage: nonce_search job nonces.bin count [probe_count] [cpu_threads]\n"); return 2;
@@ -175,3 +176,4 @@ int main(int argc, char **argv) {
         backend,count,kernel_seconds,now_s()-begin,hits_n);
     cudaFree(dj);cudaFree(dn);cudaFree(dh);cudaFree(dc);cudaFree(dp);free(job);free(nonces);return 0;
 }
+#endif

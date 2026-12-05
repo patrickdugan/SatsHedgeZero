@@ -5,9 +5,12 @@
 //!    (eliminating greedy-allocation starvation), and durable pre-signing reservation book.
 
 pub mod mnr02;
+pub mod authorization;
 pub mod mnr03;
 pub mod n_party_packer;
 pub mod pnl_batch;
+#[cfg(feature = "pqsb-regtest")]
+pub mod pqsb_reserve;
 pub mod signing_target;
 pub mod watchtower;
 

@@ -15,12 +15,14 @@ from pinned_source import sha256, snapshot
 import run_reference
 
 
-def build(source, backend, output):
+def build(source, backend, output, *, cuda_arch="sm_120"):
     kernel = Path(__file__).with_name("nonce_search.cu")
     compiler = shutil.which("nvcc" if backend == "cuda" else "g++")
     if compiler is None:
         raise RuntimeError(f"{backend} compiler unavailable")
-    flags = (["-O3", "-std=c++17", "-arch=sm_120"] if backend == "cuda" else
+    if cuda_arch not in ("sm_86", "sm_120"):
+        raise ValueError("unsupported prepared CUDA architecture")
+    flags = (["-O3", "-std=c++17", f"-arch={cuda_arch}"] if backend == "cuda" else
              ["-O2", "-std=gnu++17", "-x", "c++", "-DQSB_HOST_BUILD", "-pthread"])
     if backend == "cpu" and Path("/proc/cpuinfo").exists() and "sha_ni" in Path("/proc/cpuinfo").read_text().split():
         flags += ["-DQSB_X86_SHA", "-msha", "-msse4.1"]

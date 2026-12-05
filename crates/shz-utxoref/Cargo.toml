@@ -8,7 +8,9 @@ repository.workspace = true
 description = "UTXORef-compatible BIP-341 NUMS funding/TapSighash verifier, PnL batch netting with Edmonds-Karp capacitated vault routing, and durable pre-signing reservation book."
 
 [dependencies]
+bitcoin = { version = "=0.32.102", optional = true }
 borsh.workspace = true
+fips205 = { version = "=0.5.0", default-features = false, features = ["slh-dsa-shake-128f"], optional = true }
 hex.workspace = true
 k256.workspace = true
 serde.workspace = true
@@ -16,3 +18,9 @@ sha2.workspace = true
 shz-dlc.workspace = true
 shz-margin.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+rand_core.workspace = true
+
+[features]
+pqsb-regtest = ["dep:bitcoin", "dep:fips205"]
