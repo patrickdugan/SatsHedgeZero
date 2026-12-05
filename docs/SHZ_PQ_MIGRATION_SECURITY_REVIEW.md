@@ -11,7 +11,7 @@
 
 The post-quantum migration effort is unusually disciplined in its documentation—explicitly marking experimental gates, preserving failure receipts, and verifying real cryptographic libraries (`fips205`, `fips204`, `pqcrypto-mldsa`, `shrincs`, `warp`, `spartan-whir`, Bitcoin Core regtest, NEAR Sandbox, Lean 4). All 11 tested Rust `--release --locked` test targets, all Linux Python/Go/Node suites, and 9 of 10 Lean files pass live verification.
 
-**However, none of the 9 branches is ready to merge to `main` as-is.** Independent adversarial review uncovered **10 Critical** and **13 High** vulnerabilities across cryptography, Bitcoin Script binding, verifier soundness, venue/browser authorization boundaries, NEAR slashing, and stateful key durability—plus **severe cross-branch duplication and hard merge collisions** caused by four parallel tracks implementing overlapping crates and primitives.
+**However, none of the 9 branches is ready to merge to `main` as-is.** Independent adversarial review uncovered **9 Critical** and **13 High** vulnerabilities across cryptography, Bitcoin Script binding, verifier soundness, venue/browser authorization boundaries, NEAR slashing, and stateful key durability—plus **severe cross-branch duplication and hard merge collisions** caused by four parallel tracks implementing overlapping crates and primitives.
 
 | PR | Branch | Head SHA | Lineage vs `main` | Scope | Verdict |
 | --- | --- | --- | --- | --- | --- |
