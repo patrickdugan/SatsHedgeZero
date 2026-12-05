@@ -1,0 +1,192 @@
+[
+  {
+    "views": 2,
+    "mutation": "none",
+    "states": 11912,
+    "expanded": 11912,
+    "transitions": 28221,
+    "committed": 4248,
+    "violations": 0,
+    "complete": true
+  },
+  {
+    "views": 3,
+    "mutation": "none",
+    "states": 250000,
+    "expanded": 130155,
+    "transitions": 549138,
+    "committed": 10905,
+    "violations": 0,
+    "complete": false
+  },
+  {
+    "views": 2,
+    "mutation": "ignore-carry",
+    "states": 14053,
+    "expanded": 11057,
+    "transitions": 32658,
+    "committed": 2838,
+    "violations": 1,
+    "complete": false,
+    "witness": [
+      [
+        "change",
+        0,
+        0,
+        1
+      ],
+      [
+        "change",
+        0,
+        0,
+        1
+      ],
+      [
+        "prepare",
+        0,
+        0,
+        1
+      ],
+      [
+        "prepare",
+        1,
+        0,
+        1
+      ],
+      [
+        "commit",
+        0,
+        0,
+        1
+      ],
+      [
+        "change",
+        0,
+        1,
+        2
+      ],
+      [
+        "change",
+        1,
+        1,
+        1
+      ],
+      [
+        "prepare",
+        0,
+        1,
+        2
+      ],
+      [
+        "prepare",
+        1,
+        1,
+        2
+      ],
+      [
+        "commit",
+        0,
+        1,
+        2
+      ],
+      [
+        "commit",
+        1,
+        1,
+        2
+      ],
+      [
+        "commit",
+        2,
+        0,
+        1
+      ]
+    ],
+    "terminal": "011222|100122|111000"
+  },
+  {
+    "views": 2,
+    "mutation": "ignore-floor",
+    "states": 17649,
+    "expanded": 12920,
+    "transitions": 67555,
+    "committed": 3745,
+    "violations": 1,
+    "complete": false,
+    "witness": [
+      [
+        "change",
+        0,
+        0,
+        1
+      ],
+      [
+        "change",
+        0,
+        0,
+        1
+      ],
+      [
+        "prepare",
+        0,
+        0,
+        1
+      ],
+      [
+        "change",
+        0,
+        1,
+        1
+      ],
+      [
+        "prepare",
+        1,
+        0,
+        1
+      ],
+      [
+        "commit",
+        0,
+        0,
+        1
+      ],
+      [
+        "change",
+        1,
+        1,
+        1
+      ],
+      [
+        "prepare",
+        0,
+        1,
+        2
+      ],
+      [
+        "prepare",
+        1,
+        1,
+        2
+      ],
+      [
+        "commit",
+        0,
+        1,
+        2
+      ],
+      [
+        "commit",
+        1,
+        1,
+        2
+      ],
+      [
+        "commit",
+        2,
+        0,
+        1
+      ]
+    ],
+    "terminal": "011122|100122|111000"
+  }
+]

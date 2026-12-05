@@ -1,0 +1,14 @@
+test_certificate_rejections (test_hash_dlc.HashDLCTest.test_certificate_rejections) ... ok
+test_context_replay (test_hash_dlc.HashDLCTest.test_context_replay) ... ok
+test_exhaustive_payout (test_hash_dlc.HashDLCTest.test_exhaustive_payout) ... ok
+test_one_time_guard_and_rollback_limit (test_hash_dlc.HashDLCTest.test_one_time_guard_and_rollback_limit) ... ok
+test_quorum_exhaustive (test_hash_dlc.HashDLCTest.test_quorum_exhaustive) ... ok
+test_refund_boundary (test_hash_dlc.HashDLCTest.test_refund_boundary) ... ok
+test_reject_redirect_and_wrong_amount (test_hash_dlc.HashDLCTest.test_reject_redirect_and_wrong_amount) ... ok
+test_unsafe_params (test_hash_dlc.HashDLCTest.test_unsafe_params) ... ok
+test_valid_settlement_and_double_spend (test_hash_dlc.HashDLCTest.test_valid_settlement_and_double_spend) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.142s
+
+OK

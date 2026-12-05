@@ -1,0 +1,16 @@
+{
+  "python": "3.13.5",
+  "tests": 9,
+  "test_status": "pass",
+  "lean_status": "not_compiled_no_toolchain",
+  "git_status": "not_pushed_404",
+  "sha256": {
+    "hash_dlc.py": "81397fbf81572124a1484bdeb4486ac7ad2d9f3dd535b3f3222957c744a5d1ad",
+    "test_hash_dlc.py": "45f907a4379ea70e225a836cd2bf7a31d109ab116d46ecf91935523cdc5c7c49",
+    "HashDLC.lean": "3986409b84c88573e3752e6f23daa2165afb83b1a3c807a2b4bd3ebebbbc7d08",
+    "quorum_audit.py": "b969e2d0d26d5d15bb502f881f58025e5c1281c232f715d9a5b3edcd0282c7c3",
+    "QUORUM_AUDIT.json": "2137c011584ab97e9f548e73602b95c40234a7a35363abad44fb00772c841ea4",
+    "TESTS.txt": "c552b610088855e2c46d483b8f2c599eb6303cf547f793efe56d155f2b77a61f",
+    "README.md": "ac815bd1bc4df8e1d4caf4e6baaa22b3167c99eb5f68106906999b2861c3262a"
+  }
+}
