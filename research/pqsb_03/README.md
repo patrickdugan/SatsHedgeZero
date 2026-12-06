@@ -14,3 +14,11 @@ cargo +1.96.1 test --locked -p shz-utxoref --features pqsb-regtest hybrid_audit
 ```
 
 Next integration gates: a native private-regtest observer feeding this interface from validated raw graph transactions, a statement-to-graph proof adapter, and independent one-time setup and reorg fences covering every graph edge. Keep the urgent dispute path standard-relayable; the legacy sweep is asynchronous.
+
+## Raw evidence adapter
+
+The `hybrid_audit::raw_evidence` module adds an evidence-checked path. The receiver supplies a trusted snapshot of active-chain block identities, heights, and exact confirmed UTXO observations at one tip. Full raw blocks are separate untrusted inputs. The verifier checks canonical decoding, block-hash equality, block weight, txid Merkle root, and BIP141 witness commitment. It locates exact pinned outputs by txid and vout, checks amounts and SHA256 of raw scriptPubKeys, and checks a P2WSH safe output. For a terminal observation it authenticates the safe-parent and sweep blocks, derives the spend lineage and fee from the actual one-input/one-output sweep, and checks the revealed witness script hashes to the safe output. Same-block ordering and adjacent-block links are checked. A full independent active-chain/UTXO proof is outside the interface.
+
+The original `inspect` method is a lower-level classifier and relies on preverified observations. Use `inspect_raw` for raw evidence delivered by another component. Neither method creates a spend or authenticates graph enrollment. Terminal profile labels are receiver-pinned research metadata, not inferred security levels. Missing current outputs remain unresolved.
+
+The new unit tests use synthetic block commitments and no proof of work; they cover reorg reconciliation, wrong lineage, damaged transaction and witness commitments, missing evidence, trailing bytes, incorrect amounts and inconsistent snapshots. Native Core capture of the exact JB-PQVM-04 graph at every active-chain checkpoint is the next integration gate. The archived JB-PQVM-04 receipt lists txids and block hashes but does not include all raw blocks; do not substitute synthetic fixtures for that evidence.

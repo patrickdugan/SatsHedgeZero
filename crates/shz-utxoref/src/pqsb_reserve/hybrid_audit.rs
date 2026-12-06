@@ -9,6 +9,8 @@ use super::{Hash, Regtest, Statement, MAX_MONEY};
 use bitcoin::OutPoint;
 use thiserror::Error;
 
+pub mod raw_evidence;
+
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum AuditError {
     #[error("statement or graph scope mismatch")]
@@ -30,6 +32,7 @@ pub enum TerminalProfile {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OutputPin {
     pub outpoint: OutPoint,
+    /// SHA256 of the exact raw scriptPubKey bytes.
     pub script_sha256: Hash,
     pub sats: u64,
 }
@@ -173,6 +176,8 @@ impl HybridAudit {
         Ok(())
     }
 
+    /// Lower-level classifier for already verified observations. Prefer
+    /// inspect_raw for evidence received from a separate component.
     /// Recompute the classification on every authenticated chain view.
     /// Reorganizations cannot leave an old confirmed terminal classification
     /// cached here. The separate durable one-time fence remains authoritative
