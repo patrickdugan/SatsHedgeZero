@@ -298,7 +298,7 @@ mod tests {
         let mut cases = 0;
         let mut full = 0;
         for mask in 0..1024u64 {
-            let pair = |shift| [(mask >> shift) & 1, (mask >> (shift + 1)) & 1];
+            let pair = |shift: u32| [(mask >> shift) & 1u64, (mask >> (shift + 1)) & 1u64];
             for (capital_cost, route_cost) in [([1, 3], [4, 2]), ([4, 2], [1, 3])] {
                 let t = Tiny { s: pair(0), d: pair(2), cross: pair(4), extra: pair(6),
                     expand: pair(8), capital_cost, route_cost };
