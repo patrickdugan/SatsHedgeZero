@@ -1,0 +1,47 @@
+{
+  "assertion_control_block": "c0c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584abbbe8dba1f1527d2c197f8695527ac5ee9d9f04c6bb5e9ac138da738e504a46e8ee22204678c49f1b221a499c10b434ac63240bf324ea56b6dd07b8a4ad10f1c8",
+  "assertion_input": "69687ddccddac8da677b6cf5be10a52c2169acfe45497cf6c2f20524f80cfd38:1",
+  "assertion_prevout_script_pubkey": "51201aed8e616f30f82e7a4ba35ffd69893f46eb06fddcd302abf2d624452d74925a",
+  "assertion_tapleaf_script": "82014888a8202d50e4a25398bc271ef1b09be9e1e452ccb1f30148773ffda862fa959e5f3f3e8856b27582014088205c4e0dec7215e26833938730e5e505aa62504da85ba57106a46b5a2404fc9d8eac",
+  "captured_alternate_regtest_block": "7ddfd311da57b0ebc873300038b7a9467e94ebd2209d5755fa1ffb1cedbf83f7",
+  "captured_regtest_block": "73767a25207b7ac33f706830e537a380b85f965e7e35b2311898e88376da0b4d",
+  "core_script_audit_sha256": "bdf9217dd623f45d1504b8256cc11638c48b7258db9563b603cda1f489d7f16e",
+  "core_script_verification": {
+    "added_proof_digest_witness_item": "Stack size must be exactly one after execution",
+    "changed_tapleaf_using_original_control_block": "Witness program hash mismatch",
+    "original_inputs": [
+      "No error",
+      "No error",
+      "No error"
+    ],
+    "script_flags": 133121,
+    "txid": "aa3944bbee140b0edd08eddeeb26ed84573e6a1d00136f8caacc88e6ef956fda",
+    "wtxid": "5817a5aff8e704cd10cc28847253bc0dfb06df1148c471b011efc478f3ed4ddd"
+  },
+  "core_source_revision": "36a0fa8a88cf4373d00f4a7973d19b223bed6952",
+  "native_proof_verification": {
+    "contract_id": "b78a77541d8d154b670aac0151fa67f56bd8595f38afdf979b3333f77af4b9b7",
+    "epoch_id": 12,
+    "journal_binding_recomputed": true,
+    "key_reconstructed": true,
+    "policy_hash": "860a3f11b1c735e7c3e0a77b1456550e6cabe4c26b2c8930b8a80e0af350a7e5",
+    "proof_sha256": "33589ae48928d1ad2687f35195a6c6388b24146258719cdae5d1ccbab3fd36c4",
+    "proof_verified": true,
+    "proposal_digest": "64c7751ff4fdcb4b27989d26f672e9164789b9b8f3d561a99ffa2c81ed6ed844",
+    "raw_spend_statement_binding_verified": true,
+    "rejected_public_substitutions": [
+      "proposal/reservations",
+      "boundary",
+      "settlement txid",
+      "collateral prevout",
+      "assertion prevout",
+      "settlement amount",
+      "payout script"
+    ],
+    "relation": "shz-char-02/bitvm-exact-btc-settlement/v1",
+    "vk_sha256": "cc4d9bd355dbfd697efc92b5e823b2f43f88f853003e5bd3cda2e188eaeaa071"
+  },
+  "permissionless_bitvm_nova_verified": false,
+  "recorded_statement_sha256": "7bf8a7077fad1bcf30912eaee74989fbe20b128d75c348bc989e77ee5d2e0e82",
+  "schema": "shz-char-02/exact-spend-activation-audit/v1"
+}

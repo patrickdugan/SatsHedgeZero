@@ -188,6 +188,37 @@ impl CommandBatch {
         Ok(out)
     }
 
+    pub fn from_canonical_bytes(raw: &[u8]) -> Result<Self> {
+        if raw.len() > MAX_BATCH_BYTES {
+            return Err(ProtocolError::Bounds("batch bytes"));
+        }
+        let (header, mut rest) = raw.split_at_checked(6).ok_or(ProtocolError::Payload)?;
+        if u16::from_le_bytes(header[..2].try_into().unwrap()) != PROTOCOL_VERSION {
+            return Err(ProtocolError::Version);
+        }
+        let count = u32::from_le_bytes(header[2..].try_into().unwrap()) as usize;
+        if count == 0 || count > MAX_COMMANDS {
+            return Err(ProtocolError::Bounds("command count"));
+        }
+        let mut commands = Vec::with_capacity(count);
+        for _ in 0..count {
+            let (header, tail) = rest.split_at_checked(14).ok_or(ProtocolError::Payload)?;
+            let kind = u16::from_le_bytes(header[..2].try_into().unwrap());
+            let logical_time_us = u64::from_le_bytes(header[2..10].try_into().unwrap());
+            let payload_len = u32::from_le_bytes(header[10..].try_into().unwrap()) as usize;
+            if payload_len == 0 || payload_len > MAX_COMMAND_BYTES {
+                return Err(ProtocolError::Bounds("command bytes"));
+            }
+            let (payload, tail) = tail.split_at_checked(payload_len).ok_or(ProtocolError::Payload)?;
+            commands.push(Command { kind, logical_time_us, payload: payload.to_vec() });
+            rest = tail;
+        }
+        if !rest.is_empty() {
+            return Err(ProtocolError::Payload);
+        }
+        Self::new(commands)
+    }
+
     /// Length-delimited ordered hash list. Position and count are committed.
     pub fn root(&self) -> Result<Hash> {
         self.validate()?;

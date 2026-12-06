@@ -1,0 +1,124 @@
+{
+  "schema": "SHZ-CHAR-02-RPC-ANALYSIS/V1",
+  "source": "receipts/native-matrix/summary.json (completed cells, trade ballots only; failures separately retained)",
+  "groups": [
+    {
+      "delay_ms": 10,
+      "completed": 4,
+      "attempted": 5,
+      "trading_ballots": 8,
+      "phase_median_ms": {
+        "plan_and_propose_ms": 1066.6895,
+        "five_concurrent_app_votes_ms": 821.245,
+        "native_publish_to_all_rolls_ms": 5711.904500000001,
+        "five_concurrent_native_verify_and_wal_ms": 1773.1995000000002
+      },
+      "median_sum_ms": 9366.259999999998,
+      "native_share_of_total_median": 0.6097371109150116,
+      "failures": [
+        {
+          "window_ms": 250,
+          "reason": "timed out"
+        }
+      ]
+    },
+    {
+      "delay_ms": 25,
+      "completed": 5,
+      "attempted": 5,
+      "trading_ballots": 10,
+      "phase_median_ms": {
+        "plan_and_propose_ms": 2601.969,
+        "five_concurrent_app_votes_ms": 1996.607,
+        "native_publish_to_all_rolls_ms": 9284.215,
+        "five_concurrent_native_verify_and_wal_ms": 4294.6175
+      },
+      "median_sum_ms": 18175.8,
+      "native_share_of_total_median": 0.5101995087960547,
+      "failures": []
+    },
+    {
+      "delay_ms": 100,
+      "completed": 1,
+      "attempted": 5,
+      "trading_ballots": 2,
+      "phase_median_ms": {
+        "plan_and_propose_ms": 10248.0555,
+        "five_concurrent_app_votes_ms": 7848.519,
+        "native_publish_to_all_rolls_ms": 19570.0325,
+        "five_concurrent_native_verify_and_wal_ms": 16892.781499999997
+      },
+      "median_sum_ms": 54559.3885,
+      "native_share_of_total_median": 0.35844026811744967,
+      "failures": [
+        {
+          "window_ms": 25,
+          "reason": "timeout waiting for leader vote propagation; last error type=None"
+        },
+        {
+          "window_ms": 100,
+          "reason": "timeout waiting for leader vote propagation; last error type=None"
+        },
+        {
+          "window_ms": 250,
+          "reason": "timed out"
+        },
+        {
+          "window_ms": 500,
+          "reason": "timed out"
+        }
+      ]
+    }
+  ],
+  "request_count_model": [
+    {
+      "members": 4,
+      "proofs": 3,
+      "electorate_http_serial": 9,
+      "electorate_http_batched": 6,
+      "observe_http_serial": 13,
+      "observe_http_batched": 8
+    },
+    {
+      "members": 5,
+      "proofs": 4,
+      "electorate_http_serial": 10,
+      "electorate_http_batched": 6,
+      "observe_http_serial": 15,
+      "observe_http_batched": 8
+    },
+    {
+      "members": 8,
+      "proofs": 6,
+      "electorate_http_serial": 13,
+      "electorate_http_batched": 6,
+      "observe_http_serial": 19,
+      "observe_http_batched": 8
+    },
+    {
+      "members": 16,
+      "proofs": 11,
+      "electorate_http_serial": 21,
+      "electorate_http_batched": 6,
+      "observe_http_serial": 29,
+      "observe_http_batched": 9
+    },
+    {
+      "members": 32,
+      "proofs": 22,
+      "electorate_http_serial": 37,
+      "electorate_http_batched": 7,
+      "observe_http_serial": 51,
+      "observe_http_batched": 10
+    },
+    {
+      "members": 64,
+      "proofs": 43,
+      "electorate_http_serial": 69,
+      "electorate_http_batched": 9,
+      "observe_http_serial": 93,
+      "observe_http_batched": 13
+    }
+  ],
+  "limitations": "Counts cover individual verify_electorate and observe_decision calls only, assume successful bounded responses, exclude other router operations. No native optimized timing measured; neither request count nor median phase sum proves speedup. Same-host loopback netem affects RPC and P2P."
+}

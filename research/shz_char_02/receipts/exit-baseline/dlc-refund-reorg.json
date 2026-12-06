@@ -1,0 +1,144 @@
+{
+  "core_version": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "issue": "SHZ-HFT-06: threshold DLC oracle events on MNR-02 contracts (attested settlement, unattested refund)",
+  "network": "regtest",
+  "scenario_a_attested": {
+    "attested_price_usd": 58992,
+    "compressed_cet_count": 19105,
+    "event_id": "SHZ-BTCUSD-20261125T0915Z",
+    "fixture": "fixture_dlc_event_live.json",
+    "funding_txid": "5dfded58473ed6e2875cba03f3923268365835b2603727933edd3ebac8129a52",
+    "matching_cet": {
+      "index": 8415,
+      "max_price_usd": 58995,
+      "min_price_usd": 58992,
+      "prefix_len": 18
+    },
+    "onchain_payout": {
+      "long_sats_plus_fee_and_anchor": 804885,
+      "short_sats": 861783
+    },
+    "oracle_pubkey_x": "68b52a25233d8b87f5c09d44a71fb5e15bfd025c2dde56f9674468e1f1c3d312",
+    "payout_at_price": {
+      "long_sats": 804856,
+      "short_sats": 861812
+    },
+    "payout_tolerance_sats": 102,
+    "plan": {
+      "attestation_due_unix": 1795598130,
+      "block_secs": 600,
+      "event_id": "SHZ-BTCUSD-20261125T0915Z",
+      "expected_refund_unix_at_fast_speed": 1795639800,
+      "expected_refund_unix_at_nominal_speed": 1795685100,
+      "fast_factor": 2,
+      "forced": false,
+      "grace_blocks": 6,
+      "maturity_height": 112,
+      "maturity_unix": 1795598100,
+      "min_gap_floor_secs": 21600,
+      "min_gap_secs_at_fast_speed": 41670,
+      "reasoning": [
+        "maturity_height 112 = tip 105 + ceil((1795598130 - 1795594500) / 600) blocks: the first height expected at or after maturity_unix 1795598100 + attestation window 30s.",
+        "refund_cltv_height 256 = maturity_height + 144 refund-delay blocks; the refund leaf is a height lock, so faster blocks bring it earlier in wall time.",
+        "At 2x block speed the refund height arrives at unix 1795639800, 41670s after the attestation due time 1795598130 (floor 21600s)."
+      ],
+      "refund_cltv_height": 256,
+      "refund_delay_blocks": 144,
+      "tip_height": 105,
+      "tip_time": 1795594500,
+      "unilateral_cltv_height": 118
+    },
+    "premature_unilateral_cet": {
+      "accepted": false,
+      "reject_reason": "non-final",
+      "tip_height": 117
+    },
+    "settlement": {
+      "height": 119,
+      "outputs_sats": [
+        861783,
+        803555,
+        330
+      ],
+      "txid": "22302c5e0c661d1387780b7c6834c99e25ae404225c3657f0d03ca3389b15322"
+    },
+    "settlement_path": "unilateral CET leaf completed with the live threshold attestation"
+  },
+  "scenario_b_unattested": {
+    "attestation_used": false,
+    "compressed_cet_count": 19105,
+    "cpfp_child": {
+      "height": 271,
+      "mempool_ancestor_count": 2,
+      "outputs_sats": [
+        45330
+      ],
+      "txid": "b0f914e0417aec0c7e004d58428a923f983b8fcc15d5b719b712a4c401a37518"
+    },
+    "event_id": "SHZ-BTCUSD-20261125T0920Z",
+    "fixture": "fixture_dlc_event.json",
+    "foreign_attestation_rejected": true,
+    "funding_txid": "1e9c729171a1681bcf14ac9088004cfdfdf4b4bfc20219c095a0baafe6c0d411",
+    "plan": {
+      "attestation_due_unix": 1795598430,
+      "block_secs": 600,
+      "event_id": "SHZ-BTCUSD-20261125T0920Z",
+      "expected_refund_unix_at_fast_speed": 1795640100,
+      "expected_refund_unix_at_nominal_speed": 1795685400,
+      "fast_factor": 2,
+      "forced": false,
+      "grace_blocks": 6,
+      "maturity_height": 126,
+      "maturity_unix": 1795598400,
+      "min_gap_floor_secs": 21600,
+      "min_gap_secs_at_fast_speed": 41670,
+      "reasoning": [
+        "maturity_height 126 = tip 119 + ceil((1795598430 - 1795594800) / 600) blocks: the first height expected at or after maturity_unix 1795598400 + attestation window 30s.",
+        "refund_cltv_height 270 = maturity_height + 144 refund-delay blocks; the refund leaf is a height lock, so faster blocks bring it earlier in wall time.",
+        "At 2x block speed the refund height arrives at unix 1795640100, 41670s after the attestation due time 1795598430 (floor 21600s)."
+      ],
+      "refund_cltv_height": 270,
+      "refund_delay_blocks": 144,
+      "tip_height": 119,
+      "tip_time": 1795594800,
+      "unilateral_cltv_height": 132
+    },
+    "premature_refund": {
+      "accepted": false,
+      "refund_cltv_height": 270,
+      "reject_reason": "non-final",
+      "tip_height": 269
+    },
+    "refund": {
+      "height": 271,
+      "outputs_sats": [
+        832669,
+        832669,
+        330
+      ],
+      "txid": "84bddbb2df86478ac91f71627cc76226229ffc06efd8d87d2b82c6735bdd0b31"
+    },
+    "refund_reorg": {
+      "duplicate_accepted": false,
+      "fork_tip_height": 269,
+      "funding_restored_at_fork": true,
+      "invalidated_block": "3f25f7a5d2886150d82e9f20b48c588b2c0ebf16b3545c87609b35e5d9a682a0",
+      "new_tip": "591b5961e508921434d35358e105b1c73ef65875bbbbca52875c7b8ce40359f6",
+      "old_tip": "68fee4fb39d659691bab4bd75cad0f4c0588f479a668b41ff6735e5de3d87568",
+      "outputs_sats": [
+        832669,
+        832669,
+        330
+      ],
+      "reconfirmed_height": 271,
+      "refund_accepted_at_fork": false,
+      "reject_reason": "non-final",
+      "same_refund_txid": "84bddbb2df86478ac91f71627cc76226229ffc06efd8d87d2b82c6735bdd0b31"
+    },
+    "refund_returns": {
+      "alice_long_margin_sats": 833334,
+      "bob_short_margin_sats": 833334,
+      "each_party_deduction_sats": 665
+    }
+  }
+}

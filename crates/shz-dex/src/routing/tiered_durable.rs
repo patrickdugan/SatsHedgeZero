@@ -256,12 +256,19 @@ impl State{
   Ok(())
  }
  fn apply_plain(&mut self,event:Event)->Result<Reply,TierReject>{
+  #[cfg(feature="char-ordering")]
+  let window_limit=self.char_gate.as_ref().and_then(|gate|gate.config.certified_window).map(|policy|policy.max_pending_perps());
+  #[cfg(not(feature="char-ordering"))]
+  let window_limit=None;
   match event{
    #[cfg(feature="char-ordering")]
    Event::CharActivate{..}|Event::CharApply{..}|Event::CharFreeze{..}|Event::CharEffectClaim{..}|Event::CharEffectComplete{..}|Event::AuthorizeSettlement{..}|Event::AdmitIngressCut{..}=>Err(TierReject::Scope),
    Event::Mark{mark,now}=>{self.router.ingest_mark(mark,now)?;Ok(Reply::Unit)},
-   Event::Submit{intent,entitlement,now}=>Ok(Reply::Due(self.router.submit(intent,entitlement.as_ref(),now)?)),
-   Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one(now)?)),
+   Event::Submit{intent,entitlement,now}=>{
+    let owner=intent.owner;
+    Ok(Reply::Due(self.router.submit_by_with_window_limit(intent,entitlement.as_ref(),now,&owner,window_limit)?))
+   },
+   Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one_with_pending_cancel(now,window_limit.is_some())?)),
    Event::Register{allocation,lane}=>{self.register(allocation,lane)?;Ok(Reply::Unit)},
    Event::Hold{on}=>{self.router.set_emergency_hold(on);Ok(Reply::Unit)},
    Event::Seal=>{
@@ -359,7 +366,7 @@ impl State{
     let g=book.authorize(&grant,INSTRUMENT_PERPS,&intent.channel,&intent.owner,now.max(self.router.clock_us()))?.agent;
     if intent.action==Action::Cancel{book.own_order(&grant,&intent.cancel_target)?}
     let (id,ch)=(intent.id(),intent.channel.clone());
-    let due=self.router.submit_by(intent,entitlement.as_ref(),now,&g)?;
+    let due=self.router.submit_by_with_window_limit(intent,entitlement.as_ref(),now,&g,window_limit)?;
     self.agents.as_mut().unwrap().record(id,&ch,grant);
     Ok(Reply::Due(due))
    },

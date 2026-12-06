@@ -1,7 +1,8 @@
 //! Char integration shares the router's WAL lock and atomic frame boundary.
 use super::*;
 use crate::routing::char::*;
-use shz_char::native::{NativeCharBackend, RpcTransport};
+use shz_char::ingress::{EligibilityCut, IngressCandidate};
+use shz_char::native::{NativeCharBackend, NativeError, NativeResolution, RpcTransport};
 use shz_char::{
     BitcoinAnchor, Certificate, CommandBatch, Electorate, JournalCheckpoint, Proposal,
     ProposalContext, verify_certificate,
@@ -29,6 +30,9 @@ impl State {
             Event::CharActivate { config, base } => {
                 if self.char_gate.is_some() || config.validate().is_err() || base.digest == [0; 32]
                 {
+                    return Err(TierReject::Scope);
+                }
+                if config.certified_window.is_some() && self.router.pending_orders() != 0 {
                     return Err(TierReject::Scope);
                 }
                 if self
@@ -146,6 +150,28 @@ impl State {
         }
         batch.validate().map_err(|e| e.to_string())?;
         ensure_json_bound(batch, MAX_ROUTER_COMMAND_JSON_BYTES)?;
+        let authenticated = batch
+            .commands
+            .iter()
+            .map(AuthenticatedCommand::decode)
+            .collect::<Result<Vec<_>, _>>()?;
+        if let Some(policy) = gate.config.certified_window {
+            if let Event::AdmitIngressCut { cut, candidates } = &authenticated[0].event {
+                let expected = policy.plan(
+                    cut.clone(),
+                    candidates.clone(),
+                    self.router.pending_due(cut.cutoff_us),
+                )?;
+                if expected != *batch {
+                    return Err("proposal differs from the mandatory certified window".into());
+                }
+            } else if authenticated.iter().any(|command| {
+                matches!(command.event, Event::AdmitIngressCut { .. } | Event::Process { .. })
+                    || IngressSubmission::from_event(&command.event).is_some()
+            }) {
+                return Err("trading and scheduling require a dedicated certified window".into());
+            }
+        }
         if gate
             .anchors
             .get(&anchor.height)
@@ -175,7 +201,7 @@ impl State {
         let mut outcomes = Vec::new();
         let mut logical = self.router.clock_us().max(gate.last_time_us);
         let mut marks = Vec::new();
-        for (index, command) in batch.commands.iter().enumerate() {
+        for (index, (command, auth)) in batch.commands.iter().zip(authenticated).enumerate() {
             if command.logical_time_us < logical
                 || (logical != 0
                     && command.logical_time_us - logical > gate.config.max_clock_step_us)
@@ -185,7 +211,6 @@ impl State {
                 );
             }
             logical = command.logical_time_us;
-            let auth = AuthenticatedCommand::decode(command)?;
             auth.authenticate(
                 command,
                 &gate.ordering_config,
@@ -564,6 +589,27 @@ fn describe_reply(reply: Reply) -> String {
 }
 
 impl DurableTieredRouter {
+    /// Assemble a V2 trading ballot. Proposers, voters and consumers still
+    /// validate it against their own journal, including receipt verification.
+    pub fn char_plan_window(
+        &self,
+        cutoff_us: u64,
+        candidates: Vec<IngressCandidate>,
+    ) -> D<CommandBatch> {
+        self.ready()?;
+        let gate = self.state.char_gate.as_ref().ok_or_else(|| fault("Char inactive"))?;
+        if let Some(reason) = &gate.frozen {
+            return Err(fault(format!("sequencer frozen: {reason}")));
+        }
+        let policy = gate.config.certified_window
+            .ok_or_else(|| fault("certified window policy is inactive"))?;
+        policy.check_cut(cutoff_us, candidates.len()).map_err(fault)?;
+        let receipt_policy = gate.config.ingress_policy.as_ref()
+            .ok_or_else(|| fault("ingress policy is inactive"))?;
+        let cut = EligibilityCut::build(receipt_policy, cutoff_us, &candidates).map_err(fault)?;
+        policy.plan(cut, candidates, self.state.router.pending_due(cutoff_us)).map_err(fault)
+    }
+
     /// Persist the pinned committee before accepting any Char-ordered operations.
     /// After activation ordinary mutators reject; re-opening requires a pinned WAL tip.
     pub fn enable_char(&mut self, config: GateConfig) -> D<bool> {
@@ -612,6 +658,7 @@ impl DurableTieredRouter {
             completed_effects: g.effects.values().filter(|e| e.receipt.is_some()).count(),
             production_ready: false,
             ingress,
+            certified_window: g.config.certified_window,
         }))
     }
     /// Full immutable ordering configuration, including committee and ingress.
@@ -705,6 +752,33 @@ impl DurableTieredRouter {
             return Err(fault(error));
         }
         Ok(())
+    }
+    /// Inspect the current native ballot without accepting a skip, a null vote,
+    /// or a timeout as authority to change the application cursor.
+    pub fn char_check_native_cursor<T: RpcTransport>(
+        &mut self,
+        backend: &mut NativeCharBackend<T>,
+    ) -> D<()> {
+        self.ready()?;
+        let gate = self.state.char_gate.as_ref().ok_or_else(|| fault("Char inactive"))?;
+        if gate.config.mode != EvidenceMode::Native
+            || gate.config.electorate.domain() != backend.domain().hash
+            || gate.frozen.is_some()
+        {
+            return Err(fault("native sequencer inactive, mismatched, or frozen"));
+        }
+        backend.check_regtest().map_err(fault)?;
+        let ballot = gate.next_ballot;
+        let mut rows = backend.resolutions(ballot, ballot).map_err(fault)?;
+        let reason = match rows.pop().ok_or_else(|| fault("missing native resolution"))? {
+            NativeResolution::UnsafeSkip { .. } => NativeError::UnsafeSkip,
+            NativeResolution::Decision(decision) if decision.payload.is_empty() => {
+                NativeError::NullDecision
+            }
+            _ => return Ok(()),
+        };
+        self.char_freeze(&format!("ballot {ballot}: {reason}"))?;
+        Err(fault(reason))
     }
     fn char_append_envelope(&mut self, envelope: SequencedBatch) -> D<ApplyReceipt> {
         self.ready()?;
@@ -803,10 +877,18 @@ impl DurableTieredRouter {
             return Err(fault(error));
         }
         backend.verify_electorate(&electorate).map_err(fault)?;
-        let observation = backend
-            .observe_decision(&proposal, min)
-            .map_err(fault)?
-            .ok_or_else(|| fault("native ballot unresolved"))?;
+        let observation = match backend.observe_decision(&proposal, min) {
+            Ok(Some(observation)) => observation,
+            Ok(None) => return Err(fault("native ballot unresolved")),
+            Err(error) => {
+                if proposal.context.ballot == gate.next_ballot
+                    && matches!(error, NativeError::UnsafeSkip | NativeError::NullDecision)
+                {
+                    self.char_freeze(&format!("ballot {}: {error}", proposal.context.ballot))?;
+                }
+                return Err(fault(error));
+            }
+        };
         self.char_append_envelope(SequencedBatch {
             proposal,
             commands,
@@ -851,6 +933,71 @@ impl DurableTieredRouter {
             .values()
             .cloned()
             .collect())
+    }
+    /// The original certified envelope, including independently verified native
+    /// evidence when the gate was enrolled in native mode.
+    pub fn char_current_envelope(&self) -> D<SequencedBatch> {
+        self.ready()?;
+        self.state
+            .char_gate
+            .as_ref()
+            .and_then(|gate| gate.last_envelope.clone())
+            .ok_or_else(|| fault("no accepted Char proposal"))
+    }
+    /// Export the live prepared reservation for an effect explicitly authorized
+    /// in the current proposal. Never infer authorization from a clearing plan.
+    pub fn char_settlement_reservation(&self, effect: &EffectRecord) -> D<SettlementReservation> {
+        let envelope = self.char_current_envelope()?;
+        parity::accepted_effect_binding(self, &envelope.proposal, &envelope.commands, effect)
+            .map_err(fault)?;
+        self.state
+            .validate_effect_authorization(effect)
+            .map_err(fault)?;
+        let entry = self
+            .state
+            .batches
+            .get(&effect.batch_sequence)
+            .filter(|entry| entry.phase == Phase::Prepared)
+            .ok_or_else(|| fault("settlement reservation is no longer prepared"))?;
+        let account = entry
+            .batch
+            .accounts()
+            .iter()
+            .find(|account| account.channel == effect.channel)
+            .ok_or_else(|| fault("settlement account is missing"))?;
+        let key = op(&effect.channel);
+        let lane = self
+            .state
+            .lanes
+            .get(&key)
+            .ok_or_else(|| fault("settlement lane is missing"))?;
+        let balance = self
+            .state
+            .router
+            .account_balance(&key)
+            .ok_or_else(|| fault("settlement balance is missing"))?;
+        let report = self
+            .state
+            .plan_clearing(&entry.batch, Disposition::Commit)
+            .map_err(|e| fault(format!("{e:?}")))?
+            .ok_or_else(|| fault("clearing reservation is missing"))?
+            .report;
+        let row = report
+            .row(&effect.channel)
+            .ok_or_else(|| fault("settlement clearing row is missing"))?;
+        Ok(SettlementReservation {
+            effect: effect.clone(),
+            owner: account.owner,
+            peer: lane.peer,
+            monitor: lane.monitor,
+            head: lane.head,
+            collateral_sats: balance.cap,
+            pending_sats: balance.pending,
+            batch_margin_sats: account.margin_sats,
+            batch_fee_sats: account.fee_sats,
+            collected_sats: row.collected,
+            paid_sats: row.paid,
+        })
     }
     pub fn char_effect_template(&self, sequence: u64, channel: BtcOutPoint) -> D<EffectRecord> {
         self.ready()?;

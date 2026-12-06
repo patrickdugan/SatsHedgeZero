@@ -1,0 +1,27 @@
+{
+  "relation": "shz/mnr05-unified-bitvm3-batch-clearing/v1",
+  "curve_cycle": "Bn256EngineIPA / GrumpkinEngine (Spartan + IPA, zero trusted setup)",
+  "trusted_setup_ceremony": false,
+  "folds": 3,
+  "primary_constraints": 962221,
+  "secondary_constraints": 10538,
+  "initial_nullifier_root_hex": "357792c40bde114590f705f669b40ebc5a2f7b6f720ec94f55600bada1a3e9a2",
+  "final_nullifier_root_hex": "413fbdba0a74e31d7c8fb54ca44718a33727e3b1c5af700ea54a13915edce931",
+  "oracle_checkpoint_root_hex": "412a3b800c88540e009ed3d27a814feacbb702bb274fad7de9f390765aca051d",
+  "settlement_txid_hex": "eeebb1de5b1c3d3215f06eeab46babd205affc835d144bd35fc54bbacd9671ac",
+  "auth_accumulator_root_hex": "0befbe4f092947a69bada2523cfb3c4eda46a36293f14ca7b0321de6c890352c",
+  "bitvm3_statement_304b_sha256_hex": "475ec1917dcb030f80e7b33231375eaa53442d9e403076cc6bf48b5a7e21f1fc",
+  "bitvm3_public_limbs_be_dec": [
+    "94867189637499422736112043630494441130",
+    "110679925082875857386757829090718380540"
+  ],
+  "vk_sha256_hex": "3d35e9d007cb300a0977248aa4b04a283aae4ef0ce4cc7a66aba6a05104ad9d6",
+  "proof_bytes": 12784,
+  "proof_sha256_hex": "26414673c74c9b7f7c75641fc5f0df2afca8828cc3ec8d9e8737b77028b7efb6",
+  "setup_seconds": 26.572568122,
+  "fold_seconds": 2.277542956,
+  "compress_seconds": 361.077836805,
+  "verify_seconds": 12.156694973,
+  "wrong_txid_rejected": true,
+  "wrong_nullifier_root_rejected": true
+}

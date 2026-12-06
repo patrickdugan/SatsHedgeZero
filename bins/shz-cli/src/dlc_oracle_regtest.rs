@@ -102,6 +102,7 @@ struct Contract {
     cets: Vec<CompressedCetRange>,
     pkg: OriginationPackage,
     funding_txid: String,
+    funding_vout: u32,
     plan: RefundPlan,
 }
 
@@ -207,7 +208,7 @@ fn originate(
     )
     .expect("origination package");
     node.mine_blocks(1, miner_addr);
-    Contract { spec, cets, pkg, funding_txid, plan }
+    Contract { spec, cets, pkg, funding_txid, funding_vout, plan }
 }
 
 fn mine_to(node: &IsolatedRegtestNode, miner_addr: &str, target: u32) {
@@ -373,6 +374,38 @@ fn scenario_unattested(node: &IsolatedRegtestNode, miner_addr: &str, k: &Keys, f
     assert_eq!(refund_outs, vec![c.spec.short_margin_sats - half, c.spec.long_margin_sats - half, DEFAULT_CPFP_ANCHOR_SATS]);
     assert_eq!(refund_outs.iter().sum::<u64>() + CET_FEE_SATS, c.pkg.funding_sats);
 
+    // Detach both the lock-height block and the confirmation. The refund must
+    // become non-final again and leave its original funding output unspent.
+    let old_tip = node.cli_raw(&["getbestblockhash"]).unwrap();
+    let detached = node.cli_raw(&["getblockhash", &refund_height.to_string()]).unwrap();
+    node.cli_raw(&["invalidateblock", &detached]).unwrap();
+    let fork_tip = node.height();
+    assert_eq!(fork_tip, u64::from(refund_height - 1));
+    let funding_vout = c.funding_vout.to_string();
+    let prevout = node.cli_json(&["gettxout", &c.funding_txid, &funding_vout, "false"]);
+    assert!(prevout.is_object(), "funding output must be available at the fork tip");
+    let (reorg_ok, reorg_reason) = node.test_mempool_accept(&refund_hex);
+    assert!(!reorg_ok && reorg_reason.contains("non-final"), "{reorg_reason}");
+
+    // Mine an alternate branch and rebroadcast exactly the already authorized
+    // transaction bytes. The same refund and package confirm once on that branch.
+    let alternate_miner = node.cli_raw(&["getnewaddress"]).unwrap();
+    mine_to(node, &alternate_miner, refund_height);
+    let (replay_ok, replay_reason) = node.test_mempool_accept(&refund_hex);
+    assert!(replay_ok, "refund remains ineligible after restored lock height: {replay_reason}");
+    assert_eq!(node.cli_raw(&["sendrawtransaction", &refund_hex]).unwrap(), refund_txid);
+    assert_eq!(node.cli_raw(&["sendrawtransaction", &child_hex]).unwrap(), child_txid);
+    node.mine_blocks(1, &alternate_miner);
+    let new_tip = node.cli_raw(&["getbestblockhash"]).unwrap();
+    assert_ne!(new_tip, old_tip);
+    let (reconfirmed_height, reconfirmed_outputs) = onchain_outputs(node, &refund_txid);
+    let (reconfirmed_child, _) = onchain_outputs(node, &child_txid);
+    assert_eq!((reconfirmed_height, reconfirmed_child), (refund_conf_height, child_conf_height));
+    assert_eq!(reconfirmed_outputs, refund_outs);
+    assert!(node.cli_raw(&["gettxout", &c.funding_txid, &funding_vout, "false"]).unwrap().is_empty());
+    let (duplicate_ok, _) = node.test_mempool_accept(&refund_hex);
+    assert!(!duplicate_ok, "the already confirmed refund cannot be reaccepted");
+
     json!({
         "fixture": fx.name,
         "event_id": ann.event_id,
@@ -384,6 +417,13 @@ fn scenario_unattested(node: &IsolatedRegtestNode, miner_addr: &str, k: &Keys, f
         "premature_refund": { "tip_height": premature_tip, "refund_cltv_height": refund_height, "accepted": early_ok, "reject_reason": early_reason },
         "refund": TxPoint { txid: refund_txid.clone(), height: refund_conf_height, outputs_sats: refund_outs },
         "cpfp_child": { "txid": child_txid, "height": child_conf_height, "outputs_sats": child_outs, "mempool_ancestor_count": ancestors },
+        "refund_reorg": {
+            "invalidated_block": detached, "old_tip": old_tip, "new_tip": new_tip,
+            "fork_tip_height": fork_tip, "funding_restored_at_fork": true,
+            "refund_accepted_at_fork": reorg_ok, "reject_reason": reorg_reason,
+            "same_refund_txid": refund_txid, "reconfirmed_height": reconfirmed_height,
+            "outputs_sats": reconfirmed_outputs, "duplicate_accepted": duplicate_ok,
+        },
         "refund_returns": { "bob_short_margin_sats": c.spec.short_margin_sats, "alice_long_margin_sats": c.spec.long_margin_sats, "each_party_deduction_sats": half },
     })
 }

@@ -1,0 +1,407 @@
+[
+  {
+    "window_ms": 25,
+    "loopback_packet_delay_ms": 10,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "25ms-10ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 1052.219,
+        "five_concurrent_app_votes_ms": 980.634,
+        "native_publish_to_all_rolls_ms": 20239.413,
+        "five_concurrent_native_verify_and_wal_ms": 1743.915
+      },
+      {
+        "plan_and_propose_ms": 1062.343,
+        "five_concurrent_app_votes_ms": 820.446,
+        "native_publish_to_all_rolls_ms": 5165.361,
+        "five_concurrent_native_verify_and_wal_ms": 1851.193
+      },
+      {
+        "plan_and_propose_ms": 1057.815,
+        "five_concurrent_app_votes_ms": 816.215,
+        "native_publish_to_all_rolls_ms": 6026.854,
+        "five_concurrent_native_verify_and_wal_ms": 1746.362
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 50,
+    "loopback_packet_delay_ms": 10,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "50ms-10ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 1048.642,
+        "five_concurrent_app_votes_ms": 808.922,
+        "native_publish_to_all_rolls_ms": 16397.271,
+        "five_concurrent_native_verify_and_wal_ms": 1740.136
+      },
+      {
+        "plan_and_propose_ms": 1062.44,
+        "five_concurrent_app_votes_ms": 815.994,
+        "native_publish_to_all_rolls_ms": 5082.325,
+        "five_concurrent_native_verify_and_wal_ms": 1752.963
+      },
+      {
+        "plan_and_propose_ms": 1058.426,
+        "five_concurrent_app_votes_ms": 817.218,
+        "native_publish_to_all_rolls_ms": 5556.31,
+        "five_concurrent_native_verify_and_wal_ms": 1765.31
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 100,
+    "loopback_packet_delay_ms": 10,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "100ms-10ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 1049.743,
+        "five_concurrent_app_votes_ms": 809.902,
+        "native_publish_to_all_rolls_ms": 26304.699,
+        "five_concurrent_native_verify_and_wal_ms": 1767.318
+      },
+      {
+        "plan_and_propose_ms": 1072.957,
+        "five_concurrent_app_votes_ms": 830.906,
+        "native_publish_to_all_rolls_ms": 5178.462,
+        "five_concurrent_native_verify_and_wal_ms": 1814.41
+      },
+      {
+        "plan_and_propose_ms": 1071.898,
+        "five_concurrent_app_votes_ms": 824.764,
+        "native_publish_to_all_rolls_ms": 7642.496,
+        "five_concurrent_native_verify_and_wal_ms": 1773.758
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 250,
+    "loopback_packet_delay_ms": 10,
+    "repetition": 0,
+    "exit_code": 1,
+    "receipt": "250ms-10ms-0.json",
+    "complete": false,
+    "ballot_timings_ms": [],
+    "trading": null,
+    "failure": "timed out"
+  },
+  {
+    "window_ms": 500,
+    "loopback_packet_delay_ms": 10,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "500ms-10ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 1053.003,
+        "five_concurrent_app_votes_ms": 819.224,
+        "native_publish_to_all_rolls_ms": 21209.252,
+        "five_concurrent_native_verify_and_wal_ms": 1752.706
+      },
+      {
+        "plan_and_propose_ms": 1070.939,
+        "five_concurrent_app_votes_ms": 824.177,
+        "native_publish_to_all_rolls_ms": 5867.499,
+        "five_concurrent_native_verify_and_wal_ms": 1772.641
+      },
+      {
+        "plan_and_propose_ms": 1072.317,
+        "five_concurrent_app_votes_ms": 822.044,
+        "native_publish_to_all_rolls_ms": 7045.851,
+        "five_concurrent_native_verify_and_wal_ms": 1879.709
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 25,
+    "loopback_packet_delay_ms": 25,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "25ms-25ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 2587.379,
+        "five_concurrent_app_votes_ms": 1986.961,
+        "native_publish_to_all_rolls_ms": 25259.228,
+        "five_concurrent_native_verify_and_wal_ms": 4268.061
+      },
+      {
+        "plan_and_propose_ms": 2603.865,
+        "five_concurrent_app_votes_ms": 1995.451,
+        "native_publish_to_all_rolls_ms": 7362.022,
+        "five_concurrent_native_verify_and_wal_ms": 4297.065
+      },
+      {
+        "plan_and_propose_ms": 2604.353,
+        "five_concurrent_app_votes_ms": 1998.205,
+        "native_publish_to_all_rolls_ms": 9321.108,
+        "five_concurrent_native_verify_and_wal_ms": 4302.169
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 50,
+    "loopback_packet_delay_ms": 25,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "50ms-25ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 2581.934,
+        "five_concurrent_app_votes_ms": 1991.15,
+        "native_publish_to_all_rolls_ms": 29820.22,
+        "five_concurrent_native_verify_and_wal_ms": 4296.127
+      },
+      {
+        "plan_and_propose_ms": 2618.003,
+        "five_concurrent_app_votes_ms": 2152.675,
+        "native_publish_to_all_rolls_ms": 12129.938,
+        "five_concurrent_native_verify_and_wal_ms": 4295.889
+      },
+      {
+        "plan_and_propose_ms": 2600.073,
+        "five_concurrent_app_votes_ms": 1997.763,
+        "native_publish_to_all_rolls_ms": 10429.947,
+        "five_concurrent_native_verify_and_wal_ms": 4295.621
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 100,
+    "loopback_packet_delay_ms": 25,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "100ms-25ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 2586.785,
+        "five_concurrent_app_votes_ms": 1986.744,
+        "native_publish_to_all_rolls_ms": 25010.121,
+        "five_concurrent_native_verify_and_wal_ms": 4274.117
+      },
+      {
+        "plan_and_propose_ms": 2597.02,
+        "five_concurrent_app_votes_ms": 1995.436,
+        "native_publish_to_all_rolls_ms": 6979.55,
+        "five_concurrent_native_verify_and_wal_ms": 4288.56
+      },
+      {
+        "plan_and_propose_ms": 2593.607,
+        "five_concurrent_app_votes_ms": 1990.249,
+        "native_publish_to_all_rolls_ms": 8473.762,
+        "five_concurrent_native_verify_and_wal_ms": 4275.689
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 250,
+    "loopback_packet_delay_ms": 25,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "250ms-25ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 2585.418,
+        "five_concurrent_app_votes_ms": 1983.841,
+        "native_publish_to_all_rolls_ms": 20402.098,
+        "five_concurrent_native_verify_and_wal_ms": 4271.565
+      },
+      {
+        "plan_and_propose_ms": 2604.455,
+        "five_concurrent_app_votes_ms": 1998.969,
+        "native_publish_to_all_rolls_ms": 7844.584,
+        "five_concurrent_native_verify_and_wal_ms": 4293.614
+      },
+      {
+        "plan_and_propose_ms": 2596.954,
+        "five_concurrent_app_votes_ms": 1992.993,
+        "native_publish_to_all_rolls_ms": 9247.322,
+        "five_concurrent_native_verify_and_wal_ms": 4288.496
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 500,
+    "loopback_packet_delay_ms": 25,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "500ms-25ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 2584.551,
+        "five_concurrent_app_votes_ms": 1983.957,
+        "native_publish_to_all_rolls_ms": 28989.472,
+        "five_concurrent_native_verify_and_wal_ms": 4328.777
+      },
+      {
+        "plan_and_propose_ms": 2676.08,
+        "five_concurrent_app_votes_ms": 2027.39,
+        "native_publish_to_all_rolls_ms": 9365.158,
+        "five_concurrent_native_verify_and_wal_ms": 4286.384
+      },
+      {
+        "plan_and_propose_ms": 2598.974,
+        "five_concurrent_app_votes_ms": 1994.102,
+        "native_publish_to_all_rolls_ms": 9818.232,
+        "five_concurrent_native_verify_and_wal_ms": 4396.429
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 25,
+    "loopback_packet_delay_ms": 100,
+    "repetition": 0,
+    "exit_code": 1,
+    "receipt": "25ms-100ms-0.json",
+    "complete": false,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 10325.838,
+        "five_concurrent_app_votes_ms": 7837.053
+      }
+    ],
+    "trading": null,
+    "failure": "timeout waiting for leader vote propagation; last error type=None"
+  },
+  {
+    "window_ms": 50,
+    "loopback_packet_delay_ms": 100,
+    "repetition": 0,
+    "exit_code": 0,
+    "receipt": "50ms-100ms-0.json",
+    "complete": true,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 10230.59,
+        "five_concurrent_app_votes_ms": 7837.572,
+        "native_publish_to_all_rolls_ms": 35856.384,
+        "five_concurrent_native_verify_and_wal_ms": 16902.394
+      },
+      {
+        "plan_and_propose_ms": 10247.303,
+        "five_concurrent_app_votes_ms": 7855.121,
+        "native_publish_to_all_rolls_ms": 18485.808,
+        "five_concurrent_native_verify_and_wal_ms": 16899.623
+      },
+      {
+        "plan_and_propose_ms": 10248.808,
+        "five_concurrent_app_votes_ms": 7841.917,
+        "native_publish_to_all_rolls_ms": 20654.257,
+        "five_concurrent_native_verify_and_wal_ms": 16885.94
+      }
+    ],
+    "trading": {
+      "accepted_signed_orders": 4,
+      "fills": 1,
+      "cancellations": 1
+    },
+    "failure": null
+  },
+  {
+    "window_ms": 100,
+    "loopback_packet_delay_ms": 100,
+    "repetition": 0,
+    "exit_code": 1,
+    "receipt": "100ms-100ms-0.json",
+    "complete": false,
+    "ballot_timings_ms": [
+      {
+        "plan_and_propose_ms": 10376.035,
+        "five_concurrent_app_votes_ms": 7999.077
+      }
+    ],
+    "trading": null,
+    "failure": "timeout waiting for leader vote propagation; last error type=None"
+  },
+  {
+    "window_ms": 250,
+    "loopback_packet_delay_ms": 100,
+    "repetition": 0,
+    "exit_code": 1,
+    "receipt": "250ms-100ms-0.json",
+    "complete": false,
+    "ballot_timings_ms": [],
+    "trading": null,
+    "failure": "timed out"
+  },
+  {
+    "window_ms": 500,
+    "loopback_packet_delay_ms": 100,
+    "repetition": 0,
+    "exit_code": 1,
+    "receipt": "500ms-100ms-0.json",
+    "complete": false,
+    "ballot_timings_ms": [],
+    "trading": null,
+    "failure": "timed out"
+  }
+]

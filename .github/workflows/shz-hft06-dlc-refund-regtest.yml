@@ -2,7 +2,7 @@ name: shz-hft06-dlc-refund-regtest
 
 on:
   push:
-    branches: ["research/shz-hft06-*"]
+    branches: ["research/shz-hft06-*", "research/shz-char-02-*"]
     paths:
       - "bins/shz-cli/**"
       - "crates/shz-utxoref/**"

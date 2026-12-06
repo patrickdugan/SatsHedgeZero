@@ -161,6 +161,37 @@ impl BitVm3AssertionTree {
         wire_hash_0: [u8; 32],
         wire_hash_1: [u8; 32],
     ) -> Result<Self, UtxoRefError> {
+        Self::build_inner(operator_pubkey_x, challenger_pubkey_x, challenge_csv_blocks,
+            canonical_boundary_hash, operator_boundary_commit, wire_hash_0, wire_hash_1, false)
+    }
+
+    /// Bounded settlement assertion. A payout additionally reveals the exact
+    /// 72-byte canonical boundary and uses SIGHASH_DEFAULT. The existing
+    /// disprove predicates retain the claimant's separately committed boundary.
+    pub fn build_settlement(
+        operator_pubkey_x: [u8; 32],
+        challenger_pubkey_x: [u8; 32],
+        challenge_csv_blocks: u16,
+        canonical_boundary_hash: [u8; 32],
+        operator_boundary_commit: [u8; 32],
+        wire_hash_0: [u8; 32],
+        wire_hash_1: [u8; 32],
+    ) -> Result<Self, UtxoRefError> {
+        Self::build_inner(operator_pubkey_x, challenger_pubkey_x, challenge_csv_blocks,
+            canonical_boundary_hash, operator_boundary_commit, wire_hash_0, wire_hash_1, true)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_inner(
+        operator_pubkey_x: [u8; 32],
+        challenger_pubkey_x: [u8; 32],
+        challenge_csv_blocks: u16,
+        canonical_boundary_hash: [u8; 32],
+        operator_boundary_commit: [u8; 32],
+        wire_hash_0: [u8; 32],
+        wire_hash_1: [u8; 32],
+        settlement: bool,
+    ) -> Result<Self, UtxoRefError> {
         if operator_pubkey_x == challenger_pubkey_x {
             return Err(UtxoRefError::InvalidFunding(
                 "operator and challenger pubkeys must be distinct",
@@ -180,8 +211,18 @@ impl BitVm3AssertionTree {
         let internal_xonly = utxoref_nums_internal_key()?;
 
         // Leaf 0 (`optimistic_payout_leaf`): `<csv> OP_CSV OP_DROP <operator_pk> OP_CHECKSIG`
-        let mut optimistic_payout_script = push_script_num(u64::from(challenge_csv_blocks));
-        optimistic_payout_script.extend_from_slice(&[0xb2, 0x75, 0x20]); // OP_CSV OP_DROP <32B>
+        let mut optimistic_payout_script = Vec::new();
+        if settlement {
+            optimistic_payout_script.extend_from_slice(&[0x82, 0x01, 72, 0x88, 0xa8, 0x20]);
+            optimistic_payout_script.extend_from_slice(&canonical_boundary_hash);
+            optimistic_payout_script.push(0x88);
+        }
+        optimistic_payout_script.extend(push_script_num(u64::from(challenge_csv_blocks)));
+        optimistic_payout_script.extend_from_slice(&[0xb2, 0x75]); // OP_CSV OP_DROP
+        if settlement {
+            optimistic_payout_script.extend_from_slice(&[0x82, 0x01, 64, 0x88]);
+        }
+        optimistic_payout_script.push(0x20);
         optimistic_payout_script.extend_from_slice(&operator_pubkey_x);
         optimistic_payout_script.push(0xac); // OP_CHECKSIG
 
@@ -213,7 +254,12 @@ impl BitVm3AssertionTree {
         } else {
             [challenger_pubkey_x, operator_pubkey_x]
         };
-        let mut cooperative_close_script = Vec::with_capacity(68);
+        let mut cooperative_close_script = Vec::with_capacity(104);
+        if settlement {
+            cooperative_close_script.extend_from_slice(&[0x82, 0x01, 72, 0x88, 0xa8, 0x20]);
+            cooperative_close_script.extend_from_slice(&canonical_boundary_hash);
+            cooperative_close_script.push(0x88);
+        }
         cooperative_close_script.push(0x20);
         cooperative_close_script.extend_from_slice(&sorted_op_chal[0]);
         cooperative_close_script.extend_from_slice(&[0xad, 0x20]);

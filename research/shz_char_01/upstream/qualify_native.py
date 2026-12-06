@@ -36,6 +36,7 @@ class Rpc:
         self.cookie = cookie
         self.sequence = 0
         self.evidence = []
+        self.timeout = 15
 
     def call(self, method: str, params=None):
         self.sequence += 1
@@ -45,10 +46,11 @@ class Rpc:
             "jsonrpc": "2.0", "id": self.sequence, "method": method, "params": params,
         }).encode(), headers={"Authorization": "Basic " + authorization,
                              "Content-Type": "application/json"})
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:
             data = json.loads(response.read(16 * 1024 * 1024 + 1), parse_float=Decimal)
         if data.get("error"):
-            raise RuntimeError(f"{method}: RPC error code {data['error'].get('code')}")
+            error = data["error"]
+            raise RuntimeError(f"{method}: RPC error {error.get('code')}: {error.get('message')}")
         if data.get("id") != self.sequence:
             raise RuntimeError("RPC reply identity mismatch")
         result = data["result"]
@@ -131,6 +133,9 @@ def main():
             rpc.call("createwallet", ["qualification"])
             address = rpc.call("getnewaddress")
             rpc.call("generatetoaddress", [101, address])
+            # The Char wallet RPC does not wait for tip notifications itself.
+            wait_until(lambda: Decimal(rpc.call("getbalance")) >= Decimal("2.5"),
+                       15, "mature wallet balance")
             anchors = []
             for _ in range(5):
                 anchor = rpc.call("walletcreatetaprootoutputforcharbond")

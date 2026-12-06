@@ -59,7 +59,7 @@ use crate::{
     unified_batch_circuit::{BatchVaultNullifierTree, OracleOpeningWitness},
 };
 
-struct IsolatedCoreNode {
+pub struct IsolatedCoreNode {
     child: Child,
     cli_path: PathBuf,
     datadir: PathBuf,
@@ -68,6 +68,10 @@ struct IsolatedCoreNode {
 
 impl IsolatedCoreNode {
     fn spawn(bitcoind_path: &Path) -> Result<Self, String> {
+        Self::spawn_with_args(bitcoind_path, &[])
+    }
+
+    pub fn spawn_with_args(bitcoind_path: &Path, args: &[&str]) -> Result<Self, String> {
         let cli_path = bitcoind_path
             .parent()
             .ok_or("missing bitcoind parent dir")?
@@ -107,6 +111,7 @@ impl IsolatedCoreNode {
             .arg(format!("-port={p2p_port}"))
             .arg("-listen=0")
             .arg("-dnsseed=0")
+            .args(args)
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()
@@ -128,7 +133,7 @@ impl IsolatedCoreNode {
         Err("bitcoind RPC failed to become ready".into())
     }
 
-    fn cli_raw(&self, args: &[&str]) -> Result<String, String> {
+    pub fn cli_raw(&self, args: &[&str]) -> Result<String, String> {
         let out = Command::new(&self.cli_path)
             .arg("-regtest")
             .arg(format!("-datadir={}", self.datadir.display()))
@@ -145,23 +150,23 @@ impl IsolatedCoreNode {
         }
     }
 
-    fn cli_json(&self, args: &[&str]) -> Result<Value, String> {
+    pub fn cli_json(&self, args: &[&str]) -> Result<Value, String> {
         let txt = self.cli_raw(args)?;
         serde_json::from_str(&txt).map_err(|e| format!("invalid JSON: {e}"))
     }
 
-    fn height(&self) -> u64 {
+    pub fn height(&self) -> u64 {
         self.cli_raw(&["getblockcount"]).unwrap().parse().unwrap()
     }
 
-    fn mine_blocks(&self, count: u64, addr: &str) -> u64 {
+    pub fn mine_blocks(&self, count: u64, addr: &str) -> u64 {
         let c = count.to_string();
         self.cli_raw(&["generatetoaddress", &c, addr])
             .expect("generatetoaddress");
         self.height()
     }
 
-    fn fund_p2tr_script(&self, spk: &[u8], sats: u64) -> (String, u32) {
+    pub fn fund_p2tr_script(&self, spk: &[u8], sats: u64) -> (String, u32) {
         assert_eq!(spk.len(), 34);
         assert_eq!(&spk[..2], &[0x51, 0x20]);
         let out_x = hex::encode(&spk[2..]);
@@ -222,13 +227,21 @@ impl IsolatedCoreNode {
         (txid, vout)
     }
 
-    fn test_mempool_accept(&self, raw_hex: &str) -> (bool, String) {
+    pub fn test_mempool_accept(&self, raw_hex: &str) -> (bool, String) {
         let arg = format!("[\"{raw_hex}\"]");
         let res = self.cli_json(&["testmempoolaccept", &arg]).unwrap();
         let e = &res[0];
         let allowed = e["allowed"].as_bool().unwrap_or(false);
         let reason = e["reject-reason"].as_str().unwrap_or("accepted").to_string();
         (allowed, reason)
+    }
+
+    pub fn cookie_transport(
+        &self,
+    ) -> Result<(std::net::SocketAddr, PathBuf), String> {
+        let path = self.datadir.join("stage6.cookie");
+        fs::write(&path, b"shzrpc:shzpass").map_err(|e| e.to_string())?;
+        Ok((([127, 0, 0, 1], self.rpc_port).into(), path))
     }
 }
 

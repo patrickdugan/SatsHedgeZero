@@ -97,9 +97,11 @@ pub fn write(target: &Path) -> Result<()> {
             min_confirmations: 1,
             max_clock_step_us: 60_000_000,
             ingress_policy: None,
+            certified_window: None,
         },
         native: None,
         signer: None,
+        archive: None,
     };
     write_json(&target.join("config.json"), &config)?;
     for (i, member) in members.iter().enumerate() {

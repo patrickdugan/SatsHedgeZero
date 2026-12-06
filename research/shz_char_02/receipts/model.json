@@ -1,0 +1,269 @@
+{
+  "schema": "SHZ-CHAR-02-MODEL/V1",
+  "seed": "0x7d3b82a1",
+  "scope": "synthetic isolated pre-existing quote races, zero scheduler delay, modeled serial/prefetch latency, abstract lifecycle and availability; no actual Char, Rust, Nova, BitVM, real market data, or funded settlement measured",
+  "baseline": {
+    "window_ms": 0,
+    "attempts": 4096,
+    "fills": 3353,
+    "toxic_fills": 1258,
+    "benign_fills": 2095,
+    "late_cancel_preventions": 0,
+    "maker_loss_ticks": 19939,
+    "extra_wait_p50_ms": 0,
+    "extra_wait_p99_ms": 0
+  },
+  "race_results": [
+    {
+      "window_ms": 25,
+      "attempts": 4096,
+      "fills": 3071,
+      "toxic_fills": 1040,
+      "benign_fills": 2031,
+      "late_cancel_preventions": 282,
+      "maker_loss_ticks": 16339,
+      "extra_wait_p50_ms": 13,
+      "extra_wait_p99_ms": 25
+    },
+    {
+      "window_ms": 50,
+      "attempts": 4096,
+      "fills": 2801,
+      "toxic_fills": 831,
+      "benign_fills": 1970,
+      "late_cancel_preventions": 552,
+      "maker_loss_ticks": 13023,
+      "extra_wait_p50_ms": 26,
+      "extra_wait_p99_ms": 50
+    },
+    {
+      "window_ms": 100,
+      "attempts": 4096,
+      "fills": 2427,
+      "toxic_fills": 541,
+      "benign_fills": 1886,
+      "late_cancel_preventions": 926,
+      "maker_loss_ticks": 8527,
+      "extra_wait_p50_ms": 51,
+      "extra_wait_p99_ms": 99
+    },
+    {
+      "window_ms": 250,
+      "attempts": 4096,
+      "fills": 2194,
+      "toxic_fills": 354,
+      "benign_fills": 1840,
+      "late_cancel_preventions": 1159,
+      "maker_loss_ticks": 5512,
+      "extra_wait_p50_ms": 125,
+      "extra_wait_p99_ms": 248
+    },
+    {
+      "window_ms": 500,
+      "attempts": 4096,
+      "fills": 2112,
+      "toxic_fills": 293,
+      "benign_fills": 1819,
+      "late_cancel_preventions": 1241,
+      "maker_loss_ticks": 4526,
+      "extra_wait_p50_ms": 248,
+      "extra_wait_p99_ms": 496
+    }
+  ],
+  "pipeline": [
+    {
+      "modeled_one_way_ms": 10,
+      "arrival_window_ms": 50,
+      "serial": {
+        "p50_ms": 1429,
+        "p99_ms": 2842,
+        "max_ms": 2860,
+        "end_ms": 15610
+      },
+      "prefetch": {
+        "p50_ms": 562,
+        "p99_ms": 1071,
+        "max_ms": 1079,
+        "end_ms": 13829
+      }
+    },
+    {
+      "modeled_one_way_ms": 10,
+      "arrival_window_ms": 100,
+      "serial": {
+        "p50_ms": 62,
+        "p99_ms": 73,
+        "max_ms": 75,
+        "end_ms": 25568
+      },
+      "prefetch": {
+        "p50_ms": 62,
+        "p99_ms": 73,
+        "max_ms": 75,
+        "end_ms": 25568
+      }
+    },
+    {
+      "modeled_one_way_ms": 10,
+      "arrival_window_ms": 250,
+      "serial": {
+        "p50_ms": 62,
+        "p99_ms": 73,
+        "max_ms": 75,
+        "end_ms": 63818
+      },
+      "prefetch": {
+        "p50_ms": 62,
+        "p99_ms": 73,
+        "max_ms": 75,
+        "end_ms": 63818
+      }
+    },
+    {
+      "modeled_one_way_ms": 25,
+      "arrival_window_ms": 50,
+      "serial": {
+        "p50_ms": 5211,
+        "p99_ms": 10310,
+        "max_ms": 10393,
+        "end_ms": 23143
+      },
+      "prefetch": {
+        "p50_ms": 4375,
+        "p99_ms": 8610,
+        "max_ms": 8674,
+        "end_ms": 21424
+      }
+    },
+    {
+      "modeled_one_way_ms": 25,
+      "arrival_window_ms": 100,
+      "serial": {
+        "p50_ms": 91,
+        "p99_ms": 105,
+        "max_ms": 109,
+        "end_ms": 25599
+      },
+      "prefetch": {
+        "p50_ms": 91,
+        "p99_ms": 105,
+        "max_ms": 109,
+        "end_ms": 25599
+      }
+    },
+    {
+      "modeled_one_way_ms": 25,
+      "arrival_window_ms": 250,
+      "serial": {
+        "p50_ms": 91,
+        "p99_ms": 105,
+        "max_ms": 109,
+        "end_ms": 63849
+      },
+      "prefetch": {
+        "p50_ms": 91,
+        "p99_ms": 105,
+        "max_ms": 109,
+        "end_ms": 63849
+      }
+    },
+    {
+      "modeled_one_way_ms": 100,
+      "arrival_window_ms": 50,
+      "serial": {
+        "p50_ms": 24339,
+        "p99_ms": 48403,
+        "max_ms": 48778,
+        "end_ms": 61528
+      },
+      "prefetch": {
+        "p50_ms": 23503,
+        "p99_ms": 46683,
+        "max_ms": 47053,
+        "end_ms": 59803
+      }
+    },
+    {
+      "modeled_one_way_ms": 100,
+      "arrival_window_ms": 100,
+      "serial": {
+        "p50_ms": 17989,
+        "p99_ms": 35753,
+        "max_ms": 36028,
+        "end_ms": 61528
+      },
+      "prefetch": {
+        "p50_ms": 17153,
+        "p99_ms": 34033,
+        "max_ms": 34303,
+        "end_ms": 59803
+      }
+    },
+    {
+      "modeled_one_way_ms": 100,
+      "arrival_window_ms": 250,
+      "serial": {
+        "p50_ms": 240,
+        "p99_ms": 252,
+        "max_ms": 254,
+        "end_ms": 63986
+      },
+      "prefetch": {
+        "p50_ms": 240,
+        "p99_ms": 252,
+        "max_ms": 254,
+        "end_ms": 63986
+      }
+    }
+  ],
+  "scenarios": [
+    "consecutive ordered decisions",
+    "missing_data",
+    "missing_app",
+    "missing_native",
+    "wrong_parent",
+    "out_of_order",
+    "legacy_skip",
+    "empty_ballot",
+    "reorg freezes without rewinding external effects",
+    "repeated decision does not advance",
+    "settlement claim requires replicated authorization",
+    "two matching archives survive one withholding",
+    "two unavailable archives block",
+    "admit in receipt order then prioritize due cancels",
+    "later-cut cancel cannot undo earlier cut",
+    "same-window causal post cancel excluded"
+  ],
+  "faults": [
+    {
+      "unavailable": 0,
+      "cases": 1,
+      "quorum_possible": 1
+    },
+    {
+      "unavailable": 1,
+      "cases": 5,
+      "quorum_possible": 5
+    },
+    {
+      "unavailable": 2,
+      "cases": 10,
+      "quorum_possible": 0
+    },
+    {
+      "unavailable": 3,
+      "cases": 10,
+      "quorum_possible": 0
+    },
+    {
+      "unavailable": 4,
+      "cases": 5,
+      "quorum_possible": 0
+    },
+    {
+      "unavailable": 5,
+      "cases": 1,
+      "quorum_possible": 0
+    }
+  ]
+}

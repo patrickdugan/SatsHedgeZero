@@ -1,0 +1,308 @@
+{
+  "scenario": "SHZ-MNR-03: 3-Party Multilateral Atomic Clearing with Bob 100% Offline (0x83) + Native Pyth Pro + 6-Block Reorg Watchtower Drill + Unilateral CLTV Fallback + lnm-nova CompressedSNARK",
+  "core_version": "Bitcoin Core v310100 (/Satoshi:31.1.0/)",
+  "bob_online_during_clearing_or_proving": false,
+  "bitcoin_spend_enforced": true,
+  "cpfp_anchor_child_confirmed": true,
+  "reorg_watchtower_drill_passed": true,
+  "unilateral_cltv_fallback_verified": true,
+  "nova_compressed_snark_verified": false,
+  "near_finality_verified": false,
+  "bitvm3_onchain_verified": false,
+  "production_ready": false,
+  "funded_dlc_utxos": [
+    {
+      "trade_no": 1,
+      "label": "MNR03-AB-ALICE-LONG-BOB-SHORT-50K-0x83",
+      "txid": "ff00bc434d73c01bccfabecb2395bf9a04bc2cc4ccaa6fddc05df108a725c3d5",
+      "vout": 1,
+      "sats": 99000000,
+      "script_pubkey_hex": "5120e0fc5ccfaae9989bf68a0c9ac970162a1f4a3efcb96aa3abbf089080b32583f0"
+    },
+    {
+      "trade_no": 2,
+      "label": "MNR03-BC-BOB-LONG-CAROL-SHORT-55K-0x83",
+      "txid": "893f7fa47237b5bcf797b2dd826b5edd9ca4aa4565b3d73365ac880cec7dc089",
+      "vout": 0,
+      "sats": 90000000,
+      "script_pubkey_hex": "51209d585324150e1feda72aaabaad6a5f3040d890e16dc8f06bf51c239ff43b4bf4"
+    },
+    {
+      "trade_no": 3,
+      "label": "MNR03-CA-CAROL-LONG-ALICE-SHORT-60K-0x00",
+      "txid": "bdeb48fb992282a4d9b1c0b571d4ee4efa04029d63ede77c2c4936e70b23185b",
+      "vout": 1,
+      "sats": 55000000,
+      "script_pubkey_hex": "512068423968f3632cca440b61c5776046be0137f002c6b06d92d4af58597cc65498"
+    }
+  ],
+  "core_confirmed_bob_offline_clearing_tx": {
+    "label": "mnr03-3input-5output-bob-offline-0x83-atomic-clearing",
+    "txid": "4138fac576035072f2892ea971b84ccc231e1e7d690ec73dce7ab01bc1beb36b",
+    "wtxid": "6f97a349c7c0ccea6a27536df66947aa3a1642837852acde1e629479c16fc465",
+    "vsize": 599,
+    "locktime": 150,
+    "script_path_used": "vin0:mnr02-route-0x83+0x01 | vin1:mnr02-route-0x83+0x01 | vin2:utxoref-cet-0x00",
+    "sighash_flags_hex": [
+      "0x83+0x01+0x01",
+      "0x83+0x01+0x01",
+      "0x00+0x00"
+    ],
+    "outputs_sats": [
+      55000000,
+      35000000,
+      71498500,
+      82498500,
+      330
+    ],
+    "witness_item_lengths": [
+      5,
+      5,
+      4
+    ],
+    "raw_tx_hex": "02000000000103d5c325a708f15dc0dd6faaccc42cbc049abf9523cbbefacc1bc0734d43bc00ff0100000000feffffff89c07dec0c88ac6533d7b36545aaa49cdd5e6b82ddb297f7bcb53772a47f3f890000000000feffffff5b18230be736492c7ce7ed639d0204fa4eeed471b5c0b1d9a4822299fb48ebbd0100000000feffffff05c03b47030000000022512024653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1cc00e16020000000022512024653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1c04fb420400000000225120eec7245d6b7d2ccb30380bfbe2a3648cd7a942653f5aa340edcea1f283686619c4d3ea04000000002251207f31ebc5462c1fdce1b737ecff52d37d75dea43ce11c74d25aa297165faa20074a010000000000002251202c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e6686809910541ed461bf338b5cb42c93221a23ee317dc618b3dd4cabeeaa0f53ddb7d102df985d710244298a9844ff4990f18bbf7dd42486a89422a884422b40e4261ce3783c88341005dce4bc9758d8c42cdf211eb20a9eed98957670a7d972a5fcdca72984f0c854214ab7a6e320aa5b70b28edc9c3cf85593c5f5d0cca68662a5efee94dad5bd50141e1f84c6ea36d4cafdb66df557059262b2d461295c3758491e635dd01b06e1a049b1ab71b8b6d35494595f4b33d0d331cf85f67bb856dbf0bc0d4c23358df49de0166204f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aaad2019ce4d0ef6710afaf62a5edd8e739bd05198823e7e66f05df41cd8f410bcb665ad20466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27ac41c1c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584aba819a4e1257492341e0e3cf13fd1da590764a37b570608a097828f257918ee0605419069bf7e9a1f59e53159b1680d295a67329c45f43a1b3379d652642c1e286a1afd86f3e2784dc0ad4e56284d89d9ccf133a3e1daedd4311c7776366059da03638341980ebf7406077c33611fa747bce47be188f49319f787bd4cd9eac7b6888dda851e8d41bc010df605420e12c59447391be2cd8026a01bbddd558410df8c1023e10141178e442e9227a4c3f0ccd60b22b97d0cf59830222a77ddd5f45d0ec8f722f39f18158ed3867d40b8b8c96e46ec4352e0714d65dfcf6b12be1526c235d9e4ce81016620e11f40af6b41f494bfbc27c47a178ce572e8b8ca687cc67e1298514861ac5e48ad2019ce4d0ef6710afaf62a5edd8e739bd05198823e7e66f05df41cd8f410bcb665ad20466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27ac41c0c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584abf037e5a8441a4c5f536ba5090978234f1209b46ab54dde6a53a448e9e8b2f38a04400796b9da4654847b7147c105053e011e5524eb8c88589c504b54c70464c3e05aafe9a8eddcaee993cec64b1323cb01b915c6996c6b7a66c82c9702be7ca0855640adce210ff14c9ac64003a7cc6373b55cb80419fe7345c67ae9bb0374a453a5b3f0affd420db0de90af9825e8803c9c00529073f6746d032bf1037a2303e21a0844204f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aaad20e11f40af6b41f494bfbc27c47a178ce572e8b8ca687cc67e1298514861ac5e48ac41c0c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584ab1500330dbb077539eca074f360f9ebdd70090292f636348311f966a5db58aafe96000000",
+    "confirmed_block_height": 151,
+    "confirmed_block_hash": "2ec063ed773b9ceaf8150c7ad66a2ab31b470ffad1bd4373604e8941ff1be764",
+    "core_confirmations": 9
+  },
+  "cpfp_child_txid": "14b81b19ac5cc5319dc25d7f8912d1c0e021e9180cf495a44d281a6a00eaa19f",
+  "post_clearing_utxo_checks": [
+    {
+      "owner": "Bob-AB-0x83-Pinned",
+      "vout": 0,
+      "sats": 55000000,
+      "utxo_present_in_core": true
+    },
+    {
+      "owner": "Bob-BC-0x83-Pinned",
+      "vout": 1,
+      "sats": 35000000,
+      "utxo_present_in_core": true
+    },
+    {
+      "owner": "Alice-Winner-Routed-PnL",
+      "vout": 2,
+      "sats": 71498500,
+      "utxo_present_in_core": true
+    },
+    {
+      "owner": "Carol-Freed-Margin",
+      "vout": 3,
+      "sats": 82498500,
+      "utxo_present_in_core": true
+    }
+  ],
+  "adversarial_probes": [
+    {
+      "probe_id": "mnr03-premature-broadcast-before-maturity",
+      "description": "Broadcast 3-input Bob-offline clearing tx at height 148 (< maturity 150)",
+      "core_accepted": false,
+      "core_reject_reason": "non-final"
+    },
+    {
+      "probe_id": "mnr03-shave-1-sat-bob-ab-vout0",
+      "description": "Shave 1 sat from offline Bob's AB 0x83-pinned output vout[0] (55,000,000 -> 54,999,999)",
+      "core_accepted": false,
+      "core_reject_reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)"
+    },
+    {
+      "probe_id": "mnr03-shave-1-sat-bob-bc-vout1",
+      "description": "Shave 1 sat from offline Bob's BC 0x83-pinned output vout[1] (35,000,000 -> 34,999,999)",
+      "core_accepted": false,
+      "core_reject_reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)"
+    },
+    {
+      "probe_id": "mnr03-swap-bob-vout0-and-vout1",
+      "description": "Swap offline Bob's vout[0] and vout[1] across the two 0x83 inputs",
+      "core_accepted": false,
+      "core_reject_reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)"
+    },
+    {
+      "probe_id": "mnr03-unilateral-cet-during-priority-window",
+      "description": "Attempt Leaf 1 unilateral CLTV fallback at height 150 (< unilateral_cltv 170)",
+      "core_accepted": false,
+      "core_reject_reason": "non-final"
+    }
+  ],
+  "reorg_watchtower_drill": {
+    "invalidated_clearing_block_hash": "2ec063ed773b9ceaf8150c7ad66a2ab31b470ffad1bd4373604e8941ff1be764",
+    "pre_reorg_confirmations": 6,
+    "post_invalidate_confirmations": -1,
+    "competing_branch_tip_height": 157,
+    "competing_branch_tip_hash": "7b3d4bf9c7b2afee4a0234f4dcad9df29f5cd182a756ab9792d4b83d784c3b02",
+    "watchtower_book_frozen": true,
+    "settle_after_freeze_rejected": true,
+    "restored_canonical_tip_height": 159
+  },
+  "unilateral_fallback_drill": {
+    "ab_unilateral_txid": "1bd0c391238e07b876f984f13b480c45e389aa0ea8658be784c62f5d66788526",
+    "bc_unilateral_txid": "f438a4b294e7e203e88d66e00c798ff6cd0b46709295b047de85123b914b67af",
+    "confirmed_at_height": 171,
+    "guard_signature_required": false
+  },
+  "oracle_bound_nova_report": {
+    "protocol": "SatsHedgeZero SHZ-MNR-03 + Native Pyth Pro + Nova v2 / BitVM3",
+    "network": "bitcoin-regtest",
+    "anchor_height": 111,
+    "anchor_block_hash_hex": "35d50f2cbb196da5b92db9ae9b7d213fc435ef791de6b2897387da8c40b6f46d",
+    "bob_online_during_clearing_or_proving": false,
+    "pyth_pro_epoch": {
+      "feed_id": 1,
+      "channel_id": 3,
+      "publish_time_us": 1795500000000000,
+      "feed_update_time_us": 1795500000000000,
+      "price_e8": 6000000000000,
+      "whole_price_usd": 60000,
+      "confidence_e8": 1200000000,
+      "registry_epoch": 1,
+      "signer_pubkey_hex": "b2491d9502ae28630a2bacb2e0c74510ffcdd328c334ff3e1393e75b2d31e7dc",
+      "signed_payload_sha256_hex": "7a629e25df82f8d9eec44487b50d6e68437cd532995ecc04f2a25f3e46b80300",
+      "receipt_hash_hex": "da9a2bf4500b22e346c75553ea41f2ea0d240e50f8c8bd708594dafe763d39c3",
+      "session_hash_hex": "ad45fde0b0ab8ff104ccd16bfd27cca2a7a6185de9b402f9a7278664cb0b269a",
+      "near_finality_verified": false
+    },
+    "mnr03_clearing": {
+      "label": "MNR03-MACRO-33K-BOB-OFFLINE",
+      "bob_online_during_clearing": false,
+      "settled_price_usd": 60000,
+      "atomic_clearing_txid_hex": "4138fac576035072f2892ea971b84ccc231e1e7d690ec73dce7ab01bc1beb36b",
+      "atomic_clearing_wtxid_hex": "6f97a349c7c0ccea6a27536df66947aa3a1642837852acde1e629479c16fc465",
+      "atomic_clearing_vsize": 599,
+      "bob_ab_pinned_output_sats": 55000000,
+      "bob_bc_pinned_output_sats": 35000000,
+      "bob_total_freed_collateral_sats": 90000000,
+      "bob_posted_margin_sats": 96000000,
+      "bob_freed_collateral_bps": 9375,
+      "alice_winner_routed_pnl_sats": 11000000,
+      "alice_winner_cleared_output_sats": 71498500,
+      "carol_freed_collateral_sats": 82498500,
+      "cpfp_anchor_sats": 330,
+      "miner_fee_sats": 2670,
+      "pnl_snapshot_hash_hex": "934b1823166963424823ce982db41a74337c9759fa1875c94154fdfcebb9103b",
+      "next_accounting_state_root_hex": "da4c2e0b511e176a2dbb0a1c14a0480f513d9cf6ebfec59a1bc656969564b9cc",
+      "durable_book_head_hash_hex": "27ad604956dc2171d46a768cc50cebd434427fd653f19860e0d6b3b79b680b1a"
+    },
+    "mnr03_atomic_clearing_raw_segwit_tx_hex": "02000000000103d5c325a708f15dc0dd6faaccc42cbc049abf9523cbbefacc1bc0734d43bc00ff0100000000feffffff89c07dec0c88ac6533d7b36545aaa49cdd5e6b82ddb297f7bcb53772a47f3f890000000000feffffff5b18230be736492c7ce7ed639d0204fa4eeed471b5c0b1d9a4822299fb48ebbd0100000000feffffff05c03b47030000000022512024653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1cc00e16020000000022512024653eac434488002cc06bbfb7f10fe18991e35f9fe4302dbea6d2353dc0ab1c04fb420400000000225120eec7245d6b7d2ccb30380bfbe2a3648cd7a942653f5aa340edcea1f283686619c4d3ea04000000002251207f31ebc5462c1fdce1b737ecff52d37d75dea43ce11c74d25aa297165faa20074a010000000000002251202c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e6686809910541ed461bf338b5cb42c93221a23ee317dc618b3dd4cabeeaa0f53ddb7d102df985d710244298a9844ff4990f18bbf7dd42486a89422a884422b40e4261ce3783c88341005dce4bc9758d8c42cdf211eb20a9eed98957670a7d972a5fcdca72984f0c854214ab7a6e320aa5b70b28edc9c3cf85593c5f5d0cca68662a5efee94dad5bd50141e1f84c6ea36d4cafdb66df557059262b2d461295c3758491e635dd01b06e1a049b1ab71b8b6d35494595f4b33d0d331cf85f67bb856dbf0bc0d4c23358df49de0166204f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aaad2019ce4d0ef6710afaf62a5edd8e739bd05198823e7e66f05df41cd8f410bcb665ad20466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27ac41c1c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584aba819a4e1257492341e0e3cf13fd1da590764a37b570608a097828f257918ee0605419069bf7e9a1f59e53159b1680d295a67329c45f43a1b3379d652642c1e286a1afd86f3e2784dc0ad4e56284d89d9ccf133a3e1daedd4311c7776366059da03638341980ebf7406077c33611fa747bce47be188f49319f787bd4cd9eac7b6888dda851e8d41bc010df605420e12c59447391be2cd8026a01bbddd558410df8c1023e10141178e442e9227a4c3f0ccd60b22b97d0cf59830222a77ddd5f45d0ec8f722f39f18158ed3867d40b8b8c96e46ec4352e0714d65dfcf6b12be1526c235d9e4ce81016620e11f40af6b41f494bfbc27c47a178ce572e8b8ca687cc67e1298514861ac5e48ad2019ce4d0ef6710afaf62a5edd8e739bd05198823e7e66f05df41cd8f410bcb665ad20466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27ac41c0c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584abf037e5a8441a4c5f536ba5090978234f1209b46ab54dde6a53a448e9e8b2f38a04400796b9da4654847b7147c105053e011e5524eb8c88589c504b54c70464c3e05aafe9a8eddcaee993cec64b1323cb01b915c6996c6b7a66c82c9702be7ca0855640adce210ff14c9ac64003a7cc6373b55cb80419fe7345c67ae9bb0374a453a5b3f0affd420db0de90af9825e8803c9c00529073f6746d032bf1037a2303e21a0844204f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aaad20e11f40af6b41f494bfbc27c47a178ce572e8b8ca687cc67e1298514861ac5e48ac41c0c99e9965166e7ff80516494709db8fdfdc31b0626500bb70dc3652fc2ff584ab1500330dbb077539eca074f360f9ebdd70090292f636348311f966a5db58aafe96000000",
+    "batch_witness_bytes_len": 27770,
+    "journal": {
+      "domain_hex": "0100a2e3e51cff5c0f3508db3ac37c7abc6ff197a60619eac57d0fccd79854c7",
+      "epoch": 1,
+      "batch_id_hex": "ad45fde0b0ab8ff104ccd16bfd27cca2a7a6185de9b402f9a7278664cb0b269a",
+      "evaluation_height": 150,
+      "valid_until_height": 170,
+      "row_count": 3,
+      "accepted_contracts_root_hex": "f5d6f5922940eb487a05926aeaa44c0cbee4920099067543b2fdc201ca76804f",
+      "old_nullifier_root_hex": "fb9b9574129f8a7293bc6eaed63b9acbe67de7980493e83307c1bc16b2ea87cc",
+      "new_nullifier_root_hex": "1d216ca68043b65b27517ac1d65cf6d7f3f20aaec2e120de4a751fb5c2917c53",
+      "batch_tx_digest_hex": "787cc3e1c71bf9e5dd4f7a5d307a6bcd9b78b1839f9914ca0dab7e2456ece21f",
+      "batch_txid_hex": "628edb63fc3d8fc4e0a5289d6883504b4a6fe8b3fa6a319e9e246b22c519d3e9",
+      "total_collateral_sats": 244000000,
+      "total_payout_sats": 243997000,
+      "total_fee_sats": 3000,
+      "journal_276b_hex": "4c4e4d4a4e4c30310100a2e3e51cff5c0f3508db3ac37c7abc6ff197a60619eac57d0fccd79854c70100000000000000ad45fde0b0ab8ff104ccd16bfd27cca2a7a6185de9b402f9a7278664cb0b269a96000000aa00000003000000f5d6f5922940eb487a05926aeaa44c0cbee4920099067543b2fdc201ca76804ffb9b9574129f8a7293bc6eaed63b9acbe67de7980493e83307c1bc16b2ea87cc1d216ca68043b65b27517ac1d65cf6d7f3f20aaec2e120de4a751fb5c2917c53787cc3e1c71bf9e5dd4f7a5d307a6bcd9b78b1839f9914ca0dab7e2456ece21f628edb63fc3d8fc4e0a5289d6883504b4a6fe8b3fa6a319e9e246b22c519d3e900258b0e0000000048198b0e00000000b80b000000000000",
+      "journal_sha256_hex": "fd0735d3e71aebcea54db4dd4f3dd0147e6431f853ba3c265f324ffa418cf23f"
+    },
+    "row_transcripts_600b_hex": [
+      "5554584f5265662f4c4e4d61726b6574732f4e6f76612f76616c6964617465642d7369676e65642d726f772f76311bbf4811c571b7ddbed0a72792d82398e2f63e4656c7f30c89e70c204ec10f595300ddb49d1940e6a42b589c2751890e21f55151c6f42a7d7015d7126d6c3e5497cafb1c6816faff268faec6ecf891985a44990aff6ec56c2a93c254103345840cb6f1a3fe817628b3d12acea08fe9078656f6fcd39406a977426f923428d55347fb7e269e32cf21cad11d63dd5c44817138e822cb4f3562eb1f52747831958083f09f422b8ac04d8bacf17981423d01f0d03879344020bc90e394d382e392efabaac97ed977d61cfe299007ae0c8808f8404da7ad5253862c370d5df2cf76d56a1f14a50f224a941fd5fffda110de5719a8d067a9d059e9984c28af46f1138c0511e143ea278f219da2f4978e213ba0c5c7f2010202c1128999049dbbc2f9ceced23a9669201fcfd532b9b0b9b6337ac3e776eda0c8e59f9e751114c133bf8800ca8cf6ef14aee539917be1d8f1757aee70c48a92e71c47109f6e9ed5533f2b0245eeed39aa3978aa6d0a458f58c9c847a0134fd662e79baa0e2b64cbef4e7cb40251a6136445783fe9e0c7655c8c195a5d49f8643257fd151aabc7dc1b20882a99ff0e4d7f50afb33424c01007d6075692bd79fdd8fa6d49bf38637f9d5f04328100000000b5a255906e2b7b906592fca12dbcc0af72dddb9af80f2356dc703d8cd2f8d6678e36470300000000c00e1602000000004a01000000000000e803000000000000893f7fa47237b5bcf797b2dd826b5edd9ca4aa4565b3d73365ac880cec7dc08900000000",
+      "5554584f5265662f4c4e4d61726b6574732f4e6f76612f76616c6964617465642d7369676e65642d726f772f76311ba5a21551e2c66df11394c9aec24b8e62df9f4a2dcddab52f6b52a26252389abf5b63592608c68009a231506ef0d467373b0c24a8628d661b6cab45207058a0fcdd09b52dae5b2368141449e9784e945aad0ff7b8516bf31eab32c7e6dba0cb7d0e25a5137e34e173c0591fb5e5ea7ccb59dba5e03b1d30d1ad38eb61f435b71428708f3bb7ecf6f7a915a2205271dc14c0d63b95b88cea8938f154df5ae8aafdaec588c1e8e0b857cf35448de8fd36d6e81ab515e33b1ee38fc59e5c2eaad7f408adf5ed165060cd481f0dad6678764a1e4a1d7e331c12d16ccfd2c211264a347c82494c6576d5f2178549c3c44716bc2c6c281030b25268d2abab39e0630c96b01b3d6c3c11c59ab43e5c79e379b748c58cf8b8f77a418c07723355b01dd46491ded225bc925b37d5c0007f0227206a31f76d9500782783c2a633b4567b9e00e2194fb1f94eebf5a6ee3ddf3c36d87bc923b7db034a8da59d57ad7913773bdadee96fbd6337a0edbc3c8f9b693ced1512a2b4dd2d2ebd1e2aed16fcb1ad0fac028fdedc7b1ab39492542347ed88cb565ccfd74f27582ad4384ef5b3b9be0904f70e13f5f54ae6b931f864c46aa3e550e41813d29748ad6a16575a8c81263d3e31000000007c9cb7de8a0529eef1bfa5d152dbbffa37643237bb1445fd56499e1c74505507479ba30100000000479ba301000000004a01000000000000e803000000000000bdeb48fb992282a4d9b1c0b571d4ee4efa04029d63ede77c2c4936e70b23185b01000000",
+      "5554584f5265662f4c4e4d61726b6574732f4e6f76612f76616c6964617465642d7369676e65642d726f772f76312fcbf34084596e973262a0525092f5074a2f5cbfc1cc89551a3367d910aba57f774be964a65d10deecb55c35196e0435a414acb0cb201afc3fb54564cb68abb5fc94768d6d0ad8c6595a12908f64de128d99ec0598806f7cc3ec7a62093d64fa708aa7b500813f7b35ee2b502282aa47f2ab6bb46b62bbf559bdd8072b279c310fd9e4477f185cdae0f630ca5d8740a601fab1a6790cf329818d49ff63e0ec19ed0192534459798891dde37e55475b82b914e0c3e0cfec2c98bcbf089643cf370933a8b480d6b30720ad061efc3aebae7a4dfe93e99d96616e34d8616111dacd10a4f72a03d132329dfcdc09f9ad35db1f4bab6ea87375f6bdc88cafa87e98696ed08562e851a12acbd8a8476c1149dfba882b2e3f5124a7062362365638b8cc6f516af14938ec9c4a3ddaa914fd1878b0337fee0a31996d0fc37722c6aaac5d00f950e64702f736cfef450d9ee56cdcaf53140861fa6c5d63dc24fe175f1341a1e205471f261c3c9993c57b0f54f07103d93f92d125c4c323a9af4331fcb35a4002a9e65a21743a9eb0054bf0e05d601ec5b474f4072f831afa1e59a080d24509c93ecbffc5d38fdda283f04d0cac1ab09b24da9bbbe30f6d413bd4265845f12800000000003c5c6f7b2eaa10848fdedabb4004232fdb6191f78f76ff15e35368449457ca5ace5d9f0200000000c03b4703000000004a01000000000000e803000000000000ff00bc434d73c01bccfabecb2395bf9a04bc2cc4ccaa6fddc05df108a725c3d501000000"
+    ],
+    "nova_expected_statement": {
+      "relation_version": "lnmarkets/sha256-transcript-accounting/v2",
+      "step_count": 3,
+      "journal_len": 276,
+      "journal_sha256_hex": "fd0735d3e71aebcea54db4dd4f3dd0147e6431f853ba3c265f324ffa418cf23f",
+      "initial_state": {
+        "count": 0,
+        "total_collateral": 0,
+        "total_payout": 0,
+        "total_fee": 0,
+        "transcript_chain_digest_hex": "7ecb90203fed21ac88887d938ab1b888678c02abe5cd0c7711e27d5c6c32d831",
+        "journal_sha_low128_le": "27665801216898383482478902253089785853",
+        "journal_sha_high128_le": "85000744338857198408691456417387865214",
+        "epoch": 1
+      },
+      "final_state": {
+        "count": 3,
+        "total_collateral": 244000000,
+        "total_payout": 243997000,
+        "total_fee": 3000,
+        "transcript_chain_digest_hex": "f6279506ba380585441059528769260fa5bc762428bf8bd95e87daf9248e7976",
+        "journal_sha_low128_le": "27665801216898383482478902253089785853",
+        "journal_sha_high128_le": "85000744338857198408691456417387865214",
+        "epoch": 1
+      },
+      "initial_state_fields": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "7ecb90203fed21ac88887d938ab1b888678c02abe5cd0c7711e27d5c6c32d831",
+        "27665801216898383482478902253089785853",
+        "85000744338857198408691456417387865214",
+        "1"
+      ],
+      "final_state_fields": [
+        "3",
+        "244000000",
+        "243997000",
+        "3000",
+        "f6279506ba380585441059528769260fa5bc762428bf8bd95e87daf9248e7976",
+        "27665801216898383482478902253089785853",
+        "85000744338857198408691456417387865214",
+        "1"
+      ],
+      "row_transcript_digests_hex": [
+        "06f7594820151de94a4e4e8682ef85b6e8db1f956e34db9d60601111ef2c68d2",
+        "3667134334e1f08b2864d80073be9e10fb63df69c43b1f6ec1b6ae65ffd4405a",
+        "05c4995cb9876a83814d55775f7aa98c5b28b67a398a4d055069e151a766f8ad"
+      ],
+      "verifier_key_pin_hex": null,
+      "honesty": {
+        "native_statement_verified": true,
+        "nova_snark_verified": false,
+        "bitvm3_onchain_verified": false,
+        "production_ready": false
+      }
+    },
+    "secq_claims_verified_count": 18,
+    "bitvm3_statement": {
+      "magic": "UTXOREF_L2_SETTLEMENT_GROTH16_V0\\0",
+      "encoded_len": 304,
+      "network_code": "Regtest",
+      "epoch_id": 1,
+      "assertion_vout": 0,
+      "chain_genesis_hash_hex": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+      "contract_id_hex": "fb4fa20d866e296c86fdce4d74b4b035c5ada10951727f8873d1e5b6eebfeaa5",
+      "commitment_hash_hex": "fd0735d3e71aebcea54db4dd4f3dd0147e6431f853ba3c265f324ffa418cf23f",
+      "assertion_txid_hex": "4138fac576035072f2892ea971b84ccc231e1e7d690ec73dce7ab01bc1beb36b",
+      "settlement_txid_hex": "628edb63fc3d8fc4e0a5289d6883504b4a6fe8b3fa6a319e9e246b22c519d3e9",
+      "program_hash_hex": "5e492ee8e77c5dd8f49536d023841e322fa3e8f26bcdb78f0f1713cd6e46c86f",
+      "verifying_key_hash_hex": "4eafbd223936cc3c1e9b16e750f1946a57cd5413f86578f6f1d37d9abb53e38b",
+      "policy_hash_hex": "b81d91a1ed9ad85923624f46c23247f984f06df3f92a7f4485fd97bbc0711612",
+      "statement_304b_hex": "5554584f5245465f4c325f534554544c454d454e545f47524f544831365f5630000000000f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206fb4fa20d866e296c86fdce4d74b4b035c5ada10951727f8873d1e5b6eebfeaa5fd0735d3e71aebcea54db4dd4f3dd0147e6431f853ba3c265f324ffa418cf23f4138fac576035072f2892ea971b84ccc231e1e7d690ec73dce7ab01bc1beb36b628edb63fc3d8fc4e0a5289d6883504b4a6fe8b3fa6a319e9e246b22c519d3e95e492ee8e77c5dd8f49536d023841e322fa3e8f26bcdb78f0f1713cd6e46c86f4eafbd223936cc3c1e9b16e750f1946a57cd5413f86578f6f1d37d9abb53e38bb81d91a1ed9ad85923624f46c23247f984f06df3f92a7f4485fd97bbc0711612010000000000000000000000",
+      "statement_sha256_hex": "c0f60a211b9f5f89dfc1150f6dd9217fe0979ff6cdc000aef8a62d585578f5e9",
+      "public_input_limbs_be_dec": [
+        "256489285665077580320214882636103491967",
+        "298534352338391417625377616813815821801"
+      ],
+      "public_input_limbs_be_hex": [
+        "c0f60a211b9f5f89dfc1150f6dd9217f",
+        "e0979ff6cdc000aef8a62d585578f5e9"
+      ],
+      "honesty": {
+        "native_statement_verified": true,
+        "nova_snark_verified": false,
+        "bitvm3_onchain_verified": false,
+        "production_ready": false
+      }
+    },
+    "external_nova_snark_receipt": null,
+    "honesty": {
+      "native_statement_verified": true,
+      "nova_snark_verified": false,
+      "bitvm3_onchain_verified": false,
+      "production_ready": false
+    }
+  }
+}
