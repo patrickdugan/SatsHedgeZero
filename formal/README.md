@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-12:** see [Constructive integer cycle decomposition](SHZ-LEAN-12.md) for circulation existence, support-bounded extraction and automatic timing offers.
+
 **SHZ-LEAN-11:** see [Periodic rebalancing](SHZ-LEAN-11.md) for node-imbalance obstructions and finite optimal cycle selection.
 
 **SHZ-LEAN-10:** see [Temporal channel liquidity](SHZ-LEAN-10.md) for exact directional sizing and repeated-block drift bounds.

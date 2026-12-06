@@ -112,7 +112,7 @@ fn node_add(map: &mut BTreeMap<(String, String), i128>, key: (String, String), a
 }
 
 /// Compute per-domain outward principal from the channel drift vector.
-fn node_net(trace: &LiquidityTrace, shifts: &[i128]) -> R<BTreeMap<(String, String), i128>> {
+pub(super) fn node_net(trace: &LiquidityTrace, shifts: &[i128]) -> R<BTreeMap<(String, String), i128>> {
     let mut net = BTreeMap::new();
     for (ch, &d) in trace.channels.iter().zip(shifts) {
         node_add(&mut net, (ch.domain.clone(), ch.left_node.clone()), d)?;
