@@ -11,21 +11,46 @@ open SatsHedgeZero.PayoffMonotonicity
 def midLow (lo hi : Nat) : Nat := lo + (hi - lo) / 2
 def midHigh (lo hi : Nat) : Nat := lo + (hi - lo + 1) / 2
 
-def firstTrue (p : Nat → Bool) : Nat → Nat → Nat → Nat
-  | 0, lo, _ => lo
-  | fuel + 1, lo, hi =>
-    if lo < hi then
-      if p (midLow lo hi) = true then firstTrue p fuel lo (midLow lo hi)
-      else firstTrue p fuel (midLow lo hi + 1) hi
-    else lo
+-- The mathematical model uses explicit structural recursion in the kernel.
+noncomputable def firstTrue (p : Nat → Bool) (fuel lo hi : Nat) : Nat :=
+  Nat.rec (motive := fun _ => Nat → Nat → Nat)
+    (fun l _ => l)
+    (fun _ rec l h =>
+      if l < h then
+        if p (midLow l h) = true then rec l (midLow l h)
+        else rec (midLow l h + 1) h
+      else l)
+    fuel lo hi
 
-def lastTrue (p : Nat → Bool) : Nat → Nat → Nat → Nat
-  | 0, lo, _ => lo
-  | fuel + 1, lo, hi =>
-    if lo < hi then
-      if p (midHigh lo hi) = true then lastTrue p fuel (midHigh lo hi) hi
-      else lastTrue p fuel lo (midHigh lo hi - 1)
-    else lo
+noncomputable def lastTrue (p : Nat → Bool) (fuel lo hi : Nat) : Nat :=
+  Nat.rec (motive := fun _ => Nat → Nat → Nat)
+    (fun l _ => l)
+    (fun _ rec l h =>
+      if l < h then
+        if p (midHigh l h) = true then rec (midHigh l h) h
+        else rec l (midHigh l h - 1)
+      else l)
+    fuel lo hi
+
+theorem firstTrue_zero (p : Nat → Bool) (lo hi : Nat) :
+    firstTrue p 0 lo hi = lo := rfl
+
+theorem firstTrue_succ (p : Nat → Bool) (fuel lo hi : Nat) :
+    firstTrue p (fuel + 1) lo hi =
+      if lo < hi then
+        if p (midLow lo hi) = true then firstTrue p fuel lo (midLow lo hi)
+        else firstTrue p fuel (midLow lo hi + 1) hi
+      else lo := rfl
+
+theorem lastTrue_zero (p : Nat → Bool) (lo hi : Nat) :
+    lastTrue p 0 lo hi = lo := rfl
+
+theorem lastTrue_succ (p : Nat → Bool) (fuel lo hi : Nat) :
+    lastTrue p (fuel + 1) lo hi =
+      if lo < hi then
+        if p (midHigh lo hi) = true then lastTrue p fuel (midHigh lo hi) hi
+        else lastTrue p fuel lo (midHigh lo hi - 1)
+      else lo := rfl
 
 theorem low_mid_bounds {lo hi : Nat} (hlt : lo < hi) :
     lo ≤ midLow lo hi ∧ midLow lo hi < hi := by
@@ -48,10 +73,10 @@ theorem firstTrue_correct (p : Nat → Bool)
   | zero =>
     have heq : lo = hi := by simp at enough; omega
     subst hi
-    simp only [firstTrue]
+    simp only [firstTrue_zero, firstTrue_succ]
     exact ⟨Nat.le_refl _, Nat.le_refl _, yes, fun _ h1 h2 => by omega⟩
   | succ fuel ih =>
-    simp only [firstTrue]
+    simp only [firstTrue_zero, firstTrue_succ]
     split
     next hlt =>
       obtain ⟨hm1, hm2⟩ := low_mid_bounds hlt
@@ -87,10 +112,10 @@ theorem lastTrue_correct (p : Nat → Bool)
   | zero =>
     have heq : lo = hi := by simp at enough; omega
     subst hi
-    simp only [lastTrue]
+    simp only [lastTrue_zero, lastTrue_succ]
     exact ⟨Nat.le_refl _, Nat.le_refl _, yes, fun _ h1 h2 => by omega⟩
   | succ fuel ih =>
-    simp only [lastTrue]
+    simp only [lastTrue_zero, lastTrue_succ]
     split
     next hlt =>
       obtain ⟨hm1, hm2⟩ := high_mid_bounds hlt

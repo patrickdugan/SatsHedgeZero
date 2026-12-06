@@ -24,32 +24,48 @@ def representative (f : Nat → Nat) (lo stop : Nat) : Nat :=
 def spreadError (f : Nat → Nat) (lo stop : Nat) : Nat :=
   (f (stop - 1) - f lo + 1) / 2
 
-def ranges (f : Nat → Nat) (tol : Nat) : Nat → Nat → Bool → List Range
-  | 0, lo, _ => [⟨lo, lo + 1, f lo⟩]
-  | depth + 1, lo, allow =>
-    if allow = true ∧ spreadError f lo (lo + 2 ^ (depth + 1)) ≤ tol then
-      [⟨lo, lo + 2 ^ (depth + 1), representative f lo (lo + 2 ^ (depth + 1))⟩]
-    else ranges f tol depth lo true ++ ranges f tol depth (lo + 2 ^ depth) true
+-- Explicit kernel recursor avoids compiler-generated partial recursion copies.
+noncomputable def ranges (f : Nat → Nat) (tol depth lo : Nat) (allow : Bool) : List Range :=
+  Nat.rec (motive := fun _ => Nat → Bool → List Range)
+    (fun l _ => [⟨l, l + 1, f l⟩])
+    (fun d rec l ok =>
+      if ok = true ∧ spreadError f l (l + 2 ^ (d + 1)) ≤ tol then
+        [⟨l, l + 2 ^ (d + 1), representative f l (l + 2 ^ (d + 1))⟩]
+      else rec l true ++ rec (l + 2 ^ d) true)
+    depth lo allow
 
-def hits (price : Nat) : List Range → Nat
-  | [] => 0
-  | r :: rs => (if Covers r price then 1 else 0) + hits price rs
+theorem ranges_zero (f : Nat → Nat) (tol lo : Nat) (allow : Bool) :
+    ranges f tol 0 lo allow = [⟨lo, lo + 1, f lo⟩] := rfl
+
+theorem ranges_succ (f : Nat → Nat) (tol depth lo : Nat) (allow : Bool) :
+    ranges f tol (depth + 1) lo allow =
+      if allow = true ∧ spreadError f lo (lo + 2 ^ (depth + 1)) ≤ tol then
+        [⟨lo, lo + 2 ^ (depth + 1), representative f lo (lo + 2 ^ (depth + 1))⟩]
+      else ranges f tol depth lo true ++ ranges f tol depth (lo + 2 ^ depth) true := rfl
+
+def hits (price : Nat) (xs : List Range) : Nat :=
+  xs.foldr (fun r n => (if Covers r price then 1 else 0) + n) 0
+
+theorem hits_nil (price : Nat) : hits price [] = 0 := rfl
+
+theorem hits_cons (price : Nat) (r : Range) (rs : List Range) :
+    hits price (r :: rs) = (if Covers r price then 1 else 0) + hits price rs := rfl
 
 theorem hits_append (price : Nat) (xs ys : List Range) :
     hits price (xs ++ ys) = hits price xs + hits price ys := by
   induction xs with
-  | nil => simp [hits]
-  | cons r rs ih => simp [hits, ih, Nat.add_assoc]
+  | nil => simp [hits_nil, hits_cons]
+  | cons r rs ih => simp [hits_nil, hits_cons, ih, Nat.add_assoc]
 
 theorem cover_count (f : Nat → Nat) (tol depth lo price : Nat) (allow : Bool) :
     hits price (ranges f tol depth lo allow) =
       if lo ≤ price ∧ price < lo + 2 ^ depth then 1 else 0 := by
   induction depth generalizing lo allow with
-  | zero => simp [ranges, hits, Covers]
+  | zero => simp [ranges_zero, ranges_succ, hits_nil, hits_cons, Covers]
   | succ depth ih =>
-    simp only [ranges]
+    simp only [ranges_zero, ranges_succ]
     split
-    · simp [hits, Covers]
+    · simp [hits_nil, hits_cons, Covers]
     · simp only [hits_append, ih, Nat.pow_succ]
       split <;> split <;> split <;> omega
 
@@ -58,11 +74,11 @@ theorem range_inside (f : Nat → Nat) (tol depth lo : Nat) (allow : Bool)
     lo ≤ r.lo ∧ r.lo < r.stop ∧ r.stop ≤ lo + 2 ^ depth := by
   induction depth generalizing lo allow with
   | zero =>
-    simp [ranges] at member
+    simp [ranges_zero, ranges_succ] at member
     subst r
     simp
   | succ depth ih =>
-    simp only [ranges] at member
+    simp only [ranges_zero, ranges_succ] at member
     split at member
     · have h := List.mem_singleton.mp member
       subst r
@@ -84,13 +100,13 @@ theorem ranges_error (f : Nat → Nat) (mono : ∀ x y, x ≤ y → f x ≤ f y)
     (r.payout - f price) + (f price - r.payout) ≤ tol := by
   induction depth generalizing lo allow with
   | zero =>
-    simp [ranges] at member
+    simp [ranges_zero, ranges_succ] at member
     subst r
     have heq : price = lo := by change lo ≤ price ∧ price < lo + 1 at hit; omega
     subst price
     simp
   | succ depth ih =>
-    simp only [ranges] at member
+    simp only [ranges_zero, ranges_succ] at member
     split at member
     next guard =>
       have h := List.mem_singleton.mp member
@@ -108,7 +124,7 @@ theorem ranges_error (f : Nat → Nat) (mono : ∀ x y, x ≤ y → f x ≤ f y)
 theorem root_split (f : Nat → Nat) (tol depth : Nat) :
     ranges f tol (depth + 1) 0 false =
       ranges f tol depth 0 true ++ ranges f tol depth (2 ^ depth) true := by
-  simp [ranges]
+  simp [ranges_zero, ranges_succ]
 
 theorem unique_domain_hit (f : Nat → Nat) (tol depth price : Nat)
     (inside : price < 2 ^ depth) :
@@ -125,11 +141,11 @@ theorem no_outside_hit (f : Nat → Nat) (tol depth price : Nat)
 theorem hit_exists (price : Nat) (xs : List Range) (positive : 0 < hits price xs) :
     ∃ r ∈ xs, Covers r price := by
   induction xs with
-  | nil => simp [hits] at positive
+  | nil => simp [hits_nil, hits_cons] at positive
   | cons r rs ih =>
     by_cases h : Covers r price
     · exact ⟨r, by simp, h⟩
-    · have hpos : 0 < hits price rs := by simpa [hits, h] using positive
+    · have hpos : 0 < hits price rs := by simpa [hits_nil, hits_cons, h] using positive
       obtain ⟨t, hm, hc⟩ := ih hpos
       exact ⟨t, by simp [hm], hc⟩
 
@@ -141,10 +157,10 @@ theorem member_hit_positive (price : Nat) (xs : List Range)
   | cons t ts ih =>
     rcases List.mem_cons.mp member with eq | mem
     · subst t
-      rw [hits, if_pos hit]
+      rw [hits_nil, hits_cons, if_pos hit]
       omega
     · have hp := ih mem
-      simp only [hits]
+      simp only [hits_nil, hits_cons]
       omega
 
 theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs = 1)
@@ -155,7 +171,7 @@ theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs =
   | cons t ts ih =>
     by_cases ht : Covers t price
     · have hz : hits price ts = 0 := by
-        rw [hits, if_pos ht] at one
+        rw [hits_nil, hits_cons, if_pos ht] at one
         omega
       have er : r = t := by
         rcases List.mem_cons.mp hr with eq | mem
@@ -168,7 +184,7 @@ theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs =
         · have hp := member_hit_positive price ts s mem hcs
           omega
       exact er.trans es.symm
-    · have hone : hits price ts = 1 := by simpa [hits, ht] using one
+    · have hone : hits price ts = 1 := by simpa [hits_nil, hits_cons, ht] using one
       have hrt : r ∈ ts := by
         rcases List.mem_cons.mp hr with eq | mem
         · subst r
@@ -187,11 +203,11 @@ theorem range_payout_bounded (f : Nat → Nat) (total tol depth lo : Nat)
     r.payout ≤ total := by
   induction depth generalizing lo allow with
   | zero =>
-    simp [ranges] at member
+    simp [ranges_zero, ranges_succ] at member
     subst r
     exact bounded lo
   | succ depth ih =>
-    simp only [ranges] at member
+    simp only [ranges_zero, ranges_succ] at member
     split at member
     · have h := List.mem_singleton.mp member
       subst r
