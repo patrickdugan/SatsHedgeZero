@@ -1,6 +1,7 @@
 //! Char integration shares the router's WAL lock and atomic frame boundary.
 use super::*;
 use crate::routing::char::*;
+use shz_char::ingress::{EligibilityCut, IngressCandidate};
 use shz_char::native::{NativeCharBackend, RpcTransport};
 use shz_char::{
     BitcoinAnchor, Certificate, CommandBatch, Electorate, JournalCheckpoint, Proposal,
@@ -29,6 +30,9 @@ impl State {
             Event::CharActivate { config, base } => {
                 if self.char_gate.is_some() || config.validate().is_err() || base.digest == [0; 32]
                 {
+                    return Err(TierReject::Scope);
+                }
+                if config.certified_window.is_some() && self.router.pending_orders() != 0 {
                     return Err(TierReject::Scope);
                 }
                 if self
@@ -146,6 +150,28 @@ impl State {
         }
         batch.validate().map_err(|e| e.to_string())?;
         ensure_json_bound(batch, MAX_ROUTER_COMMAND_JSON_BYTES)?;
+        let authenticated = batch
+            .commands
+            .iter()
+            .map(AuthenticatedCommand::decode)
+            .collect::<Result<Vec<_>, _>>()?;
+        if let Some(policy) = gate.config.certified_window {
+            if let Event::AdmitIngressCut { cut, candidates } = &authenticated[0].event {
+                let expected = policy.plan(
+                    cut.clone(),
+                    candidates.clone(),
+                    self.router.pending_due(cut.cutoff_us),
+                )?;
+                if expected != *batch {
+                    return Err("proposal differs from the mandatory certified window".into());
+                }
+            } else if authenticated.iter().any(|command| {
+                matches!(command.event, Event::AdmitIngressCut { .. } | Event::Process { .. })
+                    || IngressSubmission::from_event(&command.event).is_some()
+            }) {
+                return Err("trading and scheduling require a dedicated certified window".into());
+            }
+        }
         if gate
             .anchors
             .get(&anchor.height)
@@ -175,7 +201,7 @@ impl State {
         let mut outcomes = Vec::new();
         let mut logical = self.router.clock_us().max(gate.last_time_us);
         let mut marks = Vec::new();
-        for (index, command) in batch.commands.iter().enumerate() {
+        for (index, (command, auth)) in batch.commands.iter().zip(authenticated).enumerate() {
             if command.logical_time_us < logical
                 || (logical != 0
                     && command.logical_time_us - logical > gate.config.max_clock_step_us)
@@ -185,7 +211,6 @@ impl State {
                 );
             }
             logical = command.logical_time_us;
-            let auth = AuthenticatedCommand::decode(command)?;
             auth.authenticate(
                 command,
                 &gate.ordering_config,
@@ -564,6 +589,27 @@ fn describe_reply(reply: Reply) -> String {
 }
 
 impl DurableTieredRouter {
+    /// Assemble a V2 trading ballot. Proposers, voters and consumers still
+    /// validate it against their own journal, including receipt verification.
+    pub fn char_plan_window(
+        &self,
+        cutoff_us: u64,
+        candidates: Vec<IngressCandidate>,
+    ) -> D<CommandBatch> {
+        self.ready()?;
+        let gate = self.state.char_gate.as_ref().ok_or_else(|| fault("Char inactive"))?;
+        if let Some(reason) = &gate.frozen {
+            return Err(fault(format!("sequencer frozen: {reason}")));
+        }
+        let policy = gate.config.certified_window
+            .ok_or_else(|| fault("certified window policy is inactive"))?;
+        policy.check_cut(cutoff_us, candidates.len()).map_err(fault)?;
+        let receipt_policy = gate.config.ingress_policy.as_ref()
+            .ok_or_else(|| fault("ingress policy is inactive"))?;
+        let cut = EligibilityCut::build(receipt_policy, cutoff_us, &candidates).map_err(fault)?;
+        policy.plan(cut, candidates, self.state.router.pending_due(cutoff_us)).map_err(fault)
+    }
+
     /// Persist the pinned committee before accepting any Char-ordered operations.
     /// After activation ordinary mutators reject; re-opening requires a pinned WAL tip.
     pub fn enable_char(&mut self, config: GateConfig) -> D<bool> {
@@ -612,6 +658,7 @@ impl DurableTieredRouter {
             completed_effects: g.effects.values().filter(|e| e.receipt.is_some()).count(),
             production_ready: false,
             ingress,
+            certified_window: g.config.certified_window,
         }))
     }
     /// Full immutable ordering configuration, including committee and ingress.

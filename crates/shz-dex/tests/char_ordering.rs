@@ -13,7 +13,7 @@ use shz_char::{
 use shz_dex::routing::{
     agents::{AGENT_GRANT_VERSION, AgentGrant, AgentLimits, INSTRUMENT_PERPS},
     char::{
-        ApplyReceipt, AuthenticatedCommand, EffectRecord, EvidenceMode, GateConfig,
+        ApplyReceipt, AuthenticatedCommand, CertifiedWindowPolicy, EffectRecord, EvidenceMode, GateConfig,
         IngressSubmission, LaneRec, RouterEvent,
     },
     durable::{AckBundle, ChannelAck, Disposition, FeeRecipients, Head, JournalTip, Lane, Phase},
@@ -141,6 +141,7 @@ fn gate(mode: EvidenceMode) -> GateConfig {
         min_confirmations: 1,
         max_clock_step_us: 60_000_000,
         ingress_policy: None,
+        certified_window: None,
     }
 }
 
@@ -1986,6 +1987,181 @@ fn parity_closed_cut_rejects_same_cut_post_cancel_dependency() {
     let tip = d.tip().unwrap();
     assert!(plan_closed_perp_cut(&d,now).unwrap_err().contains("dependency"));
     assert_eq!(d.tip().unwrap(),tip);
+}
+
+fn window_gate(pending: u16) -> GateConfig {
+    let mut gate = receipt_gate();
+    let e = &gate.electorate;
+    gate.electorate = Electorate::new(
+        e.network(), e.venue(), [5; 32], e.anchor(), e.members().to_vec(),
+    ).unwrap();
+    gate.certified_window = Some(CertifiedWindowPolicy::V1 {
+        interval_us: 25_000,
+        max_cut_intents: 8,
+        max_pending_perps: pending,
+    });
+    gate
+}
+
+fn signed_cancel(post: &IntentV6, sequence: u64, now: u64) -> AuthenticatedCommand {
+    let n = post.channel.txid[0];
+    let mut cancel = intent(n, sequence, Action::Cancel, post.side, 0);
+    cancel.cancel_target = post.id();
+    cancel.limit_usd = 0;
+    cancel.leverage_bps = 0;
+    cancel.max_mark_age_us = 0;
+    AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: cancel.signed(&[n; 32]).unwrap(),
+        entitlement: None,
+        now,
+    })
+}
+
+#[test]
+fn certified_window_binds_schedule_rejects_mutations_and_reopens() {
+    let temp = Temp::new();
+    let path = temp.path("window.wal");
+    let mut router = create_with_gate(&path, window_gate(8));
+    let mut fifo = create_with_gate(&temp.path("fifo.wal"), receipt_gate());
+    assert!(fifo.enable_char(window_gate(8)).is_err());
+    assert!(router.enable_char(window_gate(9)).is_err());
+    let now = T0 + 200_000;
+    let post = intent(1, 1, Action::Post, OrderSide::Short, 1000);
+    let cancel = signed_cancel(&post, 2, now);
+    let commands = [
+        AuthenticatedCommand::new(RouterEvent::Submit { intent: post, entitlement: None, now }),
+        AuthenticatedCommand::new(RouterEvent::Submit {
+            intent: intent(2, 1, Action::Take, OrderSide::Long, 1000), entitlement: None, now,
+        }),
+        cancel,
+    ];
+    let candidates: Vec<_> = commands.iter().enumerate()
+        .map(|(i, command)| ingress_candidate(command, i as u64 + 1, now - 30 + i as u64))
+        .collect();
+    apply(&mut router, batch(vec![mark(1, T0, PRICE)]));
+    let planned = router.char_plan_window(now, candidates.clone()).unwrap();
+    for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+        let permuted = order.map(|i| {
+            let mut candidate = candidates[i].clone();
+            candidate.receipts.reverse();
+            candidate
+        }).to_vec();
+        assert_eq!(router.char_plan_window(now, permuted).unwrap(), planned);
+    }
+    assert!(router.char_plan_window(now + 1, candidates.clone()).is_err());
+    assert!(router.char_plan_window(now, vec![candidates[0].clone(); 9]).is_err());
+    let proposal = router.char_propose(&planned, (now, now + 1)).unwrap();
+    let tip = router.tip().unwrap();
+    let [cut, post, take, cancel, process, ..] = planned.commands.as_slice() else {
+        panic!("expected cut, three signed submissions and scheduling steps");
+    };
+    let seal = AuthenticatedCommand::new(RouterEvent::Seal).command(now).unwrap();
+    let mut interleaved = planned.commands.clone();
+    interleaved.insert(2, seal.clone());
+    let mut reordered = planned.commands.clone();
+    reordered.swap(1, 2);
+    let mut short = planned.commands.clone();
+    short.pop();
+    let mut extra = planned.commands.clone();
+    extra.push(process.clone());
+    let mutations = [
+        vec![cut.clone()],
+        vec![post.clone()],
+        vec![process.clone()],
+        vec![seal, cut.clone()],
+        vec![cut.clone(), post.clone(), process.clone(), take.clone(), cancel.clone()],
+        interleaved,
+        reordered,
+        short,
+        extra,
+    ];
+    for commands in mutations {
+        let payload = CommandBatch::new(commands).unwrap();
+        assert!(router.char_propose(&payload, (now, now + 1)).is_err());
+        // Give the malformed shape an otherwise valid application certificate.
+        let bad = Proposal::new(
+            proposal.context.clone(), &payload, (now, now + 1), proposal.pre_state, proposal.post_state,
+            proposal.journal_before, proposal.journal_after,
+        ).unwrap();
+        assert!(router.char_apply_mock(bad.clone(), payload, cert(&bad)).is_err());
+        assert_eq!(router.tip().unwrap(), tip);
+    }
+    let result = apply(&mut router, planned);
+    assert!(result.outcomes[4].detail.contains("Cancelled"));
+    assert_eq!(router.router().unwrap().resting(), 0);
+    assert_eq!(router.router().unwrap().pending_orders(), 0);
+    assert_eq!(router.router().unwrap().fill_count(), 0);
+    assert_eq!(router.router().unwrap().account_sequence(&channel(1)), Some(2));
+    assert!(router.char_pending_ingress().unwrap().is_empty());
+
+    // Same signed bytes and gateway receipts, with immediate process after each admission.
+    apply(&mut fifo, batch(vec![mark(1, T0, PRICE), cut_command(candidates, now)]));
+    let baseline = commands.into_iter().flat_map(|command| [
+        (now, command), event(now, RouterEvent::Process { now }),
+    ]).collect();
+    let baseline = apply(&mut fifo, batch(baseline));
+    assert_eq!(fifo.router().unwrap().fill_count(), 1);
+    assert!(baseline.outcomes[5].detail.contains("UnknownOrder"));
+    let pinned = router.tip().unwrap();
+    let state = snapshot(&router);
+    drop(router);
+    let replayed = reopen(&path, Some(pinned)).unwrap();
+    assert_eq!(replayed.tip().unwrap(), pinned);
+    assert_eq!(snapshot(&replayed), state);
+    assert_eq!(replayed.char_status().unwrap().unwrap().parent, result.proposal);
+    println!("{}", json!({
+        "case": "same_signed_inputs_post_take_cancel",
+        "eligible_intents": 3, "candidate_permutations": 6, "rejected_mutations": 9,
+        "window": {"fills": 0, "cancelled": 1, "proposal": result.proposal, "outcomes": result.outcomes},
+        "immediate": {"fills": 1, "cancelled": 0, "proposal": baseline.proposal, "outcomes": baseline.outcomes},
+        "replayed_physical_tip": pinned,
+    }));
+}
+
+#[test]
+fn certified_window_honors_due_time_and_preserves_cancel_headroom() {
+    let temp = Temp::new();
+    let path = temp.path("delayed.wal");
+    let mut cfg = config();
+    cfg.execution = ExecutionPolicy::defaults(Arm::SchedulerOnly);
+    let mut router = DurableTieredRouter::create(&path, &registry(), cfg.clone(), lanes(), recipients()).unwrap();
+    router.enable_char(window_gate(1)).unwrap();
+    apply(&mut router, batch(vec![mark(1, T0, PRICE)]));
+    let now = T0 + 25_000;
+    let post = |n, sequence, now| {
+        let mut post = intent(n, sequence, Action::Post, OrderSide::Short, 1000);
+        post.execution_policy = cfg.execution.id();
+        AuthenticatedCommand::new(RouterEvent::Submit {
+            intent: post.signed(&[n; 32]).unwrap(), entitlement: None, now,
+        })
+    };
+    let first = post(1, 1, now);
+    let RouterEvent::Submit { intent: first_post, .. } = &first.event else { unreachable!() };
+    let plan = router.char_plan_window(now, vec![
+        ingress_candidate(&first, 1, now - 2),
+        ingress_candidate(&post(2, 1, now), 2, now - 1),
+    ]).unwrap();
+    let first_cut = apply(&mut router, plan);
+    assert_eq!(first_cut.outcomes[1].detail, format!("due:{}", now + 200_000));
+    assert_eq!(first_cut.outcomes[2].detail, "Capacity");
+    assert_eq!(router.router().unwrap().pending_orders(), 1);
+    assert_eq!(router.router().unwrap().resting(), 0);
+
+    let later = now + 25_000;
+    let cancel = signed_cancel(first_post, 2, later);
+    let RouterEvent::Submit { intent: mut cancel, .. } = cancel.event else { unreachable!() };
+    cancel.execution_policy = cfg.execution.id();
+    let cancel = AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: cancel.signed(&[1; 32]).unwrap(), entitlement: None, now: later,
+    });
+    let plan = router.char_plan_window(later, vec![ingress_candidate(&cancel, 3, later - 1)]).unwrap();
+    let second_cut = apply(&mut router, plan);
+    assert!(second_cut.outcomes[2].detail.contains("Cancelled"));
+    assert_eq!(router.router().unwrap().pending_orders(), 0);
+    let later = now + 200_000;
+    let plan = router.char_plan_window(later, Vec::new()).unwrap();
+    apply(&mut router, plan);
+    assert_eq!(router.router().unwrap().resting(), 0);
 }
 
 #[test]

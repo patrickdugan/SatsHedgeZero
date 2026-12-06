@@ -308,6 +308,10 @@ impl TieredRouter{
  /// Resting quotes in book order (bids best first, then asks best first) with remaining USD.
  pub fn resting_quotes(&self)->Vec<(&IntentV6,u64)>{self.bids.values().chain(self.asks.values()).map(|q|(&q.intent,q.remaining)).collect()}
  pub fn pending_orders(&self)->usize{self.queue.len()+self.cancels.len()}
+ #[cfg(feature="char-ordering")]
+ pub(super) fn pending_due(&self,now:u64)->usize{
+  self.queue.range(..=(now,u64::MAX)).count()+self.cancels.range(..=(now,u64::MAX)).count()
+ }
  pub fn fill_count(&self)->usize{self.fill_log.len()}
  pub fn fill(&self,taker_id:&Key)->Option<&TieredFill>{self.fills.get(taker_id)}
  /// Operator switch: while set, takes and posts are rejected with `Hold`; cancels succeed.
@@ -352,6 +356,9 @@ impl TieredRouter{
  /// `submit` with the signature checked against `signer` (the owner, or an agent key the
  /// caller has authorized for this account: `agents`).
  pub(super) fn submit_by(&mut self,i:IntentV6,e:Option<&Entitlement>,now:u64,signer:&Key)->T<u64>{
+  self.submit_by_with_window_limit(i,e,now,signer,None)
+ }
+ pub(super) fn submit_by_with_window_limit(&mut self,i:IntentV6,e:Option<&Entitlement>,now:u64,signer:&Key,limit:Option<usize>)->T<u64>{
   self.clock(now)?;
   if i.scope!=self.cfg.scope||i.router!=self.cfg.router{return Err(TierReject::Scope)}
   i.check_by(signer)?;
@@ -362,6 +369,8 @@ impl TieredRouter{
   let due=now.checked_add(self.due_delay_us(i.tier,i.action)).ok_or(TierReject::Clock)?;
   if due>=i.expires_us{return Err(TierReject::Expired)}
   if self.queue.len()+self.cancels.len()>=ORDER_CAP{return Err(TierReject::Capacity)}
+  // Certified cancels retain headroom when the delayed risk queue is full.
+  if i.action!=Action::Cancel&&limit.is_some_and(|limit|self.queue.len()>=limit){return Err(TierReject::Capacity)}
   let a=self.accounts.get_mut(&op(&i.channel)).ok_or(TierReject::Allocation)?;
   if a.owner!=i.owner{return Err(TierReject::Allocation)}
   if i.sequence<=a.last_seq{return Err(TierReject::Replay)}
@@ -383,6 +392,9 @@ impl TieredRouter{
  }
  /// Process one due event: all due cancels first, then the earliest due post or take.
  pub fn process_one(&mut self,now:u64)->T<Option<TierOutcome>>{
+  self.process_one_with_pending_cancel(now,false)
+ }
+ pub(super) fn process_one_with_pending_cancel(&mut self,now:u64,allow_pending:bool)->T<Option<TierOutcome>>{
   self.clock(now)?;self.expire(now);
   let cancel_due=self.cancels.first_key_value().is_some_and(|(k,_)|k.0<=now);
   let queue=if cancel_due{&mut self.cancels}else{&mut self.queue};
@@ -390,13 +402,27 @@ impl TieredRouter{
   if key.0>now{return Ok(None)}
   let Queued{intent:i,ent_until}=queue.remove(&key).unwrap();
   let result=if i.expires_us<=now{Err(TierReject::Expired)}
-   else if i.action==Action::Cancel{self.cancel(&i)}
+   else if i.action==Action::Cancel{self.cancel(&i,now,allow_pending)}
    else if now>=ent_until{Err(TierReject::EntitlementExpired)}
    else if i.action==Action::Post{self.post(i,now)}else{self.take(&i,now)};
   Ok(Some(result.unwrap_or_else(TierOutcome::Rejected)))
  }
- fn cancel(&mut self,i:&IntentV6)->T<TierOutcome>{
-  let (side,key)=*self.locations.get(&i.cancel_target).ok_or(TierReject::UnknownOrder)?;
+ fn cancel(&mut self,i:&IntentV6,now:u64,allow_pending:bool)->T<TierOutcome>{
+  let Some(&(side,key))=self.locations.get(&i.cancel_target)else{
+   if allow_pending{
+    let queued=self.queue.iter().find_map(|(key,q)|{
+     let post=&q.intent;
+     (post.action==Action::Post&&post.owner==i.owner&&post.channel==i.channel&&post.sequence<i.sequence
+      &&post.expires_us>now&&q.ent_until>now&&post.id()==i.cancel_target).then_some(*key)
+    });
+    if let Some(key)=queued{
+     // Queued posts have not taken a hold. The admitted nonce remains consumed.
+     self.queue.remove(&key);
+     return Ok(TierOutcome::Cancelled(i.cancel_target));
+    }
+   }
+   return Err(TierReject::UnknownOrder)
+  };
   let q=&self.book(side)[&key];
   if q.intent.owner!=i.owner||q.intent.channel!=i.channel{return Err(TierReject::Allocation)}
   self.remove(i.cancel_target).ok_or(TierReject::UnknownOrder)?;Ok(TierOutcome::Cancelled(i.cancel_target))

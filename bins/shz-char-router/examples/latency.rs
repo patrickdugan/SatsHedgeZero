@@ -82,6 +82,7 @@ fn configuration() -> (Registry, TieredConfig, FeeRecipients, GateConfig) {
         min_confirmations: 1,
         max_clock_step_us: 60_000_000,
         ingress_policy: None,
+        certified_window: None,
     };
     (
         registry,

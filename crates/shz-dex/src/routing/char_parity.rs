@@ -115,8 +115,10 @@ pub fn accepted_effect_binding(
     let mut authorized_here = false;
     for command in &batch.commands {
         let auth = AuthenticatedCommand::decode(command)?;
-        if let RouterEvent::AuthorizeSettlement { effect: candidate } = auth.event {
-            if candidate == *effect { authorized_here = true; }
+        if let RouterEvent::AuthorizeSettlement { effect: candidate } = auth.event
+            && candidate == *effect
+        {
+            authorized_here = true;
         }
     }
     let accepted = router.char_authorized_effects().map_err(|e| e.to_string())?;

@@ -18,8 +18,11 @@ use std::collections::{BTreeMap, BTreeSet};
 mod ingress;
 #[path = "char_parity.rs"]
 pub mod parity;
+#[path = "char_window.rs"]
+pub(crate) mod window;
 pub(crate) use ingress::IngressState;
 pub use ingress::{IngressStatus, IngressSubmission, PendingIngress};
+pub use window::CertifiedWindowPolicy;
 
 pub use super::tiered_durable::{Event as RouterEvent, LaneRec};
 
@@ -76,6 +79,9 @@ pub struct GateConfig {
     /// ordering configuration; None preserves direct certified trader admission.
     #[serde(default)]
     pub ingress_policy: Option<IngressPolicy>,
+    /// Mandatory closed-window execution for newly enrolled domains.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certified_window: Option<CertifiedWindowPolicy>,
 }
 
 impl GateConfig {
@@ -108,6 +114,12 @@ impl GateConfig {
                 return Err("ingress policy differs from pinned network or venue".into());
             }
         }
+        if let Some(window) = self.certified_window {
+            window.validate(self.max_clock_step_us)?;
+            if self.first_ballot != 0 || self.ingress_policy.is_none() {
+                return Err("certified windows require a fresh receipt-enabled domain".into());
+            }
+        }
         Ok(())
     }
 
@@ -121,7 +133,8 @@ impl GateConfig {
             .map_err(|e| e.to_string())?;
         let mut bytes = Vec::new();
         bytes.extend(router_config);
-        bytes.extend(1u16.to_le_bytes());
+        let version = if self.certified_window.is_some() { 2u16 } else { 1 };
+        bytes.extend(version.to_le_bytes());
         bytes.extend((electorate.len() as u32).to_le_bytes());
         bytes.extend(electorate);
         bytes.push(match self.mode {
@@ -139,7 +152,12 @@ impl GateConfig {
                 bytes.extend(policy.digest().map_err(|e| e.to_string())?);
             }
         }
-        Ok(tagged_hash(b"SHZ/CHAR/ORDERING-CONFIG/V1", &bytes))
+        if let Some(window) = self.certified_window {
+            window.encode(&mut bytes);
+            Ok(tagged_hash(b"SHZ/CHAR/ORDERING-CONFIG/V2", &bytes))
+        } else {
+            Ok(tagged_hash(b"SHZ/CHAR/ORDERING-CONFIG/V1", &bytes))
+        }
     }
 }
 
@@ -227,6 +245,8 @@ pub struct GateStatus {
     pub completed_effects: usize,
     pub production_ready: bool,
     pub ingress: Option<IngressStatus>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certified_window: Option<CertifiedWindowPolicy>,
 }
 
 /// The inner event uses the existing WAL codec. Its exact canonical JSON bytes

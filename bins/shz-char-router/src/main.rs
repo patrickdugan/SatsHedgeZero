@@ -128,6 +128,10 @@ enum Action {
         payload: Vec<u8>,
         logical_time_us: u64,
     },
+    PlanWindow {
+        candidates: Vec<IngressCandidate>,
+        cutoff_us: u64,
+    },
     PendingIngress {},
     Propose {
         commands: CommandBatch,
@@ -303,10 +307,17 @@ impl Service {
                 Duration::from_millis(settings.timeout_ms),
             )
             .map_err(|error| error.to_string())?;
-            let backend =
+            let mut backend =
                 NativeCharBackend::new(transport, domain).map_err(|error| error.to_string())?;
             if backend.domain().hash != config.gate.electorate.domain() {
                 return Err("native domain differs from pinned electorate".into());
+            }
+            if config.gate.certified_window.is_some() && !journal.exists() {
+                backend.check_regtest().map_err(|error| error.to_string())?;
+                let info = backend.get_domain_info().map_err(|error| error.to_string())?;
+                if info.get("next_ballot").and_then(Value::as_u64) != Some(0) {
+                    return Err("new certified-window WAL requires an unused native domain".into());
+                }
             }
             Some(backend)
         };
@@ -509,6 +520,9 @@ impl Service {
             Action::PendingIngress {} => {
                 Ok(json!({"pending":self.router.char_pending_ingress().map_err(|e|e.to_string())?}))
             }
+            Action::PlanWindow { candidates, cutoff_us } => Ok(json!(
+                self.router.char_plan_window(cutoff_us, candidates).map_err(|e| e.to_string())?
+            )),
             Action::Propose { commands, window } => {
                 let proposal = self.propose(&commands, (window[0], window[1]))?;
                 Ok(

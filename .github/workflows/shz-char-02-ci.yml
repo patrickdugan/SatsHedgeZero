@@ -5,8 +5,9 @@ on:
   pull_request:
     paths:
       - 'research/shz_char_02/**'
-      - 'crates/shz-dex/src/routing/char_parity.rs'
+      - 'crates/shz-dex/src/routing/**'
       - 'crates/shz-dex/tests/char_ordering.rs'
+      - 'bins/shz-char-router/**'
       - '.github/workflows/shz-char-02-ci.yml'
 jobs:
   parity:
@@ -24,10 +25,20 @@ jobs:
           diff -u research/shz_char_02/receipts/model.json /tmp/shz-char-02-model.json
       - name: Full certified router regression suite
         run: cargo test --locked -p shz-dex --features char-regtest --test char_ordering
+      - name: Retain signed-window comparison
+        run: |
+          set -o pipefail
+          cargo test --locked -p shz-dex --features char-regtest --test char_ordering certified_window -- --nocapture \
+            | tee /tmp/shz-char-02-window.log
+          sed -n '/^{/p' /tmp/shz-char-02-window.log > /tmp/shz-char-02-window.jsonl
+          test -s /tmp/shz-char-02-window.jsonl
       - name: Default build
         run: cargo check --locked -p shz-dex --no-default-features
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shz-char-02-model
-          path: /tmp/shz-char-02-model.json
+          name: shz-char-02-parity-receipts
+          path: |
+            /tmp/shz-char-02-model.json
+            /tmp/shz-char-02-window.log
+            /tmp/shz-char-02-window.jsonl
