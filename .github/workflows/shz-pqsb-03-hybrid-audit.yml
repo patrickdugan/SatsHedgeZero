@@ -19,7 +19,7 @@ jobs:
           rustup toolchain install 1.96.1 --profile minimal --component clippy
           cargo +1.96.1 test --locked -p shz-utxoref -p shz-nova-bitvm
           cargo +1.96.1 test --locked -p shz-utxoref -p shz-nova-bitvm --features pqsb-regtest
-          cargo +1.96.1 clippy --locked -p shz-utxoref -p shz-nova-bitvm --all-targets --features pqsb-regtest -- -D warnings -A clippy::too_many_arguments
+          cargo +1.96.1 clippy --locked --no-deps -p shz-utxoref -p shz-nova-bitvm --all-targets --features pqsb-regtest -- -D warnings -A clippy::too_many_arguments
 
       - name: Verify archived manifests and WP5 operational audit
         run: |

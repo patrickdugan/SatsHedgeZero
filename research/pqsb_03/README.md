@@ -70,7 +70,7 @@ Isolated private-regtest integration connecting the native two-stage hybrid cust
 # 1. Rust default-feature + pqsb-regtest unit & integration tests (incl. archived WP1/WP2/WP3 replay)
 cargo +1.96.1 test --locked -p shz-utxoref -p shz-nova-bitvm
 cargo +1.96.1 test --locked -p shz-utxoref -p shz-nova-bitvm --features pqsb-regtest
-cargo +1.96.1 clippy --locked -p shz-utxoref -p shz-nova-bitvm --all-targets --features pqsb-regtest -- -D warnings -A clippy::too_many_arguments
+cargo +1.96.1 clippy --locked --no-deps -p shz-utxoref -p shz-nova-bitvm --all-targets --features pqsb-regtest -- -D warnings -A clippy::too_many_arguments
 
 # 2. Native Core 31.1 replay against live or archived capture directory
 (cd research/pqsb_03/receipts/native-capture && sha256sum -c SHA256SUMS)

@@ -1,0 +1,12 @@
+{
+  "schema": "shz-pqsb-03-failed-gate-v1",
+  "repository": "patrickdugan/SatsHedgeZero",
+  "branch": "research/pqsb-03-hybrid-audit",
+  "commit": "41459d9a9998c42aa2bc2ec7f17a543dcfe36b2e",
+  "workflow": ".github/workflows/shz-pqsb-03-hybrid-audit.yml",
+  "ci_run_id": 47668167839,
+  "ci_run_url": "https://github.com/patrickdugan/SatsHedgeZero/actions/runs/47668167839",
+  "failed_step": "Test UTXORef & Nova/BitVM (default + pqsb-regtest) and Clippy",
+  "root_cause": "cargo +1.96.1 clippy without --no-deps linted untouched dependency crate shz-oracle (crates/shz-oracle/src/hft_packets.rs:70,147 clippy::nonminimal_bool under rustc 1.96.1). Both shz-utxoref and shz-nova-bitvm unit/integration tests passed 100%.",
+  "remediation": "Pass --no-deps to cargo +1.96.1 clippy -p shz-utxoref -p shz-nova-bitvm so Clippy checks only the target crates under -D warnings without modifying unrelated baseline crates."
+}
