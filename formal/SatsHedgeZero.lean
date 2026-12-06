@@ -17,3 +17,4 @@ import SatsHedgeZero.TemporalLiquidity
 import SatsHedgeZero.PeriodicRebalancing
 import SatsHedgeZero.CycleDecomposition
 import SatsHedgeZero.SplitScheduling
+import SatsHedgeZero.LinearScheduling

@@ -1,0 +1,64 @@
+{
+  "kind": "local independent Python model/HiGHS oracle, not compiled Rust refinement",
+  "python": "3.13.5",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "solver_commit": "2019f99a219dfaa44e8699172fd76482ffc060c5",
+  "replay": "python3 formal/replay_linear_schedule_oracle.py",
+  "shared_edge": {
+    "cases": 972,
+    "schedules": 8748,
+    "root_duals": 972,
+    "proof_nodes": 972,
+    "max_nodes": 1,
+    "max_denominator": 1,
+    "objective_disagreements": 0
+  },
+  "wide": {
+    "round_sats": 1000000000000,
+    "cases": 6,
+    "root_duals": 6,
+    "minimum_capacity_sats": 3000000000000,
+    "fixed_and_free_additional_sats": 2999999999997
+  },
+  "farkas": {
+    "primal": [
+      1,
+      1
+    ],
+    "proof": [
+      {
+        "Split": {
+          "variable": 0,
+          "floor": 0
+        }
+      },
+      {
+        "Infeasible": {
+          "multipliers": [
+            1,
+            0,
+            0,
+            2
+          ]
+        }
+      },
+      {
+        "Bound": {
+          "denominator": 1,
+          "multipliers": [
+            0,
+            1,
+            0,
+            2
+          ]
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Finite synthetic model fixtures; root closure is not a general total-unimodularity theorem",
+    "Exact Python checks used for generated witnesses; Rust CI is separate",
+    "Untrusted generator can fail to produce a proof"
+  ]
+}

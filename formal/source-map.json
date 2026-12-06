@@ -462,7 +462,7 @@
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
+          "sha256": "dcb896d22c9ef523becc07b78683a1a0d7cc5cf0750d2206b3aa2c177dcb5a4f"
         }
       ],
       "functions": [
@@ -491,7 +491,7 @@
       "sources": [
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
+          "sha256": "dcb896d22c9ef523becc07b78683a1a0d7cc5cf0750d2206b3aa2c177dcb5a4f"
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity/periodic.rs",
@@ -523,7 +523,7 @@
       "sources": [
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
+          "sha256": "dcb896d22c9ef523becc07b78683a1a0d7cc5cf0750d2206b3aa2c177dcb5a4f"
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity/periodic.rs",
@@ -560,7 +560,7 @@
       "sources": [
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
+          "sha256": "dcb896d22c9ef523becc07b78683a1a0d7cc5cf0750d2206b3aa2c177dcb5a4f"
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity/split_scheduling.rs",
@@ -590,6 +590,45 @@
         "Fixed validated decomposition and eligible epochs; common quantum divides each u64 cycle amount, at most 12 cycles, 16 eligible epochs and 4096 complete schedules",
         "No unrestricted optimal routing, different decomposition, external replenishment or actual live channel execution; atomic netting is hypothetical",
         "Gross resource prices are linear ticks, no fixed fee per split; freely split objective assumes independently realizable redistribution"
+      ]
+    },
+    "SatsHedgeZero/LinearScheduling.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity.rs",
+          "sha256": "dcb896d22c9ef523becc07b78683a1a0d7cc5cf0750d2206b3aa2c177dcb5a4f"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity/linear_scheduling.rs",
+          "sha256": "6a1b72c0b4223c7c910af0e9057b56902be6200578546d8d60590a93880bdd22"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity/cycle_decomposition.rs",
+          "sha256": "4ee2629e4ff620445d66139e9ab9a770b78834c26da94b97c3a884a4e59833e6"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity/split_scheduling.rs",
+          "sha256": "062fd8892b14fddb69934d408fcc2fb6ef496d174b1bece5627e07dbc651df9b"
+        }
+      ],
+      "functions": [
+        "build_linear_schedule_model",
+        "verify_linear_schedule",
+        "Problem::new",
+        "dual_rhs",
+        "check_tree"
+      ],
+      "claims": [
+        "Cumulative cycle amounts telescope; gross and atomic endpoint constraints and capital auxiliary inequalities are linear",
+        "Nonnegative rational dual multipliers bound every nonnegative integer feasible vector by weak duality; integer rounding and Farkas contradiction are exact",
+        "Finite integer branch partition with valid leaves proves global optimality of a feasible incumbent",
+        "Verifier reconstructs model and temporal schedule, checks exact sparse arithmetic and equality of objective"
+      ],
+      "limits": [
+        "Lean finite matrix and local linearization theorems, reviewed sparse model construction and Rust correspondence, not kernel-extracted",
+        "Fixed validated decomposition, fixed quantum and eligible epochs; bounded model dimensions and proof size, no guarantee external solver finds a certificate",
+        "Signed i128 arithmetic rejects overflow; live channel feasibility, fees, reserves and authentication external; hypothetical AtomicNet",
+        "Objective is one of the existing three capital objectives; fixed correction resource costs unchanged, no optimization over alternative decompositions"
       ]
     }
   }
