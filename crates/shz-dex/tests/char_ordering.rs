@@ -2188,6 +2188,36 @@ fn parity_effect_binding_requires_accepted_authorization_and_exact_payload() {
 }
 
 #[test]
+fn exact_spend_reservation_requires_the_current_prepared_authorization() {
+    let temp = Temp::new();
+    let mut router = create(&temp.path("router.wal"), EvidenceMode::MockRegtest);
+    let batch_record = sealed(&mut router);
+    prepare(&mut router, &batch_record);
+    let effect = router
+        .char_effect_template(batch_record.sequence(), channel(1))
+        .unwrap();
+    assert!(router.char_settlement_reservation(&effect).is_err());
+
+    authorize_effect(&mut router, &effect);
+    let reservation = router.char_settlement_reservation(&effect).unwrap();
+    assert_eq!(reservation.effect, effect);
+    assert_eq!(reservation.head, router.head(&effect.channel).unwrap().unwrap());
+    assert!(reservation.pending_sats >= reservation.batch_margin_sats);
+    assert_eq!(
+        i128::from(reservation.paid_sats) - i128::from(reservation.collected_sats),
+        effect.amount_sats
+    );
+    let mut wrong = effect.clone();
+    wrong.amount_sats += 1;
+    assert!(router.char_settlement_reservation(&wrong).is_err());
+
+    let now = router.char_status().unwrap().unwrap().last_time_us + 1;
+    apply(&mut router, batch(vec![event(now, RouterEvent::Process { now })]));
+    assert!(router.char_authorized_effects().unwrap().contains(&effect));
+    assert!(router.char_settlement_reservation(&effect).is_err());
+}
+
+#[test]
 fn archived_child_waits_for_pinned_parent_and_reconstructs_execution() {
     use shz_dex::routing::char::archive::{Prefetch, load_payload, store_payload};
 

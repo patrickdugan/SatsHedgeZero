@@ -934,6 +934,71 @@ impl DurableTieredRouter {
             .cloned()
             .collect())
     }
+    /// The original certified envelope, including independently verified native
+    /// evidence when the gate was enrolled in native mode.
+    pub fn char_current_envelope(&self) -> D<SequencedBatch> {
+        self.ready()?;
+        self.state
+            .char_gate
+            .as_ref()
+            .and_then(|gate| gate.last_envelope.clone())
+            .ok_or_else(|| fault("no accepted Char proposal"))
+    }
+    /// Export the live prepared reservation for an effect explicitly authorized
+    /// in the current proposal. Never infer authorization from a clearing plan.
+    pub fn char_settlement_reservation(&self, effect: &EffectRecord) -> D<SettlementReservation> {
+        let envelope = self.char_current_envelope()?;
+        parity::accepted_effect_binding(self, &envelope.proposal, &envelope.commands, effect)
+            .map_err(fault)?;
+        self.state
+            .validate_effect_authorization(effect)
+            .map_err(fault)?;
+        let entry = self
+            .state
+            .batches
+            .get(&effect.batch_sequence)
+            .filter(|entry| entry.phase == Phase::Prepared)
+            .ok_or_else(|| fault("settlement reservation is no longer prepared"))?;
+        let account = entry
+            .batch
+            .accounts()
+            .iter()
+            .find(|account| account.channel == effect.channel)
+            .ok_or_else(|| fault("settlement account is missing"))?;
+        let key = op(&effect.channel);
+        let lane = self
+            .state
+            .lanes
+            .get(&key)
+            .ok_or_else(|| fault("settlement lane is missing"))?;
+        let balance = self
+            .state
+            .router
+            .account_balance(&key)
+            .ok_or_else(|| fault("settlement balance is missing"))?;
+        let report = self
+            .state
+            .plan_clearing(&entry.batch, Disposition::Commit)
+            .map_err(|e| fault(format!("{e:?}")))?
+            .ok_or_else(|| fault("clearing reservation is missing"))?
+            .report;
+        let row = report
+            .row(&effect.channel)
+            .ok_or_else(|| fault("settlement clearing row is missing"))?;
+        Ok(SettlementReservation {
+            effect: effect.clone(),
+            owner: account.owner,
+            peer: lane.peer,
+            monitor: lane.monitor,
+            head: lane.head,
+            collateral_sats: balance.cap,
+            pending_sats: balance.pending,
+            batch_margin_sats: account.margin_sats,
+            batch_fee_sats: account.fee_sats,
+            collected_sats: row.collected,
+            paid_sats: row.paid,
+        })
+    }
     pub fn char_effect_template(&self, sequence: u64, channel: BtcOutPoint) -> D<EffectRecord> {
         self.ready()?;
         let gate = self

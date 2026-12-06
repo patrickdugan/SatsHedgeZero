@@ -9,6 +9,10 @@ on:
       - 'crates/shz-dex/tests/char_ordering.rs'
       - 'bins/shz-char-router/**'
       - 'research/lightninger_bitvm3_clearing/examples/char_match_lab.rs'
+      - 'research/lightninger_bitvm3_clearing/examples/char_bitvm_stage6.rs'
+      - 'research/lightninger_bitvm3_clearing/examples/char_stage6/**'
+      - 'research/lightninger_bitvm3_clearing/Cargo.*'
+      - 'research/mnr05_bitvm3_ln_dlc/src/bitvm3_taproot.rs'
       - '.github/workflows/shz-char-02-ci.yml'
 jobs:
   parity:
@@ -69,3 +73,23 @@ jobs:
         with:
           name: shz-char-02-bounded-match
           path: /tmp/shz-char-02-proof/
+  exact-bitvm-spend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check exact settlement constraints
+        run: |
+          cargo test --locked --release --manifest-path research/lightninger_bitvm3_clearing/Cargo.toml \
+            --features char-stage6 --example char_bitvm_stage6
+      - name: Reconstruct the verifier and check the published regtest proof
+        run: |
+          set -o pipefail
+          cargo run --locked --release --manifest-path research/lightninger_bitvm3_clearing/Cargo.toml \
+            --features char-stage6 --example char_bitvm_stage6 -- verify \
+            research/shz_char_02/receipts/bitvm-char-stage6 | tee /tmp/shz-char-02-stage6-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shz-char-02-stage6-independent-verification
+          path: /tmp/shz-char-02-stage6-verification.json

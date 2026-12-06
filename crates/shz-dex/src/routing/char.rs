@@ -215,6 +215,24 @@ pub struct EffectRecord {
     pub receipt: Option<Hash>,
 }
 
+/// Read-only export of the exact owner-approved reservation. A payment adapter
+/// must still check chain ancestry and claim the operation before dispatch.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SettlementReservation {
+    pub effect: EffectRecord,
+    pub owner: Hash,
+    pub peer: Hash,
+    pub monitor: Hash,
+    pub head: super::durable::Head,
+    pub collateral_sats: u64,
+    pub pending_sats: u64,
+    pub batch_margin_sats: u64,
+    pub batch_fee_sats: u64,
+    pub collected_sats: u64,
+    pub paid_sats: u64,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct GateState {
     pub config: GateConfig,
