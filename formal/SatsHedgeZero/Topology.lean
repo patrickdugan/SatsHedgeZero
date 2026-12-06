@@ -181,30 +181,34 @@ theorem cover_unique_hit {lo hi : Nat} {blocks : List Block}
       · subst r
         have h := (bounds s ms).1
         unfold Contains at cr cs
+        change a ≤ mask ∧ mask < b at cr
         omega
     · rcases List.mem_cons.mp hs with es | ms
       · subst s
         have h := (bounds r mr).1
         unfold Contains at cr cs
+        change a ≤ mask ∧ mask < b at cs
         omega
       · exact ih mr ms
 
-def prefixBlock (prefix width : Nat) : Block :=
-  ⟨prefix * width, prefix * width + width⟩
+def prefixBlock (p width : Nat) : Block :=
+  ⟨p * width, p * width + width⟩
 
 theorem prefix_positive (p w : Nat) (positive : 0 < w) :
     (prefixBlock p w).lo < (prefixBlock p w).hi := by
-  unfold prefixBlock
-  simp only
+  change p*w < p*w+w
   omega
 
 theorem prefix_children (p w : Nat) :
     (prefixBlock p (2*w)).lo = (prefixBlock (2*p) w).lo ∧
     (prefixBlock (2*p) w).hi = (prefixBlock (2*p+1) w).lo ∧
     (prefixBlock (2*p+1) w).hi = (prefixBlock p (2*w)).hi := by
-  unfold prefixBlock
-  simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul, Nat.mul_assoc]
-  have h : p * 2 * w = 2 * p * w := by rw [Nat.mul_comm p 2]
+  change p*(2*w) = (2*p)*w ∧
+    (2*p)*w+w = (2*p+1)*w ∧
+    (2*p+1)*w+w = p*(2*w)+2*w
+  have h : p*(2*w) = (2*p)*w := by ac_rfl
+  have h2 : (2*p+1)*w = (2*p)*w+w := by rw [Nat.add_mul, Nat.one_mul]
+  rw [h, h2]
   omega
 
 /-- Every mask in the finite search domain is in a checked block. A budget
