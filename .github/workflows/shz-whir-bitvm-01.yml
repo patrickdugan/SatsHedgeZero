@@ -1,0 +1,32 @@
+name: SHZ WHIR BitVM verifier stages
+on:
+  push:
+    branches: [research/shz-whir-bitvm-01]
+    paths: ['research/shz_whir_bitvm_01/**', '.github/workflows/shz-whir-bitvm-01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --input-type=module -e 'import {selftest} from "./research/shz_whir_bitvm_01/field_nand.mjs"; console.log(selftest())'
+      - run: node --input-type=module -e 'import {selftestRound} from "./research/shz_whir_bitvm_01/sumcheck.mjs"; console.log(selftestRound())'
+  native-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: python3 research/shz_whir_bitvm_01/replay.py | tee native-replay.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-replay
+          path: native-replay.json
