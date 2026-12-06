@@ -18,6 +18,7 @@ use crate::{
 };
 
 pub mod policy;
+pub mod hybrid_audit;
 
 pub type Hash = [u8; 32];
 const MAX_MONEY: u64 = 21_000_000 * 100_000_000;

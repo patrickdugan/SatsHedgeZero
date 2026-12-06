@@ -1,0 +1,19 @@
+name: shz-pqsb-03-hybrid-audit
+on:
+  push:
+    branches: [research/pqsb-03-hybrid-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Test experimental UTXORef hybrid observation adapter
+        run: |
+          rustup toolchain install 1.96.1 --profile minimal
+          cargo +1.96.1 test --locked -p shz-utxoref --features pqsb-regtest hybrid_audit
