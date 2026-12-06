@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         }
       ],
       "functions": [
@@ -60,7 +60,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         }
       ],
       "functions": [
@@ -218,7 +218,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         }
       ],
       "functions": [
@@ -238,7 +238,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/pnl_certificate.rs",
@@ -265,11 +265,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "b7ea4e6ef415f7285b24d20c8d1b9b9636fc722a23e50041d625ceef701fc6ec"
+          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
         }
       ],
       "functions": [
@@ -297,11 +297,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "b7ea4e6ef415f7285b24d20c8d1b9b9636fc722a23e50041d625ceef701fc6ec"
+          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/placement.rs",
@@ -332,15 +332,15 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "b7ea4e6ef415f7285b24d20c8d1b9b9636fc722a23e50041d625ceef701fc6ec"
+          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion.rs",
-          "sha256": "fb0087a2b25ffd22674cf379bd71637f6efaa2ea49145ec6bbb767285c4a7834"
+          "sha256": "f1d3f3362da8cea3542972998829fed8d8bfdcf2ffa35c8efc1fc88af7de43f9"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/min_cost.rs",
@@ -366,6 +366,48 @@
         "Linear per-sat costs, no fixed activation fees, on-chain authorization, route acquisition, uncertainty or actual channel capacity proof",
         "Caller supplies authenticated snapshot hash and offered policy; full legacy input u64 bound is reported but not imposed globally",
         "Equal-cost ties need not minimize raw capital or route quantity"
+      ]
+    },
+    "SatsHedgeZero/RouteSensitivity.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
+          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion.rs",
+          "sha256": "f1d3f3362da8cea3542972998829fed8d8bfdcf2ffa35c8efc1fc88af7de43f9"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/sensitivity.rs",
+          "sha256": "fb2b01cdbb9d8e239be87e9a7ae7c6b6597a49c1b9699ac3ceed139a1b3a14ff"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/min_cost.rs",
+          "sha256": "1b4a35bffbfd0e9feda3e8fabe6d20408578c096f2db27a31fc5d321644f354f"
+        }
+      ],
+      "functions": [
+        "analyze_route_sensitivity",
+        "verify_route_sensitivity",
+        "Probe::point",
+        "interval"
+      ],
+      "claims": [
+        "Same-geometry capacity growth preserves incidence, cost and reduced-cost definitions",
+        "Tight cuts bound service gain between zero and the added single-arc capacity",
+        "Equal-service reduced-cost endpoint potentials bound exact cost savings from above and below",
+        "Consecutive equal-service intervals sharing a middle dual witness have nonincreasing average savings"
+      ],
+      "limits": [
+        "Exact Int finite graph model; Rust graph construction and checked arithmetic remain reviewed correspondence",
+        "Conditional on valid primal/cut/dual witnesses at the endpoints; not an existence/termination theorem",
+        "One hypothetical same-domain non-self free capacity arc per report, fixed original offers and liabilities, at most 64 grid steps",
+        "Service-changing intervals do not compare costs as savings; no fixed fees, on-chain permissions, capital availability or measured liquidity assumptions"
       ]
     }
   }
