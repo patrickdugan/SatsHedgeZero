@@ -11,6 +11,11 @@ use crate::UtxoRefError;
 
 mod min_cost;
 mod sensitivity;
+mod topology;
+pub use topology::{
+    ChannelOpeningOffer, TopologyPolicy, TopologyPlan, TopologyProof, TopologyBound, TopologyFlowCertificate,
+    analyze_topology, verify_topology,
+};
 use min_cost::{Arc, Network, Witness};
 pub use sensitivity::{
     RouteSensitivityInterval, RouteSensitivityPoint, RouteSensitivityReport, RouteSensitivityRequest,
@@ -528,5 +533,170 @@ mod tests {
         assert_eq!(report.points[1].equal_service_savings_from_base, None);
         assert_eq!(report.points[2].change_from_previous.as_ref().unwrap().equal_service_savings_units, Some(0));
         verify_route_sensitivity(&snap, &hash, &policy, &request, &report).unwrap();
+    }
+
+    #[test]
+    fn topology_exhaustive_oracle() {
+        let mut cases = 0usize;
+        let mut fully = 0usize;
+        let mut cover_entries = 0usize;
+        let mut budget_prunes = 0usize;
+        for mask in 0..64u64 {
+            let pair = |shift: u32| [(mask >> shift) & 1u64, (mask >> (shift + 1)) & 1u64];
+            let s = pair(0);
+            let d = pair(2);
+            let c = pair(4);
+            let snap = world(s, d, c);
+            let hash = snap.snapshot_hash();
+            for elastic in [false, true] {
+                for cap_budget in 0..=2u64 {
+                    for capital_budget in 0..=2u64 {
+                        let policy = TopologyPolicy {
+                            base: JointExpansionPolicy {
+                                self_retention: if elastic { CapitalPlacementPolicy::ElasticSelfRetention }
+                                    else { CapitalPlacementPolicy::FixedRoutes },
+                                capital_offers: vec![
+                                    CapitalOffer { vault_id: "a".into(), max_additional_sats: 1, unit_cost: 4 },
+                                    CapitalOffer { vault_id: "b".into(), max_additional_sats: 1, unit_cost: 1 },
+                                ], route_offers: vec![],
+                            },
+                            candidates: vec![
+                                ChannelOpeningOffer { route: RouteOffer { from_vault_id: "a".into(),
+                                    target: RouteTarget::Vault("b".into()), max_additional_sats: 1, unit_cost: 2 },
+                                    fixed_cost_units: 1 },
+                                ChannelOpeningOffer { route: RouteOffer { from_vault_id: "b".into(),
+                                    target: RouteTarget::Vault("a".into()), max_additional_sats: 1, unit_cost: 3 },
+                                    fixed_cost_units: 4 },
+                            ],
+                            max_committed_capacity_sats: cap_budget, max_total_topup_sats: capital_budget,
+                        };
+                        // Separate brute-force oracle over all activation masks and
+                        // integral allocation matrices, without min-cost flow.
+                        let mut best = (0u64, 0u128);
+                        for opened in 0..4u64 {
+                            let on = [(opened >> 1) & 1, opened & 1];
+                            if on[0] + on[1] > cap_budget { continue; }
+                            for flows in 0..16u64 {
+                                let aa = flows & 1;
+                                let ab = (flows >> 1) & 1;
+                                let ba = (flows >> 2) & 1;
+                                let bb = (flows >> 3) & 1;
+                                if aa + ba > d[0] || ab + bb > d[1]
+                                    || (!elastic && (aa > s[0] || bb > s[1]))
+                                { continue; }
+                                let z = [(aa + ab).saturating_sub(s[0]), (ba + bb).saturating_sub(s[1])];
+                                let y = [ab.saturating_sub(c[0]), ba.saturating_sub(c[1])];
+                                if z[0] > 1 || z[1] > 1 || z[0] + z[1] > capital_budget
+                                    || y[0] > on[0] || y[1] > on[1] { continue; }
+                                let value = aa + ab + ba + bb;
+                                let cost = u128::from(4*z[0] + z[1] + 2*y[0] + 3*y[1] + on[0] + 4*on[1]);
+                                if value > best.0 || (value == best.0 && cost < best.1) {
+                                    best = (value, cost);
+                                }
+                            }
+                        }
+                        let plan = analyze_topology(&snap, &hash, &policy).unwrap();
+                        assert_eq!((plan.winner.routed_sats, plan.total_cost_units), best,
+                            "world {mask}, elastic {elastic}, budgets {cap_budget}/{capital_budget}");
+                        verify_topology(&snap, &hash, &policy, &plan).unwrap();
+                        cases += 1;
+                        fully += usize::from(plan.winner.unfilled_sats == 0);
+                        cover_entries += plan.cover.len();
+                        budget_prunes += plan.cover.iter().filter(|p| matches!(p.bound, TopologyBound::Budget)).count();
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 1152);
+        assert!(budget_prunes > 0);
+        println!("Topology oracle: {cases} cases, {fully} fully serviced, {cover_entries} cover entries, {budget_prunes} budget prunes");
+    }
+
+    #[test]
+    fn topology_fixed_cost_gate_and_mutations() {
+        let snap = world([2, 0], [0, 2], [0, 0]);
+        let hash = snap.snapshot_hash();
+        let mut policy = TopologyPolicy {
+            base: JointExpansionPolicy {
+                self_retention: CapitalPlacementPolicy::ElasticSelfRetention,
+                capital_offers: vec![CapitalOffer { vault_id: "b".into(), max_additional_sats: 2, unit_cost: 5 }],
+                route_offers: vec![],
+            },
+            candidates: vec![ChannelOpeningOffer {
+                route: RouteOffer { from_vault_id: "a".into(),
+                    target: RouteTarget::Vault("b".into()), max_additional_sats: 2, unit_cost: 1 },
+                fixed_cost_units: 3,
+            }],
+            max_committed_capacity_sats: 2, max_total_topup_sats: 2,
+        };
+        let plan = analyze_topology(&snap, &hash, &policy).unwrap();
+        assert_eq!((plan.winning_mask, plan.winner.routed_sats, plan.total_cost_units), (1, 2, 5));
+        assert_eq!(plan.fixed_cost_units, 3);
+        assert!(plan.winner.topups.is_empty());
+        verify_topology(&snap, &hash, &policy, &plan).unwrap();
+
+        let mut variants = Vec::new();
+        let mut bad = plan.clone(); bad.cover.pop(); variants.push(bad);
+        let mut bad = plan.clone(); bad.cover.push(bad.cover[0].clone()); variants.push(bad);
+        let mut bad = plan.clone(); bad.cover[0].prefix = u16::MAX; variants.push(bad);
+        let mut bad = plan.clone(); bad.cover[0].bound = TopologyBound::Budget; variants.push(bad);
+        let mut bad = plan.clone(); bad.winning_mask = 0; variants.push(bad);
+        let mut bad = plan.clone(); bad.total_cost_units += 1; variants.push(bad);
+        let mut bad = plan.clone(); bad.fixed_cost_units = 0; variants.push(bad);
+        let mut bad = plan.clone(); bad.committed_capacity_sats = 0; variants.push(bad);
+        let mut bad = plan.clone(); bad.winner.arc_flows[0] = u64::MAX; variants.push(bad);
+        let mut bad = plan.clone(); bad.snapshot_hash[0] ^= 1; variants.push(bad);
+        let mut bad = plan.clone();
+        if let TopologyBound::Relaxed(w) = &mut bad.cover[0].bound {
+            w.source_side[0] = false;
+        } else { panic!("expected relaxed proof"); }
+        variants.push(bad);
+        for (i, bad) in variants.iter().enumerate() {
+            assert!(verify_topology(&snap, &hash, &policy, bad).is_err(), "mutation {i}");
+        }
+
+        policy.max_committed_capacity_sats = 1;
+        let limited = analyze_topology(&snap, &hash, &policy).unwrap();
+        assert_eq!((limited.winning_mask, limited.winner.routed_sats, limited.total_cost_units), (0, 2, 10));
+        assert!(verify_topology(&snap, &hash, &policy, &plan).is_err());
+        policy.max_total_topup_sats = 0;
+        let blocked = analyze_topology(&snap, &hash, &policy).unwrap();
+        assert_eq!((blocked.winner.routed_sats, blocked.total_cost_units), (0, 0));
+
+        // Two vaults compete for one common unit of added collateral.
+        let snap = world([0, 0], [1, 1], [0, 0]);
+        let hash = snap.snapshot_hash();
+        policy.candidates.clear();
+        policy.base.capital_offers = vec![
+            CapitalOffer { vault_id: "a".into(), max_additional_sats: 1, unit_cost: 3 },
+            CapitalOffer { vault_id: "b".into(), max_additional_sats: 1, unit_cost: 1 },
+        ];
+        policy.max_total_topup_sats = 1;
+        let shared = analyze_topology(&snap, &hash, &policy).unwrap();
+        assert_eq!((shared.winner.routed_sats, shared.total_cost_units), (1, 1));
+        assert_eq!(shared.winner.topups, BTreeMap::from([("b".into(), 1)]));
+        verify_topology(&snap, &hash, &policy, &shared).unwrap();
+        assert_eq!(shared.cover.len(), 1);
+    }
+
+    #[test]
+    fn topology_rejects_invalid_even_disabled_candidates() {
+        let snap = world([1, 0], [0, 1], [0, 0]);
+        let hash = snap.snapshot_hash();
+        let mut policy = TopologyPolicy {
+            base: JointExpansionPolicy { self_retention: CapitalPlacementPolicy::FixedRoutes,
+                capital_offers: vec![], route_offers: vec![] },
+            candidates: vec![ChannelOpeningOffer {
+                route: RouteOffer { from_vault_id: "a".into(), target: RouteTarget::Vault("missing".into()),
+                    max_additional_sats: 1, unit_cost: 0 }, fixed_cost_units: 0,
+            }],
+            max_committed_capacity_sats: 0, max_total_topup_sats: 0,
+        };
+        assert!(analyze_topology(&snap, &hash, &policy).is_err());
+        policy.candidates[0].route.target = RouteTarget::Vault("b".into());
+        policy.candidates.push(policy.candidates[0].clone());
+        assert!(analyze_topology(&snap, &hash, &policy).is_err());
+        policy.candidates = vec![policy.candidates[0].clone(); 13];
+        assert!(analyze_topology(&snap, &hash, &policy).is_err());
     }
 }

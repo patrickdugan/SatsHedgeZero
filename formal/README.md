@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-09:** see [Fixed-charge topology optimization](SHZ-LEAN-09.md) for shared budgets and complete prefix-cover certificates.
+
 **SHZ-LEAN-08:** see [Certified route-value sensitivity](SHZ-LEAN-08.md) for dual interval bounds and capacity sweeps.
 
 **SHZ-LEAN-07:** see [Joint collateral and route expansion](SHZ-LEAN-07.md) for the min-cost certificate and diagnostic API.

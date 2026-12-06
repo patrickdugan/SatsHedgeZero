@@ -18,6 +18,8 @@ pub use funding_cut::{
     analyze_joint_expansion, verify_capital_placement, verify_funding_cut, verify_joint_expansion,
     RouteSensitivityInterval, RouteSensitivityPoint, RouteSensitivityReport, RouteSensitivityRequest,
     analyze_route_sensitivity, verify_route_sensitivity,
+    ChannelOpeningOffer, TopologyPolicy, TopologyPlan, TopologyProof, TopologyBound, TopologyFlowCertificate,
+    analyze_topology, verify_topology,
 };
 
 #[derive(
