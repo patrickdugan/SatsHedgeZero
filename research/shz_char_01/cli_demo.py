@@ -16,15 +16,16 @@ import time
 
 
 class Client:
-    def __init__(self, binary: Path, folder: Path, index: int | None, restart: bool = False, mock: bool = True):
+    def __init__(self, binary: Path, folder: Path, index: int | None, restart: bool = False,
+                 mock: bool = True, minimum_tip: Path | None = None):
         self.folder, self.index = folder, index
         label = "coordinator" if index is None else f"replica-{index}"
         config = "config.json" if index is None else f"signer-{index}.json"
-        self.tip_path = folder / f"{label}.tip.json"
+        self.tip_path = minimum_tip if minimum_tip is not None else folder / f"{label}.tip.json"
         args = [str(binary), "--config", str(folder / config), "--journal", str(folder / f"{label}.wal")]
         if mock:
             args.append("--mock-regtest")
-        if restart:
+        if restart or minimum_tip is not None:
             args += ["--minimum-tip", str(self.tip_path)]
         self.process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
         self.next_id = 1

@@ -1,0 +1,280 @@
+{
+  "batches": [
+    {
+      "cash": 50000,
+      "clearing_digest": "ddc319c0395749621f0d3b4332a94c0e20cc80aa6d8136f98730453beae1f05a",
+      "evidence": [
+        "f26d114b91cc06a8c6eb470d6fc0f2759ce301660e14c801f58e40ab991a8315",
+        "4b0e5d01a649d3f1267de825e3117ad830be5e351352c7bb05db77a31f7e8e58"
+      ],
+      "fund": 50000,
+      "lanes": [
+        {
+          "lane": 1,
+          "net": 0,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        },
+        {
+          "lane": 2,
+          "net": 0,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        },
+        {
+          "lane": 3,
+          "net": null,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        }
+      ],
+      "layer": "None",
+      "pool_net": 0,
+      "sequence": 1
+    },
+    {
+      "cash": 60000,
+      "clearing_digest": "fa5a0ec3e74ed4018ce980d301c1c830a45b36215308625c78d6b1b926849f62",
+      "evidence": [
+        "31ade8b372c9118604c6ed22c717e7d4a3ec9f21942700b2b6dc9e5bcedc1943",
+        "76f1ba4d211b82140cee24a52941515acd03a0c1782802b79b5b54bbd3c1a158"
+      ],
+      "fund": 39592,
+      "lanes": [
+        {
+          "lane": 1,
+          "net": -10000,
+          "owner_sats": 390000,
+          "owner_update_id": 5,
+          "realized_pnl": -10000,
+          "venue_sats": 609817,
+          "venue_update_id": 5
+        },
+        {
+          "lane": 2,
+          "net": null,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        },
+        {
+          "lane": 3,
+          "net": 0,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        }
+      ],
+      "layer": "Fund",
+      "pool_net": 10000,
+      "sequence": 2
+    },
+    {
+      "cash": 39592,
+      "clearing_digest": "6dc8ab3ccf2eb5b25dbb84052e3fffbe1d5a315bb0c76619d3ac9a063a4196dc",
+      "evidence": [
+        "c85e4fdbfbf8c497affc7090bb013d9950814e3ae2d2538ed0b24d76cde0d010",
+        "ad35dff79e9f26c209f4c61003063af06289ff3a75f63ce660690a1c3d6fa3b6"
+      ],
+      "fund": 39592,
+      "lanes": [
+        {
+          "lane": 1,
+          "net": null,
+          "owner_sats": 390000,
+          "owner_update_id": 5,
+          "realized_pnl": -10000,
+          "venue_sats": 609817,
+          "venue_update_id": 5
+        },
+        {
+          "lane": 2,
+          "net": 0,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        },
+        {
+          "lane": 3,
+          "net": 20408,
+          "owner_sats": 420408,
+          "owner_update_id": 5,
+          "realized_pnl": 20408,
+          "venue_sats": 579409,
+          "venue_update_id": 5
+        }
+      ],
+      "layer": "None",
+      "pool_net": -20408,
+      "sequence": 3
+    },
+    {
+      "cash": 39592,
+      "clearing_digest": "65ff16159c03e916dec7f1c267a59edaed675810e4139d024600b908e13133bf",
+      "evidence": [
+        "a2c660c8c6fa6d2ae553f34133264514f9681621c3ec8f3f517d2b10eff88451",
+        "86908ecd05f9998711b6b78382d34851ffaec130ba2a738ef01e792c912f48cc"
+      ],
+      "fund": 39592,
+      "lanes": [
+        {
+          "lane": 1,
+          "net": 0,
+          "owner_sats": 390000,
+          "owner_update_id": 5,
+          "realized_pnl": -10000,
+          "venue_sats": 609817,
+          "venue_update_id": 5
+        },
+        {
+          "lane": 2,
+          "net": 0,
+          "owner_sats": 400000,
+          "owner_update_id": 0,
+          "realized_pnl": 0,
+          "venue_sats": 599817,
+          "venue_update_id": 0
+        },
+        {
+          "lane": 3,
+          "net": null,
+          "owner_sats": 420408,
+          "owner_update_id": 5,
+          "realized_pnl": 20408,
+          "venue_sats": 579409,
+          "venue_update_id": 5
+        }
+      ],
+      "layer": "None",
+      "pool_net": 0,
+      "sequence": 4
+    },
+    {
+      "cash": 49592,
+      "clearing_digest": "a32e497d03286d78875ed91f83bbb170b328bcaeb44fda55b1becdeae43ed8b8",
+      "evidence": [
+        "4401f0a55490f966773e13253f3762fcf8828d9248f3f19590c5124f85fb9c04",
+        "469a90b1fb6ed759b564b3f7c8d489a185cf05063f4c01ef1e079c4fa3d4bdc7"
+      ],
+      "fund": 29984,
+      "lanes": [
+        {
+          "lane": 1,
+          "net": null,
+          "owner_sats": 390000,
+          "owner_update_id": 5,
+          "realized_pnl": -10000,
+          "venue_sats": 609817,
+          "venue_update_id": 5
+        },
+        {
+          "lane": 2,
+          "net": -10000,
+          "owner_sats": 390000,
+          "owner_update_id": 5,
+          "realized_pnl": -10000,
+          "venue_sats": 609817,
+          "venue_update_id": 5
+        },
+        {
+          "lane": 3,
+          "net": 0,
+          "owner_sats": 420408,
+          "owner_update_id": 5,
+          "realized_pnl": 20408,
+          "venue_sats": 579409,
+          "venue_update_id": 5
+        }
+      ],
+      "layer": "Fund",
+      "pool_net": 10000,
+      "sequence": 5
+    },
+    {
+      "cash": 29984,
+      "clearing_digest": "44c83d1d8220d2cef8a58c12fa8360b88ac0ad7afc9c550ea48bd1a31aabeace",
+      "evidence": [
+        "f3c9e60ed0fd90a850b1cfc7304ac5cd2da642e6afa8a57741c4372a21812c3d",
+        "7fc73195adfe9901efb4b8b5790a35fdbef4a1d3c8f1ddc391c82d36a15535b9"
+      ],
+      "fund": 29984,
+      "lanes": [
+        {
+          "lane": 1,
+          "net": 38462,
+          "owner_sats": 428462,
+          "owner_update_id": 10,
+          "realized_pnl": 28462,
+          "venue_sats": 571355,
+          "venue_update_id": 10
+        },
+        {
+          "lane": 2,
+          "net": null,
+          "owner_sats": 390000,
+          "owner_update_id": 5,
+          "realized_pnl": -10000,
+          "venue_sats": 609817,
+          "venue_update_id": 5
+        },
+        {
+          "lane": 3,
+          "net": -18854,
+          "owner_sats": 401554,
+          "owner_update_id": 10,
+          "realized_pnl": 1554,
+          "venue_sats": 598263,
+          "venue_update_id": 10
+        }
+      ],
+      "layer": "Margin",
+      "pool_net": -19608,
+      "sequence": 6
+    }
+  ],
+  "cash_after": 29984,
+  "fund0": 50000,
+  "fund_after": 29984,
+  "lanes": [
+    "01e0be5352d63334edfbff4938f22904f5787355421e95aa19598e25c9240747:1",
+    "e2eef611e713629ee260fe2a30e5c83658ae9828d27ec872bdcac975ea207929:0",
+    "77a720de3be71120de15c650f5cdc2012318656cf6e725c4c1fcc9d0e07ca175:0"
+  ],
+  "realized": [
+    28462,
+    -10000,
+    1554
+  ],
+  "restarts": [
+    {
+      "batch": 3,
+      "node": "venue",
+      "point": "AfterManager"
+    },
+    {
+      "batch": 5,
+      "node": "acct2",
+      "point": "AfterMonitors"
+    },
+    {
+      "batch": 6,
+      "node": "acct3",
+      "point": "AfterManager"
+    }
+  ]
+}

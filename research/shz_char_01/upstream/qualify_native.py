@@ -48,7 +48,8 @@ class Rpc:
         with urllib.request.urlopen(request, timeout=15) as response:
             data = json.loads(response.read(16 * 1024 * 1024 + 1), parse_float=Decimal)
         if data.get("error"):
-            raise RuntimeError(f"{method}: RPC error code {data['error'].get('code')}")
+            error = data["error"]
+            raise RuntimeError(f"{method}: RPC error {error.get('code')}: {error.get('message')}")
         if data.get("id") != self.sequence:
             raise RuntimeError("RPC reply identity mismatch")
         result = data["result"]
@@ -131,6 +132,9 @@ def main():
             rpc.call("createwallet", ["qualification"])
             address = rpc.call("getnewaddress")
             rpc.call("generatetoaddress", [101, address])
+            # The Char wallet RPC does not wait for tip notifications itself.
+            wait_until(lambda: Decimal(rpc.call("getbalance")) >= Decimal("2.5"),
+                       15, "mature wallet balance")
             anchors = []
             for _ in range(5):
                 anchor = rpc.call("walletcreatetaprootoutputforcharbond")
