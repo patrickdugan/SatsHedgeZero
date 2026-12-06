@@ -12,7 +12,10 @@ use crate::UtxoRefError;
 
 mod pnl_certificate;
 mod funding_cut;
-pub use funding_cut::{FundingAnalysis, FundingCutCertificate, verify_funding_cut};
+pub use funding_cut::{
+    CapitalPlacementPlan, CapitalPlacementPolicy, FundingAnalysis, FundingCutCertificate,
+    analyze_capital_placement, verify_capital_placement, verify_funding_cut,
+};
 
 #[derive(
     Debug, Clone, PartialEq, Eq, Serialize, Deserialize, BorshSerialize, BorshDeserialize,

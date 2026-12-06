@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-06:** see [Minimum-capital placement](SHZ-LEAN-06.md) for collateral optimization and connectivity limits.
+
 **SHZ-LEAN-05:** see [Certified funding deficits](SHZ-LEAN-05.md) for the capital bounds and min-cut diagnostic API.
 
 **SHZ-LEAN-04:** see [Obligation graphs and allocation certificates](SHZ-LEAN-04.md) for the subsequent verification tranche.

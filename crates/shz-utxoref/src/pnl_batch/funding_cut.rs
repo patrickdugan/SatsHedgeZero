@@ -12,6 +12,12 @@ use crate::UtxoRefError;
 
 type RouteAllocation = (String, RouteTarget, u64);
 
+mod placement;
+pub use placement::{
+    CapitalPlacementPlan, CapitalPlacementPolicy, analyze_capital_placement,
+    verify_capital_placement,
+};
+
 /// A diagnostic witness of a funding deficit, bound to a validated snapshot.
 /// Partial allocations are mathematical evidence, not authorization to settle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -53,6 +59,7 @@ fn narrow(value: u128) -> Result<u64, UtxoRefError> {
     u64::try_from(value).map_err(|_| err("funding cut value overflow"))
 }
 
+#[derive(Clone)]
 pub(super) struct FundingProblem {
     supplies: BTreeMap<String, u128>,
     demands: BTreeMap<RouteTarget, u128>,
