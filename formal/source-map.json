@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
+          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
         }
       ],
       "functions": [
@@ -60,7 +60,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
+          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
         }
       ],
       "functions": [
@@ -218,7 +218,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
+          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
         }
       ],
       "functions": [
@@ -238,7 +238,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
+          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/pnl_certificate.rs",
@@ -259,6 +259,38 @@
         "Feasible certificate theorem, not Edmonds-Karp termination/optimality or infeasibility proof",
         "Unique and complete key lists and correct aggregation required; exact Int versus checked u128 Rust correspondence remains reviewed",
         "Upstream authenticated input, node behavior and signer correctness remain external"
+      ]
+    },
+    "SatsHedgeZero/CapitalBounds.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
+          "sha256": "4ba02851ebfa1d6acd31e34cb674c3e99783bd6afb25250fa118d1de5de7f078"
+        }
+      ],
+      "functions": [
+        "analyze_pnl_batch_funding",
+        "MaxFlowGraph::reachable",
+        "FundingProblem::partial_value",
+        "FundingProblem::cut_values",
+        "FundingProblem::verify",
+        "verify_funding_cut"
+      ],
+      "claims": [
+        "Generalized capacitated Hall necessity and weak duality for every feasible matrix and blocked target subset",
+        "Tight feasible primal/cut certificate proves maximum flow and exact maximal Hall deficit",
+        "Hall sufficiency conditional on a tight certificate; residual closure facts imply tightness",
+        "Exact minimum unrestricted destination top-up given an optimal partial allocation"
+      ],
+      "limits": [
+        "Finite matrix with exact Int arithmetic, unique actual keys and sparse aggregation correspondence reviewed; no compiled Rust refinement",
+        "Residual closure facts stated as premises; no general existence or Edmonds-Karp termination proof",
+        "Independent runtime verifier reconstructs liabilities from the shared accounting validator; external snapshot/chain authenticity and custody remain outside scope",
+        "Direct destination top-up theorem does not assert sufficiency of adding funding behind unchanged restricted routes"
       ]
     }
   }

@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-05:** see [Certified funding deficits](SHZ-LEAN-05.md) for the capital bounds and min-cut diagnostic API.
+
 **SHZ-LEAN-04:** see [Obligation graphs and allocation certificates](SHZ-LEAN-04.md) for the subsequent verification tranche.
 
 **SHZ-LEAN-03:** see [Payoff order and CET coverage](SHZ-LEAN-03.md) for the subsequent proof tranche and regression suite.

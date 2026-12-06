@@ -8,3 +8,4 @@ import SatsHedgeZero.LiquidationSearch
 import SatsHedgeZero.CetCoverage
 import SatsHedgeZero.ObligationGraph
 import SatsHedgeZero.VaultAllocation
+import SatsHedgeZero.CapitalBounds

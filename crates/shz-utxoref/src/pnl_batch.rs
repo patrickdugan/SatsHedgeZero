@@ -11,6 +11,8 @@ use shz_margin::CollateralAsset;
 use crate::UtxoRefError;
 
 mod pnl_certificate;
+mod funding_cut;
+pub use funding_cut::{FundingAnalysis, FundingCutCertificate, verify_funding_cut};
 
 #[derive(
     Debug, Clone, PartialEq, Eq, Serialize, Deserialize, BorshSerialize, BorshDeserialize,
@@ -252,15 +254,39 @@ impl MaxFlowGraph {
 
         Ok(total_flow)
     }
+
+    /// Nodes reachable through positive residual capacity after the last augmentation.
+    fn reachable(&self, source: usize) -> Vec<bool> {
+        let mut seen = vec![false; self.adj.len()];
+        let mut queue = VecDeque::from([source]);
+        seen[source] = true;
+        while let Some(u) = queue.pop_front() {
+            for edge in &self.adj[u] {
+                if edge.res_cap > 0 && !seen[edge.to] {
+                    seen[edge.to] = true;
+                    queue.push_back(edge.to);
+                }
+            }
+        }
+        seen
+    }
 }
 
-/// Validates account obligations (`b = A * g`), entitlement equations (`e'_i = e_i + b_i - p_i`),
-/// collateral domain isolation, replay protection, and solves the exact capacitated vault
-/// funding graph via Edmonds-Karp max-flow.
-pub fn solve_and_verify_pnl_batch(
+/// Accounting inputs shared by the solver and independent funding-cut verifier.
+struct PreparedBatch {
+    actual_hash: [u8; 32],
+    total_input_sats: u64,
+    total_fee_sats: u64,
+    net_deltas: BTreeMap<String, i128>,
+    post_equities: BTreeMap<String, u64>,
+    direct_payouts: BTreeMap<String, u64>,
+    vault_retained_demand: BTreeMap<String, u64>,
+}
+
+fn prepare_batch(
     snapshot: &PnlBatchSnapshotV1,
     expected_snapshot_hash: &[u8; 32],
-) -> Result<VerifiedPnlSettlementBatch, UtxoRefError> {
+) -> Result<PreparedBatch, UtxoRefError> {
     let actual_hash = snapshot.snapshot_hash();
     if &actual_hash != expected_snapshot_hash {
         return Err(UtxoRefError::SnapshotMismatch);
@@ -424,6 +450,43 @@ pub fn solve_and_verify_pnl_batch(
             .ok_or(UtxoRefError::AccountingViolation("vault liability overflow"))?;
     }
 
+    Ok(PreparedBatch {
+        actual_hash, total_input_sats, total_fee_sats, net_deltas,
+        post_equities, direct_payouts, vault_retained_demand,
+    })
+}
+
+/// Legacy settlement API. A funding deficit is returned only after its
+/// independently checked optimality certificate passes.
+pub fn solve_and_verify_pnl_batch(
+    snapshot: &PnlBatchSnapshotV1,
+    expected_snapshot_hash: &[u8; 32],
+) -> Result<VerifiedPnlSettlementBatch, UtxoRefError> {
+    match analyze_pnl_batch_funding(snapshot, expected_snapshot_hash)? {
+        FundingAnalysis::Feasible(batch) => Ok(*batch),
+        FundingAnalysis::Deficit(certificate) => Err(UtxoRefError::CapacitatedFlowDeficit {
+            deficit_sats: certificate.deficit_sats,
+        }),
+    }
+}
+
+/// Validate the accounting problem, then find either a full settlement or a
+/// certified exact funding deficit. A deficit witness is diagnostic only:
+/// its partial allocation must never be signed or broadcast.
+pub fn analyze_pnl_batch_funding(
+    snapshot: &PnlBatchSnapshotV1,
+    expected_snapshot_hash: &[u8; 32],
+) -> Result<FundingAnalysis, UtxoRefError> {
+    let PreparedBatch {
+        actual_hash, total_input_sats, total_fee_sats, net_deltas,
+        post_equities, direct_payouts, vault_retained_demand,
+    } = prepare_batch(snapshot, expected_snapshot_hash)?;
+    // The preparation step checked unique identities and known endpoints.
+    let vault_map: BTreeMap<_, _> = snapshot.vaults.iter().enumerate()
+        .map(|(i, v)| (v.id.clone(), (i, v))).collect();
+    let acct_map: BTreeMap<_, _> = snapshot.accounts.iter().enumerate()
+        .map(|(i, a)| (a.id.clone(), (i, a))).collect();
+
     // 6. Build Edmonds-Karp capacitated flow network:
     // Nodes:
     //   0 = SuperSource
@@ -519,10 +582,37 @@ pub fn solve_and_verify_pnl_batch(
     }
 
     let achieved = graph.edmonds_karp(source, sink)?;
+    if achieved > required_sink_flow {
+        return Err(UtxoRefError::AccountingViolation("flow exceeds total demand"));
+    }
     if achieved < required_sink_flow {
-        return Err(UtxoRefError::CapacitatedFlowDeficit {
-            deficit_sats: required_sink_flow - achieved,
-        });
+        let seen = graph.reachable(source);
+        if seen[sink] {
+            return Err(UtxoRefError::AccountingViolation("unsaturated augmenting path"));
+        }
+        let blocked_targets = snapshot.vaults.iter().enumerate()
+            .filter(|(i, _)| !seen[1 + v_len + i])
+            .map(|(_, v)| RouteTarget::Vault(v.id.clone()))
+            .chain(snapshot.accounts.iter().enumerate()
+                .filter(|(i, _)| !seen[1 + 2 * v_len + i])
+                .map(|(_, a)| RouteTarget::Payout(a.id.clone())))
+            .collect();
+        let mut partial_allocations = Vec::new();
+        for edges in &graph.adj {
+            for edge in edges {
+                if let Some((from, target)) = &edge.route_meta {
+                    let flow = edge.initial_cap.checked_sub(edge.res_cap)
+                        .ok_or(UtxoRefError::AccountingViolation("cut route residual exceeds capacity"))?;
+                    if flow > 0 {
+                        partial_allocations.push((from.clone(), target.clone(), flow));
+                    }
+                }
+            }
+        }
+        let problem = funding_cut::FundingProblem::new(snapshot, &vault_retained_demand)?;
+        let certificate = problem.certify(actual_hash, blocked_targets, partial_allocations,
+            required_sink_flow, achieved)?;
+        return Ok(FundingAnalysis::Deficit(Box::new(certificate)));
     }
 
     // 7. Reconstruct exact vault residuals (required flow + any unspent local reserve) & route flows.
@@ -574,7 +664,7 @@ pub fn solve_and_verify_pnl_batch(
     let next_accounting_state_root =
         tagged_hash(b"SatsHedgeZero/UTXORef/NextAccountingRoot/v1", &next_root_payload);
 
-    Ok(VerifiedPnlSettlementBatch {
+    Ok(FundingAnalysis::Feasible(Box::new(VerifiedPnlSettlementBatch {
         epoch_id: snapshot.epoch_id,
         snapshot_hash: actual_hash,
         net_account_deltas: net_deltas,
@@ -586,7 +676,7 @@ pub fn solve_and_verify_pnl_batch(
         total_fee_sats,
         next_accounting_state_root,
         evidence_flags: BatchEvidenceFlags::REFERENCE_ACCOUNTING,
-    })
+    })))
 }
 
 /// Durable authorization progression (`PNL_BATCH_EXECUTION.md`: Ready -> Reserved -> Signed -> Confirmed | Frozen).
