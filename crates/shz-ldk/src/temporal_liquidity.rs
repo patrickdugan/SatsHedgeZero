@@ -12,6 +12,7 @@ use thiserror::Error;
 pub mod periodic;
 pub mod cycle_decomposition;
 pub mod split_scheduling;
+pub mod linear_scheduling;
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum LiquidityError {
