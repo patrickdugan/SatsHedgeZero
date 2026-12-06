@@ -16,8 +16,9 @@ balance and strictly decreases support. Induction on support constructs a
 decomposition with at most the original number of edges. The Lean model
 proves this existence result for edge-simple closed walks; the Rust routine
 follows positive outgoing edges until a node repeats, giving node-simple
-cycles (including two parallel channels). The graph orientation and runtime
-refinement are reviewed rather than kernel-extracted.
+cycles (including two parallel channels). The signed-to-oriented incidence
+identity and signed correction existence are separately proved. Compiled Rust
+refinement remains reviewed rather than kernel-extracted.
 
 For nonnegative directional unit costs, any exact correction must send at
 least max(0,-s) forward and max(0,s) reverse on each channel. Sign-compatible

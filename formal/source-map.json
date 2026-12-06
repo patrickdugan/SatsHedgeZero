@@ -546,11 +546,12 @@
         "Balanced nonnegative oriented integer flow admits a positive return walk by a reachable-set cut argument",
         "Finite integral cycle decomposition via bottleneck subtraction, preserving circulation and strictly decreasing support",
         "Sign-compatible directional corrections attain the gross nonnegative per-hop cost lower bound",
-        "Runtime independently validates domain-local simple cycles, amount/sign/progress, cancellation and cost; prior temporal sizing checks the constructed schedule"
+        "Runtime independently validates domain-local simple cycles, amount/sign/progress, cancellation and cost; prior temporal sizing checks the constructed schedule",
+        "Signed drift orientation negates incidence and the oriented decomposition cancels the original signed drift; aggregate directional cost inequality"
       ],
       "limits": [
         "Mathematical graph model proves edge-simple closed walks; runtime emits node-simple cycles, source correspondence remains reviewed",
-        "Signed-to-oriented graph construction, Rust execution, path selection and arithmetic overflow rejection remain outside automated refinement",
+        "Rust signed-to-oriented construction correspondence, execution, path selection and arithmetic overflow rejection remain outside automated refinement",
         "No guarantee of liquidity at the original split, optimal capital timing, fees, HTLC state or actual channel execution",
         "Wide algebraic amounts may exceed u64 scheduling domain; timing helper limits 12 binary offers; alternative decompositions and split amounts excluded"
       ]

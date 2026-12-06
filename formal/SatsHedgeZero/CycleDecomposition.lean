@@ -356,17 +356,18 @@ theorem bottleneck_step {edges nodes : List Nat} {arc : Nat → Arc} {flow : Nat
     omega
   · unfold support
     apply sumOn_strict _ _ _ ?_ key hk.1 ?_
-    · intro e he
-      simp only
-      rw [cycleFlow_exact path _ e uniquePath]
-      by_cases h : e ∈ path
-      · rw [if_pos h]
-        have hp := (walk_members w e h).2
-        simp [hp] <;> split <;> omega
-      · rw [if_neg h,Int.sub_zero]
-    · simp only
-      rw [cycleFlow_exact path _ key uniquePath,if_pos member]
-      simp [hk.2]
+    · intro e _
+      change (if 0 < flow e - cycleFlow path (flow key) e then (1 : Int) else 0) ≤
+        (if 0 < flow e then 1 else 0)
+      have hc : 0 ≤ cycleFlow path (flow key) e := by
+        rw [cycleFlow_exact path _ e uniquePath]
+        split <;> omega
+      split <;> split <;> omega
+    · change (if 0 < flow key - cycleFlow path (flow key) key then (1 : Int) else 0) <
+        (if 0 < flow key then 1 else 0)
+      have hc := cycleFlow_exact path (flow key) key uniquePath
+      rw [if_pos member] at hc
+      split <;> split <;> omega
 
 structure Component where
   start : Nat
@@ -465,5 +466,103 @@ theorem sign_compatible_cost_exact (drift forward reverse priceF priceR : Int)
   have f : forward=max 0 (-drift) := by omega
   have r : reverse=max 0 drift := by omega
   rw [f,r]
+
+/-! Bridge the oriented existence theorem to signed channel drift. -/
+
+noncomputable def correctiveArc (arc : Nat → Arc) (drift : Nat → Int) (e : Nat) : Arc :=
+  if 0 < drift e then
+    { arc e with tail := (arc e).head, head := (arc e).tail }
+  else arc e
+
+noncomputable def magnitude (drift : Nat → Int) (e : Nat) : Int :=
+  max (drift e) (-drift e)
+
+theorem magnitude_nonneg (drift : Nat → Int) (e : Nat) :
+    0 ≤ magnitude drift e := by unfold magnitude; omega
+
+theorem corrective_incidence (arc : Nat → Arc) (drift : Nat → Int) (e n : Nat) :
+    incidence (correctiveArc arc drift e) n (magnitude drift e) =
+      -incidence (arc e) n (drift e) := by
+  by_cases h : 0 < drift e
+  · have hm : magnitude drift e = drift e := by unfold magnitude; omega
+    rw [hm]
+    unfold correctiveArc
+    rw [if_pos h]
+    unfold incidence
+    simp only
+    omega
+  · have hm : magnitude drift e = -drift e := by unfold magnitude; omega
+    rw [hm]
+    unfold correctiveArc
+    rw [if_neg h]
+    unfold incidence indicator
+    split <;> split <;> omega
+
+theorem corrective_net (edges : List Nat) (arc : Nat → Arc) (drift : Nat → Int) (n : Nat) :
+    net edges (correctiveArc arc drift) (magnitude drift) n =
+      -net edges arc drift n := by
+  unfold net
+  calc
+    _ = sumOn edges (fun e => -incidence (arc e) n (drift e)) := by
+      apply sumOn_congr
+      intro e _
+      exact corrective_incidence arc drift e n
+    _ = _ := by
+      have h := sumOn_sub edges (fun _ => 0) (fun e => incidence (arc e) n (drift e))
+      simpa only [Int.zero_sub,sumOn_zero] using h
+
+theorem signed_correction_decomposition (nodes edges : List Nat)
+    (arc : Nat → Arc) (drift : Nat → Int)
+    (uniqueNodes : nodes.Nodup) (uniqueEdges : edges.Nodup)
+    (known : ∀ e ∈ edges, (arc e).tail ∈ nodes ∧ (arc e).head ∈ nodes)
+    (balanced : ∀ n ∈ nodes, net edges arc drift n = 0) :
+    ∃ cs : List Component, cs.length ≤ edges.length ∧
+      (∀ c ∈ cs, ComponentValid edges (correctiveArc arc drift) c) ∧
+      (∀ e ∈ edges, componentsFlow cs e = magnitude drift e) ∧
+      ∀ e ∈ edges, drift e +
+        (if 0 < drift e then -componentsFlow cs e else componentsFlow cs e) = 0 := by
+  have hk : ∀ e ∈ edges, (correctiveArc arc drift e).tail ∈ nodes ∧
+      (correctiveArc arc drift e).head ∈ nodes := by
+    intro e he
+    unfold correctiveArc
+    split
+    · exact ⟨(known e he).2,(known e he).1⟩
+    · exact known e he
+  have hb : ∀ n ∈ nodes, net edges (correctiveArc arc drift) (magnitude drift) n = 0 := by
+    intro n hn
+    rw [corrective_net,balanced n hn]
+    decide
+  obtain ⟨cs,len,valid,eq⟩ := integer_circulation_decomposition nodes edges
+    (correctiveArc arc drift) (magnitude drift) uniqueNodes uniqueEdges hk
+    (fun e _ => magnitude_nonneg drift e) hb
+  refine ⟨cs,len,valid,eq,?_⟩
+  intro e he
+  rw [eq e he]
+  unfold magnitude
+  split <;> omega
+
+theorem aggregate_gross_lower (edges : List Nat)
+    (drift forward reverse priceF priceR : Nat → Int)
+    (hf : ∀ e ∈ edges, 0 ≤ forward e) (hr : ∀ e ∈ edges, 0 ≤ reverse e)
+    (pf : ∀ e ∈ edges, 0 ≤ priceF e) (pr : ∀ e ∈ edges, 0 ≤ priceR e)
+    (cancel : ∀ e ∈ edges, drift e+forward e-reverse e=0) :
+    sumOn edges (fun e => priceF e*max 0 (-drift e)+priceR e*max 0 (drift e)) ≤
+      sumOn edges (fun e => priceF e*forward e+priceR e*reverse e) := by
+  apply sumOn_mono
+  intro e he
+  exact gross_correction_lower (drift e) (forward e) (reverse e) (priceF e) (priceR e)
+    (hf e he) (hr e he) (pf e he) (pr e he) (cancel e he)
+
+theorem aggregate_sign_compatible_exact (edges : List Nat)
+    (drift forward reverse priceF priceR : Nat → Int)
+    (hf : ∀ e ∈ edges, 0 ≤ forward e) (hr : ∀ e ∈ edges, 0 ≤ reverse e)
+    (cancel : ∀ e ∈ edges, drift e+forward e-reverse e=0)
+    (oneDirection : ∀ e ∈ edges, forward e=0 ∨ reverse e=0) :
+    sumOn edges (fun e => priceF e*forward e+priceR e*reverse e) =
+      sumOn edges (fun e => priceF e*max 0 (-drift e)+priceR e*max 0 (drift e)) := by
+  apply sumOn_congr
+  intro e he
+  exact sign_compatible_cost_exact (drift e) (forward e) (reverse e) (priceF e) (priceR e)
+    (hf e he) (hr e he) (cancel e he) (oneDirection e he)
 
 end SatsHedgeZero.CycleDecomposition
