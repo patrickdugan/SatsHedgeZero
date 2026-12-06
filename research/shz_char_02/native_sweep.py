@@ -15,6 +15,8 @@ def main():
     for name in ("char-source", "bitcoind", "router", "fixture", "receipts"):
         parser.add_argument(f"--{name}", type=lambda p: Path(p).resolve(), required=True)
     parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--batch-rpc-reads", action="store_true")
+    parser.add_argument("--follower-local-wake", action="store_true")
     args = parser.parse_args()
     if args.repetitions < 1:
         parser.error("repetitions must be positive")
@@ -35,10 +37,16 @@ def main():
                     "--router", str(args.router), "--fixture", str(args.fixture),
                     "--window-ms", str(window), "--output", str(report),
                 ]
+                if args.batch_rpc_reads:
+                    command.append("--batch-rpc-reads")
+                if args.follower_local_wake:
+                    command.append("--follower-local-wake")
                 with (args.receipts / f"{label}.log").open("w") as log:
                     status = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT).returncode
                 row = {"window_ms": window, "loopback_packet_delay_ms": delay,
-                       "repetition": repetition, "exit_code": status}
+                       "repetition": repetition, "exit_code": status,
+                       "batch_rpc_reads": args.batch_rpc_reads,
+                       "follower_local_wake": args.follower_local_wake}
                 if report.exists():
                     result = json.loads(report.read_text())
                     row.update(receipt=report.name, complete=result["qualified"],

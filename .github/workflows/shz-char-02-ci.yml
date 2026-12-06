@@ -28,6 +28,11 @@ jobs:
         run: |
           node research/shz_char_02/model.mjs > /tmp/shz-char-02-model.json
           diff -u research/shz_char_02/receipts/model.json /tmp/shz-char-02-model.json
+      - name: Reproduce RPC timing analysis and check follower wake scheduler
+        run: |
+          node research/shz_char_02/rpc_analysis.mjs > /tmp/shz-char-02-rpc.json
+          diff -u research/shz_char_02/receipts/rpc-analysis.json /tmp/shz-char-02-rpc.json
+          python3 research/shz_char_02/test_follower_wake.py
       - name: Full certified router regression suite
         run: cargo test --locked -p shz-dex --features char-regtest --test char_ordering
       - name: Retain signed-window comparison

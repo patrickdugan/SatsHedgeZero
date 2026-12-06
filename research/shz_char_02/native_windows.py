@@ -206,11 +206,28 @@ def run_windows(args, root, nodes, receipt, pool):
                 observers = [i for i in range(5) if i != leader]
                 # An unsolicited wake can advance another tracked native ballot.
                 digest = bytes(prepared["digest"]).hex()
-                wait_until(lambda: any(leader_seen(nodes[i], infos[leader]["next_leader_bond"], digest)
-                                       for i in (observers if args.settle else observers[:1])),
-                           30, "leader vote propagation")
-                followers = [client for i, client in enumerate(clients) if i != leader]
-                list(pool.map(lambda c: c.call("request_attestation"), followers))
+                if args.follower_local_wake:
+                    # One worker per follower. Do not wake a follower based on
+                    # another node's view. Store partial diagnostics on failure.
+                    traces = {str(i): {} for i in observers}
+                    entry["native_phase_trace"] = {
+                        "leader_publish_return_ms": elapsed_ms(start),
+                        "followers": traces,
+                    }
+                    def wake(i):
+                        return follower_wake(
+                            nodes[i], clients[i], domain, ballot, prepared["digest"],
+                            infos[leader]["next_leader_bond"],
+                            bytes(proposal["context"]["anchor"]["block_hash"]).hex(),
+                            start, traces[str(i)],
+                        )
+                    list(pool.map(wake, observers))
+                else:
+                    wait_until(lambda: any(leader_seen(nodes[i], infos[leader]["next_leader_bond"], digest)
+                                           for i in (observers if args.settle else observers[:1])),
+                               30, "leader vote propagation")
+                    followers = [client for i, client in enumerate(clients) if i != leader]
+                    list(pool.map(lambda c: c.call("request_attestation"), followers))
             decisions = list(pool.map(lambda c: wait_until(
                 lambda: decision(c, ballot, prepared["digest"]), 75 if args.settle else 30,
                 "exact native decision"), clients))
@@ -312,16 +329,68 @@ def elapsed_ms(start):
     return round((time.perf_counter() - start) * 1000, 3)
 
 
-def leader_seen(node, anchor, digest):
+def leader_seen(node, anchor, digest, *, domain_key=None, block_hash=None):
     bonds = node.call("getallcharbonds")
     latest = next((b.get("attestations", {}).get("ballot_number") for b in bonds if b["txid"] == anchor), None)
     if latest is None:
         return False
     for ballot in range(latest, max(-1, latest - 3), -1):
         attestation = node.call("getattestationforbondatballot", [anchor, ballot])
-        if any(entry.get("value") == digest for entry in attestation.get("entries", [])):
+        if block_hash is not None and attestation.get("block_hash") != block_hash:
+            continue
+        if any(entry.get("value") == digest
+               and (domain_key is None or entry.get("key") == domain_key)
+               for entry in attestation.get("entries", [])):
             return True
     return False
+
+
+def follower_wake(node, client, domain, ballot, digest, leader_bond,
+                  block_hash, started, trace):
+    """Experiment only: confirm each follower's own view before one wake.
+
+    The RPC is not an atomic compare-and-wake. A cursor race after the last
+    read remains possible; never retry an ambiguous wake or advance the app.
+    """
+    domain_key = bytes(domain_hash(domain)).hex()
+    digest_hex = bytes(digest).hex()
+    deadline = time.monotonic() + 30
+    def inspect():
+        info = node.call("getdomaininfo", [domain])
+        cursor = info["next_ballot"]
+        if cursor > ballot:
+            if decision(client, ballot, digest) is None:
+                raise ValueError("advanced native cursor lacks exact decision")
+            return "already_decided"
+        if cursor != ballot:
+            return None
+        if leader_seen(node, leader_bond, digest_hex, domain_key=domain_key,
+                       block_hash=block_hash):
+            # Check the cursor again after the independent attestation reads.
+            if node.call("getdomaininfo", [domain])["next_ballot"] != ballot:
+                return None
+            return "ready"
+        return None
+    try:
+        while time.monotonic() < deadline:
+            state = inspect()
+            if state == "already_decided":
+                trace["disposition"] = state
+                trace["ready_ms"] = elapsed_ms(started)
+                return
+            if state == "ready":
+                trace["ready_ms"] = elapsed_ms(started)
+                trace["disposition"] = "wake_attempted"
+                client.call("request_attestation")
+                trace["wake_return_ms"] = elapsed_ms(started)
+                trace["disposition"] = "wake_returned"
+                return
+            time.sleep(0.2)
+        raise RuntimeError("follower did not observe exact leader vote before deadline")
+    except Exception as error:
+        trace["failure_type"] = type(error).__name__
+        trace["failure_ms"] = elapsed_ms(started)
+        raise
 
 
 def decision(client, ballot, digest):
@@ -344,6 +413,8 @@ def main():
     parser.add_argument("--settle", action="store_true", help="certify fixture owner approvals and channel heads")
     parser.add_argument("--batch-rpc-reads", action="store_true",
                         help="enable bounded read-only JSON-RPC batch transport in router processes")
+    parser.add_argument("--follower-local-wake", action="store_true",
+                        help="wait for each follower's exact leader vote before one asynchronous wake")
     args = parser.parse_args()
     require({link["ifname"] for link in json.loads(run("ip", "-j", "link", "show"))} == {"lo"},
             "run only in an isolated loopback network namespace")
@@ -355,6 +426,7 @@ def main():
         "schema": "shz-char-02-native-window/v1", "upstream_revision": REVISION,
         "genesis": GENESIS, "window_ms": args.window_ms, "signed_settlement_requested": args.settle,
         "single_host": True, "native_nodes": 5, "batch_rpc_reads": args.batch_rpc_reads,
+        "follower_local_wake": args.follower_local_wake,
         "distinct_administrative_operators": False, "network_qdisc": run("tc", "qdisc", "show", "dev", "lo").strip(),
         "sha256": {name: sha(getattr(args, name)) for name in ("bitcoind", "router", "fixture")},
         "runner_sha256": sha(Path(__file__)), "ballots": [], "reopened": [], "qualified": False,
