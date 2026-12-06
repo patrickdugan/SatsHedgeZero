@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         }
       ],
       "functions": [
@@ -60,7 +60,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         }
       ],
       "functions": [
@@ -218,7 +218,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         }
       ],
       "functions": [
@@ -238,7 +238,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/pnl_certificate.rs",
@@ -265,11 +265,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
+          "sha256": "7100ea8da456481a153162e56ab7d14d062659cc4b4a0dd6f7e021a7fc515ec4"
         }
       ],
       "functions": [
@@ -297,11 +297,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
+          "sha256": "7100ea8da456481a153162e56ab7d14d062659cc4b4a0dd6f7e021a7fc515ec4"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/placement.rs",
@@ -332,15 +332,15 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
+          "sha256": "7100ea8da456481a153162e56ab7d14d062659cc4b4a0dd6f7e021a7fc515ec4"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion.rs",
-          "sha256": "f1d3f3362da8cea3542972998829fed8d8bfdcf2ffa35c8efc1fc88af7de43f9"
+          "sha256": "baf6c49ab1af9840a744df342c801d1bf0ebe3fba561a169eb6969c5e87a69cc"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/min_cost.rs",
@@ -372,15 +372,15 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "83c9f3f633d7997d52d632865df975c5f1544b32a2eabe045fbdb77165bd8e77"
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "f898d606c4e92663ca41b410f167739b6db7214d437249838d1f5f410c6df501"
+          "sha256": "7100ea8da456481a153162e56ab7d14d062659cc4b4a0dd6f7e021a7fc515ec4"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion.rs",
-          "sha256": "f1d3f3362da8cea3542972998829fed8d8bfdcf2ffa35c8efc1fc88af7de43f9"
+          "sha256": "baf6c49ab1af9840a744df342c801d1bf0ebe3fba561a169eb6969c5e87a69cc"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/sensitivity.rs",
@@ -408,6 +408,50 @@
         "Conditional on valid primal/cut/dual witnesses at the endpoints; not an existence/termination theorem",
         "One hypothetical same-domain non-self free capacity arc per report, fixed original offers and liabilities, at most 64 grid steps",
         "Service-changing intervals do not compare costs as savings; no fixed fees, on-chain permissions, capital availability or measured liquidity assumptions"
+      ]
+    },
+    "SatsHedgeZero/Topology.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "e90ce4d8942479257b0448be063f920b067078baeb4afbadd547677dc2c2d7e3"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
+          "sha256": "7100ea8da456481a153162e56ab7d14d062659cc4b4a0dd6f7e021a7fc515ec4"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion.rs",
+          "sha256": "baf6c49ab1af9840a744df342c801d1bf0ebe3fba561a169eb6969c5e87a69cc"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/topology.rs",
+          "sha256": "d371261504f7120d2f8f49a5cb6910c5b8bce7e69be6bb3da6490bc9d7582e3c"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/min_cost.rs",
+          "sha256": "1b4a35bffbfd0e9feda3e8fabe6d20408578c096f2db27a31fc5d321644f354f"
+        }
+      ],
+      "functions": [
+        "analyze_topology",
+        "verify_topology",
+        "TopologyProblem::visit",
+        "TopologyProblem::set_mask",
+        "check_plan",
+        "span"
+      ],
+      "claims": [
+        "Nonnegative activation charges and reservations are monotone under inclusion",
+        "Relaxed feasible max-service/min-cost certificate dominates every completion with a higher fixed charge",
+        "Shared source gate gives a global top-up bound by node conservation",
+        "Complete disjoint prefix interval cover plus valid local bounds certifies global topology optimum"
+      ],
+      "limits": [
+        "Mathematical finite graph and cover models; no automated compiled Rust refinement or solver termination theorem",
+        "Bitmask-to-forced/enabled inclusion and source-gate construction reviewed, not yet proved against Rust",
+        "At most 12 candidate directed expansion routes; shared reservation budget charges full offered capacity, not live channel liquidity",
+        "Frozen liabilities and explicit offers; no bidirectional channel pairing, actual authorization, fee uncertainty or execution"
       ]
     }
   }
