@@ -294,11 +294,10 @@ impl<'a> Problem<'a> {
             if lower!=proof.lower_bound_sats || lower<plan.winner.objective_sats {
                 return Err(invalid("split schedule insufficient lower bound"));
             }
-            if proof.bound==SplitBound::ExactLeaf {
-                if proof.prefix_units.len()!=self.depth()
-                    || self.evaluate(&proof.prefix_units)?.objective_sats!=lower
-                { return Err(invalid("split schedule invalid exact leaf")); }
-            }
+            if proof.bound==SplitBound::ExactLeaf
+                && (proof.prefix_units.len()!=self.depth()
+                    || self.evaluate(&proof.prefix_units)?.objective_sats!=lower)
+            { return Err(invalid("split schedule invalid exact leaf")); }
         }
         if next!=self.total_worlds { return Err(invalid("split schedule incomplete cover")); }
         Ok(())
@@ -479,5 +478,53 @@ mod tests {
         verify_split_schedule(&tr,&hash,&d,&p,&plan).unwrap();
         p.epoch_ids=vec![1,3];
         assert!(analyze_split_schedule(&tr,&hash,&d,&p).is_err());
+    }
+
+    #[test]
+    fn split_schedule_rank_three_and_four_slots() {
+        let tr=world([1,1],[1,2],EpochLiquidityPolicy::GrossReserved);
+        let hash=tr.trace_hash().unwrap();
+        let d=decompose_channel_drift(&tr,&hash).unwrap();
+        // Independent enumeration creates all weak compositions by
+        // extending a list of partial sums, then sorts epoch-major rows.
+        fn rows(total:u64,slots:usize)->Vec<Vec<u64>> {
+            if slots==1{return vec![vec![total]];}
+            let mut result=Vec::new();
+            for x in 0..=total {
+                for rest in rows(total-x,slots-1) {
+                    let mut row=vec![x];row.extend(rest);result.push(row);
+                }
+            }
+            result
+        }
+        for slots in [3usize,4usize] {
+            let policy=SplitSchedulePolicy{epoch_ids:(0..slots as u64).collect(),
+                quantum_sats:1,capital_objective:CapitalObjective::MinimumCapacity};
+            let p=Problem::new(&tr,&hash,&d,&policy).unwrap();
+            assert_eq!(p.totals.len(),2);
+            let mut schedules=Vec::new();
+            for a in rows(p.totals[0],slots) {
+                for b in rows(p.totals[1],slots) {
+                    let row=a.iter().zip(b).flat_map(|(&x,y)|[x,y]).collect::<Vec<_>>();
+                    schedules.push(row);
+                }
+            }
+            schedules.sort();
+            assert_eq!(schedules.len(),p.total_worlds);
+            let mut prefixes:BTreeMap<Vec<u64>,(usize,usize)>=BTreeMap::new();
+            for (rank,row) in schedules.iter().enumerate() {
+                for depth in 0..=row.len() {
+                    let entry=prefixes.entry(row[..depth].to_vec()).or_insert((rank,0));
+                    entry.1+=1;
+                }
+            }
+            for (prefix,expected) in prefixes {
+                assert_eq!(p.block(&prefix).unwrap(),expected);
+            }
+            let plan=analyze_split_schedule(&tr,&hash,&d,&policy).unwrap();
+            let best=schedules.iter().map(|row|p.evaluate(row).unwrap().objective_sats).min().unwrap();
+            assert_eq!(plan.winner.objective_sats,best);
+            verify_split_schedule(&tr,&hash,&d,&policy,&plan).unwrap();
+        }
     }
 }

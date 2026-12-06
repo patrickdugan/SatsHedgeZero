@@ -2,8 +2,8 @@ import SatsHedgeZero.CycleDecomposition
 
 /-! Exact split scheduling for a fixed corrective decomposition. Conservation
 of each cycle's amount preserves drift and directional resource cost. The
-time-prefix and gross mandatory epoch bounds justify pruning. The complete
-finite prefix-cover theorem certifies the minimum over the chosen grid. -/
+time-pre and gross mandatory epoch bounds justify pruning. The complete
+finite pre-cover theorem certifies the minimum over the chosen grid. -/
 namespace SatsHedgeZero.SplitScheduling
 
 open SatsHedgeZero.TemporalLiquidity
@@ -69,23 +69,23 @@ theorem mandatory_gross_floor (before after : Summary) (baseF baseR f r : Nat)
   have h := gross_epoch_floor before after f r
   omega
 
-theorem capacity_bound (prefix full : Summary) (floor : Int)
-    (left : prefix.left ≤ full.left) (right : prefix.right ≤ full.right)
+theorem capacity_bound (pre full : Summary) (floor : Int)
+    (left : pre.left ≤ full.left) (right : pre.right ≤ full.right)
     (grossBound : floor ≤ full.left+full.right) :
-    max (prefix.left+prefix.right) floor ≤ full.left+full.right := by omega
+    max (pre.left+pre.right) floor ≤ full.left+full.right := by omega
 
-theorem fixed_split_bound (prefix full : Summary) (floor a b : Int)
-    (left : prefix.left ≤ full.left) (right : prefix.right ≤ full.right)
+theorem fixed_split_bound (pre full : Summary) (floor a b : Int)
+    (left : pre.left ≤ full.left) (right : pre.right ≤ full.right)
     (grossBound : floor ≤ full.left+full.right) :
-    max (leftTopup prefix a+rightTopup prefix b) (max 0 (floor-(a+b))) ≤
+    max (leftTopup pre a+rightTopup pre b) (max 0 (floor-(a+b))) ≤
       leftTopup full a+rightTopup full b := by
   unfold leftTopup rightTopup
   omega
 
-theorem free_split_bound (prefix full : Summary) (floor capacity : Int)
-    (left : prefix.left ≤ full.left) (right : prefix.right ≤ full.right)
+theorem free_split_bound (pre full : Summary) (floor capacity : Int)
+    (left : pre.left ≤ full.left) (right : pre.right ≤ full.right)
     (grossBound : floor ≤ full.left+full.right) :
-    max 0 (max (prefix.left+prefix.right) floor-capacity) ≤
+    max 0 (max (pre.left+pre.right) floor-capacity) ≤
       max 0 (full.left+full.right-capacity) := by omega
 
 theorem aggregate_capital_bound (edges : List Nat) (lower objective : Nat → Int)
@@ -153,8 +153,8 @@ theorem child_interval_adjacent (start before width : Nat) :
 theorem pruned_schedule_bound (lower winner actual : Int)
     (dominates : winner ≤ lower) (bound : lower ≤ actual) : winner ≤ actual := by omega
 
-/-- Exact ranked prefix intervals need only cover the finite schedule domain.
-The caller supplies validated local prefix bounds, proved above for temporal
+/-- Exact ranked pre intervals need only cover the finite schedule domain.
+The caller supplies validated local pre bounds, proved above for temporal
 capital. This composes with the previous tranche's interval cover theorem. -/
 theorem split_cover_optimal {blocks : List Block} (limit winner : Nat)
     (cover : Cover 0 limit blocks) (cost : Nat → Int)
