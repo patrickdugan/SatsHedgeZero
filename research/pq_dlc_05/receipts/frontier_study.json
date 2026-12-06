@@ -1,0 +1,583 @@
+{
+  "captured_utc": "2026-12-06T15:04:42.672302+00:00",
+  "concrete_80bit_screen": {
+    "phase1_direct_gated": {
+      "c": 6,
+      "classical_forgery_bits": 81.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 3599,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 48,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 39.0049,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.9372,
+        "kept_at_cutoff": 2494,
+        "samples": 5000,
+        "valid_assignments": 2661
+      },
+      "exceptional_term_bits": 110.8276,
+      "h": 7,
+      "lengths": [
+        55,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 74,
+      "optimistic_log2_work": 38.9114,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 413.209
+    },
+    "phase1_direct_gated_maturity_cltv": {
+      "c": 6,
+      "classical_forgery_bits": 81.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 3477,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 48,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 39.4971,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.9294,
+        "kept_at_cutoff": 2422,
+        "samples": 5000,
+        "valid_assignments": 2606
+      },
+      "exceptional_term_bits": 110.8276,
+      "h": 7,
+      "lengths": [
+        55,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 71,
+      "optimistic_log2_work": 39.3914,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 581.195
+    },
+    "phase3_nested_gate": {
+      "c": 4,
+      "classical_forgery_bits": 81.0,
+      "compiled_script": {
+        "codesep_count": 6,
+        "compiled_bytes": 3579,
+        "compiled_ops": 192,
+        "max_witness_items_including_script": 42,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 2,
+      "empirical_log2_work": 46.0082,
+      "empirical_retention": {
+        "cutoff": 2,
+        "empirical_f": 0.9782,
+        "kept_at_cutoff": 3359,
+        "samples": 5000,
+        "valid_assignments": 3434
+      },
+      "exceptional_term_bits": 111.0947,
+      "h": 6,
+      "lengths": [
+        55,
+        58,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 71,
+      "optimistic_log2_work": 45.9763,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 53009.351
+    },
+    "phase3_shared_gate": {
+      "c": 6,
+      "classical_forgery_bits": 81.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 2685,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 49,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 44.0793,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.8597,
+        "kept_at_cutoff": 1538,
+        "samples": 5000,
+        "valid_assignments": 1789
+      },
+      "exceptional_term_bits": 110.8276,
+      "h": 7,
+      "lengths": [
+        55,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 49,
+      "optimistic_log2_work": 43.8612,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 13922.431
+    },
+    "phase3_shared_gate_maturity_cltv": {
+      "c": 6,
+      "classical_forgery_bits": 81.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 2521,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 49,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 45.2065,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.833,
+        "kept_at_cutoff": 1357,
+        "samples": 5000,
+        "valid_assignments": 1629
+      },
+      "exceptional_term_bits": 110.8276,
+      "h": 7,
+      "lengths": [
+        55,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 45,
+      "optimistic_log2_work": 44.943,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 30411.513
+    },
+    "ungated_front_cosig": {
+      "c": 4,
+      "classical_forgery_bits": 80.0931,
+      "compiled_script": {
+        "codesep_count": 9,
+        "compiled_bytes": 3178,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 52,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 120,
+      "empirical_log2_work": 34.2323,
+      "empirical_retention": {
+        "cutoff": 120,
+        "empirical_f": 0.9297,
+        "kept_at_cutoff": 2525,
+        "samples": 5000,
+        "valid_assignments": 2716
+      },
+      "exceptional_term_bits": 102.7556,
+      "h": 9,
+      "lengths": [
+        56,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 67,
+      "optimistic_log2_work": 34.1271,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 15.117
+    }
+  },
+  "concrete_88bit_screen": {
+    "phase1_direct_gated": {
+      "c": 6,
+      "classical_forgery_bits": 89.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 3599,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 48,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 47.0049,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.9372,
+        "kept_at_cutoff": 2494,
+        "samples": 5000,
+        "valid_assignments": 2661
+      },
+      "exceptional_term_bits": 110.8723,
+      "h": 7,
+      "lengths": [
+        55,
+        58,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 74,
+      "optimistic_log2_work": 46.9114,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 105781.586
+    },
+    "phase1_direct_gated_maturity_cltv": {
+      "c": 6,
+      "classical_forgery_bits": 89.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 3477,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 48,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 47.4971,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.9294,
+        "kept_at_cutoff": 2422,
+        "samples": 5000,
+        "valid_assignments": 2606
+      },
+      "exceptional_term_bits": 110.8723,
+      "h": 7,
+      "lengths": [
+        55,
+        58,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 71,
+      "optimistic_log2_work": 47.3914,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 148785.897
+    },
+    "phase3_nested_gate": {
+      "c": 4,
+      "classical_forgery_bits": 89.0,
+      "compiled_script": {
+        "codesep_count": 6,
+        "compiled_bytes": 3579,
+        "compiled_ops": 192,
+        "max_witness_items_including_script": 42,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 2,
+      "empirical_log2_work": 54.0082,
+      "empirical_retention": {
+        "cutoff": 2,
+        "empirical_f": 0.9782,
+        "kept_at_cutoff": 3359,
+        "samples": 5000,
+        "valid_assignments": 3434
+      },
+      "exceptional_term_bits": 111.0949,
+      "h": 6,
+      "lengths": [
+        55,
+        57,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 71,
+      "optimistic_log2_work": 53.9763,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 13570393.768
+    },
+    "phase3_shared_gate": {
+      "c": 6,
+      "classical_forgery_bits": 89.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 2685,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 49,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 52.0793,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.8597,
+        "kept_at_cutoff": 1538,
+        "samples": 5000,
+        "valid_assignments": 1789
+      },
+      "exceptional_term_bits": 110.8723,
+      "h": 7,
+      "lengths": [
+        55,
+        58,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 49,
+      "optimistic_log2_work": 51.8612,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 3564142.294
+    },
+    "phase3_shared_gate_maturity_cltv": {
+      "c": 6,
+      "classical_forgery_bits": 89.0,
+      "compiled_script": {
+        "codesep_count": 7,
+        "compiled_bytes": 2521,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 49,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 1,
+      "empirical_log2_work": 53.2065,
+      "empirical_retention": {
+        "cutoff": 1,
+        "empirical_f": 0.833,
+        "kept_at_cutoff": 1357,
+        "samples": 5000,
+        "valid_assignments": 1629
+      },
+      "exceptional_term_bits": 110.8723,
+      "h": 7,
+      "lengths": [
+        55,
+        58,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 45,
+      "optimistic_log2_work": 52.943,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 7785347.263
+    },
+    "ungated_front_cosig": {
+      "c": 4,
+      "classical_forgery_bits": 88.0931,
+      "compiled_script": {
+        "codesep_count": 9,
+        "compiled_bytes": 3178,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 52,
+        "passes_standardness": true
+      },
+      "cutoff_mu": 120,
+      "empirical_log2_work": 42.2323,
+      "empirical_retention": {
+        "cutoff": 120,
+        "empirical_f": 0.9297,
+        "kept_at_cutoff": 2525,
+        "samples": 5000,
+        "valid_assignments": 2716
+      },
+      "exceptional_term_bits": 110.4494,
+      "h": 9,
+      "lengths": [
+        55,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "n": 67,
+      "optimistic_log2_work": 42.1271,
+      "projected_seconds_borrowed_1_335Gs_empirical_f": 3870.068
+    }
+  },
+  "old_model_frontier": [
+    {
+      "advantage_upper_bits": 47.4131,
+      "compiled_verification": {
+        "codesep_count": 8,
+        "compiled_bytes": 3558,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 49,
+        "passes_standardness": true
+      },
+      "feasible_layouts": 3806,
+      "gate_bytes_over_ungated": 0,
+      "gate_ops_over_ungated": 0,
+      "illustrative_80bit_seconds_lower_bound": 4.832,
+      "illustrative_88bit_seconds_lower_bound": 1237.056,
+      "max_witness_items_including_script": 49,
+      "model_bytes": 3558,
+      "model_ops": 201,
+      "optimal_layout": {
+        "c": 6,
+        "h": 8,
+        "n": 76
+      },
+      "variant": "ungated_front_cosig"
+    },
+    {
+      "advantage_upper_bits": 42.3612,
+      "compiled_verification": {
+        "codesep_count": 8,
+        "compiled_bytes": 3261,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 51,
+        "passes_standardness": true
+      },
+      "feasible_layouts": 3117,
+      "gate_bytes_over_ungated": 149,
+      "gate_ops_over_ungated": 16,
+      "illustrative_80bit_seconds_lower_bound": 160.299,
+      "illustrative_88bit_seconds_lower_bound": 41036.56,
+      "max_witness_items_including_script": 51,
+      "model_bytes": 3261,
+      "model_ops": 201,
+      "optimal_layout": {
+        "c": 4,
+        "h": 8,
+        "n": 66
+      },
+      "variant": "phase1_direct_gated"
+    },
+    {
+      "advantage_upper_bits": 41.6481,
+      "compiled_verification": {
+        "codesep_count": 7,
+        "compiled_bytes": 3477,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 48,
+        "passes_standardness": true
+      },
+      "feasible_layouts": 3047,
+      "gate_bytes_over_ungated": 155,
+      "gate_ops_over_ungated": 18,
+      "illustrative_80bit_seconds_lower_bound": 262.78,
+      "illustrative_88bit_seconds_lower_bound": 67271.793,
+      "max_witness_items_including_script": 48,
+      "model_bytes": 3477,
+      "model_ops": 201,
+      "optimal_layout": {
+        "c": 6,
+        "h": 7,
+        "n": 71
+      },
+      "variant": "phase1_direct_gated_maturity_cltv"
+    },
+    {
+      "advantage_upper_bits": 39.4034,
+      "compiled_verification": {
+        "codesep_count": 7,
+        "compiled_bytes": 3599,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 47,
+        "passes_standardness": true
+      },
+      "feasible_layouts": 2597,
+      "gate_bytes_over_ungated": 298,
+      "gate_ops_over_ungated": 29,
+      "illustrative_80bit_seconds_lower_bound": 1245.446,
+      "illustrative_88bit_seconds_lower_bound": 318834.183,
+      "max_witness_items_including_script": 47,
+      "model_bytes": 3599,
+      "model_ops": 201,
+      "optimal_layout": {
+        "c": 4,
+        "h": 7,
+        "n": 71
+      },
+      "variant": "phase3_shared_gate"
+    },
+    {
+      "advantage_upper_bits": 38.75,
+      "compiled_verification": {
+        "codesep_count": 7,
+        "compiled_bytes": 3435,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 47,
+        "passes_standardness": true
+      },
+      "feasible_layouts": 2535,
+      "gate_bytes_over_ungated": 304,
+      "gate_ops_over_ungated": 31,
+      "illustrative_80bit_seconds_lower_bound": 1958.864,
+      "illustrative_88bit_seconds_lower_bound": 501469.07,
+      "max_witness_items_including_script": 47,
+      "model_bytes": 3435,
+      "model_ops": 201,
+      "optimal_layout": {
+        "c": 4,
+        "h": 7,
+        "n": 67
+      },
+      "variant": "phase3_shared_gate_maturity_cltv"
+    },
+    {
+      "advantage_upper_bits": 37.4074,
+      "compiled_verification": {
+        "codesep_count": 7,
+        "compiled_bytes": 3549,
+        "compiled_ops": 201,
+        "max_witness_items_including_script": 46,
+        "passes_standardness": true
+      },
+      "feasible_layouts": 2427,
+      "gate_bytes_over_ungated": 301,
+      "gate_ops_over_ungated": 35,
+      "illustrative_80bit_seconds_lower_bound": 4967.684,
+      "illustrative_88bit_seconds_lower_bound": 1271727.231,
+      "max_witness_items_including_script": 46,
+      "model_bytes": 3549,
+      "model_ops": 201,
+      "optimal_layout": {
+        "c": 3,
+        "h": 7,
+        "n": 70
+      },
+      "variant": "phase3_nested_gate"
+    },
+    {
+      "advantage_upper_bits": 36.6522,
+      "feasible_layouts": 1740,
+      "gate_bytes_over_ungated": 298,
+      "gate_ops_over_ungated": 29,
+      "illustrative_80bit_seconds_lower_bound": 8385.36,
+      "illustrative_88bit_seconds_lower_bound": 2146652.244,
+      "max_witness_items_including_script": 49,
+      "model_bytes": 3587,
+      "model_ops": 200,
+      "optimal_layout": {
+        "c": 6,
+        "h": 7,
+        "n": 47
+      },
+      "variant": "phase3_separate_3rd_pool_dominated"
+    }
+  ],
+  "schema": "shz-pq-dlc-05/frontier-study/v1",
+  "scope": "Exact script-compiled resource audit + parameter_frontier.py DER length screening with Monte Carlo empirical retention f. Projected timings use borrowed 1.335 G/s locktime rate and are NOT measured device timings for fixed-locktime OP_RETURN oracle-gated workloads.",
+  "threshold_secret_release_note": "Later-design option: replacing 4 separate 32-byte oracle hashes (149 B, 16 ops) with a single threshold secret / adaptor / FROST-style preimage check (1 SHA-256 + EQUALVERIFY = 2 ops, 35 B) would recover 14 ops and 114 bytes per oracle gate, restoring near-ungated advantage (~47 bits). However, threshold key generation with a trusted dealer does NOT provide equivalent quorum security to 4 independent hash oracles; true quorum security would require a post-quantum distributed key generation / threshold PRF protocol without a single trusted dealer."
+}

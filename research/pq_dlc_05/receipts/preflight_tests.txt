@@ -1,0 +1,12 @@
+test_conservation (test_oracle_tranche.Tests.test_conservation) ... ok
+test_duplicate_commitments (test_oracle_tranche.Tests.test_duplicate_commitments) ... ok
+test_example (test_oracle_tranche.Tests.test_example) ... ok
+test_frontier (test_oracle_tranche.Tests.test_frontier) ... ok
+test_gate_truth_table (test_oracle_tranche.Tests.test_gate_truth_table) ... ok
+test_quorum_intersection (test_oracle_tranche.Tests.test_quorum_intersection) ... ok
+test_reference_resources (test_oracle_tranche.Tests.test_reference_resources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.278s
+
+OK

@@ -1,0 +1,50 @@
+{
+  "schema": "pq-dlc-05/screen/v1",
+  "example": {
+    "risk_a": 42500,
+    "risk_b": 42500,
+    "retained_a": 7500,
+    "retained_b": 7500,
+    "outcome_a": [
+      90000,
+      7500
+    ],
+    "outcome_b": [
+      7500,
+      90000
+    ],
+    "neutral": [
+      48750,
+      48750
+    ],
+    "fees": [
+      1250,
+      1250
+    ]
+  },
+  "ungated": {
+    "feasible_layouts": 3806,
+    "n": 76,
+    "h": 8,
+    "c": 6,
+    "ops": 201,
+    "script_bytes": 3558,
+    "witness_items_including_script": 49,
+    "ratio": "187399795968000",
+    "advantage_upper_bits": 47.413112710683166,
+    "illustrative_80bit_seconds_lower_bound": 4.832248653306881
+  },
+  "gated": {
+    "feasible_layouts": 3117,
+    "n": 66,
+    "h": 8,
+    "c": 4,
+    "ops": 201,
+    "script_bytes": 3261,
+    "witness_items_including_script": 51,
+    "ratio": "5649205962400",
+    "advantage_upper_bits": 42.3611852389882,
+    "illustrative_80bit_seconds_lower_bound": 160.2990610934695
+  },
+  "scope": "symmetric old single-position model; optimistic W/mu bound, borrowed locktime rate, no full script or cryptographic proof"
+}

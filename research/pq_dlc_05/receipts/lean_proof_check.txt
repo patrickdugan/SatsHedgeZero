@@ -1,0 +1,17 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'PqDlc05.tranche_risk_plus_retained_a' depends on axioms: [propext, Quot.sound]
+'PqDlc05.tranche_risk_plus_retained_b' depends on axioms: [propext, Quot.sound]
+'PqDlc05.tranche_outcome_a_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc05.tranche_outcome_b_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc05.tranche_neutral_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc05.example_50k_tranche_verified' depends on axioms: [propext]
+'PqDlc05.quorum_intersection_ge_two' depends on axioms: [propext]
+'PqDlc05.honest_quorum_excludes_conflicting_release' depends on axioms: [propext]
+'PqDlc05.quorum_available_with_one_offline' depends on axioms: [propext]
+'PqDlc05.two_equivocators_break_exclusivity' depends on axioms: [propext]
+'PqDlc05.no_dual_beneficiary_spend_under_honest_quorum' depends on axioms: [propext]
+'PqDlc05.phase3_owner_pool_single_disclosure' does not depend on any axioms
+'PqDlc05.settle_pool_identical_byte_replay' does not depend on any axioms
+'PqDlc05.phase3_immediate_recovery_before_expiry' does not depend on any axioms
+'PqDlc05.oracle_outage_both_owners_refund' does not depend on any axioms
+'PqDlc05.reorg_preserves_local_fences' does not depend on any axioms
