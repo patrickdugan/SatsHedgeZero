@@ -13,8 +13,9 @@ use crate::UtxoRefError;
 mod pnl_certificate;
 mod funding_cut;
 pub use funding_cut::{
-    CapitalPlacementPlan, CapitalPlacementPolicy, FundingAnalysis, FundingCutCertificate,
-    analyze_capital_placement, verify_capital_placement, verify_funding_cut,
+    CapitalOffer, CapitalPlacementPlan, CapitalPlacementPolicy, FundingAnalysis, FundingCutCertificate,
+    JointExpansionPlan, JointExpansionPolicy, RouteOffer, analyze_capital_placement,
+    analyze_joint_expansion, verify_capital_placement, verify_funding_cut, verify_joint_expansion,
 };
 
 #[derive(

@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
         }
       ],
       "functions": [
@@ -60,7 +60,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
         }
       ],
       "functions": [
@@ -218,7 +218,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
         }
       ],
       "functions": [
@@ -238,7 +238,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/pnl_certificate.rs",
@@ -265,11 +265,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "0e79abc63026a2725463020125b850a064c842e1eda32a7cb8c380bcb3270203"
+          "sha256": "b7ea4e6ef415f7285b24d20c8d1b9b9636fc722a23e50041d625ceef701fc6ec"
         }
       ],
       "functions": [
@@ -297,11 +297,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "0e79abc63026a2725463020125b850a064c842e1eda32a7cb8c380bcb3270203"
+          "sha256": "b7ea4e6ef415f7285b24d20c8d1b9b9636fc722a23e50041d625ceef701fc6ec"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/placement.rs",
@@ -326,6 +326,46 @@
         "No unconditional max-flow termination or completeness proof; runtime verifies objective witnesses",
         "Frozen fees, unrestricted placement at existing vaults only; additional real UTXOs, signatures and spendability external",
         "Minimum is for attaining maximum routable demand, including best effort when a route shortfall is irreducible"
+      ]
+    },
+    "SatsHedgeZero/JointExpansion.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "bc884244b4586ca9726bcfad04eb561196175bc298ebfc676fca06a4330a3616"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
+          "sha256": "b7ea4e6ef415f7285b24d20c8d1b9b9636fc722a23e50041d625ceef701fc6ec"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion.rs",
+          "sha256": "01d9fa7e8f2506e6c699fabeaba3888c66444f170c855d9210d25f59a8ebfd9e"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/joint_expansion/min_cost.rs",
+          "sha256": "1b4a35bffbfd0e9feda3e8fabe6d20408578c096f2db27a31fc5d321644f354f"
+        }
+      ],
+      "functions": [
+        "analyze_joint_expansion",
+        "verify_joint_expansion",
+        "Network::verify",
+        "Network::solve",
+        "Problem::new"
+      ],
+      "claims": [
+        "Every feasible flow is bounded by every source/sink cut",
+        "Tight cut certifies maximum served demand",
+        "Residual forward and reverse reduced-cost inequalities establish minimum linear cost at equal flow value",
+        "Joint certificate proves lexicographic optimality; elastic self route sound under row supply bound; paid capacity lower bound"
+      ],
+      "limits": [
+        "Exact Int directed graph model; compiled Rust refinement and sparse layer construction correspondence remain reviewed",
+        "Shortest-augmenting-path termination/completeness not proved; solver rejects if augmentation budget exceeded",
+        "Linear per-sat costs, no fixed activation fees, on-chain authorization, route acquisition, uncertainty or actual channel capacity proof",
+        "Caller supplies authenticated snapshot hash and offered policy; full legacy input u64 bound is reported but not imposed globally",
+        "Equal-cost ties need not minimize raw capital or route quantity"
       ]
     }
   }

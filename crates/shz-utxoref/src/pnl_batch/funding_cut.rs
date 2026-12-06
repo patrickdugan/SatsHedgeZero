@@ -12,6 +12,12 @@ use crate::UtxoRefError;
 
 type RouteAllocation = (String, RouteTarget, u64);
 
+mod joint_expansion;
+pub use joint_expansion::{
+    CapitalOffer, JointExpansionPlan, JointExpansionPolicy, RouteOffer,
+    analyze_joint_expansion, verify_joint_expansion,
+};
+
 mod placement;
 pub use placement::{
     CapitalPlacementPlan, CapitalPlacementPolicy, analyze_capital_placement,
