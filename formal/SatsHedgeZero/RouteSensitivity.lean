@@ -49,7 +49,7 @@ theorem arc_savings_upper (f g cap delta r : Int)
         omega
       · omega
     have hm : max 0 (-r) = -r := by omega
-    rw [hm]
+    rw [hm, Int.neg_mul]
     have hp := Int.mul_nonneg (show 0 ≤ -r by omega) (show 0 ≤ f + delta - g by omega)
     rw [Int.mul_sub, Int.mul_add, Int.neg_mul, Int.neg_mul, Int.neg_mul] at hp
     omega
@@ -71,7 +71,7 @@ theorem arc_savings_lower (f g cap delta r : Int)
         omega
       · omega
     have hm : max 0 (-r) = -r := by omega
-    rw [hm]
+    rw [hm, Int.neg_mul]
     have hp := Int.mul_nonneg (show 0 ≤ -r by omega) (show 0 ≤ g - f - delta by omega)
     rw [Int.mul_sub, Int.mul_sub, Int.neg_mul, Int.neg_mul, Int.neg_mul] at hp
     omega
