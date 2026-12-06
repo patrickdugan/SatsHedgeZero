@@ -1,0 +1,207 @@
+{
+  "backend": "cpu",
+  "budget_scope": "benchmark phase after compilation",
+  "budget_seconds": 240.0,
+  "builds": [
+    {
+      "backend": "cpu",
+      "binary_sha256": "fccc5eddfb2f4fbd8652032aa55681de8262b5fde6312f393f1070526956f95d",
+      "build_seconds": 24.975208305999956,
+      "candidate_kernel_sha256": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b",
+      "compiler": "/usr/bin/g++",
+      "compiler_stderr": "",
+      "compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+      "cuda_arch": null,
+      "cuda_target_description": null,
+      "flags": [
+        "-O2",
+        "-std=gnu++17",
+        "-x",
+        "c++",
+        "-DQSB_HOST_BUILD",
+        "-pthread",
+        "-DQSB_X86_SHA",
+        "-msha",
+        "-msse4.1"
+      ],
+      "upstream": {
+        "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+        "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+        "execution_source": "git archive",
+        "git_blob_files_verified": 63,
+        "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+        "local_export_attributes_checked": true,
+        "upstream_bytecode_executed": false,
+        "url": "https://github.com/EspressoSystems/PQSB",
+        "worktree_python_executed": false
+      },
+      "worker_kind": "fresh_process",
+      "worker_sha256": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b"
+    },
+    {
+      "backend": "cpu",
+      "binary_sha256": "0f4ceb2bd9e2210563fbdea0616ae4200ca638c61cd69ec7ea07841ec7e98c1b",
+      "build_seconds": 26.80143078399999,
+      "candidate_kernel_sha256": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b",
+      "compiler": "/usr/bin/g++",
+      "compiler_stderr": "",
+      "compiler_version": "g++ (Debian 14.2.0-19) 14.2.0",
+      "cuda_arch": null,
+      "cuda_target_description": null,
+      "flags": [
+        "-O2",
+        "-std=gnu++17",
+        "-x",
+        "c++",
+        "-DQSB_HOST_BUILD",
+        "-pthread",
+        "-DQSB_X86_SHA",
+        "-msha",
+        "-msse4.1"
+      ],
+      "upstream": {
+        "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+        "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+        "execution_source": "git archive",
+        "git_blob_files_verified": 63,
+        "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+        "local_export_attributes_checked": true,
+        "upstream_bytecode_executed": false,
+        "url": "https://github.com/EspressoSystems/PQSB",
+        "worktree_python_executed": false
+      },
+      "worker_kind": "persistent",
+      "worker_sha256": "6185ba3e1709d8182bc6043937828fc1d26212e9608efd088ad04cd756a162d1"
+    }
+  ],
+  "core_verification": "outside this fixed-work experiment",
+  "created_utc": "2026-12-06T02:49:38.072987+00:00",
+  "elapsed_benchmark_seconds": 0.5826798699999927,
+  "fixture": "public deterministic scalars and synthetic unfunded transaction",
+  "full_signatures_produced": 0,
+  "gpu_executed": false,
+  "job_sha256": "ea7ce007658c27daada796e5abd55dc79c47205199b4153888c707c7def37157",
+  "layout": {
+    "commitments": 79,
+    "layout_id": "single-position-pin",
+    "limits": [
+      56,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59
+    ],
+    "output_mode": "p2wpkh",
+    "pins": 4,
+    "positions": 9,
+    "script_bytes": 1985
+  },
+  "level_label": 80,
+  "machine": {
+    "cpu_compiler": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "g++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "cuda_compiler": {
+      "available": false
+    },
+    "gpu": {
+      "available": false
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16"
+  },
+  "machine_after": {
+    "cpu_compiler": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "g++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "cuda_compiler": {
+      "available": false
+    },
+    "gpu": {
+      "available": false
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16"
+  },
+  "max_batch_nonce_bytes": 2097152,
+  "raw_measurements": "raw_runs.jsonl",
+  "runner_sha256": "ea7ac237f83e019d47135fd2cc716723ae8e31624322faa8062823a3929caaee",
+  "sampling": "fresh OS CSPRNG bytes, same buffer for each paired arm",
+  "schema": "shz-pq-gpu-04/nonce-transport/v1",
+  "sessions": [
+    {
+      "setup": {
+        "backend": "cpu",
+        "capacity": 65536,
+        "contexts": 10,
+        "setup_seconds": 6.8825e-05
+      },
+      "startup_seconds": 0.002227590000074997
+    }
+  ],
+  "status": "completed",
+  "summary": [
+    {
+      "backend": "cpu",
+      "batch_count": 4096,
+      "complete_pairs": 5,
+      "cuda_arch": "default",
+      "fresh_process_candidates_per_host_second_median": 1007465.228788703,
+      "fresh_process_host_seconds_median": 0.004065649000040139,
+      "maximum_paired_transport_speedup": 2.30103021544252,
+      "median_paired_transport_speedup": 1.7614083104430436,
+      "minimum_paired_transport_speedup": 1.686835448681137,
+      "observed_windows": 10,
+      "p90": null,
+      "p90_reason": "short fixed-work paired experiment; individual windows retained",
+      "persistent_candidates_per_host_second_median": 1879384.4465377803,
+      "persistent_host_seconds_median": 0.0021794369999952323,
+      "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+    },
+    {
+      "backend": "cpu",
+      "batch_count": 65536,
+      "complete_pairs": 5,
+      "cuda_arch": "default",
+      "fresh_process_candidates_per_host_second_median": 1488854.4356038133,
+      "fresh_process_host_seconds_median": 0.04401773500001127,
+      "maximum_paired_transport_speedup": 2.379271666791113,
+      "median_paired_transport_speedup": 1.3917651365134873,
+      "minimum_paired_transport_speedup": 0.9974822991619933,
+      "observed_windows": 10,
+      "p90": null,
+      "p90_reason": "short fixed-work paired experiment; individual windows retained",
+      "persistent_candidates_per_host_second_median": 1870021.626688141,
+      "persistent_host_seconds_median": 0.03504558400004498,
+      "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+    }
+  ],
+  "upstream": {
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true,
+    "upstream_bytecode_executed": false,
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "worktree_python_executed": false
+  },
+  "warmups": [
+    {
+      "exact_digests_each_arm": 80,
+      "passed": true,
+      "searched_each_arm": 256
+    }
+  ]
+}

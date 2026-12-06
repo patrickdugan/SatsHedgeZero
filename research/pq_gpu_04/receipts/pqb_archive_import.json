@@ -1,0 +1,22 @@
+{
+  "scope": "pinned archive import and synthetic problem generation after adapter review",
+  "status": "passed",
+  "upstream_sha": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+  "adapter_sha256": "cd6945392a4132afbfbe40e25bdc8dadff77ce2832b53fdebfa00d319c0ee7fc",
+  "shapes": [
+    {
+      "track": "pin",
+      "trials_per_z": 72
+    },
+    {
+      "track": "round0",
+      "trials_per_z": 192
+    },
+    {
+      "track": "round1",
+      "trials_per_z": 64
+    }
+  ],
+  "gpu_executed": false,
+  "complete_signatures": 0
+}

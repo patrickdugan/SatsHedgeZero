@@ -1,0 +1,30 @@
+test_count_and_result_identity_are_required (test_bench_nonce.MeasurementTests.test_count_and_result_identity_are_required) ... ok
+test_duplicate_arms_are_rejected (test_bench_nonce.MeasurementTests.test_duplicate_arms_are_rejected) ... ok
+test_incomplete_arm_stays_out_of_comparison (test_bench_nonce.MeasurementTests.test_incomplete_arm_stays_out_of_comparison) ... ok
+test_nonfinite_duration_is_rejected (test_bench_nonce.MeasurementTests.test_nonfinite_duration_is_rejected) ... ok
+test_paired_ratio_retains_scope (test_bench_nonce.MeasurementTests.test_paired_ratio_retains_scope) ... ok
+test_protocol_count_and_probe_checks (test_bench_nonce.MeasurementTests.test_protocol_count_and_probe_checks) ... ok
+test_sample_identity_is_required (test_bench_nonce.MeasurementTests.test_sample_identity_is_required) ... ok
+test_shared_wrong_count_is_rejected (test_bench_nonce.MeasurementTests.test_shared_wrong_count_is_rejected) ... ok
+test_announced_and_executable_layouts_remain_separate (test_frontier_model.BudgetModelTests.test_announced_and_executable_layouts_remain_separate) ... ok
+test_bad_numeric_inputs_are_rejected (test_frontier_model.BudgetModelTests.test_bad_numeric_inputs_are_rejected) ... ok
+test_custom_rate_requires_provenance_and_stays_a_projection (test_frontier_model.BudgetModelTests.test_custom_rate_requires_provenance_and_stays_a_projection) ... ok
+test_doubling_measured_rate_buys_one_bit_in_fixed_gap_model (test_frontier_model.BudgetModelTests.test_doubling_measured_rate_buys_one_bit_in_fixed_gap_model) ... ok
+test_eight_extra_bits_cost_256_times_at_fixed_rate (test_frontier_model.BudgetModelTests.test_eight_extra_bits_cost_256_times_at_fixed_rate) ... ok
+test_exceptional_term_controls_exact_integer_threshold (test_frontier_model.BudgetModelTests.test_exceptional_term_controls_exact_integer_threshold) ... ok
+test_geometric_completion_is_not_expected_work_as_a_guarantee (test_frontier_model.BudgetModelTests.test_geometric_completion_is_not_expected_work_as_a_guarantee) ... ok
+test_upstream_rows_reproduce_published_rounded_work (test_frontier_model.BudgetModelTests.test_upstream_rows_reproduce_published_rounded_work) ... ok
+test_actual_three_shape_units (test_pqb_local.TestAccounting.test_actual_three_shape_units) ... ok
+test_censored_run_cannot_be_completed (test_pqb_local.TestAccounting.test_censored_run_cannot_be_completed) ... ok
+test_cpu_label_cannot_be_cuda (test_pqb_local.TestAccounting.test_cpu_label_cannot_be_cuda) ... ok
+test_final_count_must_match_batches (test_pqb_local.TestAccounting.test_final_count_must_match_batches) ... ok
+test_lost_work_rejects_run (test_pqb_local.TestAccounting.test_lost_work_rejects_run) ... ok
+test_nonfinite_and_negative_numbers_rejected (test_pqb_local.TestAccounting.test_nonfinite_and_negative_numbers_rejected) ... ok
+test_overlapping_event_durations_use_wall_denominator (test_pqb_local.TestAccounting.test_overlapping_event_durations_use_wall_denominator) ... ok
+test_shape_and_gate_are_checked (test_pqb_local.TestAccounting.test_shape_and_gate_are_checked) ... ok
+test_single_batch_has_no_steady_estimate (test_pqb_local.TestAccounting.test_single_batch_has_no_steady_estimate) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.011s
+
+OK

@@ -1,0 +1,23 @@
+{
+  "created_utc": "2026-12-06T02:57:15.770491+00:00",
+  "schema": "shz-pq-gpu-04/accounting-tests/v1",
+  "tests_run": 25,
+  "passed": 25,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "gpu_executed": false,
+  "sources": {
+    "research/pq_gpu_04/bench_nonce.py": "85083d12f6908429c210ccee2ab58c3a236a20b7daee9cfbada6949c812c7ab0",
+    "research/pq_gpu_04/frontier_model.py": "37baba829c23a3cf5026cbe156be6d97c3f37d32e1993bd85e61b33d286f1449",
+    "research/pq_gpu_04/persistent_nonce.py": "5b88a711c32ca78d258800b4eb415e6b1d5a2f14e03803a81e714a7648e026f4",
+    "research/pq_gpu_04/pqb_local.py": "cd6945392a4132afbfbe40e25bdc8dadff77ce2832b53fdebfa00d319c0ee7fc",
+    "research/pq_gpu_04/test_bench_nonce.py": "aa4af7c0ebf32a597cf38dc31c9ccd5bc1dc7cf85bdc1f520bcb3b09de004540",
+    "research/pq_gpu_04/test_frontier_model.py": "1773230fc9fc5beb4025520d3f6f8e8f8e612f78aca6288ee1d89dd523f1d114",
+    "research/pq_gpu_04/test_persistent_nonce.py": "92e6eee8cbe2d33f4993d872316e3a772bdaaa4a8c315fa730b3b9b8235af9ca",
+    "research/pq_gpu_04/test_pqb_local.py": "0cd2ebd5ad0315242710d7b6efbe1967971cf7c449378eaa678668abfb46ff3e",
+    "research/pq_gpu_04/validate_worker.py": "79f45c88e71b637a01bd056ca03c301c489be21ba5b49cf1f65e77f95ae39bfd"
+  },
+  "worker_tests": "worker_cpu_validation.json",
+  "worker_oracle": "worker_cpu_oracle.json"
+}

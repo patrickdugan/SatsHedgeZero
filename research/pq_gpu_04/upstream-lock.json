@@ -1,0 +1,28 @@
+{
+  "schema": "shz-pq-gpu-04/upstream-lock/v1",
+  "observed_date": "2026-12-06",
+  "repository_base": "2bb1ebd0a6078f15d93f53c28e13fa6c5edf7ada",
+  "espresso": {
+    "url": "https://github.com/EspressoSystems/PQSB.git",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "implementation": "pqai-btc-everything/implementation-app",
+    "segwit_layout": "single-position-pin",
+    "segwit_levels": [64, 72, 80, 87, 88, 95],
+    "legacy_levels": [92, 100, 108, 116, 124, 132, 140],
+    "announced_multi_position_layout": "source absent from this commit; projections tracked separately"
+  },
+  "fireblocks": {
+    "url": "https://github.com/fireblocks-labs/pqb.git",
+    "commit": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+    "native_source": "grinder/grind.cu",
+    "python_runtime_dependency": "coincurve==21.0.0",
+    "tracks": {
+      "pin": {"predicate_trials_per_zblock": 72},
+      "round0": {"predicate_trials_per_zblock": 192},
+      "round1": {"predicate_trials_per_zblock": 64}
+    }
+  },
+  "runtime": {"python": "3.12 or later", "gpu_target": "local RTX 5080 under WSL2"},
+  "gpu_execution_in_this_bundle": false,
+  "cuda_compilation_in_this_bundle": false
+}

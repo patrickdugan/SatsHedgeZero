@@ -1,0 +1,90 @@
+{
+  "backend": "cpu",
+  "command": "PQSB_SOURCE=/workspace/scratch/9a443c31d7bb/upstream-pqsb python -m unittest discover -s research/pq_gpu_04 -p test_persistent_nonce.py -v",
+  "compiler": {
+    "flags": [
+      "-O2",
+      "-std=gnu++17",
+      "-x",
+      "c++",
+      "-DQSB_HOST_BUILD",
+      "-pthread",
+      "-DQSB_X86_SHA",
+      "-msha",
+      "-msse4.1"
+    ],
+    "path": "/usr/bin/g++",
+    "version": "g++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "cuda_compiled": false,
+  "execution_time_note": "Receipt assembled after the completed test run from its retained tool output; elapsed time is unittest output.",
+  "gpu_executed": false,
+  "host": {
+    "machine": "x86_64",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "independent_oracle": {
+    "candidate_sets_equal": true,
+    "fixtures": 5,
+    "full_bip143_digest_comparisons": 1536,
+    "individual_rows_retained": false,
+    "maximum_positions": 10,
+    "nonce_candidates": 20480,
+    "nonce_vectors_include_zero_and_all_ff": true,
+    "output_hash_blocks": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "positive_candidate_assertion_passed_for_each_fixture": true
+  },
+  "matched_baseline": {
+    "counter_reset_verified": true,
+    "repeated_requests": 3,
+    "same_candidate_kernel_sha256_asserted": true,
+    "same_compiler_flags_asserted": true
+  },
+  "receipt_recorded_utc": "2026-12-06T02:51:21.005171+00:00",
+  "repository_base_commit": "2bb1ebd0a6078f15d93f53c28e13fa6c5edf7ada",
+  "result": {
+    "elapsed_seconds": 50.902,
+    "errors": 0,
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 8,
+    "skipped": 0,
+    "tests_run": 8
+  },
+  "schema": "shz-pq-gpu-04/worker-cpu-validation/v1",
+  "scope": "CPU execution of the unchanged candidate kernel through the persistent protocol; independent full-transaction Python oracle; matched fresh-process results; bounds and timeout cleanup. Excludes GPU performance, full signatures, Bitcoin Core verification and protocol security claims.",
+  "source_sha256": {
+    "research/pq_gpu_04/persistent_nonce.cu": "6185ba3e1709d8182bc6043937828fc1d26212e9608efd088ad04cd756a162d1",
+    "research/pq_gpu_04/persistent_nonce.py": "5b88a711c32ca78d258800b4eb415e6b1d5a2f14e03803a81e714a7648e026f4",
+    "research/pq_gpu_04/test_persistent_nonce.py": "92e6eee8cbe2d33f4993d872316e3a772bdaaa4a8c315fa730b3b9b8235af9ca",
+    "research/pqsb_01/accelerated_nonce.py": "94174e258c9f0e86216b3168292971bd6eeee01e748bfd420e4fee54362078ef",
+    "research/pqsb_01/kernel_parity.py": "81cbbdcaeb9b1a5f4a0289ed979dde942c3b15065d74c4733b126a2b38cc6a2e",
+    "research/pqsb_01/nonce_search.cu": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b",
+    "research/pqsb_01/pinned_source.py": "9851388c448e71f400233e4b89eec8f001d3bf9bc68376177bbd170bf1764098"
+  },
+  "tests": [
+    "test_eof_and_exit_command_close_cleanly",
+    "test_independent_full_transaction_oracle",
+    "test_native_request_bounds_are_rejected",
+    "test_python_input_bounds_leave_worker_usable",
+    "test_repeated_batches_match_fresh_process_and_reset_counters",
+    "test_request_timeout_kills_worker_and_removes_private_job",
+    "test_startup_timeout_is_bounded",
+    "test_truncated_header_and_payload_are_rejected"
+  ],
+  "upstream": {
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "verified git archive",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "repository": "https://github.com/EspressoSystems/PQSB"
+  },
+  "working_directory": "/workspace/scratch/9a443c31d7bb/SatsHedgeZero"
+}
