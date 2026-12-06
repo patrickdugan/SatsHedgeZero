@@ -1,0 +1,84 @@
+{
+  "archive": "research/pq_dlc_04/bundles/pq-dlc-04-bundle.tar.gz",
+  "archive_bytes": 57556,
+  "archive_sha256": "c9b993c120a21850f7c4caf44c750b718f0ef9eb70278b95806d633c5d6a9907",
+  "members": [
+    {
+      "arcname": "pq_dlc_04/EXECUTION_BUNDLE.md",
+      "bytes": 7231,
+      "sha256": "0915ebc5d351095d5b3d97e644e7434530def82fdf683e79f0b612d4bbcab6fa"
+    },
+    {
+      "arcname": "pq_dlc_04/README.md",
+      "bytes": 3810,
+      "sha256": "89f762ba556915a5ab8e1343de668cdc25ed6cca433102b5f045875d6ebbc1b3"
+    },
+    {
+      "arcname": "pq_dlc_04/formal/NetTransfer.lean",
+      "bytes": 22561,
+      "sha256": "589692b7b659573e47c5fc8f28e1d9988d169bad74c6fa400d31d16892bf04f2"
+    },
+    {
+      "arcname": "pq_dlc_04/formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea"
+    },
+    {
+      "arcname": "pq_dlc_04/net_transfer.py",
+      "bytes": 5291,
+      "sha256": "1cd40f44fe2363efba5cb8e3e53a30832d5892b8f8493a178907dd4cb652fbf0"
+    },
+    {
+      "arcname": "pq_dlc_04/net_transfer_settlement.py",
+      "bytes": 29715,
+      "sha256": "4b8b1dc5f2a09c63b6193b1034e020f544850bed5c2e66968a07e4c9811c3e89"
+    },
+    {
+      "arcname": "pq_dlc_04/receipt.json",
+      "bytes": 8813,
+      "sha256": "9bbd017f5ae195d4deb225bcca480cae1f014ad21064627bb84b75bea113073c"
+    },
+    {
+      "arcname": "pq_dlc_04/receipts/lean_proof_check.txt",
+      "bytes": 1574,
+      "sha256": "3ed2552ac7f4a2457fea8d0fc8e7f5e9a71d34a2aa983b7fa5e659589502763e"
+    },
+    {
+      "arcname": "pq_dlc_04/receipts/preflight_model.json",
+      "bytes": 1699,
+      "sha256": "6280e4b0f679f4c44940c0980562c6eac009655bb9fdadf59c698e16731b447c"
+    },
+    {
+      "arcname": "pq_dlc_04/receipts/preflight_tests.txt",
+      "bytes": 1037,
+      "sha256": "1cdd19c0f664a266a9d4e92a9d9908615928588f953517072b15e64fa01dc034"
+    },
+    {
+      "arcname": "pq_dlc_04/receipts/regtest_net_transfer.json",
+      "bytes": 37931,
+      "sha256": "c45c01097ad07ef2c77d842b496863e6172baea0a6fdd4408dc575965ed24e77"
+    },
+    {
+      "arcname": "pq_dlc_04/report.md",
+      "bytes": 15053,
+      "sha256": "5a926b2db8885b38833982ef81b0a2e768547b359528e2aa7480454da83fdc45"
+    },
+    {
+      "arcname": "pq_dlc_04/run_regtest_net_transfer.py",
+      "bytes": 67818,
+      "sha256": "c750898d81308f5fbbe0b7d759174eeefd5b7bd08a2b606e6de3d6b2d39dc4a0"
+    },
+    {
+      "arcname": "pq_dlc_04/test_net_transfer.py",
+      "bytes": 3476,
+      "sha256": "3118673efed22ec9f68a5c98d5bd73ed6a3ce89d3504fb1f203c18269a493b04"
+    },
+    {
+      "arcname": "pq_dlc_04/test_pq_dlc_04.py",
+      "bytes": 16829,
+      "sha256": "2dd83967ecf0970e4c69e93e84debf273700ebc19580572d68e0f8d2a9226345"
+    }
+  ],
+  "schema": "shz-pq-dlc-04/bundle-manifest/v1",
+  "under_100mb_git_limit": true
+}

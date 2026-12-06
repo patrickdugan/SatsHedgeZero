@@ -1,0 +1,83 @@
+{
+  "schema": "pq-dlc-04.net-transfer/v1",
+  "example": [
+    {
+      "delta_to_A": 41250,
+      "settlement_vault": "B",
+      "vault_A_outputs": [
+        48750,
+        0
+      ],
+      "vault_B_outputs": [
+        41250,
+        7500
+      ],
+      "payout": [
+        90000,
+        7500
+      ],
+      "fees": [
+        1250,
+        1250
+      ]
+    },
+    {
+      "delta_to_A": -41250,
+      "settlement_vault": "A",
+      "vault_A_outputs": [
+        7500,
+        41250
+      ],
+      "vault_B_outputs": [
+        0,
+        48750
+      ],
+      "payout": [
+        7500,
+        90000
+      ],
+      "fees": [
+        1250,
+        1250
+      ]
+    },
+    {
+      "delta_to_A": 0,
+      "settlement_vault": null,
+      "vault_A_outputs": [
+        48750,
+        0
+      ],
+      "vault_B_outputs": [
+        0,
+        48750
+      ],
+      "payout": [
+        48750,
+        48750
+      ],
+      "fees": [
+        1250,
+        1250
+      ]
+    }
+  ],
+  "lifecycle": {
+    "states": 46,
+    "edges": 73,
+    "max_transferred_vaults": 1,
+    "scope": "honest contract-level fence, monotone confirmations; reorgs, fees and signer liveness outside state abstraction"
+  },
+  "projected_signing": {
+    "80_nominal_seconds": 15.072088165024802,
+    "88_nominal_seconds": 3858.4545702463492,
+    "scope": "single shared-verifier predicate, borrowed locktime rate; no device measurements"
+  },
+  "limitations": [
+    "strict joint input consumption absent",
+    "winner refund may remain pending",
+    "prior authorized losing-vault CET can race with refund after expiry",
+    "fixed-fee entitlement model only",
+    "trusted settlement signer and contract-level monotone fence required"
+  ]
+}

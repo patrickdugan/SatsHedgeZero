@@ -1,0 +1,15 @@
+test_conflicting_decision_blocked (test_net_transfer.NetTransferTests.test_conflicting_decision_blocked) ... ok
+test_crash_isolation (test_net_transfer.NetTransferTests.test_crash_isolation) ... ok
+test_endpoints (test_net_transfer.NetTransferTests.test_endpoints) ... ok
+test_example (test_net_transfer.NetTransferTests.test_example) ... ok
+test_exhaustive_integer_conservation (test_net_transfer.NetTransferTests.test_exhaustive_integer_conservation) ... ok
+test_lifecycle (test_net_transfer.NetTransferTests.test_lifecycle) ... ok
+test_loser_refund_cancels_transfer (test_net_transfer.NetTransferTests.test_loser_refund_cancels_transfer) ... ok
+test_neutral (test_net_transfer.NetTransferTests.test_neutral) ... ok
+test_reject_bad_terms (test_net_transfer.NetTransferTests.test_reject_bad_terms) ... ok
+test_winner_refund_does_not_cancel_transfer (test_net_transfer.NetTransferTests.test_winner_refund_does_not_cancel_transfer) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.776s
+
+OK
