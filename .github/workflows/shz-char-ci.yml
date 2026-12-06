@@ -1,0 +1,87 @@
+name: shz-char-integration
+on:
+  push:
+    branches: [main, 'research/shz-char-*']
+  pull_request:
+    paths:
+      - 'crates/shz-char/**'
+      - 'crates/shz-dex/**'
+      - 'crates/shz-venue/**'
+      - 'bins/shz-char-router/**'
+      - 'research/shz_char_01/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/shz-char-ci.yml'
+  workflow_dispatch:
+    inputs:
+      native_regtest:
+        description: Build pinned Char and run five-anchor private regtest
+        type: boolean
+        default: false
+jobs:
+  rust-models-and-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Run Rust, independent canonical encoding, finite models, and Lean
+        run: python3 research/shz_char_01/run_checks.py --lean "$(command -v lean)"
+      - name: Run separate CLI replicas
+        run: python3 research/shz_char_01/cli_demo.py
+      - name: Run certified receipt admission through the CLI
+        run: |
+          cargo build --locked -p shz-char-router --features mock-regtest --example ingress_cli_fixture
+          python3 research/shz_char_01/cli_ingress.py --binary target/debug/shz-char-router --fixture-generator target/debug/examples/ingress_cli_fixture
+      - name: Check the frozen trace benchmark and modeled scenarios
+        run: |
+          cargo build --locked -p shz-char-router --features mock-regtest --example shz_char_latency
+          python3 research/shz_char_01/benchmark.py --binary target/debug/examples/shz_char_latency --samples 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shz-char-receipts
+          path: |
+            research/shz_char_01/receipts/
+            research/shz_char_01/formal/receipt.json
+            research/shz_char_01/model/receipt.json
+  native-char:
+    if: github.event_name == 'workflow_dispatch' && inputs.native_regtest
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build libevent-dev libsqlite3-dev libboost-dev pkgconf
+      - name: Build exact published source
+        run: |
+          git clone --filter=blob:none https://github.com/judica-org/char.git /tmp/shz-char-upstream
+          git -C /tmp/shz-char-upstream checkout --detach 36a0fa8a88cf4373d00f4a7973d19b223bed6952
+          cmake -S /tmp/shz-char-upstream -B /tmp/shz-char-upstream/build -G Ninja -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DBUILD_BENCH=OFF -DENABLE_IPC=OFF -DWITH_ZMQ=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/shz-char-upstream/build --target bitcoind bitcoin-cli --parallel 2
+      - name: Native private-regtest qualification
+        run: |
+          cargo build --locked -p shz-char --example native_probe
+          cargo build --locked -p shz-char-router --features mock-regtest
+          python3 research/shz_char_01/upstream/qualify_native.py \
+            --char-source /tmp/shz-char-upstream \
+            --bitcoind /tmp/shz-char-upstream/build/bin/bitcoind \
+            --probe target/debug/examples/native_probe \
+            --router-binary target/debug/shz-char-router \
+            --receipts research/shz_char_01/receipts/native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shz-char-native-receipts
+          path: research/shz_char_01/receipts/

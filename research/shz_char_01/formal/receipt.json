@@ -1,0 +1,116 @@
+{
+  "checked_at_utc": "2026-12-06T00:27:11.666029+00:00",
+  "checker_sha256": "669ed13418b8058a58372fb3e84c29444f9d689238047e3f5cd41ef232816195",
+  "compiler": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "forbidden_tokens": [],
+  "kernel_check": "passed",
+  "schema": "shz-char-lean-receipt/v1",
+  "scope": "Abstract fixed-electorate and state-transition theorems; Rust, signatures, PureSign, storage and native consensus are outside the formal refinement boundary.",
+  "source": "CharIntegration.lean",
+  "source_sha256": "49629278e354bc0d9668c80d944556458da72c15dc32ea34c5d2647f32cffcfa",
+  "theorem_axioms": {
+    "accepted_operation_survives_reorg": [
+      "Quot.sound",
+      "propext"
+    ],
+    "all_asset_identities_preserved": [
+      "Quot.sound",
+      "propext"
+    ],
+    "at_most_once_claim": [
+      "Quot.sound",
+      "propext"
+    ],
+    "claim_records_operation": [
+      "Quot.sound",
+      "propext"
+    ],
+    "claim_requires_all_authorization": [
+      "Quot.sound",
+      "propext"
+    ],
+    "claim_requires_ordering": [
+      "Quot.sound",
+      "propext"
+    ],
+    "claim_requires_owner": [
+      "Quot.sound",
+      "propext"
+    ],
+    "claimed_operation_rejected": [
+      "Quot.sound",
+      "propext"
+    ],
+    "clearing_identity_preserved": [
+      "Quot.sound",
+      "propext"
+    ],
+    "consume_exact_successor": [
+      "propext"
+    ],
+    "consume_requires_context": [
+      "propext"
+    ],
+    "consumed_record_cannot_repeat": [
+      "Quot.sound",
+      "propext"
+    ],
+    "cursor_strictly_advances": [
+      "Quot.sound",
+      "propext"
+    ],
+    "distinct_payloads_imply_only_faulty_overlap": [],
+    "frozen_cursor_rejected": [
+      "propext"
+    ],
+    "gap_rejected": [
+      "propext"
+    ],
+    "identical_inputs_replay_identically": [
+      "propext"
+    ],
+    "inclusive_boundary_has_faulty_only_overlap": [],
+    "inclusive_quorum_intersection": [
+      "Quot.sound",
+      "propext"
+    ],
+    "inclusive_same_context_uniqueness": [
+      "Quot.sound",
+      "propext"
+    ],
+    "intersection_bounded_by_faults": [
+      "Quot.sound",
+      "propext"
+    ],
+    "other_asset_unchanged": [
+      "propext"
+    ],
+    "overlap_bound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "reorg_and_resume_preserve_claim": [
+      "Quot.sound",
+      "propext"
+    ],
+    "reorg_freezes_new_risk": [
+      "Quot.sound",
+      "propext"
+    ],
+    "reorg_retains_fence": [],
+    "strict_quorum_intersection": [
+      "Quot.sound",
+      "propext"
+    ],
+    "strict_same_context_uniqueness": [
+      "Quot.sound",
+      "propext"
+    ],
+    "strict_threshold_excludes_boundary_example": [],
+    "wrong_parent_rejected": [
+      "propext"
+    ]
+  },
+  "theorem_count": 30,
+  "toolchain": "leanprover/lean4:v4.19.0"
+}

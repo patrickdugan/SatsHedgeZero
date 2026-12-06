@@ -75,6 +75,14 @@ async fn main() {
             std::process::exit(1)
         }
     };
+    if let Some(directory) = a.get("char-shadow") {
+        #[cfg(feature="char-ordering")]
+        if let Err(error)=venue.lock().await.char_shadow_enable(&state, std::path::Path::new(directory)) {
+            eprintln!("Char shadow: {error}"); std::process::exit(1);
+        }
+        #[cfg(not(feature="char-ordering"))]
+        { let _=directory; eprintln!("--char-shadow requires --features char-ordering"); std::process::exit(1); }
+    }
     let (events, _) = broadcast::channel::<String>(4_096);
     if a.contains_key("options") {
         let usdt = match a.get("stable-usdt").map(|s| core::parse_key(s)) {

@@ -10,6 +10,10 @@ pub mod positions;
 pub mod clearing;
 pub mod options;
 pub mod agents;
+#[cfg(feature = "char-ordering")]
+pub mod char;
+#[cfg(feature = "char-ordering")]
+pub mod char_shadow;
 use serde::{Serialize,Deserialize};
 pub use coalescer::{Batch, BatchApproval, ChannelObligation, ChannelPayout, COALESCE_US};
 use crate::OrderSide;
@@ -197,6 +201,7 @@ impl Balance{
  /// Equity: allocation plus realized PnL.
  pub fn equity(&self)->i128{self.cap as i128+self.realized_pnl as i128}
 }
+#[derive(Clone)]
 struct Account{owner:Key,balance:Balance,last_seq:u64,position:positions::Position}
 impl Account{fn new(owner:Key,cap:u64)->Self{Self{owner,balance:Balance::new(cap),last_seq:0,position:positions::Position::default()}}}
 #[derive(Debug,Clone)]
