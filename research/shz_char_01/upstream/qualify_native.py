@@ -36,6 +36,7 @@ class Rpc:
         self.cookie = cookie
         self.sequence = 0
         self.evidence = []
+        self.timeout = 15
 
     def call(self, method: str, params=None):
         self.sequence += 1
@@ -45,7 +46,7 @@ class Rpc:
             "jsonrpc": "2.0", "id": self.sequence, "method": method, "params": params,
         }).encode(), headers={"Authorization": "Basic " + authorization,
                              "Content-Type": "application/json"})
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:
             data = json.loads(response.read(16 * 1024 * 1024 + 1), parse_float=Decimal)
         if data.get("error"):
             error = data["error"]

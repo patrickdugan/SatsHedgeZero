@@ -101,6 +101,7 @@ pub fn write(target: &Path) -> Result<()> {
         },
         native: None,
         signer: None,
+        archive: None,
     };
     write_json(&target.join("config.json"), &config)?;
     for (i, member) in members.iter().enumerate() {

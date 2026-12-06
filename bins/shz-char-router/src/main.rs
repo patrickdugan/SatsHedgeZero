@@ -12,6 +12,7 @@ use shz_dex::routing::char::{
     AuthenticatedCommand, EffectRecord, EvidenceMode, GateConfig, IngressSubmission, LaneRec,
     RouterEvent,
 };
+use shz_dex::routing::char::archive::{Prefetch, store_payload};
 use shz_dex::routing::durable::{ChannelAck, Disposition, FeeRecipients, JournalTip, Lane};
 use shz_dex::routing::tiered::{ExecutionPolicy, RevenuePolicy, TariffSchedule, TieredConfig};
 use shz_dex::routing::tiered_durable::DurableTieredRouter;
@@ -99,6 +100,16 @@ pub struct Config {
     pub gate: GateConfig,
     pub native: Option<NativeConfig>,
     pub signer: Option<SignerConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archive: Option<ArchiveConfig>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArchiveConfig {
+    pub replicas: Vec<PathBuf>,
+    pub max_entries: usize,
+    pub max_bytes: usize,
 }
 
 #[derive(Deserialize)]
@@ -131,6 +142,17 @@ enum Action {
     PlanWindow {
         candidates: Vec<IngressCandidate>,
         cutoff_us: u64,
+    },
+    ArchivePayload {
+        proposal: Proposal,
+        commands: CommandBatch,
+    },
+    Prefetch {
+        pin: Hash,
+        proposal: Proposal,
+    },
+    TakePrefetch {
+        pin: Hash,
     },
     PendingIngress {},
     Propose {
@@ -197,6 +219,7 @@ struct Service {
     native: Option<Native>,
     signer: Option<ActiveSigner>,
     ingress_policy: Option<IngressPolicy>,
+    archive: Option<(Vec<PathBuf>, Prefetch)>,
 }
 
 fn relative(base: &Path, path: &Path) -> PathBuf {
@@ -289,6 +312,14 @@ impl Service {
             return Err("native invocation requires a native gate".into());
         }
         let base = config_path.parent().unwrap_or(Path::new("."));
+        let archive = config.archive.as_ref().map(|settings| {
+            if settings.replicas.is_empty() || settings.replicas.len() > 8 {
+                return Err("one to eight archive replica directories are required".to_string());
+            }
+            let replicas = settings.replicas.iter().map(|p| relative(base, p)).collect();
+            let queue = Prefetch::new(settings.max_entries, settings.max_bytes)?;
+            Ok((replicas, queue))
+        }).transpose()?;
         let native = if mock {
             None
         } else {
@@ -410,6 +441,7 @@ impl Service {
             native,
             signer,
             ingress_policy: config.gate.ingress_policy.clone(),
+            archive,
         })
     }
 
@@ -428,6 +460,9 @@ impl Service {
             Some(backend) => {
                 self.router
                     .char_check_native_history(backend)
+                    .map_err(|error| error.to_string())?;
+                self.router
+                    .char_check_native_cursor(backend)
                     .map_err(|error| error.to_string())?;
                 let anchor = backend
                     .current_anchor()
@@ -450,6 +485,9 @@ impl Service {
         if let Some(backend) = self.native.as_mut() {
             self.router
                 .char_check_native_history(backend)
+                .map_err(|error| error.to_string())?;
+            self.router
+                .char_check_native_cursor(backend)
                 .map_err(|error| error.to_string())?;
             let electorate = self
                 .router
@@ -523,6 +561,24 @@ impl Service {
             Action::PlanWindow { candidates, cutoff_us } => Ok(json!(
                 self.router.char_plan_window(cutoff_us, candidates).map_err(|e| e.to_string())?
             )),
+            Action::ArchivePayload { proposal, commands } => {
+                let (replicas, _) = self.archive.as_ref().ok_or("archive is inactive")?;
+                for replica in replicas {
+                    store_payload(replica, &proposal, &commands)?;
+                }
+                Ok(json!({"availability_root":proposal.availability_root, "replicas":replicas.len()}))
+            }
+            Action::Prefetch { pin, proposal } => {
+                let (replicas, queue) = self.archive.as_mut().ok_or("archive is inactive")?;
+                let dirs: Vec<_> = replicas.iter().map(PathBuf::as_path).collect();
+                queue.fetch(pin, proposal, &dirs)?;
+                Ok(json!({"pin":pin}))
+            }
+            Action::TakePrefetch { pin } => {
+                let (_, queue) = self.archive.as_mut().ok_or("archive is inactive")?;
+                let (proposal, commands) = queue.take_ready(&self.router, &pin)?;
+                Ok(json!({"proposal":proposal,"commands":commands}))
+            }
             Action::Propose { commands, window } => {
                 let proposal = self.propose(&commands, (window[0], window[1]))?;
                 Ok(

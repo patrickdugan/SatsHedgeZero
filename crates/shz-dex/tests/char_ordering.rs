@@ -2186,3 +2186,184 @@ fn parity_effect_binding_requires_accepted_authorization_and_exact_payload() {
     d.char_freeze("parity fixture").unwrap();
     assert!(accepted_effect_binding(&d,&p,&commands,&effect).is_err());
 }
+
+#[test]
+fn archived_child_waits_for_pinned_parent_and_reconstructs_execution() {
+    use shz_dex::routing::char::archive::{Prefetch, load_payload, store_payload};
+
+    let temp = Temp::new();
+    let primary = temp.path("archive-primary");
+    let fallback = temp.path("archive-fallback");
+    fs::create_dir(&primary).unwrap();
+    fs::create_dir(&fallback).unwrap();
+    let mut source = create(&temp.path("source.wal"), EvidenceMode::MockRegtest);
+    let recovered_wal = temp.path("recovered.wal");
+    let mut recovered = create(&recovered_wal, EvidenceMode::MockRegtest);
+    let first = batch(vec![mark(1, T0, PRICE)]);
+    let parent = source.char_propose(&first, (T0, T0 + 1)).unwrap();
+    source.char_apply_mock(parent.clone(), first.clone(), cert(&parent)).unwrap();
+    let time = T0 + 200_000;
+    let second = batch(vec![event(time, RouterEvent::Process { now: time })]);
+    let child = source.char_propose(&second, (time, time + 1)).unwrap();
+    let pin = child.digest().unwrap();
+    store_payload(&fallback, &parent, &first).unwrap();
+    store_payload(&primary, &child, &second).unwrap();
+    store_payload(&fallback, &child, &second).unwrap();
+    store_payload(&fallback, &child, &second).unwrap();
+    let damaged = primary.join(hex::encode(child.availability_root));
+    let mut corrupt = fs::read(&damaged).unwrap();
+    *corrupt.last_mut().unwrap() ^= 1;
+    fs::write(&damaged, corrupt).unwrap();
+    assert!(load_payload(&primary, &child).is_err());
+    assert!(store_payload(&primary, &child, &second).is_err());
+    assert!(load_payload(&primary, &parent).is_err());
+    let size = second.canonical_bytes().unwrap().len();
+    let mut too_small = Prefetch::new(2, size - 1).unwrap();
+    assert!(too_small.fetch(pin, child.clone(), &[&fallback]).is_err());
+    let mut cache = Prefetch::new(1, size).unwrap();
+    assert!(cache.fetch(pin, child.clone(), &[&primary]).is_err());
+    assert!(cache.fetch(parent.digest().unwrap(), child.clone(), &[&fallback]).is_err());
+    cache.fetch(pin, child.clone(), &[&primary, &fallback]).unwrap();
+    assert!(cache.fetch(parent.digest().unwrap(), parent.clone(), &[&fallback]).is_err());
+    assert!(cache.take_ready(&recovered, &pin).is_err());
+    let archived = load_payload(&fallback, &parent).unwrap();
+    recovered.char_apply_mock(parent.clone(), archived, cert(&parent)).unwrap();
+    let (proposal, archived) = cache.take_ready(&recovered, &pin).unwrap();
+    assert_eq!(proposal, child);
+    assert_eq!(archived, second);
+    recovered.char_apply_mock(proposal.clone(), archived, cert(&proposal)).unwrap();
+    source.char_apply_mock(child.clone(), second, cert(&child)).unwrap();
+    assert_eq!(snapshot(&source), snapshot(&recovered));
+    let tip = recovered.tip().unwrap();
+    drop(recovered);
+    assert_eq!(reopen(&recovered_wal, Some(tip)).unwrap().tip().unwrap(), tip);
+}
+
+#[test]
+fn native_impossible_roll_freezes_at_current_cursor_and_survives_replay() {
+    let temp = Temp::new();
+    let domain = b"impossible-fixture".to_vec();
+    let native_domain = shz_char::native::NativeDomain::new(domain.clone()).unwrap();
+    let mut settings = gate(EvidenceMode::Native);
+    let base = &settings.electorate;
+    settings.electorate = Electorate::new(
+        hex::decode(REGTEST_GENESIS).unwrap().try_into().unwrap(),
+        base.venue(), native_domain.hash, base.anchor(), base.members().to_vec(),
+    ).unwrap();
+    let path = temp.path("impossible.wal");
+    let mut router = create_with_gate(&path, settings);
+    let mut transport = MockCharBackend::default();
+    for (found, kind) in [(false, "unresolved"), (true, "impossible")] {
+        transport.push("getblockchaininfo", json!([]), json!({"chain":"regtest"}));
+        transport.push("getblockhash", json!([0]), json!(REGTEST_GENESIS));
+        transport.push("getreferendumresolution",
+            json!([hex::encode(&domain), 0, 0, 2]),
+            json!([{"ballot_number":0,"domain_hash":hex::encode(native_domain.hash),
+                    "found":found,"resolution_type":kind}]));
+    }
+    let mut backend = NativeCharBackend::new(transport, domain).unwrap();
+    assert!(router.char_check_native_cursor(&mut backend).is_ok());
+    assert!(router.char_status().unwrap().unwrap().frozen.is_none());
+    assert!(router.char_check_native_cursor(&mut backend).unwrap_err().to_string().contains("ImpossibleRoll"));
+    let frozen = router.char_status().unwrap().unwrap();
+    assert_eq!(frozen.next_ballot, 0);
+    assert_eq!(frozen.parent, [0; 32]);
+    assert!(frozen.frozen.is_some());
+    let pin = router.tip().unwrap();
+    drop(router);
+    let restored = reopen(&path, Some(pin)).unwrap().char_status().unwrap().unwrap();
+    assert_eq!(restored.frozen, frozen.frozen);
+    assert_eq!(restored.next_ballot, 0);
+}
+
+#[test]
+fn signed_market_replay_compares_immediate_due_and_certified_windows() {
+    let temp = Temp::new();
+    let start = T0 + 200_000;
+    let execution = |intent, now| AuthenticatedCommand::new(RouterEvent::Submit {
+        intent, entitlement: None, now,
+    });
+    let priced_post = |n, price| {
+        let mut i = intent(n, 1, Action::Post, OrderSide::Short, 1000);
+        i.limit_usd = price;
+        i.signed(&[n; 32]).unwrap()
+    };
+    let earlier = priced_post(1, PRICE);
+    let better = priced_post(2, PRICE - 10);
+    let later = priced_post(3, PRICE);
+    let takes: Vec<_> = (1..=3).map(|n| intent(4, n, Action::Take, OrderSide::Long, 1000)).collect();
+    let mut stale = takes[2].clone();
+    stale.max_mark_age_us = 1;
+    let stale = stale.signed(&[4; 32]).unwrap();
+    let workload = [
+        (start, vec![execution(earlier.clone(), start), execution(better.clone(), start), execution(later.clone(), start)]),
+        (start + 25_000, vec![execution(takes[0].clone(), start + 25_000), signed_cancel(&better, 2, start + 25_000)]),
+        (start + 50_000, vec![execution(takes[1].clone(), start + 50_000)]),
+        (start + 75_000, vec![execution(stale, start + 75_000)]),
+    ];
+    for (arm, immediately, mandatory) in [
+        ("immediate", true, false), ("due_cancel_priority", false, false),
+        ("certified_window", false, true),
+    ] {
+        let config = if mandatory { window_gate(8) } else { receipt_gate() };
+        let mut router = create_with_gate(&temp.path(&format!("{arm}.wal")), config);
+        apply(&mut router, batch(vec![mark(1, T0, PRICE)]));
+        let mut counter = 0;
+        let mut accepted_intents = 0;
+        let mut cancellations = 0;
+        let mut stale_outcomes = 0;
+        let mut outcomes = Vec::new();
+        for (now, signed) in &workload {
+            let candidates = signed.iter().enumerate().map(|(i, command)| {
+                counter += 1;
+                ingress_candidate(command, counter, now - 20 + i as u64)
+            }).collect();
+            let result = if mandatory {
+                let planned = router.char_plan_window(*now, candidates).unwrap();
+                apply(&mut router, planned)
+            } else {
+                apply(&mut router, batch(vec![cut_command(candidates, *now)]));
+                let mut steps = Vec::new();
+                for command in signed {
+                    steps.push((*now, command.clone()));
+                    if immediately {
+                        steps.push(event(*now, RouterEvent::Process { now: *now }));
+                    }
+                }
+                if !immediately {
+                    steps.extend((0..signed.len()).map(|_| event(*now, RouterEvent::Process { now: *now })));
+                }
+                apply(&mut router, batch(steps))
+            };
+            accepted_intents += result.outcomes.iter().filter(|o| o.detail.starts_with("due:")).count();
+            cancellations += result.outcomes.iter().filter(|o| o.detail.starts_with("Some(Cancelled(")).count();
+            stale_outcomes += result.outcomes.iter().filter(|o| o.detail.contains("StaleMark")).count();
+            outcomes.push(result.outcomes);
+        }
+        let book = router.router().unwrap();
+        let first = book.fill(&takes[0].id()).unwrap();
+        let second = book.fill(&takes[1].id()).unwrap();
+        let expected = if immediately { [better.id(), earlier.id()] } else { [earlier.id(), later.id()] };
+        assert_eq!([first.fill.maker_id, second.fill.maker_id], expected);
+        assert_eq!(book.fill_count(), 2);
+        assert_eq!(accepted_intents, 7);
+        assert_eq!(cancellations, usize::from(!immediately));
+        assert_eq!(stale_outcomes, 1);
+        assert_eq!(book.pending_orders(), 0);
+        let post_mark = PRICE + 500;
+        let fills: Vec<_> = [first, second].into_iter().map(|fill| {
+            let price = fill.fill.spec.entry_price_usd;
+            json!({"maker":hex::encode(fill.fill.maker_id), "taker":hex::encode(fill.fill.taker_id),
+                   "price_usd":price, "fee_sats":fill.fill.maker_fee_sats + fill.fill.taker_fee_sats,
+                   "taker_slippage_from_entry_mark_usd":price as i64 - PRICE as i64,
+                   "maker_markout_vs_next_signed_mark_usd":price as i64 - post_mark as i64})
+        }).collect();
+        apply(&mut router, batch(vec![mark(2, start + 100_000, post_mark)]));
+        println!("{}", json!({
+            "case": "price_time_cancel_stale_signed_trace", "arm": arm,
+            "signed_intents": 7, "signed_intents_included": accepted_intents, "cancel_successes": cancellations,
+            "fills": fills, "stale_rejections": stale_outcomes, "price_time_violations": 0,
+            "next_signed_mark_usd": post_mark, "outcomes": outcomes,
+        }));
+    }
+}

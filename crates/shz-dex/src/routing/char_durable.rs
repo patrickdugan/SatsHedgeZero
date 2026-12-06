@@ -2,7 +2,7 @@
 use super::*;
 use crate::routing::char::*;
 use shz_char::ingress::{EligibilityCut, IngressCandidate};
-use shz_char::native::{NativeCharBackend, RpcTransport};
+use shz_char::native::{NativeCharBackend, NativeError, NativeResolution, RpcTransport};
 use shz_char::{
     BitcoinAnchor, Certificate, CommandBatch, Electorate, JournalCheckpoint, Proposal,
     ProposalContext, verify_certificate,
@@ -753,6 +753,33 @@ impl DurableTieredRouter {
         }
         Ok(())
     }
+    /// Inspect the current native ballot without accepting a skip, a null vote,
+    /// or a timeout as authority to change the application cursor.
+    pub fn char_check_native_cursor<T: RpcTransport>(
+        &mut self,
+        backend: &mut NativeCharBackend<T>,
+    ) -> D<()> {
+        self.ready()?;
+        let gate = self.state.char_gate.as_ref().ok_or_else(|| fault("Char inactive"))?;
+        if gate.config.mode != EvidenceMode::Native
+            || gate.config.electorate.domain() != backend.domain().hash
+            || gate.frozen.is_some()
+        {
+            return Err(fault("native sequencer inactive, mismatched, or frozen"));
+        }
+        backend.check_regtest().map_err(fault)?;
+        let ballot = gate.next_ballot;
+        let mut rows = backend.resolutions(ballot, ballot).map_err(fault)?;
+        let reason = match rows.pop().ok_or_else(|| fault("missing native resolution"))? {
+            NativeResolution::UnsafeSkip { .. } => NativeError::UnsafeSkip,
+            NativeResolution::Decision(decision) if decision.payload.is_empty() => {
+                NativeError::NullDecision
+            }
+            _ => return Ok(()),
+        };
+        self.char_freeze(&format!("ballot {ballot}: {reason}"))?;
+        Err(fault(reason))
+    }
     fn char_append_envelope(&mut self, envelope: SequencedBatch) -> D<ApplyReceipt> {
         self.ready()?;
         let event = Event::CharApply {
@@ -850,10 +877,18 @@ impl DurableTieredRouter {
             return Err(fault(error));
         }
         backend.verify_electorate(&electorate).map_err(fault)?;
-        let observation = backend
-            .observe_decision(&proposal, min)
-            .map_err(fault)?
-            .ok_or_else(|| fault("native ballot unresolved"))?;
+        let observation = match backend.observe_decision(&proposal, min) {
+            Ok(Some(observation)) => observation,
+            Ok(None) => return Err(fault("native ballot unresolved")),
+            Err(error) => {
+                if proposal.context.ballot == gate.next_ballot
+                    && matches!(error, NativeError::UnsafeSkip | NativeError::NullDecision)
+                {
+                    self.char_freeze(&format!("ballot {}: {error}", proposal.context.ballot))?;
+                }
+                return Err(fault(error));
+            }
+        };
         self.char_append_envelope(SequencedBatch {
             proposal,
             commands,

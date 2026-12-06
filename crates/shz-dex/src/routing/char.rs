@@ -18,6 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 mod ingress;
 #[path = "char_parity.rs"]
 pub mod parity;
+#[path = "char_archive.rs"]
+pub mod archive;
 #[path = "char_window.rs"]
 pub(crate) mod window;
 pub(crate) use ingress::IngressState;

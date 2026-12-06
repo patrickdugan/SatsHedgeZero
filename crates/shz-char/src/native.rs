@@ -50,6 +50,8 @@ pub enum NativeError {
     BallotRace,
     #[error("legacy ImpossibleRoll cannot authorize cursor advancement")]
     UnsafeSkip,
+    #[error("native null decision cannot authorize cursor advancement")]
+    NullDecision,
     #[error("native stake quorum fails application policy")]
     Quorum,
 }
@@ -604,6 +606,9 @@ impl<T: RpcTransport> NativeCharBackend<T> {
             NativeResolution::UnsafeSkip { .. } => return Err(NativeError::UnsafeSkip),
             NativeResolution::Decision(d) => *d,
         };
+        if decision.payload.is_empty() {
+            return Err(NativeError::NullDecision);
+        }
         decision.verify_binding(proposal)?;
         let block_hex = hex::encode(decision.block_hash);
         let header = self
