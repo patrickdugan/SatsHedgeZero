@@ -50,3 +50,27 @@ parity. This is a certificate interface, not a claim of universally
 efficient integer solving. Actual balances, HTLC constraints, fees,
 alternative decompositions and compiled Rust refinement remain outside
 scope. No deployment, signing, or channel action.
+
+## Optional external proof generation
+
+Install NumPy and SciPy in an isolated Python environment. The witness
+generator uses HiGHS for an integer incumbent and LP dual candidates,
+rationalizes every candidate with a common denominator, validates exact
+signed i128 arithmetic and branches on fractional cumulative variables.
+Infeasible LP branches need an exact Farkas witness. On numerical failure,
+proof-budget exhaustion or inability to rationalize, it exits without a
+certified answer. Floating input is limited to exactly representable
+binary64 integers. The Rust verifier remains authoritative.
+
+```sh
+python3 formal/solve_linear_schedule.py --self-test
+cargo run --locked --release -p shz-ldk --example linear_schedule_demo -- model 1000000000000 > model.json
+python3 formal/solve_linear_schedule.py model.json certificate.json --seconds 60
+cargo run --locked --release -p shz-ldk --example linear_schedule_demo -- verify 1000000000000 certificate.json
+```
+
+The example exports the same synthetic ring model as the trillion-satoshi
+fixture, requiring no Bitcoin node or network. Expected capital:
+3,000,000,000,000 sats for the synthetic one-trillion-sat payment rounds,
+certified with a root dual. This is an arithmetic scale stress, not a
+real channel or market size recommendation.
