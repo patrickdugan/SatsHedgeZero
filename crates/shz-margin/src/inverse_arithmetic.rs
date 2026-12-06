@@ -45,8 +45,8 @@ pub(super) fn long_breakpoint(q: u128, entry: u64, margin: u64) -> u64 {
         (p.checked_mul(q), q.checked_add(u128::from(margin) * p))
     {
         // q = margin = 0 is outside valid v0 contracts.
-        if den != 0 {
-            return (num / den) as u64; // num/den <= entry
+        if let Some(price) = num.checked_div(den) {
+            return price as u64; // num/den <= entry
         }
     }
     // Largest integer price for which unrounded inverse loss >= margin.

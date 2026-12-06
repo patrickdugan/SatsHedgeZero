@@ -116,7 +116,7 @@
         },
         {
           "path": "crates/shz-margin/src/inverse_arithmetic.rs",
-          "sha256": "391a1635d468dc809eefba8cdcdbb5a007f9afb998c22e2c4f31b2474397cbf9"
+          "sha256": "79b645ce572f1a7bcda5063ed2d4e6bc9d6d30423196a915520fd421d15b48c9"
         }
       ],
       "functions": [
