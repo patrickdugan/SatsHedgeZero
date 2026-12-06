@@ -1,0 +1,157 @@
+{
+  "base_pq_dlc_05_commit": "1ef9c70758acbf66704c72c508a06d55bca602b9",
+  "bitcoin_core": {
+    "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "chain": "regtest",
+    "libbitcoinconsensus_verifier_sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5",
+    "minrelaytxfee_btc_per_kvb": 1e-06,
+    "networkactive": false,
+    "peer_connections": 0,
+    "subversion": "/Satoshi:31.1.0/"
+  },
+  "branch": "research/pq-dlc-06-compressed-oracle",
+  "budget": {
+    "cloud_spend_usd": 0,
+    "cpu_regtest_budget_seconds": 1800,
+    "frontier_audit_and_lean_seconds_approx": 21.0,
+    "regtest_compressed_oracle_seconds": 27.961,
+    "total_cpu_regtest_seconds": 48.961
+  },
+  "captured_utc": "2026-12-06T15:57:57.376466+00:00",
+  "custody_policy": {
+    "acp_0x81_used": false,
+    "multiple_disclosures_from_any_pool": false,
+    "production_custody_enabled": false,
+    "sighash": "SIGHASH_ALL",
+    "smoke_parameters_only_not_production_security": true,
+    "synthetic_ephemeral_regtest_keys_only": true,
+    "total_distinct_commitments": 1188,
+    "total_fresh_disjoint_pools": 20,
+    "trusted_dealer_separately_labeled": true,
+    "trusted_settlement_service_used": false
+  },
+  "deliverable_sha256": {
+    "README.md": "5fae1466c138c196759deb4ef837e13fb245bd11c3af27b34dc502b7cebfe76f",
+    "compressed_frontier_and_audit.py": "a1ec9a47e787f42825539b42ac07004a1dc499a5d90adda9d4da0b32d1b9c64a",
+    "compressed_oracle_script.py": "aef22c13d5f15b18dcfe41a5351cdd9acf2a3eacb18462dd882e63341173dcdb",
+    "formal/CompressedOracle.lean": "4242f3cb0a2ebde953180c6cf845fa1fee26066a6afcb98701f04d1535c4b2d2",
+    "formal/lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "receipts/compressed_frontier_and_audit.json": "a7bb446d489b04e3d23132cadd84d1b5a1018db1f60747aa18de1b3789688e26",
+    "receipts/lean_proof_check.txt": "5f1d94032f047f9ef05d3a8a764de2e31065ebf47b49ac07a8c0dd84059bf60a",
+    "receipts/regtest_compressed_oracle.json": "6b3d683c1db3b1bbedb2421403791fa521db53918492d9d0da792941562f6b64",
+    "report.md": "e1dcdc72d4e35a70c257e7ac6a0adc9defcbea8eb8ad222ee04b7895ddca5617",
+    "run_regtest_compressed_oracle.py": "5e98846feb6274d97fc61d734350510913a1e2610d28ee3d72e9f4c96e358b8e",
+    "test_pq_dlc_06.py": "866414efb4f2566c9c808fab9aa37e486db246bcaca7e382952e826481a0a028",
+    "threshold_oracle.py": "6497ea731e3e3b67959acfde65f4246d4b499332c0c8f932881920c55b98639f"
+  },
+  "experiment": "PQ-DLC-06",
+  "infeasible_configurations_count": 13,
+  "lean_verification": {
+    "scope": "Threshold availability, malicious-share filtering, quorum exclusion, exact F_5 2-privacy & 3-reconstruction, dealer-free additive masking secrecy, and conditional compressed-oracle lifecycle & Audit Finding #5 invariants.",
+    "sorry_axioms": 0,
+    "theorems_verified": 15,
+    "toolchain": "leanprover/lean4:v4.19.0",
+    "version_line": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "warnings": 0
+  },
+  "measured_transaction_sizes_and_costs": [
+    {
+      "branch": "settle",
+      "layout": "63/9/4",
+      "raw_bytes": 5143,
+      "script_bytes": 3041,
+      "script_ops": 201,
+      "search_seconds": 0.138679,
+      "search_trials": 5396,
+      "variant": "compressed_direct",
+      "vsize": 1389,
+      "weight": 5554,
+      "witness_items": 53
+    },
+    {
+      "branch": "refund",
+      "layout": "63/9/4",
+      "raw_bytes": 5108,
+      "script_bytes": 3041,
+      "script_ops": 201,
+      "search_seconds": 0.034438,
+      "search_trials": 1290,
+      "variant": "compressed_direct",
+      "vsize": 1380,
+      "weight": 5519,
+      "witness_items": 52
+    },
+    {
+      "branch": "settle",
+      "layout": "53/9/4",
+      "raw_bytes": 4755,
+      "script_bytes": 2654,
+      "script_ops": 201,
+      "search_seconds": 0.0794,
+      "search_trials": 2029,
+      "variant": "compressed_imm_rec_6a",
+      "vsize": 1292,
+      "weight": 5166,
+      "witness_items": 53
+    },
+    {
+      "branch": "immediate_recovery",
+      "layout": "53/9/4",
+      "raw_bytes": 4756,
+      "script_bytes": 2654,
+      "script_ops": 201,
+      "search_seconds": 0.911072,
+      "search_trials": 40536,
+      "variant": "compressed_imm_rec_6a",
+      "vsize": 1292,
+      "weight": 5167,
+      "witness_items": 54
+    },
+    {
+      "branch": "refund",
+      "layout": "53/9/4",
+      "raw_bytes": 4723,
+      "script_bytes": 2655,
+      "script_ops": 201,
+      "search_seconds": 0.008707,
+      "search_trials": 212,
+      "variant": "compressed_imm_rec_6a",
+      "vsize": 1284,
+      "weight": 5134,
+      "witness_items": 53
+    },
+    {
+      "branch": "immediate_recovery",
+      "layout": "75/7/6",
+      "raw_bytes": 5360,
+      "script_bytes": 3574,
+      "script_ops": 196,
+      "search_seconds": 0.004023,
+      "search_trials": 20,
+      "variant": "compressed_imm_rec_6a_maturity",
+      "vsize": 1443,
+      "weight": 5771,
+      "witness_items": 46
+    }
+  ],
+  "openssl": {
+    "binary_sha256": "61ec3dc7cbc1a33d7518e2bce0b4742275275371a881004586f7cb07ec7534dd",
+    "signature_algorithm": "SLH-DSA-SHA2-128s",
+    "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)"
+  },
+  "prior_experiments_retained_unchanged": true,
+  "regtest_summary": {
+    "all_four_scenarios_passed": true,
+    "scenario_1_dealer_free_mpc_and_slh_dsa_passed": true,
+    "scenario_2_compressed_direct_refund_txid": "da0caed0ee39b9037cf98c58f7b3e727b5e723d9a05ebc23934c321ff75c33b0",
+    "scenario_2_compressed_direct_settle_txid": "cde7ede1a22379d06e2deab6555100fb76d6544f88fbe8fc3ec295ad79f7aebf",
+    "scenario_3_audit5_confirmed": true,
+    "scenario_3_design_6a_immediate_rec_txid": "61f906f51ed2e7059ace6814f115f746dfd4c4e6c12742e37e914190860eb3eb",
+    "scenario_3_design_6a_refund_txid": "c76424ec935d61d458f92d2392a4e678de6669bce06e039a6ac13cee3ee2bd48",
+    "scenario_3_design_6a_settle_txid": "be1e901c5ceb1846b6bcc094b221dd53dee2468d054c70b984c02b3dc1176139",
+    "scenario_4_maturity_cltv_reorg_replay_txid": "2e2a39f910977d8d0cff37888547eb8f888db67f42baaaf2ba345f9cbf9d3ba5"
+  },
+  "repository": "patrickdugan/SatsHedgeZero",
+  "schema": "shz-pq-dlc-06/receipt/v1",
+  "upstream_pqsb_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb"
+}

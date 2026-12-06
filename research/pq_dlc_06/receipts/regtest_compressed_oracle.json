@@ -1,0 +1,363 @@
+{
+  "all_passed": true,
+  "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+  "captured_utc": "2026-12-06T15:49:07.090843+00:00",
+  "chain": "regtest",
+  "core_minrelaytxfee_btc_per_kvb": 1e-06,
+  "core_version": "/Satoshi:31.1.0/",
+  "elapsed_seconds": 27.961,
+  "host": {
+    "logical_cpus": 20,
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "measured_transaction_sizes_and_costs": [
+    {
+      "branch": "settle",
+      "layout": "63/9/4",
+      "raw_bytes": 5143,
+      "script_bytes": 3041,
+      "script_ops": 201,
+      "search_seconds": 0.138679,
+      "search_trials": 5396,
+      "variant": "compressed_direct",
+      "vsize": 1389,
+      "weight": 5554,
+      "witness_items": 53
+    },
+    {
+      "branch": "refund",
+      "layout": "63/9/4",
+      "raw_bytes": 5108,
+      "script_bytes": 3041,
+      "script_ops": 201,
+      "search_seconds": 0.034438,
+      "search_trials": 1290,
+      "variant": "compressed_direct",
+      "vsize": 1380,
+      "weight": 5519,
+      "witness_items": 52
+    },
+    {
+      "branch": "settle",
+      "layout": "53/9/4",
+      "raw_bytes": 4755,
+      "script_bytes": 2654,
+      "script_ops": 201,
+      "search_seconds": 0.0794,
+      "search_trials": 2029,
+      "variant": "compressed_imm_rec_6a",
+      "vsize": 1292,
+      "weight": 5166,
+      "witness_items": 53
+    },
+    {
+      "branch": "immediate_recovery",
+      "layout": "53/9/4",
+      "raw_bytes": 4756,
+      "script_bytes": 2654,
+      "script_ops": 201,
+      "search_seconds": 0.911072,
+      "search_trials": 40536,
+      "variant": "compressed_imm_rec_6a",
+      "vsize": 1292,
+      "weight": 5167,
+      "witness_items": 54
+    },
+    {
+      "branch": "refund",
+      "layout": "53/9/4",
+      "raw_bytes": 4723,
+      "script_bytes": 2655,
+      "script_ops": 201,
+      "search_seconds": 0.008707,
+      "search_trials": 212,
+      "variant": "compressed_imm_rec_6a",
+      "vsize": 1284,
+      "weight": 5134,
+      "witness_items": 53
+    },
+    {
+      "branch": "immediate_recovery",
+      "layout": "75/7/6",
+      "raw_bytes": 5360,
+      "script_bytes": 3574,
+      "script_ops": 196,
+      "search_seconds": 0.004023,
+      "search_trials": 20,
+      "variant": "compressed_imm_rec_6a_maturity",
+      "vsize": 1443,
+      "weight": 5771,
+      "witness_items": 46
+    }
+  ],
+  "networkactive": false,
+  "openssl": {
+    "binary_sha256": "61ec3dc7cbc1a33d7518e2bce0b4742275275371a881004586f7cb07ec7534dd",
+    "signature_algorithm": "SLH-DSA-SHA2-128s",
+    "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)"
+  },
+  "oracle_slh_dsa_keygen_seconds": 0.1437,
+  "peer_connections": 0,
+  "pool_hygiene": {
+    "acp_0x81_used": false,
+    "multiple_disclosures_from_any_pool": false,
+    "production_custody_enabled": false,
+    "total_distinct_commitments": 1188,
+    "total_fresh_disjoint_pools": 20,
+    "trusted_settlement_service_used": false
+  },
+  "scenarios": {
+    "scenario_1_dealer_free_mpc_and_malicious_abort": {
+      "malicious_mpc_spdz_mac_aborted": true,
+      "malicious_vss_dealer_localized_and_aborted": true,
+      "mpc_stats_outcome_A": {
+        "bit_and_gates": 198144,
+        "mpc_eval_seconds": 1.4668,
+        "opened_32bit_words": 12392,
+        "word_and_gates": 6192
+      },
+      "mpc_stats_outcome_B": {
+        "bit_and_gates": 198144,
+        "mpc_eval_seconds": 1.5608,
+        "opened_32bit_words": 12392,
+        "word_and_gates": 6192
+      },
+      "passed": true,
+      "separately_labeled_trusted_dealer_baseline": {
+        "reconstruct_verified": true,
+        "trust_model": "TRUSTED_DEALER_ONLY_NOT_QUORUM_SECURE"
+      },
+      "slh_dsa_4_of_4_announcement_verified": true,
+      "trust_model": "DEALER_FREE_3_OF_4_GF256_VSS_PLUS_AUTHENTICATED_BOOLEAN_MPC"
+    },
+    "scenario_2_compressed_direct_63_9_4": {
+      "anti_equivocation_blocked_conflict": true,
+      "combined_vB": 2769,
+      "layout": "63/9/4",
+      "negative_controls": {
+        "bit_flipped_secret_rejected": true,
+        "empty_secret_rejected": true,
+        "payout_mutation_with_repaired_cosig_rejected": true,
+        "selector_flip_rejected": true,
+        "wrong_outcome_secret_rejected": true
+      },
+      "passed": true,
+      "prefunding_gate": {
+        "exclusive_ownership_verified": true,
+        "four_distinct_cosig_pubkeys": true,
+        "four_pools_pairwise_disjoint": true,
+        "standardness_verified": true,
+        "total_distinct_commitments": 252
+      },
+      "refund_RA": {
+        "block": "5728f6c706a0fc73a4c9a0fa9e89330816dfc057edefabad84999e6aebacb93f",
+        "confirmations": 1,
+        "fee_sats": 1250,
+        "feerate_sat_vb": 0.9058,
+        "mempool_allowed": true,
+        "meta": {
+          "arrangements": 120,
+          "artifact_sha256": "e14fe3d462f41dd63d2ce1cb24476c7b3cb78c3841b430d6239e134c267e4f1b",
+          "bip143_parity": {
+            "all_exact_match": true,
+            "codesep_offsets": [
+              0,
+              2919,
+              2934,
+              2949,
+              2964,
+              2979,
+              2994,
+              3009,
+              3024,
+              3039
+            ],
+            "digests_compared": 10,
+            "push_0xab_bytes_safely_skipped": 14,
+            "small_codesep_cross_checked_with_split_model": 9
+          },
+          "branch": "refund",
+          "fee_sats": 1250,
+          "locktime": 116,
+          "mode": "compressed_direct",
+          "output_sats": 41250,
+          "raw_bytes": 5108,
+          "script_bytes": 3041,
+          "script_ops": 201,
+          "search": {
+            "first_pos_near_hits": 1290,
+            "found": true,
+            "mode": "refund",
+            "owner": "A",
+            "search_seconds": 0.034438,
+            "trials": 1290,
+            "trials_per_second": 37458.67
+          },
+          "signer_calls": 1,
+          "upstream_codesep_match": true,
+          "witness_items": 52
+        },
+        "output_sats": 41250,
+        "raw_bytes": 5108,
+        "txid": "da0caed0ee39b9037cf98c58f7b3e727b5e723d9a05ebc23934c321ff75c33b0",
+        "vsize": 1380,
+        "weight": 5519,
+        "wtxid": "ecb2048b18b33c513100e5d59e6637eb1d91c6a324c91d2695795768c2e0aaeb"
+      },
+      "reveal_cheater_localized": [
+        3
+      ],
+      "script_bytes": 3041,
+      "script_ops": 201,
+      "settle_RB": {
+        "block": "2d5344759333da1309d49ba6675f8a9a34124f96763bd01f60dc481b3c22ba91",
+        "confirmations": 1,
+        "fee_sats": 1250,
+        "feerate_sat_vb": 0.8999,
+        "mempool_allowed": true,
+        "meta": {
+          "arrangements": 120,
+          "artifact_sha256": "c40d18c34a2a3ef3ee51b2d0e76e4c25372d9b7576c990a9d2de80de49a64218",
+          "bip143_parity": {
+            "all_exact_match": true,
+            "codesep_offsets": [
+              0,
+              2919,
+              2934,
+              2949,
+              2964,
+              2979,
+              2994,
+              3009,
+              3024,
+              3039
+            ],
+            "digests_compared": 10,
+            "push_0xab_bytes_safely_skipped": 6,
+            "small_codesep_cross_checked_with_split_model": 9
+          },
+          "branch": "settle",
+          "fee_sats": 1250,
+          "locktime": 0,
+          "mode": "compressed_direct",
+          "output_sats": 41250,
+          "raw_bytes": 5143,
+          "script_bytes": 3041,
+          "script_ops": 201,
+          "search": {
+            "first_pos_near_hits": 5396,
+            "found": true,
+            "mode": "settle",
+            "owner": "B",
+            "search_seconds": 0.138679,
+            "trials": 5396,
+            "trials_per_second": 38910.03
+          },
+          "signer_calls": 1,
+          "upstream_codesep_match": true,
+          "witness_items": 53
+        },
+        "output_sats": 41250,
+        "raw_bytes": 5143,
+        "txid": "cde7ede1a22379d06e2deab6555100fb76d6544f88fbe8fc3ec295ad79f7aebf",
+        "vsize": 1389,
+        "weight": 5554,
+        "wtxid": "908a724e9a9551ae95021540d0ebecf68f97221444ea2ace06e86613325c6b87"
+      }
+    },
+    "scenario_3_compressed_imm_rec_6a_53_9_4_and_audit5": {
+      "audit_finding_5_empirical_proof": {
+        "nLockTime_0_blocks_pre_expiry_wtxid_malleation": true,
+        "post_expiry_public_secret_wtxid_malleation_consensus_valid": true,
+        "txid_invariant": true,
+        "wtxid_changed": true
+      },
+      "branch1_beneficiary_settle": {
+        "block": "7cb3b476eeb74af0eb8eb63f08866c3d1237e34e40f8911bb25d41c7a30bbb40",
+        "confirmations": 1,
+        "fee_sats": 1250,
+        "feerate_sat_vb": 0.9675,
+        "mempool_allowed": true,
+        "output_sats": 41250,
+        "raw_bytes": 4755,
+        "txid": "be1e901c5ceb1846b6bcc094b221dd53dee2468d054c70b984c02b3dc1176139",
+        "vsize": 1292,
+        "weight": 5166,
+        "witness_items": 53,
+        "wtxid": "52bb23e89e7fcf993c4627b003eb333f613a253011a61d0473b46929e4e846c0"
+      },
+      "branch2_owner_immediate_recovery_before_expiry": {
+        "block": "1a4c4e1a6324e452c7868c64457d1844a1718cdb8031bd3c5fb770994f6adf0b",
+        "blocks_saved_before_expiry": 4,
+        "confirmations": 1,
+        "expiry_height": 125,
+        "fee_sats": 1250,
+        "feerate_sat_vb": 0.9675,
+        "mempool_allowed": true,
+        "mined_height": 121,
+        "one_disclosure_fence_blocked_later_refund": true,
+        "output_sats": 41250,
+        "raw_bytes": 4756,
+        "txid": "61f906f51ed2e7059ace6814f115f746dfd4c4e6c12742e37e914190860eb3eb",
+        "vsize": 1292,
+        "weight": 5167,
+        "winner_also_claimed_opposing_tranche_txid": "84362e167f2f3b71d1a4e137c3220bb8e458cfa3d1b211b39ecde6153f6abecc",
+        "witness_items": 54,
+        "wtxid": "5f9cff3d8f9d38fffc9f588d9e2cbc6e4fde2ec2d1b92bbc4a353b2125d1f9aa"
+      },
+      "branch3_oracle_unavailable_refund": {
+        "block": "6ab71fb9e66ac1c6b21fddfb96b32d9ca71f18459320b9baf3531916531adfcd",
+        "confirmations": 1,
+        "fee_sats": 1250,
+        "feerate_sat_vb": 0.9735,
+        "mempool_allowed": true,
+        "output_sats": 41250,
+        "raw_bytes": 4723,
+        "txid": "c76424ec935d61d458f92d2392a4e678de6669bce06e039a6ac13cee3ee2bd48",
+        "vsize": 1284,
+        "weight": 5134,
+        "witness_items": 53,
+        "wtxid": "3b0a2d6b9508f9ee053cdcd352c8fece228c3ea61680aae5930dcf218d55e7a4"
+      },
+      "combined_immediate_settlement_vB": 2584,
+      "layout": "53/9/4",
+      "passed": true,
+      "script_bytes": 2654,
+      "script_ops": 201
+    },
+    "scenario_4_6a_maturity_cltv_and_reorg_replay": {
+      "early_release_blocked_before_maturity": true,
+      "fence_refused_resign": true,
+      "layout": "75/7/6",
+      "maturity_height": 133,
+      "mined_at_maturity": {
+        "block": "7d0b44b8095665c8ae19a4fa39c6b470421bec8d2fa4dc646cb0333a31ab29af",
+        "confirmations": 1,
+        "fee_sats": 1250,
+        "feerate_sat_vb": 0.8663,
+        "mempool_allowed": true,
+        "output_sats": 41250,
+        "raw_bytes": 5360,
+        "txid": "2e2a39f910977d8d0cff37888547eb8f888db67f42baaaf2ba345f9cbf9d3ba5",
+        "vsize": 1443,
+        "weight": 5771,
+        "wtxid": "2690716423c54237c1b9e2234d13de5205aa58b2855f3170a5704896d2d2fc1f"
+      },
+      "passed": true,
+      "remined_block": "4f0cf025903e7e41f7bbc91996f83afa8d8f1f3f7aecc70a554e261a3cc3bd05",
+      "reorg_empty_blocks": [
+        "3fb176b7fd6eb0b9c3a45fcc625fead2928aa35509c1ddb8ae4dc87c9b8561e6",
+        "063a5ab781da04459fd57ab2bd01f4f39fa23f9e4c2aadffa503139a74be2790"
+      ],
+      "replayed_bytes_identical": true,
+      "script_bytes": 3574,
+      "script_ops": 196,
+      "signer_calls_total": 1
+    }
+  },
+  "schema": "shz-pq-dlc-06/regtest-compressed-oracle/v1",
+  "security_scope_disclaimer": "Reduced-work smoke DER limits (D=(59,)*h) on full 201-opcode compressed single-SHA256 oracle-gated P2WSH scripts with ordinary SIGHASH_ALL. Validates dealer-free GF(2^8) VSS + SPDZ Boolean SHA-256 MPC, SLH-DSA-SHA2-128s announcements, consensus/relay mechanics, sizes, local one-disclosure fences, and Audit Finding #5 ONLY \u2014 NOT production PQSB security levels. Production custody disabled.",
+  "upstream_pqsb_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "verifier_sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5"
+}

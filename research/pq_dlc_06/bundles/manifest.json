@@ -1,0 +1,74 @@
+{
+  "archive": "research/pq_dlc_06/bundles/pq-dlc-06-bundle.tar.gz",
+  "archive_bytes": 60439,
+  "archive_sha256": "33b0e8b9e3f92eb871c19bccb3170c18642161c4154e04793ffd60557ba78adf",
+  "members": [
+    {
+      "arcname": "pq_dlc_06/README.md",
+      "bytes": 4022,
+      "sha256": "5fae1466c138c196759deb4ef837e13fb245bd11c3af27b34dc502b7cebfe76f"
+    },
+    {
+      "arcname": "pq_dlc_06/compressed_frontier_and_audit.py",
+      "bytes": 24242,
+      "sha256": "a1ec9a47e787f42825539b42ac07004a1dc499a5d90adda9d4da0b32d1b9c64a"
+    },
+    {
+      "arcname": "pq_dlc_06/compressed_oracle_script.py",
+      "bytes": 21547,
+      "sha256": "aef22c13d5f15b18dcfe41a5351cdd9acf2a3eacb18462dd882e63341173dcdb"
+    },
+    {
+      "arcname": "pq_dlc_06/formal/CompressedOracle.lean",
+      "bytes": 23441,
+      "sha256": "4242f3cb0a2ebde953180c6cf845fa1fee26066a6afcb98701f04d1535c4b2d2"
+    },
+    {
+      "arcname": "pq_dlc_06/formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea"
+    },
+    {
+      "arcname": "pq_dlc_06/receipt.json",
+      "bytes": 6302,
+      "sha256": "b9d72e1adaef8c369bf5149f832c33fefb1dd6b4c11c8a7b3d88aa7aa53c852c"
+    },
+    {
+      "arcname": "pq_dlc_06/receipts/compressed_frontier_and_audit.json",
+      "bytes": 44447,
+      "sha256": "a7bb446d489b04e3d23132cadd84d1b5a1018db1f60747aa18de1b3789688e26"
+    },
+    {
+      "arcname": "pq_dlc_06/receipts/lean_proof_check.txt",
+      "bytes": 1359,
+      "sha256": "5f1d94032f047f9ef05d3a8a764de2e31065ebf47b49ac07a8c0dd84059bf60a"
+    },
+    {
+      "arcname": "pq_dlc_06/receipts/regtest_compressed_oracle.json",
+      "bytes": 12417,
+      "sha256": "6b3d683c1db3b1bbedb2421403791fa521db53918492d9d0da792941562f6b64"
+    },
+    {
+      "arcname": "pq_dlc_06/report.md",
+      "bytes": 15521,
+      "sha256": "e1dcdc72d4e35a70c257e7ac6a0adc9defcbea8eb8ad222ee04b7895ddca5617"
+    },
+    {
+      "arcname": "pq_dlc_06/run_regtest_compressed_oracle.py",
+      "bytes": 36245,
+      "sha256": "5e98846feb6274d97fc61d734350510913a1e2610d28ee3d72e9f4c96e358b8e"
+    },
+    {
+      "arcname": "pq_dlc_06/test_pq_dlc_06.py",
+      "bytes": 12658,
+      "sha256": "866414efb4f2566c9c808fab9aa37e486db246bcaca7e382952e826481a0a028"
+    },
+    {
+      "arcname": "pq_dlc_06/threshold_oracle.py",
+      "bytes": 30838,
+      "sha256": "6497ea731e3e3b67959acfde65f4246d4b499332c0c8f932881920c55b98639f"
+    }
+  ],
+  "schema": "shz-pq-dlc-06/bundle-manifest/v1",
+  "under_100mb_git_limit": true
+}

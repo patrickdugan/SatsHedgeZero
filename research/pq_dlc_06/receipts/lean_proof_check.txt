@@ -1,0 +1,16 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'PqDlc06.threshold_available_with_one_faulty' depends on axioms: [propext]
+'PqDlc06.threshold_quorum_intersection_ge_two' depends on axioms: [propext]
+'PqDlc06.threshold_quorum_exclusion_under_one_equivocator' depends on axioms: [propext]
+'PqDlc06.malicious_share_exclusion_preserves_availability' depends on axioms: [propext]
+'PqDlc06.two_equivocators_break_threshold_exclusion' depends on axioms: [propext]
+'PqDlc06.shamir34_perfect_2_secrecy_f5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc06.shamir34_unique_3_reconstruction_f5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc06.dealer_free_additive_masking_secrecy' depends on axioms: [propext, Quot.sound]
+'PqDlc06.trusted_dealer_knows_secret_with_zero_shares' does not depend on any axioms
+'PqDlc06.compressed_single_secret_exclusivity' depends on axioms: [propext]
+'PqDlc06.shared_owner_pool_one_disclosure_invariant' does not depend on any axioms
+'PqDlc06.design6a_immediate_recovery_before_expiry' does not depend on any axioms
+'PqDlc06.design6a_maturity_cltv_blocks_early_release' depends on axioms: [propext]
+'PqDlc06.design6a_nlocktime_zero_prevents_branch3_cltv' depends on axioms: [propext, Quot.sound]
+'PqDlc06.reorg_preserves_compressed_fences' does not depend on any axioms
