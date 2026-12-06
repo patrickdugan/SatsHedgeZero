@@ -39,7 +39,9 @@ theorem atomic_valid (f r : Nat) : Valid (atomicNet f r) := by
   simp only
   omega
 
-theorem empty_valid : Valid empty := by decide
+theorem empty_valid : Valid empty := by
+  unfold Valid empty
+  decide
 
 theorem gross_implies_atomic (f r : Nat) (a b : Int)
     (h : Allows (gross f r) a b) : Allows (atomicNet f r) a b := by
@@ -236,9 +238,11 @@ theorem repeated_trace_exact (s : Summary) (n : Nat) (a b : Int)
 
 theorem repeated_zero_drift (s : Summary) (n : Nat) (zero : s.shift = 0) :
     repeated s n = s := by
-  cases s
-  simp [repeated] at *
-  omega
+  cases s with
+  | mk shift left right =>
+    change shift = 0 at zero
+    subst shift
+    simp [repeated]
 
 theorem repeated_capacity_formula (s : Summary) (n : Nat) :
     (repeated s n).left + (repeated s n).right =
