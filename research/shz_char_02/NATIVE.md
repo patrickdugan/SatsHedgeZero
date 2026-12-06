@@ -4,6 +4,8 @@ The source is [Char snapshot 36a0fa8a](https://github.com/judica-org/char/tree/3
 
 The five-node run used a fresh loopback network namespace, five P2P-connected daemons, five separately funded wallet keys and one 0.1 BTC bond weight per wallet. Each router had its own WAL and application signer journal. The replay floor for each journal was saved in a separate lab directory. All processes and pins were under one lab administrator on the same WSL host.
 
+A separate `--settle` run qualified six native ballots, including Seal, owner Prepare and owner/peer/monitor Resolve for both trading lanes. All five replicas committed the same batch and reopened at their own router and signer pins. The runner used explicit staging for the initial mark ballot and normal native leader publication for all subsequent ballots. The channel heads are signed test fixtures. The actual LDK payments below ran independently. [Native signed settlement](receipts/native-smoke/signed-settlement.json.gz) · [Application-only control](receipts/signed-custody-fixture.json) · [Earlier native transport timeout](receipts/native-settlement-attempt.json.gz)
+
 Real BIP340 oracle, account, trader, gateway and operator signatures were exercised using private-regtest fixtures. The 100 ms policy run accepted four signed orders across two trading ballots, executed one fill and cancelled one pending post. All replicas converged on the logical journal and outcomes. Each reopened with its own physical and signer pins. Valid native proof subsets differed across communicating nodes, producing three distinct physical WAL tips for the mark ballot and five for each trade ballot. Physical WAL pins are therefore replica-specific.
 
 | Phase, milliseconds | p50 | p95 | p99 |
@@ -26,6 +28,8 @@ The 15 cells covered logical windows of 25, 50, 100, 250 and 500 ms at loopback 
 | 100 ms | 1/5 | 2 | 7.842 / 7.855 / 7.855 s | 18.486 / 20.654 / 20.654 s | 16.886 / 16.900 / 16.900 s |
 
 Each cell drives two trading ballots sequentially. The results show RPC, relay and disk-path cost with injected latency on a single host. They cannot establish sustainable cadence, backlog under concurrent load, or statistically stable tail latency. Failed cells contribute no throughput count. The summary references each raw JSON receipt by its uncompressed name. The repository stores those same bytes with a `.gz` suffix. [Matrix summary](receipts/native-matrix/summary.json) · [Raw cells](receipts/native-matrix/)
+
+With two of five peers disconnected, three actual native attestations left the ballot unresolved. The three-vote application certificate was rejected with the WAL unchanged. A recovered peer returned a fourth local attestation, but the observed nodes did not converge on a roll before the deadline. This run does not qualify one-offline recovery. [Quorum and recovery attempt](receipts/native-quorum-recovery.json.gz)
 
 ## Independent payment and exit baselines
 

@@ -24,4 +24,7 @@ Branch builds on SHZ-CHAR-01 commit f2a32b71b18643f8c3e042471e30aa1ff90345aa. Re
 A second modeled workload uses 256 consecutive ballots per cell, fixed five equal operators, fourth response for each of two serial certificates. Independent prefetch can hide only fetch time, no speculative signatures. Synthetic one-way delays 10/25/100ms plus sampled service times; this is an optimistic stylized stage model, not an RPC measurement. At 100ms modeled delay the 100ms cadence accumulates over 34 seconds of p99 backlog even with prefetch, while 250ms cadence stays near 252ms. Regional independent nodes and direct network measurements are essential. 16 abstract scenario checks and all 32 equal-stake unavailable subsets also executed; two offline operators prevent four-vote quorum. These abstract checks do not prove the actual protocol.
 
 ## Next-stage handoff
+
+See [qualification status](STATUS.md) for the nine-stage evidence index and the remaining work.
+
 See HANDOFF.md for concrete qualification sequence, acceptance conditions and unimplemented items. Do not merge to main or deploy until separately reviewed.

@@ -152,7 +152,7 @@ def run_windows(args, root, nodes, receipt, pool):
                     certified_window={"version": "v1", "interval_us": args.window_ms * 1000,
                                       "max_pending_perps": 32, "max_cut_intents": 8})
         config["native"] = {"address": node.rpc_address, "cookie_file": str(node.rpc.cookie),
-                            "domain_preimage_hex": domain, "timeout_ms": 5_000}
+                            "domain_preimage_hex": domain, "timeout_ms": 30_000 if args.settle else 5_000}
         identity = config["signer"]["identity"]
         identity["domain"] = domain_hash(domain)
         identity["operator_anchor"] = list(bytes.fromhex(anchors[index]))
@@ -170,8 +170,7 @@ def run_windows(args, root, nodes, receipt, pool):
         for client in clients:
             require(client.call("schedule_domain", info="SHZ-CHAR-02 private signed workload")["scheduled"],
                     "domain scheduling failed")
-        jobs = [(fixture["mark"]["logical_time_us"], {"commands": [fixture["mark"]]})]
-        jobs.extend((w["cutoff_us"], w) for w in fixture["windows"])
+        jobs = workload_jobs(args, fixture, clients[0])
         for ballot, (now, workload) in enumerate(jobs):
             infos = wait_until(lambda: aligned_domain(nodes, domain, ballot), 30, "common native cursor")
             leaders = [i for i, info in enumerate(infos) if info["is_next_leader_mine"]]
@@ -180,7 +179,8 @@ def run_windows(args, root, nodes, receipt, pool):
             entry = {"ballot": ballot, "leader": leader, "cutoff_us": now}
             receipt["ballots"].append(entry)
             start = time.perf_counter()
-            commands = workload if ballot == 0 else clients[leader].call("plan_window", **workload)
+            commands = (clients[leader].call("plan_window", **workload)
+                        if "candidates" in workload else workload)
             prepared = clients[leader].call("propose", commands=commands, window=[now, now + 1])
             entry["plan_and_propose_ms"] = elapsed_ms(start)
             proposal = prepared["proposal"]
@@ -192,16 +192,27 @@ def run_windows(args, root, nodes, receipt, pool):
             certificate = {"proposal": prepared["digest"], "votes": votes[:4]}
             entry.update(proposal=proposal, commands=commands, certificate=certificate)
             start = time.perf_counter()
-            require(clients[leader].call("publish", **payload)["published"], "native publish failed")
-            observed = next(i for i in range(5) if i != leader)
-            # Followers should see the leader attest before explicitly waking. An
-            # unsolicited wake can advance another tracked native ballot.
-            wait_until(lambda: leader_seen(nodes[observed], infos[leader]["next_leader_bond"],
-                                           bytes(prepared["digest"]).hex()), 30, "leader vote propagation")
-            followers = [client for i, client in enumerate(clients) if i != leader]
-            list(pool.map(lambda c: c.call("request_attestation"), followers))
+            if args.settle and ballot == 0:
+                # The snapshot permits explicit bootstrap staging only at ballot
+                # zero. Later custody rounds still use normal leader publication.
+                digest = bytes(prepared["digest"]).hex()
+                for node in nodes:
+                    require(node.call("addreferendumvote", [[{domain: digest}], "init"])[domain],
+                            "explicit native settlement staging rejected")
+                entry["staged_native_attestations"] = list(pool.map(lambda n: n.call("attestbonds"), nodes))
+            else:
+                require(clients[leader].call("publish", **payload)["published"], "native publish failed")
+                observers = [i for i in range(5) if i != leader]
+                # An unsolicited wake can advance another tracked native ballot.
+                digest = bytes(prepared["digest"]).hex()
+                wait_until(lambda: any(leader_seen(nodes[i], infos[leader]["next_leader_bond"], digest)
+                                       for i in (observers if args.settle else observers[:1])),
+                           30, "leader vote propagation")
+                followers = [client for i, client in enumerate(clients) if i != leader]
+                list(pool.map(lambda c: c.call("request_attestation"), followers))
             decisions = list(pool.map(lambda c: wait_until(
-                lambda: decision(c, ballot, prepared["digest"]), 30, "exact native decision"), clients))
+                lambda: decision(c, ballot, prepared["digest"]), 75 if args.settle else 30,
+                "exact native decision"), clients))
             entry["native_publish_to_all_rolls_ms"] = elapsed_ms(start)
             entry["native_rolls"] = decisions
             require(all(item["payload"] == decisions[leader]["payload"] for item in decisions),
@@ -219,12 +230,19 @@ def run_windows(args, root, nodes, receipt, pool):
                 require(view["logical_tip"] == entry["logical_tip"] and view["outcomes"] == entry["outcomes"]
                         and view["proposal"] == prepared["digest"] and view["ballot"] == ballot,
                         "replicas diverged in logical state")
-        outcomes = [entry["outcomes"] for entry in receipt["ballots"][1:]]
+        outcomes = [entry["outcomes"] for entry in receipt["ballots"][1:3]]
         accepted = sum(o["accepted"] and o["detail"].startswith("due:") for seq in outcomes for o in seq)
         fills = sum(o["detail"].startswith("Some(Filled(") for seq in outcomes for o in seq)
         cancellations = sum(o["detail"].startswith("Some(Cancelled(") for seq in outcomes for o in seq)
         require((accepted, fills, cancellations) == (4, 1, 1), "signed workload did not execute")
         receipt["trading"] = {"accepted_signed_orders": accepted, "fills": fills, "cancellations": cancellations}
+        if args.settle:
+            settlements = [client.call("batch", sequence=1) for client in clients]
+            require(all(batch == settlements[0] for batch in settlements)
+                    and settlements[0]["batch"]["phase"] == "Committed"
+                    and settlements[0]["acknowledgement"]["disposition"] == "Commit",
+                    "replicated owner approvals and channel acknowledgements did not commit")
+            receipt["committed_batch"] = settlements[0]
         for index, client in enumerate(clients):
             pinned = client.call("status")
             save(client.tip_path, pinned["journal_tip"])
@@ -245,6 +263,48 @@ def run_windows(args, root, nodes, receipt, pool):
 def aligned_domain(nodes, domain, ballot):
     infos = [node.call("getdomaininfo", [domain]) for node in nodes]
     return infos if all(x["next_ballot"] == ballot for x in infos) else None
+
+
+def workload_jobs(args, fixture, client):
+    yield fixture["mark"]["logical_time_us"], {"commands": [fixture["mark"]]}
+    for window in fixture["windows"]:
+        yield window["cutoff_us"], window
+    if not args.settle:
+        return
+
+    def encode(event, now):
+        command = client.call("encode_command", logical_time_us=now, command={
+            "event": event, "admin_signature": None, "mark_packet": None,
+        })["command"]
+        return {"commands": [command]}
+
+    def sign(owner, digest):
+        return json.loads(run(str(args.fixture), "sign", str(owner), bytes(digest).hex()))
+
+    now = fixture["windows"][-1]["cutoff_us"] + 1
+    yield now, encode("Seal", now)
+    batch = client.call("batch", sequence=1)["batch"]
+    require(batch["phase"] == "Sealed" and batch["leg_count"] == 1, "expected one sealed fill")
+    approvals = [{"channel": a["channel"], "signature": sign(a["channel"]["txid"][0], a["approval_message"])}
+                 for a in batch["accounts"]]
+    yield now + 1, encode({"Prepare": {"sequence": 1, "approvals": approvals}}, now + 1)
+    require(client.call("batch", sequence=1)["batch"]["phase"] == "Prepared", "approval did not prepare")
+
+    channels = []
+    for account in batch["accounts"]:
+        outpoint = account["channel"]
+        owner = outpoint["txid"][0]
+        previous = client.call("account", channel=outpoint)["head"]
+        next_head = {"revision": previous["revision"] + 1, "commitment": previous["commitment"] + 1,
+                     "state": [owner + 60] * 32}
+        ack = {"channel": outpoint, "previous": previous, "next": next_head, "evidence": [owner + 70] * 32,
+               "fee_evidence": [0] * 32, "signatures": [{"r_x": [0] * 32, "s": [0] * 32}] * 3}
+        digest = client.call("ack_message", sequence=1, disposition="Commit", ack=ack)["message"]
+        ack["signatures"] = [sign(n, digest) for n in (owner, owner + 30, owner + 40)]
+        channels.append(ack)
+    yield now + 2, encode({"Resolve": {"bundle": {
+        "sequence": 1, "batch": batch["digest"], "disposition": "Commit", "channels": channels,
+    }}}, now + 2)
 
 
 def elapsed_ms(start):
@@ -280,6 +340,7 @@ def main():
     for name in ("char-source", "bitcoind", "router", "fixture", "output"):
         parser.add_argument(f"--{name}", type=lambda p: Path(p).resolve(), required=True)
     parser.add_argument("--window-ms", type=int, choices=[25, 50, 100, 250, 500], default=100)
+    parser.add_argument("--settle", action="store_true", help="certify fixture owner approvals and channel heads")
     args = parser.parse_args()
     require({link["ifname"] for link in json.loads(run("ip", "-j", "link", "show"))} == {"lo"},
             "run only in an isolated loopback network namespace")
@@ -289,7 +350,8 @@ def main():
             "upstream source changes")
     receipt = {
         "schema": "shz-char-02-native-window/v1", "upstream_revision": REVISION,
-        "genesis": GENESIS, "window_ms": args.window_ms, "single_host": True, "native_nodes": 5,
+        "genesis": GENESIS, "window_ms": args.window_ms, "signed_settlement_requested": args.settle,
+        "single_host": True, "native_nodes": 5,
         "distinct_administrative_operators": False, "network_qdisc": run("tc", "qdisc", "show", "dev", "lo").strip(),
         "sha256": {name: sha(getattr(args, name)) for name in ("bitcoind", "router", "fixture")},
         "runner_sha256": sha(Path(__file__)), "ballots": [], "reopened": [], "qualified": False,
@@ -307,9 +369,11 @@ def main():
                     ports.append(sock.getsockname()[1])
             for i in range(5):
                 nodes.append(Node(args.bitcoind, root / f"node-{i}", *ports[2*i:2*i+2]))
+                if args.settle:
+                    nodes[-1].rpc.timeout = 90
             receipt["network"] = setup(nodes, pool)
             run_windows(args, root, nodes, receipt, pool)
-            rows = receipt["ballots"][1:]
+            rows = receipt["ballots"][1:3]
             receipt["distributions_ms"] = {key: distribution([row[key] for row in rows])
                 for key in rows[0] if key.endswith("_ms")}
             receipt["qualified"] = True

@@ -50,6 +50,23 @@ fn mark() -> Result<AuthenticatedCommand, Box<dyn Error>> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<_> = env::args().collect();
+    if let [_, action, signer, digest] = args.as_slice() {
+        if action != "sign" {
+            return Err("expected sign SIGNER DIGEST".into());
+        }
+        let signer: u8 = signer.parse()?;
+        if ![30, 31, 60, 61, 70, 71].contains(&signer) {
+            return Err("only published private-regtest fixture keys are supported".into());
+        }
+        let digest: [u8; 32] = hex::decode(digest)?
+            .try_into()
+            .map_err(|_| "digest length")?;
+        println!(
+            "{}",
+            serde_json::to_string(&bip340_sign(&[signer; 32], &digest)?)?
+        );
+        return Ok(());
+    }
     let [_, config, interval] = args.as_slice() else {
         return Err("usage: signed_window_fixture DEMO_CONFIG_JSON INTERVAL_US".into());
     };

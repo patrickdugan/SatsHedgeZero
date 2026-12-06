@@ -38,6 +38,9 @@ def drill(nodes, root, args, network, case, pool, state):
         for node in nodes:
             require(node.call("domain_registry", ["schedule", domain, "private CHAR fault drill"])["success"],
                     "domain scheduling failed")
+        if case == "quorum":
+            seed_application_ballot(args, folder, cfg, client, nodes, domain, pool, state)
+            return
         cursor = 0
         if case == "impossible":
             for index, node in enumerate(nodes):
@@ -91,7 +94,7 @@ def drill(nodes, root, args, network, case, pool, state):
         client.close()
 
 
-def seed_application_ballot(args, folder, config, coordinator, nodes, domain, pool):
+def seed_application_ballot(args, folder, config, coordinator, nodes, domain, pool, recovery=None):
     with ExitStack() as services:
         clients = []
         for i, node in enumerate(nodes):
@@ -113,17 +116,53 @@ def seed_application_ballot(args, folder, config, coordinator, nodes, domain, po
         commands = {"commands": [command]}
         prepared = coordinator.call("propose", commands=commands, window=[now, now + 1])
         payload = {"proposal": prepared["proposal"], "commands": commands}
-        votes = list(pool.map(lambda c: c.call("vote", **payload)["vote"], clients))
-        votes.sort(key=lambda vote: vote["anchor"])
-        certificate = {"proposal": prepared["digest"], "votes": votes[:4]}
         digest = bytes(prepared["digest"]).hex()
-        for node in nodes:
+        active = 5 if recovery is None else 3
+        if recovery is not None:
+            for node in nodes[active:]:
+                node.call("setnetworkactive", [False])
+            wait_until(lambda: all(node.call("getconnectioncount") == 0 for node in nodes[active:]),
+                       15, "two native peers offline")
+        votes = list(pool.map(lambda c: c.call("vote", **payload)["vote"], clients[:active]))
+        for node in nodes[:active]:
             require(node.call("addreferendumvote", [[{domain: digest}], "init"])[domain],
                     "seed proposal staging rejected")
-        list(pool.map(lambda n: n.call("attestbonds", [True]), nodes))
-        wait_until(lambda: all(n.call("getdomaininfo", [domain])["next_ballot"] == 1 for n in nodes),
+        if recovery is None:
+            list(pool.map(lambda n: n.call("attestbonds", [True]), nodes[:active]))
+        else:
+            recovery["first_three_attestations"] = list(pool.map(lambda n: n.call("attestbonds"), nodes[:active]))
+        if recovery is not None:
+            anchors = [bytes(m["anchor"]).hex() for m in config["gate"]["electorate"]["members"]]
+            require(all(any(row["bond_id"] == bond for row in signed)
+                        for bond, signed in zip(anchors, recovery["first_three_attestations"])),
+                    "three local native attestations were not returned")
+            [unresolved] = nodes[0].call("getreferendumresolution", [domain, 0, 0, 2])
+            require(not unresolved["found"], "three of five bonds authorized a native roll")
+            minority = {"proposal": prepared["digest"], "votes": sorted(votes, key=lambda v: v["anchor"])}
+            recovery["minority_rejection"] = coordinator.call(
+                "apply", certificate=minority, **payload, expect_error=True,
+            )
+            require(coordinator.call("status") == recovery["before"], "minority changed the application WAL")
+            restarted = nodes[3]
+            restarted.call("setnetworkactive", [True])
+            for node in nodes[:3]:
+                restarted.call("addnode", [node.p2p_address, "onetry"])
+            wait_until(lambda: restarted.call("getconnectioncount") >= 3, 15, "fourth native peer joins majority")
+            votes.append(clients[3].call("vote", **payload)["vote"])
+            require(restarted.call("addreferendumvote", [[{domain: digest}], "init"])[domain],
+                    "fourth native vote staging rejected")
+            recovery["fourth_attestation"] = restarted.call("attestbonds")
+            active = 4
+            recovery["unresolved_with_two_offline"] = unresolved
+        votes.sort(key=lambda vote: vote["anchor"])
+        certificate = {"proposal": prepared["digest"], "votes": votes[:4]}
+        wait_until(lambda: all(n.call("getdomaininfo", [domain])["next_ballot"] == 1 for n in nodes[:active]),
                    30, "seed proposal resolution")
-        coordinator.call("apply", certificate=certificate, **payload)
+        applied = coordinator.call("apply", certificate=certificate, **payload)
+        if recovery is not None:
+            recovery.update(online_after_recovery=active, certificate=certificate, applied=applied,
+                            raw_roll=nodes[0].call("getreferendumresolution", [domain, 0, 0, 2])[0])
+            require(applied["receipt"]["ballot"] == 0, "recovery advanced a different ballot")
     return 1
 
 
@@ -157,12 +196,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("char-source", "bitcoind", "router", "output"):
         parser.add_argument("--" + flag, type=lambda p: Path(p).resolve(), required=True)
-    parser.add_argument("--case", choices=["impossible", "null", "both"], default="both")
+    parser.add_argument("--case", choices=["impossible", "null", "both", "quorum"], default="both")
     for flag in ("exit-cli", "core"):
         parser.add_argument("--" + flag, type=lambda p: Path(p).resolve())
     args = parser.parse_args()
-    if (args.exit_cli is None) != (args.core is None) or (args.exit_cli is not None and args.case == "both"):
-        parser.error("paired --exit-cli and --core require a single --case")
+    if (args.exit_cli is None) != (args.core is None) or (args.exit_cli is not None and args.case not in {"impossible", "null"}):
+        parser.error("paired --exit-cli and --core require an impossible or null case")
     require({link["ifname"] for link in json.loads(run("ip", "-j", "link", "show"))} == {"lo"},
             "run only in an isolated loopback network namespace")
     require(run("git", "-C", str(args.char_source), "rev-parse", "HEAD").strip() == REVISION
