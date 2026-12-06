@@ -425,6 +425,8 @@ async function init() {
   if (st.template && !$('price').value && st.book.bids[0]) $('price').value = st.book.bids[0][0];
   setInterval(() => { if (!st.wsOk) pollAll(); else api('/api/status').then((s) => { setMark(s.mark); st.router = s.router; renderTop(); }).catch(() => {}); }, 1500);
   setInterval(refreshBatches, 5000);
+  // Refresh the pending collateral view even when the WebSocket is healthy.
+  setInterval(() => { if (Coll.on() && st.owner && !st.account && st.wsOk) Coll.refresh().then(() => { renderWallet(); renderBottom(); }); }, 5000);
 }
 applyUiMode();
 const openSettings = () => { $('smodal').hidden = false; renderSettings($('sbody'), () => { $('chart').src = chartSrc(MARKET, location.origin); Spot.reloadChart(); }); renderAgents($('sagents'), { owner: st.owner, key: st.key }); };

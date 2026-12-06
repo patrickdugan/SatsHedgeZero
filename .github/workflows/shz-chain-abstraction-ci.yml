@@ -4,6 +4,11 @@ on:
     paths:
       - 'integrations/chain-abstraction/**'
       - 'ui/venue/settle.js'
+      - 'ui/venue/native-funding.js'
+      - 'ui/venue/collateral.js'
+      - 'ui/venue/venue.js'
+      - 'ui/venue/test/native-funding.test.mjs'
+      - 'sdk/vectors/collateral_vectors.json'
       - 'ui/venue/crypto.js'
       - 'ui/venue/sign.wasm'
       - '.github/workflows/shz-chain-abstraction-ci.yml'
@@ -12,6 +17,11 @@ on:
     paths:
       - 'integrations/chain-abstraction/**'
       - 'ui/venue/settle.js'
+      - 'ui/venue/native-funding.js'
+      - 'ui/venue/collateral.js'
+      - 'ui/venue/venue.js'
+      - 'ui/venue/test/native-funding.test.mjs'
+      - 'sdk/vectors/collateral_vectors.json'
       - 'ui/venue/crypto.js'
       - 'ui/venue/sign.wasm'
       - '.github/workflows/shz-chain-abstraction-ci.yml'
@@ -26,4 +36,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test integrations/chain-abstraction/*.test.mjs
+      - run: node --test integrations/chain-abstraction/*.test.mjs ui/venue/test/native-funding.test.mjs ui/venue/test/settle.test.mjs

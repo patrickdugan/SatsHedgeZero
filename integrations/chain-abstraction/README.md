@@ -1,13 +1,13 @@
 # LN-INTENTS-01: wallet-native funding pilot
 
-Status: isolated, testnet-only native funding reference + read-only quote plumbing. No venue code is changed. No funds sent or credited by this bundle.
+Status: testnet-only native funding UI preflight + read-only quote plumbing. No funds sent or credited by this bundle.
 
 ## Preferred path
 
 Phantom has native SegWit and Taproot BTC send/receive, but its current help page says Bitcoin dApp connections are unsupported. Use Phantom's Solana wallet for identity (future server verification), or the existing Nostr/LNURL wallet link, and the existing independently generated SHZ BIP340 owner key for collateral. Never request/import a Phantom seed or derive the owner key from a public wallet signature.
 
 1. In the current venue, create/back up the owner key; obtain `POST /api/collateral/address {owner}` and `GET /api/collateral/<owner>`.
-2. Reconstruct `account(T,B,h)` using the existing browser settlement code, pin the batcher key from reviewed deployment configuration, enforce a remaining-block policy and verify the address. `verifiedNativeDeposit` implements the preflight for regtest/testnet4. Check the network independently in the sending wallet; native Phantom BTC support is mainnet, and Phantom testnet4 support is unverified. Use a network-compatible wallet/Bitcoin Core for the pilot.
+2. Click Verify native BTC deposit and supply the expected network and batcher key from an independent deployment receipt. The browser masks the address and QR until verification (60-second display window). Reconstruct `account(T,B,h)` using the existing browser settlement code, pin the batcher key from reviewed deployment configuration, enforce a remaining-block policy and verify the address. `verifiedNativeDeposit` implements the preflight for regtest/testnet4. Check the network independently in the sending wallet; native Phantom BTC support is mainnet, and Phantom testnet4 support is unverified. Use a network-compatible wallet/Bitcoin Core for the pilot.
 3. Send directly to the verified script. The existing venue watcher and signed registration govern credit. No receipt from an external swap provider can mint a collateral balance.
 4. Reuse `ui/venue/settle.js` and `docs/SHZ_MVP_COLLATERAL.md` for settlement, withdrawal and refund. Use the existing owner-approved agent grants in `ui/venue/agents.js` for fast bounded trading. An agent never receives the owner secret and may not withdraw.
 5. A Phantom withdrawal destination can be a native BTC address on the matching network. Current venue supports regtest/testnet4 and full-account withdrawal; mainnet needs a separate reviewed release.
@@ -45,3 +45,7 @@ Phantom has native SegWit and Taproot BTC send/receive, but its current help pag
 ## Run
 
 From repo root: `node --test integrations/chain-abstraction/*.test.mjs` (Node 22+). CI is scoped to this directory. Tests use fixtures and mocked HTTP; they do not establish live liquidity, provider support for P2TR, or on-chain execution.
+
+## UI pilot limits
+
+The UI uses a conservative minimum of 12 blocks between credit cutoff and refund and at least six blocks (or the configured confirmation count if higher) before the cutoff. These are pilot policies, not confirmation guarantees. The local batcher pin is entered via a prompt; mainnet UX and durable deployment configuration need review. Verification uses the venue node's reported tip, so a malicious venue can misreport chain freshness. A testnet4-compatible wallet is required; testnet3 shares the address prefix. The watcher does not prove absence of an unconfirmed payment. Verify the sending wallet/transaction before any retry. No automatic sending or collateral credit is introduced.
