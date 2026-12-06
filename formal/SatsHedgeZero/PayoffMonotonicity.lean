@@ -114,7 +114,8 @@ theorem up_floor_mono (q entry p t : Nat) (pos : 0 < entry)
     (parts q entry p).1 ≤ (parts q entry t).1 := by
   obtain ⟨hp, _⟩ := parts_exact q entry p pos hep
   obtain ⟨ht, hr⟩ := parts_exact q entry t pos (by omega)
-  apply floor_cross_mono (Nat.mul_pos pos (by omega)) hr
+  have hd : 0 < entry * p := Nat.mul_pos pos (by omega)
+  apply floor_cross_mono (r := (parts q entry p).2) hd hr
   rw [hp, ht]
   exact up_cross q entry p t hep hpt
 
@@ -123,7 +124,8 @@ theorem down_floor_mono (q entry p t : Nat) (pos : 0 < p)
     (parts q t entry).1 ≤ (parts q p entry).1 := by
   obtain ⟨ht, _⟩ := parts_exact q t entry (by omega) hte
   obtain ⟨hp, hr⟩ := parts_exact q p entry pos (by omega)
-  apply floor_cross_mono (Nat.mul_pos (by omega) (by omega)) hr
+  have hd : 0 < t * entry := Nat.mul_pos (by omega) (by omega)
+  apply floor_cross_mono (r := (parts q t entry).2) hd hr
   rw [ht, hp]
   exact down_cross q entry p t hpt hte
 

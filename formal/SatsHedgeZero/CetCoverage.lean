@@ -133,6 +133,19 @@ theorem hit_exists (price : Nat) (xs : List Range) (positive : 0 < hits price xs
       obtain ⟨t, hm, hc⟩ := ih hpos
       exact ⟨t, by simp [hm], hc⟩
 
+theorem member_hit_positive (price : Nat) (xs : List Range)
+    (r : Range) (member : r ∈ xs) (hit : Covers r price) :
+    0 < hits price xs := by
+  induction xs with
+  | nil => simp at member
+  | cons t ts ih =>
+    rcases List.mem_cons.mp member with eq | mem
+    · subst t
+      simp [hits, hit]
+    · have hp := ih mem
+      simp only [hits]
+      omega
+
 theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs = 1)
     (r s : Range) (hr : r ∈ xs) (hs : s ∈ xs)
     (hcr : Covers r price) (hcs : Covers s price) : r = s := by
@@ -141,29 +154,17 @@ theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs =
   | cons t ts ih =>
     by_cases ht : Covers t price
     · have hz : hits price ts = 0 := by simp [hits, ht] at one; omega
-      have hnone : ∀ x ∈ ts, ¬ Covers x price := by
-        intro x hx hc
-        have hp : 0 < hits price ts := by
-          clear hz one hr hs ih hcr hcs ht
-          induction ts with
-          | nil => simp at hx
-          | cons u us ju =>
-            rcases List.mem_cons.mp hx with eq | mem
-            · subst u
-              simp [hits, hc]
-            · have := ju mem
-              simp only [hits]
-              omega
-        omega
       have er : r = t := by
         rcases List.mem_cons.mp hr with eq | mem
         · exact eq
-        · exact False.elim (hnone r mem hcr)
+        · have hp := member_hit_positive price ts r mem hcr
+          omega
       have es : s = t := by
         rcases List.mem_cons.mp hs with eq | mem
         · exact eq
-        · exact False.elim (hnone s mem hcs)
-      omega
+        · have hp := member_hit_positive price ts s mem hcs
+          omega
+      exact er.trans es.symm
     · have hone : hits price ts = 1 := by simpa [hits, ht] using one
       have hrt : r ∈ ts := by
         rcases List.mem_cons.mp hr with eq | mem
