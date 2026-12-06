@@ -1,0 +1,1761 @@
+{
+  "borrowed_reference_rates_warning": "BORROWED_RATE_LOCKTIME_ONLY (1.335 G/s) and BORROWED_RATE_RTX5090_LOCKTIME (4.05 G/s) are upstream locktime-only benchmarks and are NOT measurements of the fixed-locktime 256-bit OP_RETURN nonce workload. See Track B receipt for measured RTX 5080 OP_RETURN rates.",
+  "captured_utc": "2026-12-06T18:20:11.148100+00:00",
+  "frontier_by_variant_and_classical_bits": {
+    "pq_dlc_05_design3c_imm_rec": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 128.999999,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 2685,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 49,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 5.179945172840797e+27,
+        "empirical_expected_trials_95_ci": [
+          5.134827750108784e+27,
+          5.228257096467803e+27
+        ],
+        "empirical_log2_trials": 92.064995,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.8683,
+          "f_point": 0.868274,
+          "f_wilson_95_ci": [
+            0.860251,
+            0.875903
+          ],
+          "kept_at_cutoff": 6229,
+          "samples": 20000,
+          "valid_assignments": 7174
+        },
+        "exceptional_term_bits": 149.874342,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "49/7/6",
+        "lengths": [
+          50,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 3.8801087437009715e+18,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 1.278998808108839e+18,
+        "n": 49,
+        "optimistic_expected_trials": 4.4976133930339173e+27,
+        "optimistic_log2_trials": 91.861218,
+        "target_classical_bits": 128,
+        "variant": "pq_dlc_05_design3c_imm_rec",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 81.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 2685,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 49,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 18402862070988.125,
+        "empirical_expected_trials_95_ci": [
+          18242572786095.88,
+          18574500502906.953
+        ],
+        "empirical_log2_trials": 44.064995,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.8683,
+          "f_point": 0.868274,
+          "f_wilson_95_ci": [
+            0.860251,
+            0.875903
+          ],
+          "kept_at_cutoff": 6229,
+          "samples": 20000,
+          "valid_assignments": 7174
+        },
+        "exceptional_term_bits": 103.193242,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "49/7/6",
+        "lengths": [
+          56,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 13784.915408979869,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 4543.916560737809,
+        "n": 49,
+        "optimistic_expected_trials": 15978732623387.932,
+        "optimistic_log2_trials": 43.861218,
+        "target_classical_bits": 80,
+        "variant": "pq_dlc_05_design3c_imm_rec",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 89.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 2685,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 49,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 4711132690172960.0,
+        "empirical_expected_trials_95_ci": [
+          4670098633240545.0,
+          4755072128744180.0
+        ],
+        "empirical_log2_trials": 52.064995,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.8683,
+          "f_point": 0.868274,
+          "f_wilson_95_ci": [
+            0.860251,
+            0.875903
+          ],
+          "kept_at_cutoff": 6229,
+          "samples": 20000,
+          "valid_assignments": 7174
+        },
+        "exceptional_term_bits": 110.872323,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "49/7/6",
+        "lengths": [
+          55,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 3528938.3446988463,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 1163242.6395488791,
+        "n": 49,
+        "optimistic_expected_trials": 4090555551587310.5,
+        "optimistic_log2_trials": 51.861218,
+        "target_classical_bits": 88,
+        "variant": "pq_dlc_05_design3c_imm_rec",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 97.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 2685,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 49,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 1.2060499686842778e+18,
+        "empirical_expected_trials_95_ci": [
+          1.1955452501095795e+18,
+          1.21729846495851e+18
+        ],
+        "empirical_log2_trials": 60.064995,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.8683,
+          "f_point": 0.868274,
+          "f_wilson_95_ci": [
+            0.860251,
+            0.875903
+          ],
+          "kept_at_cutoff": 6229,
+          "samples": 20000,
+          "valid_assignments": 7174
+        },
+        "exceptional_term_bits": 118.609961,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "49/7/6",
+        "lengths": [
+          54,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 903408216.2429047,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 297790115.72451305,
+        "n": 49,
+        "optimistic_expected_trials": 1.0471822212063515e+18,
+        "optimistic_log2_trials": 59.861218,
+        "target_classical_bits": 96,
+        "variant": "pq_dlc_05_design3c_imm_rec",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    },
+    "pq_dlc_05_direct_3of4": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 128.999999,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3599,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 48,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 1.54359308266585e+26,
+        "empirical_expected_trials_95_ci": [
+          1.5366468288071389e+26,
+          1.5511322421602946e+26
+        ],
+        "empirical_log2_trials": 86.996423,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9428,
+          "f_point": 0.942779,
+          "f_wilson_95_ci": [
+            0.938197,
+            0.947041
+          ],
+          "kept_at_cutoff": 10001,
+          "samples": 20000,
+          "valid_assignments": 10608
+        },
+        "exceptional_term_bits": 149.874342,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "74/7/6",
+        "lengths": [
+          50,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 1.1562495001242322e+17,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 3.81134094485395e+16,
+        "n": 74,
+        "optimistic_expected_trials": 1.4552671964311054e+26,
+        "optimistic_log2_trials": 86.911415,
+        "target_classical_bits": 128,
+        "variant": "pq_dlc_05_direct_3of4",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_1HR_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 81.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3599,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 48,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 548394425928.87976,
+        "empirical_expected_trials_95_ci": [
+          545926620818.8534,
+          551072873435.137
+        ],
+        "empirical_log2_trials": 38.996423,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9428,
+          "f_point": 0.942779,
+          "f_wilson_95_ci": [
+            0.938197,
+            0.947041
+          ],
+          "kept_at_cutoff": 10001,
+          "samples": 20000,
+          "valid_assignments": 10608
+        },
+        "exceptional_term_bits": 103.193242,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "74/7/6",
+        "lengths": [
+          56,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 410.7823415197601,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 135.40603109355055,
+        "n": 74,
+        "optimistic_expected_trials": 517014767507.0444,
+        "optimistic_log2_trials": 38.911415,
+        "target_classical_bits": 80,
+        "variant": "pq_dlc_05_direct_3of4",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 89.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3599,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 48,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 140388973037793.22,
+        "empirical_expected_trials_95_ci": [
+          139757214929626.47,
+          141074655599395.06
+        ],
+        "empirical_log2_trials": 46.996423,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9428,
+          "f_point": 0.942779,
+          "f_wilson_95_ci": [
+            0.938197,
+            0.947041
+          ],
+          "kept_at_cutoff": 10001,
+          "samples": 20000,
+          "valid_assignments": 10608
+        },
+        "exceptional_term_bits": 110.872323,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "74/7/6",
+        "lengths": [
+          55,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 105160.27942905859,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 34663.94395994894,
+        "n": 74,
+        "optimistic_expected_trials": 132355780481803.36,
+        "optimistic_log2_trials": 46.911415,
+        "target_classical_bits": 88,
+        "variant": "pq_dlc_05_direct_3of4",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 97.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3599,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 48,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 3.5939577097675064e+16,
+        "empirical_expected_trials_95_ci": [
+          3.5777847021984376e+16,
+          3.611511183344514e+16
+        ],
+        "empirical_log2_trials": 54.996423,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9428,
+          "f_point": 0.942779,
+          "f_wilson_95_ci": [
+            0.938197,
+            0.947041
+          ],
+          "kept_at_cutoff": 10001,
+          "samples": 20000,
+          "valid_assignments": 10608
+        },
+        "exceptional_term_bits": 118.609961,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "74/7/6",
+        "lengths": [
+          54,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 26921031.533839,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 8873969.653746929,
+        "n": 74,
+        "optimistic_expected_trials": 3.388307980334166e+16,
+        "optimistic_log2_trials": 54.911415,
+        "target_classical_bits": 96,
+        "variant": "pq_dlc_05_direct_3of4",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    },
+    "pq_dlc_06_compressed_direct": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 128.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3043,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 1.0795197487266591e+25,
+        "empirical_expected_trials_95_ci": [
+          1.0737532352035253e+25,
+          1.0857111091569606e+25
+        ],
+        "empirical_log2_trials": 83.158592,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9222,
+          "f_point": 0.922154,
+          "f_wilson_95_ci": [
+            0.916895,
+            0.927106
+          ],
+          "kept_at_cutoff": 9761,
+          "samples": 20000,
+          "valid_assignments": 10585
+        },
+        "exceptional_term_bits": 149.481223,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "63/9/4",
+        "lengths": [
+          50,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 8086290252634151.0,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 2665480861053479.5,
+        "n": 63,
+        "optimistic_expected_trials": 9.954834451885612e+24,
+        "optimistic_log2_trials": 83.041672,
+        "target_classical_bits": 128,
+        "variant": "pq_dlc_06_compressed_direct",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_1HR_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 80.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3043,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 38352245778.364815,
+        "empirical_expected_trials_95_ci": [
+          38147378063.63856,
+          38572207087.27598
+        ],
+        "empirical_log2_trials": 35.158592,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9222,
+          "f_point": 0.922154,
+          "f_wilson_95_ci": [
+            0.916895,
+            0.927106
+          ],
+          "kept_at_cutoff": 9761,
+          "samples": 20000,
+          "valid_assignments": 10585
+        },
+        "exceptional_term_bits": 102.755634,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "63/9/4",
+        "lengths": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 28.728273991284507,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 9.469690315645634,
+        "n": 63,
+        "optimistic_expected_trials": 35366676527.4085,
+        "optimistic_log2_trials": 35.041672,
+        "target_classical_bits": 80,
+        "variant": "pq_dlc_06_compressed_direct",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 88.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3043,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 9818174919261.393,
+        "empirical_expected_trials_95_ci": [
+          9765728784291.47,
+          9874485014342.65
+        ],
+        "empirical_log2_trials": 43.158592,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9222,
+          "f_point": 0.922154,
+          "f_wilson_95_ci": [
+            0.916895,
+            0.927106
+          ],
+          "kept_at_cutoff": 9761,
+          "samples": 20000,
+          "valid_assignments": 10585
+        },
+        "exceptional_term_bits": 110.449372,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "63/9/4",
+        "lengths": [
+          55,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 7354.438141768834,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 2424.2407208052823,
+        "n": 63,
+        "optimistic_expected_trials": 9053869191016.576,
+        "optimistic_log2_trials": 43.041672,
+        "target_classical_bits": 88,
+        "variant": "pq_dlc_06_compressed_direct",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 96.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3043,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 2513452779330916.5,
+        "empirical_expected_trials_95_ci": [
+          2500026568778616.5,
+          2527868163671718.5
+        ],
+        "empirical_log2_trials": 51.158592,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9222,
+          "f_point": 0.922154,
+          "f_wilson_95_ci": [
+            0.916895,
+            0.927106
+          ],
+          "kept_at_cutoff": 9761,
+          "samples": 20000,
+          "valid_assignments": 10585
+        },
+        "exceptional_term_bits": 118.196876,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "63/9/4",
+        "lengths": [
+          54,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 1882736.1642928214,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 620605.6245261523,
+        "n": 63,
+        "optimistic_expected_trials": 2317790512900243.5,
+        "optimistic_log2_trials": 51.041672,
+        "target_classical_bits": 96,
+        "variant": "pq_dlc_06_compressed_direct",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    },
+    "pq_dlc_06_compressed_direct_maturity": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 128.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2879,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 2.166617598441484e+25,
+        "empirical_expected_trials_95_ci": [
+          2.153680033100619e+25,
+          2.1804622997261758e+25
+        ],
+        "empirical_log2_trials": 84.163647,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9089,
+          "f_point": 0.908866,
+          "f_wilson_95_ci": [
+            0.903095,
+            0.914326
+          ],
+          "kept_at_cutoff": 9175,
+          "samples": 20000,
+          "valid_assignments": 10095
+        },
+        "exceptional_term_bits": 149.481223,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "59/9/4",
+        "lengths": [
+          50,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 1.6229345306677784e+16,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 5349673082571566.0,
+        "n": 59,
+        "optimistic_expected_trials": 1.969164583031265e+25,
+        "optimistic_log2_trials": 84.025786,
+        "target_classical_bits": 128,
+        "variant": "pq_dlc_06_compressed_direct_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_1HR_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 80.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2879,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 76973719787.12952,
+        "empirical_expected_trials_95_ci": [
+          76514085133.56085,
+          77465582383.45982
+        ],
+        "empirical_log2_trials": 36.163647,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9089,
+          "f_point": 0.908866,
+          "f_wilson_95_ci": [
+            0.903095,
+            0.914326
+          ],
+          "kept_at_cutoff": 9175,
+          "samples": 20000,
+          "valid_assignments": 10095
+        },
+        "exceptional_term_bits": 102.755634,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "59/9/4",
+        "lengths": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 57.658217069010874,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 19.005856737562844,
+        "n": 59,
+        "optimistic_expected_trials": 69958779499.4466,
+        "optimistic_log2_trials": 36.025786,
+        "target_classical_bits": 80,
+        "variant": "pq_dlc_06_compressed_direct_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 88.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2879,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 19705272265505.156,
+        "empirical_expected_trials_95_ci": [
+          19587605794191.58,
+          19831189090165.715
+        ],
+        "empirical_log2_trials": 44.163647,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9089,
+          "f_point": 0.908866,
+          "f_wilson_95_ci": [
+            0.903095,
+            0.914326
+          ],
+          "kept_at_cutoff": 9175,
+          "samples": 20000,
+          "valid_assignments": 10095
+        },
+        "exceptional_term_bits": 110.449372,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "59/9/4",
+        "lengths": [
+          55,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 14760.503569666784,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 4865.499324816088,
+        "n": 59,
+        "optimistic_expected_trials": 17909447551858.33,
+        "optimistic_log2_trials": 44.025786,
+        "target_classical_bits": 88,
+        "variant": "pq_dlc_06_compressed_direct_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 96.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2879,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 53,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 5044549699969320.0,
+        "empirical_expected_trials_95_ci": [
+          5014427083313044.0,
+          5076784407082423.0
+        ],
+        "empirical_log2_trials": 52.163647,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9089,
+          "f_point": 0.908866,
+          "f_wilson_95_ci": [
+            0.903095,
+            0.914326
+          ],
+          "kept_at_cutoff": 9175,
+          "samples": 20000,
+          "valid_assignments": 10095
+        },
+        "exceptional_term_bits": 118.196876,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "59/9/4",
+        "lengths": [
+          54,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 3778688.9138346966,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 1245567.8271529186,
+        "n": 59,
+        "optimistic_expected_trials": 4584818573275732.0,
+        "optimistic_log2_trials": 52.025786,
+        "target_classical_bits": 96,
+        "variant": "pq_dlc_06_compressed_direct_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    },
+    "pq_dlc_06_compressed_imm_rec_6a": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 128.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2656,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 54,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 6.9674928399788315e+25,
+        "empirical_expected_trials_95_ci": [
+          6.9155243842517165e+25,
+          7.0227973715913085e+25
+        ],
+        "empirical_log2_trials": 85.848842,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.8764,
+          "f_point": 0.876352,
+          "f_wilson_95_ci": [
+            0.86945,
+            0.882937
+          ],
+          "kept_at_cutoff": 8023,
+          "samples": 20000,
+          "valid_assignments": 9155
+        },
+        "exceptional_term_bits": 149.481223,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "53/9/4",
+        "lengths": [
+          50,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 5.219095760283769e+16,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 1.720368602463909e+16,
+        "n": 53,
+        "optimistic_expected_trials": 6.105974336990734e+25,
+        "optimistic_log2_trials": 85.658424,
+        "target_classical_bits": 128,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_1HR_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 80.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2656,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 54,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 247535071195.37344,
+        "empirical_expected_trials_95_ci": [
+          245688780760.09485,
+          249499882854.96646
+        ],
+        "empirical_log2_trials": 37.848842,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.8764,
+          "f_point": 0.876352,
+          "f_wilson_95_ci": [
+            0.86945,
+            0.882937
+          ],
+          "kept_at_cutoff": 8023,
+          "samples": 20000,
+          "valid_assignments": 9155
+        },
+        "exceptional_term_bits": 102.755634,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "53/9/4",
+        "lengths": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 185.41952898529846,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 61.11977066552431,
+        "n": 53,
+        "optimistic_expected_trials": 216927785494.318,
+        "optimistic_log2_trials": 37.658424,
+        "target_classical_bits": 80,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 88.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2656,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 54,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 63368978226015.6,
+        "empirical_expected_trials_95_ci": [
+          62896327874584.28,
+          63871970010871.414
+        ],
+        "empirical_log2_trials": 45.848842,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.8764,
+          "f_point": 0.876352,
+          "f_wilson_95_ci": [
+            0.86945,
+            0.882937
+          ],
+          "kept_at_cutoff": 8023,
+          "samples": 20000,
+          "valid_assignments": 9155
+        },
+        "exceptional_term_bits": 110.449372,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "53/9/4",
+        "lengths": [
+          55,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 47467.399420236405,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 15646.661290374223,
+        "n": 53,
+        "optimistic_expected_trials": 55533513086545.41,
+        "optimistic_log2_trials": 45.658424,
+        "target_classical_bits": 88,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 96.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 2656,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 54,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 1.6222458425859994e+16,
+        "empirical_expected_trials_95_ci": [
+          1.6101459935893576e+16,
+          1.6351224322783082e+16
+        ],
+        "empirical_log2_trials": 53.848842,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.8764,
+          "f_point": 0.876352,
+          "f_wilson_95_ci": [
+            0.86945,
+            0.882937
+          ],
+          "kept_at_cutoff": 8023,
+          "samples": 20000,
+          "valid_assignments": 9155
+        },
+        "exceptional_term_bits": 118.196876,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "53/9/4",
+        "lengths": [
+          54,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 12151654.25158052,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 4005545.290335801,
+        "n": 53,
+        "optimistic_expected_trials": 1.4216579350155624e+16,
+        "optimistic_log2_trials": 53.658424,
+        "target_classical_bits": 96,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    },
+    "pq_dlc_06_compressed_imm_rec_6a_maturity": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 128.999999,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3577,
+          "compiled_ops": 196,
+          "max_witness_items_including_script": 46,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 1.384408651938773e+26,
+        "empirical_expected_trials_95_ci": [
+          1.378285146430061e+26,
+          1.3910580819755146e+26
+        ],
+        "empirical_log2_trials": 86.8394,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9441,
+          "f_point": 0.944076,
+          "f_wilson_95_ci": [
+            0.939563,
+            0.948271
+          ],
+          "kept_at_cutoff": 10112,
+          "samples": 20000,
+          "valid_assignments": 10711
+        },
+        "exceptional_term_bits": 149.874342,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "75/7/6",
+        "lengths": [
+          50,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 1.0370102261713656e+17,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 3.418292967750057e+16,
+        "n": 75,
+        "optimistic_expected_trials": 1.3069872363369314e+26,
+        "optimistic_log2_trials": 86.756376,
+        "target_classical_bits": 128,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_1HR_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 81.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3577,
+          "compiled_ops": 196,
+          "max_witness_items_including_script": 46,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 491840755479.26404,
+        "empirical_expected_trials_95_ci": [
+          489665249300.9629,
+          494203107584.0399
+        ],
+        "empirical_log2_trials": 38.8394,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9441,
+          "f_point": 0.944076,
+          "f_wilson_95_ci": [
+            0.939563,
+            0.948271
+          ],
+          "kept_at_cutoff": 10112,
+          "samples": 20000,
+          "valid_assignments": 10711
+        },
+        "exceptional_term_bits": 103.193242,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "75/7/6",
+        "lengths": [
+          56,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 368.4200415575012,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 121.44216184673186,
+        "n": 75,
+        "optimistic_expected_trials": 464335143255.1879,
+        "optimistic_log2_trials": 38.756376,
+        "target_classical_bits": 80,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 89.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3577,
+          "compiled_ops": 196,
+          "max_witness_items_including_script": 46,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 125911233402691.6,
+        "empirical_expected_trials_95_ci": [
+          125354303821046.5,
+          126515995541514.22
+        ],
+        "empirical_log2_trials": 46.8394,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9441,
+          "f_point": 0.944076,
+          "f_wilson_95_ci": [
+            0.939563,
+            0.948271
+          ],
+          "kept_at_cutoff": 10112,
+          "samples": 20000,
+          "valid_assignments": 10711
+        },
+        "exceptional_term_bits": 110.872323,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "75/7/6",
+        "lengths": [
+          55,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 94315.5306387203,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 31089.193432763357,
+        "n": 75,
+        "optimistic_expected_trials": 118869796673328.11,
+        "optimistic_log2_trials": 46.756376,
+        "target_classical_bits": 88,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 6,
+        "classical_single_target_forgery_bits": 97.0,
+        "compiled_script": {
+          "codesep_count": 7,
+          "compiled_bytes": 3577,
+          "compiled_ops": 196,
+          "max_witness_items_including_script": 46,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 1,
+        "empirical_expected_trials": 3.223327575108905e+16,
+        "empirical_expected_trials_95_ci": [
+          3.2090701778187904e+16,
+          3.238809485862764e+16
+        ],
+        "empirical_log2_trials": 54.8394,
+        "empirical_retention_mc": {
+          "cutoff": 1,
+          "empirical_f": 0.9441,
+          "f_point": 0.944076,
+          "f_wilson_95_ci": [
+            0.939563,
+            0.948271
+          ],
+          "kept_at_cutoff": 10112,
+          "samples": 20000,
+          "valid_assignments": 10711
+        },
+        "exceptional_term_bits": 118.609961,
+        "finite_model_work_confirmed": true,
+        "h": 7,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "75/7/6",
+        "lengths": [
+          54,
+          58,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 24144775.843512397,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 7958833.518787419,
+        "n": 75,
+        "optimistic_expected_trials": 3.0430667948371996e+16,
+        "optimistic_log2_trials": 54.756376,
+        "target_classical_bits": 96,
+        "variant": "pq_dlc_06_compressed_imm_rec_6a_maturity",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    },
+    "ungated_front_cosig": {
+      "128": {
+        "budget_classification_at_borrowed_1_335Gs": "EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 128.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3178,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 52,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 5.667309667738018e+24,
+        "empirical_expected_trials_95_ci": [
+          5.639671344140195e+24,
+          5.697078825897134e+24
+        ],
+        "empirical_log2_trials": 82.228938,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9319,
+          "f_point": 0.931868,
+          "f_wilson_95_ci": [
+            0.926999,
+            0.936435
+          ],
+          "kept_at_cutoff": 10217,
+          "samples": 20000,
+          "valid_assignments": 10964
+        },
+        "exceptional_term_bits": 149.481223,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "67/9/4",
+        "lengths": [
+          50,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 4245175781077167.0,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 1399335720429140.2,
+        "n": 67,
+        "optimistic_expected_trials": 5.281184136745652e+24,
+        "optimistic_log2_trials": 82.127136,
+        "target_classical_bits": 128,
+        "variant": "ungated_front_cosig",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "80": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_1HR_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 80.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3178,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 52,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 20134328578.57118,
+        "empirical_expected_trials_95_ci": [
+          20036137528.26608,
+          20240089873.969444
+        ],
+        "empirical_log2_trials": 34.228938,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9319,
+          "f_point": 0.931868,
+          "f_wilson_95_ci": [
+            0.926999,
+            0.936435
+          ],
+          "kept_at_cutoff": 10217,
+          "samples": 20000,
+          "valid_assignments": 10964
+        },
+        "exceptional_term_bits": 102.755634,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "67/9/4",
+        "lengths": [
+          56,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 15.081894066345452,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 4.97143915520276,
+        "n": 67,
+        "optimistic_expected_trials": 18762535122.880493,
+        "optimistic_log2_trials": 34.127136,
+        "target_classical_bits": 80,
+        "variant": "ungated_front_cosig",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "88": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 88.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3178,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 52,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 5154388116114.222,
+        "empirical_expected_trials_95_ci": [
+          5129251207236.116,
+          5181463007736.178
+        ],
+        "empirical_log2_trials": 42.228938,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9319,
+          "f_point": 0.931868,
+          "f_wilson_95_ci": [
+            0.926999,
+            0.936435
+          ],
+          "kept_at_cutoff": 10217,
+          "samples": 20000,
+          "valid_assignments": 10964
+        },
+        "exceptional_term_bits": 110.449372,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "67/9/4",
+        "lengths": [
+          55,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 3860.9648809844357,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 1272.6884237319066,
+        "n": 67,
+        "optimistic_expected_trials": 4803208991457.406,
+        "optimistic_log2_trials": 42.127136,
+        "target_classical_bits": 88,
+        "variant": "ungated_front_cosig",
+        "warning_borrowed_rate_not_op_return_workload": true
+      },
+      "96": {
+        "budget_classification_at_borrowed_1_335Gs": "WITHIN_30D_HIGH_COMPUTE_BUDGET_IN_SEARCHED_LAYOUTS",
+        "c": 4,
+        "classical_single_target_forgery_bits": 96.093109,
+        "compiled_script": {
+          "codesep_count": 9,
+          "compiled_bytes": 3178,
+          "compiled_ops": 201,
+          "max_witness_items_including_script": 52,
+          "passes_standardness": true
+        },
+        "cutoff_mu": 120,
+        "empirical_expected_trials": 1319523357725240.8,
+        "empirical_expected_trials_95_ci": [
+          1313088309052445.8,
+          1326454529980461.5
+        ],
+        "empirical_log2_trials": 50.228938,
+        "empirical_retention_mc": {
+          "cutoff": 120,
+          "empirical_f": 0.9319,
+          "f_point": 0.931868,
+          "f_wilson_95_ci": [
+            0.926999,
+            0.936435
+          ],
+          "kept_at_cutoff": 10217,
+          "samples": 20000,
+          "valid_assignments": 10964
+        },
+        "exceptional_term_bits": 118.196876,
+        "finite_model_work_confirmed": true,
+        "h": 9,
+        "is_mathematical_impossibility_theorem": false,
+        "layout": "67/9/4",
+        "lengths": [
+          54,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59,
+          59
+        ],
+        "model_projection_borrowed_locktime_1_335Gs_seconds": 988407.0095320155,
+        "model_projection_borrowed_locktime_4_05Gs_seconds": 325808.2364753681,
+        "n": 67,
+        "optimistic_expected_trials": 1229621501813096.0,
+        "optimistic_log2_trials": 50.127136,
+        "target_classical_bits": 96,
+        "variant": "ungated_front_cosig",
+        "warning_borrowed_rate_not_op_return_workload": true
+      }
+    }
+  },
+  "independent_security_review": {
+    "frontier_corrections_from_pq_dlc_06": {
+      "design_6a_80b_5090_from_exact_unrounded_trials_seconds": 61.12,
+      "design_6a_80b_5090_from_rounded_2_pow_37_84_seconds": 60.746,
+      "design_6a_80b_5090_typo_in_pq_dlc_06_report_md": 45.5,
+      "impossibility_wording_corrected": "PQ-DLC-06 labeled >30 day projected work as COMPUTATIONALLY_INFEASIBLE_IN_201OP_SEGWIT. PQ-DLC-07 replaces this with EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS: it is a budget classification for searched front-cosig layouts, NOT a universal 201-op P2WSH impossibility theorem. Every 128-bit model row has finite work (e.g. ungated 67/9/4: ~2^83.04 optimistic / ~2^82.24 empirical)."
+    },
+    "malicious_pool_generation_and_funding_gate": {
+      "checks_required_before_funding": [
+        "Strict opcode parse (parse_script_opcodes) verifying <= 201 ops, <= 3,600 B, <= 100 witness items, exact CODESEPARATOR count without 0xab pushdata confusion.",
+        "Strict pool disjointness (`coms_settle \u2229 coms_owner = \u2205`), no intra-pool duplicate HASH160s, distinct compressed pubkeys, distinct `H_A != H_B`.",
+        "4/4 SLH-DSA-SHA2-128s signatures over canonical transcript binding `(version, event_id, epoch, maturity, expiry, oracle_ids, H_A, H_B, C_A, C_B)`.",
+        "Weak counterparty scalar spread cannot bypass the pre-branch SHA-256 oracle gate; counterparty only weakens its own post-release third-party forgery margin."
+      ]
+    },
+    "measured_rtx5080_deadline_budgets": {
+      "compressed_direct_63_9_4": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 87.1,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          86.64,
+          87.6
+        ],
+        "expected_single_sig_seconds": 87.1,
+        "iid_p95_combined_signing_seconds": 260.93,
+        "iid_p99_combined_signing_seconds": 401.12,
+        "label": "Direct 63/9/4 (settle only; owner waits for refund expiry)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 440319007.7,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 4001.1,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 7,
+        "signatures_required_by_winner": 1
+      },
+      "compressed_direct_maturity_59_9_4": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 199.54,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          198.35,
+          200.81
+        ],
+        "expected_single_sig_seconds": 199.54,
+        "iid_p95_combined_signing_seconds": 597.77,
+        "iid_p99_combined_signing_seconds": 918.91,
+        "label": "Direct+Maturity 59/9/4 (settle only)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 385756853.2,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 4518.9,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 8,
+        "signatures_required_by_winner": 1
+      },
+      "compressed_imm_rec_6a_53_9_4": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 1263.86,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          627.22,
+          636.95
+        ],
+        "expected_single_sig_seconds": 631.93,
+        "iid_p95_combined_signing_seconds": 2997.79,
+        "iid_p99_combined_signing_seconds": 4194.98,
+        "label": "Design 6A 53/9/4 (winner signs settle on loser vault + immediate recovery on own vault)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 391712410.4,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 7795.0,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 13,
+        "signatures_required_by_winner": 2
+      },
+      "compressed_imm_rec_6a_maturity_75_7_6": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 2256.54,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          1123.28,
+          1133.69
+        ],
+        "expected_single_sig_seconds": 1128.27,
+        "iid_p95_combined_signing_seconds": 5352.35,
+        "iid_p99_combined_signing_seconds": 7489.84,
+        "label": "Design 6A+Maturity 75/7/6 (winner signs settle + immediate recovery)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 435925384.4,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 11089.8,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 19,
+        "signatures_required_by_winner": 2
+      }
+    },
+    "multi_branch_composition_under_dlp_oracle": {
+      "analysis": [
+        "Under a quantum / DLP oracle adversary, the classical ECDSA front-cosig (`pub_settle`, `pub_owner`) provides 0 security \u2014 the adversary forges any ECDSA cosig at will.",
+        "Because `OP_SHA256 <H_settle> OP_EQUALVERIFY` runs BEFORE `coms_settle`, even a DLP oracle cannot reach the beneficiary settlement branch until the 3-of-4 threshold oracle releases `S_settle` (256-bit SHA-256 preimage, ~128 Grover query-exponent bits).",
+        "For Design 6A's shared owner pool (`coms_owner` shared across Branch 2 immediate recovery and Branch 3 timelocked refund), the DLP oracle sees AT MOST ONE honest PQSB witness across BOTH branches iff the owner enforces ONE durable local monotone fence (`<= 1` total disclosure) and prohibits any unilateral RBF/fee-bump re-sign that would disclose a second witness.",
+        "In Branch 2 (non-maturity), freezing `nLockTime = 0` ensures Branch 3 CLTV (`expiry > 0`) cannot evaluate on that transaction; in maturity-gated Design 6A, freezing `nLockTime in [maturity, expiry)` with nonfinal `sequence = 0xFFFFFFFE` satisfies maturity CLTV while still blocking Branch 3 (`expiry`) CLTV \u2014 preventing pre-expiry `wtxid` malleability in BOTH variants!"
+      ],
+      "status": "CONDITIONALLY_SAFE_UNDER_SINGLE_DISCLOSURE_AND_ORACLE_SECRECY"
+    },
+    "multi_target_and_quantum_bounds": {
+      "never_equate_classical_and_quantum_bits": true,
+      "rows": [
+        {
+          "classical_multi_target_M_1e3_bits": 70.1273,
+          "classical_multi_target_M_1e6_bits": 60.1615,
+          "classical_single_target_bits": 80.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 35.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 40.0466,
+          "layout": "63/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 80,
+          "variant": "pq_dlc_06_compressed_direct"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 70.1273,
+          "classical_multi_target_M_1e6_bits": 60.1615,
+          "classical_single_target_bits": 80.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 35.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 40.0466,
+          "layout": "59/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 80,
+          "variant": "pq_dlc_06_compressed_direct_maturity"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 70.1273,
+          "classical_multi_target_M_1e6_bits": 60.1615,
+          "classical_single_target_bits": 80.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 35.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 40.0466,
+          "layout": "53/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 80,
+          "variant": "pq_dlc_06_compressed_imm_rec_6a"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 71.0342,
+          "classical_multi_target_M_1e6_bits": 61.0684,
+          "classical_single_target_bits": 81.0,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 35.5171,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 40.5,
+          "layout": "75/7/6",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 80,
+          "variant": "pq_dlc_06_compressed_imm_rec_6a_maturity"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 78.1273,
+          "classical_multi_target_M_1e6_bits": 68.1615,
+          "classical_single_target_bits": 88.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 39.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 44.0466,
+          "layout": "63/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 88,
+          "variant": "pq_dlc_06_compressed_direct"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 78.1273,
+          "classical_multi_target_M_1e6_bits": 68.1615,
+          "classical_single_target_bits": 88.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 39.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 44.0466,
+          "layout": "53/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 88,
+          "variant": "pq_dlc_06_compressed_imm_rec_6a"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 86.1273,
+          "classical_multi_target_M_1e6_bits": 76.1615,
+          "classical_single_target_bits": 96.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 43.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 48.0466,
+          "layout": "63/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 96,
+          "variant": "pq_dlc_06_compressed_direct"
+        },
+        {
+          "classical_multi_target_M_1e3_bits": 118.1273,
+          "classical_multi_target_M_1e6_bits": 108.1615,
+          "classical_single_target_bits": 128.0931,
+          "ecdsa_front_cosig_quantum_security_bits": 0.0,
+          "grover_multi_target_M_1e3_query_exponent_heuristic": 59.0637,
+          "grover_note": "Generic Grover query exponent is b/2 (e.g. ~40 query-exponent for 80 classical bits \u2014 NEVER 80 quantum bits!). Converting query exponent to physical quantum resources requires multiplying by full reversible BIP143 double-SHA256 + secp256k1 modular inversion gate depth AND accounting for Zalka's sqrt(parallelism) penalty under bounded MAXDEPTH.",
+          "grover_single_target_query_exponent_heuristic": 64.0466,
+          "layout": "63/9/4",
+          "sha256_oracle_multi_target_M_1e6_classical_bits": 236.0684,
+          "sha256_oracle_preimage_classical_bits": 256.0,
+          "sha256_oracle_preimage_grover_query_exponent": 128.0,
+          "target_classical_bits": 128,
+          "variant": "pq_dlc_06_compressed_direct"
+        }
+      ],
+      "summary_statement": "80 classical forgery bits corresponds to ~40 generic Grover query-exponent bits (single target) and ~30 query-exponent bits against M=10^6 simultaneous vaults, BEFORE counting reversible SHA-256 + secp256k1 modular-arithmetic circuit depth and MAXDEPTH parallelism limits. Meanwhile, Shor's algorithm breaks the classical ECDSA front-cosig in polynomial quantum time (0 quantum bits), so post-quantum spend security rests strictly on the PQSB one-disclosure predicate + 256-bit SHA-256 oracle preimage."
+    },
+    "oracle_transcript_hiding_and_adversary_separation": {
+      "no_universal_lean_claim": "Lean 4 theorems in formal/DistributedOracleAudit.lean verify algebraic degree-conversion, OTP masking, slot-poisoning prevention, locktime gating, and state-machine invariants ONLY \u2014 NOT computational cryptographic security or distributed network liveness.",
+      "public_C_j_privacy_shift": "Uncommitted Shamir degree-2 shares have perfect IT 2-privacy; publishing C_j = SHA256(ctx_hash || j || share_j) shifts pre-release privacy to computational hiding/preimage resistance of SHA-256 over high-entropy 256-bit shares.",
+      "release_adversary": "3-of-4 threshold release; tolerates 1 offline or corrupt/equivocating oracle. 2 equivocators break mutual exclusion.",
+      "setup_adversary": "Static active t <= 1 of 4 honest-majority malicious-ccd-party.x over reviewed PQ-mTLS 1.3 (MLKEM768 + ML-DSA-65). Does NOT claim t = 2 active corruption security."
+    }
+  },
+  "mc_samples_per_layout": 20000,
+  "schema": "shz-pq-dlc-07/track-c-frontier-and-review/v1"
+}

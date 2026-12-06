@@ -1,0 +1,13 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'PqDlc07.t1_honest_majority_redundancy_n4' does not depend on any axioms
+'PqDlc07.t2_active_setup_impossible_honest_majority' does not depend on any axioms
+'PqDlc07.deg1_to_deg2_linear_conversion_sound_f5' depends on axioms: [propext, Quot.sound]
+'PqDlc07.otp_unmask_recovers_exact_share' depends on axioms: [propext, Quot.sound]
+'PqDlc07.otp_private_delivery_perfect_secrecy' depends on axioms: [propext, Quot.sound]
+'PqDlc07.slot_poisoning_prevented_by_prevalidation' depends on axioms: [propext, Quot.sound]
+'PqDlc07.durable_anti_equivocation_across_crash_restart' depends on axioms: [propext]
+'PqDlc07.maturity_locktime_satisfies_maturity_and_blocks_expiry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PqDlc07.non_maturity_nlocktime_zero_blocks_expiry' depends on axioms: [propext, Quot.sound]
+'PqDlc07.shared_owner_fence_forbids_rbf_second_witness' does not depend on any axioms

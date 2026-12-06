@@ -1,0 +1,286 @@
+{
+  "base_commit": "0ae24563984a9a15f6b6976602a4bd74a7525493",
+  "base_pq_dlc_06_commit": "533a6f366cd1411482f98a708746833f4c3d2371",
+  "branch": "research/pq-dlc-07-distributed-oracle-audit-exec",
+  "budget": {
+    "cloud_spend_usd": 0,
+    "cpu_regtest_budget_seconds": 1800,
+    "gpu_budget_seconds": 7200,
+    "track_a_cpu_seconds": 93.262,
+    "track_b_gpu_wall_seconds": 5131.407,
+    "vram_cap_mib": 12288
+  },
+  "captured_utc": "2026-12-06T18:21:52.709721+00:00",
+  "custody_policy": {
+    "multiple_disclosures_from_any_pool": false,
+    "production_custody_enabled": false,
+    "sighash": "SIGHASH_ALL",
+    "synthetic_ephemeral_keys_only": true,
+    "upstream_locktime_rate_used_as_measurement": false
+  },
+  "deliverable_sha256": {
+    "EXECUTION_BUNDLE.md": "4c797267655b24bfca7b8fd2d29e8626d49a5afd446bf3d497ddb6479add210a",
+    "README.md": "0af5f659a5b0401f0fa66407c12ef4a8574c84ea4027339f8232adc539bfc04a",
+    "distributed_oracle_party.py": "f5fdaddb5b37ebaae2e5925662ebedb36e98f59df647e3e9fa198a7ff22eb275",
+    "formal/DistributedOracleAudit.lean": "791b42d64f063b043bc73cac52216035f0ce2b1670a3b695ce349ac643be97eb",
+    "formal/lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "oracle_setup_ccd.mpc": "b5116ee4f4e0ada1d57c191749d136f8ae31fcfb2ec76b379585907fbb23e123",
+    "persistent_nonce.cu": "6185ba3e1709d8182bc6043937828fc1d26212e9608efd088ad04cd756a162d1",
+    "persistent_nonce.py": "5b88a711c32ca78d258800b4eb415e6b1d5a2f14e03803a81e714a7648e026f4",
+    "persistent_seeded_nonce.cu": "1847ff54b37afb391afa06ca48dee03fdf587d39522adf9d906212cc0d68b5ee",
+    "pq_mtls_proxy.c": "c4f6b5417902cfdf6cdfbbbd736616c36a30eae3d8702f4bffacd317c4f0e0db",
+    "receipts/lean_proof_check.txt": "7aab4b98cf0f9cc2319b7e04c14e0b8123f528590440d7b5ed43a22e8388e837",
+    "receipts/track_a_distributed_oracle.json": "feb344bb4b3f6575e7d2ea09b1be43fda9ca6d5d2c12512f055e93ab016c77e7",
+    "receipts/track_b_attempts.jsonl": "73e203aabd269ff576980fd2671321ccc3f4e2c85c55d017ffcfe0a8b4457643",
+    "receipts/track_b_gpu_signing.json": "e5dc48a28083f9a0d8c01d5bc37d540acd577507f728b838bd4058b8c6ac894b",
+    "receipts/track_c_frontier_and_review.json": "715e054b90f78f09b9f27db3f7aaacbe9b034e383cf355186ad665f11d941d1f",
+    "report.md": "f14b5307596cfc9dadd418e4146d9593d9c3ca968ac20090e6dbb789fd1b9e75",
+    "run_track_a_distributed_oracle.py": "a5ebed8ed9c664f50609b54068df1e91586deffff71d937cad623cb9a57365f9",
+    "run_track_b_gpu_signing.py": "80d8447068a4dc7e19c5552148953be65f59a4b4c9a95a094230ec9db30c4f79",
+    "test_pq_dlc_07.py": "699da3b2ebf26f7e9da92cd290554e3105e9c715b9c8cb4c7c253620d3176713",
+    "track_c_frontier_and_review.py": "3250a90b7e89b49815bf1f02ad600d2d06e7a94803fe829e5f18def82526083b"
+  },
+  "experiment": "PQ-DLC-07",
+  "lean_verification": {
+    "scope": "Algebraic degree-conversion, OTP secrecy, slot-poisoning prevention, durable anti-equivocation, and locktime/fence state-machine invariants ONLY (not computational cryptographic security or network liveness).",
+    "sorry_axioms": 0,
+    "theorems_verified": 10,
+    "toolchain": "leanprover/lean4:v4.19.0",
+    "version_line": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "warnings": 0
+  },
+  "prior_experiments_retained_unchanged": true,
+  "repository": "patrickdugan/SatsHedgeZero",
+  "schema": "shz-pq-dlc-07/receipt/v1",
+  "track_a_summary": {
+    "all_track_a_tests_passed": true,
+    "event1_outcome_a_online_seconds": 10.1636,
+    "event1_outcome_a_pq_mtls_wire_bytes": 97557472,
+    "event1_outcome_a_prep_seconds": 1.17271,
+    "event1_outcome_a_wall_seconds": 11.8235,
+    "execution_classification": "REAL_4_PROCESS_DISTRIBUTED_MALICIOUS_CCD_OVER_PQ_MTLS_1_3",
+    "pq_dlc_06_simulator_classification": "SIMULATED_TRUSTED_PREPROCESSING",
+    "pq_mtls_kem_groups": [
+      "MLKEM768"
+    ],
+    "sigkill_restart_seconds": 0.0756
+  },
+  "track_b_summary": {
+    "bitcoin_core_subversion": "/Satoshi:31.1.0/",
+    "full_80bit_summaries": {
+      "compressed_direct_63_9_4": {
+        "attempts_right_censored": 0,
+        "attempts_solved": 5,
+        "attempts_total": 5,
+        "censored_wall_seconds": [],
+        "core_verified_tx_count": 5,
+        "empirical_p50_seconds": 28.975,
+        "iid_model_prob_complete_within_10min": 0.999,
+        "iid_model_prob_complete_within_1h": 1.0,
+        "iid_model_prob_complete_within_cap": 0.9938,
+        "mean_seeded_rate_candidates_per_s": 440319007.7,
+        "mle_mean_seconds_with_censoring": 82.67,
+        "model_expected_seconds_at_measured_rate": 87.1,
+        "p50_caveat": "identified empirical median across 5 independent runs (5 solved, 0 right-censored)",
+        "per_attempt_cap_seconds": 442.65994924587756,
+        "solved_wall_seconds": [
+          6.5622,
+          18.6624,
+          318.3533,
+          40.7868,
+          28.9746
+        ],
+        "total_energy_joules": 44589.59,
+        "total_trials_searched": 158477582336,
+        "total_wall_seconds": 413.339
+      },
+      "compressed_direct_maturity_59_9_4": {
+        "attempts_right_censored": 0,
+        "attempts_solved": 5,
+        "attempts_total": 5,
+        "censored_wall_seconds": [],
+        "core_verified_tx_count": 5,
+        "empirical_p50_seconds": 209.018,
+        "iid_model_prob_complete_within_10min": 0.9506,
+        "iid_model_prob_complete_within_1h": 1.0,
+        "iid_model_prob_complete_within_cap": 0.9332,
+        "mean_seeded_rate_candidates_per_s": 385756853.2,
+        "mle_mean_seconds_with_censoring": 193.59,
+        "model_expected_seconds_at_measured_rate": 199.54,
+        "p50_caveat": "identified empirical median across 5 independent runs (5 solved, 0 right-censored)",
+        "per_attempt_cap_seconds": 540.0,
+        "solved_wall_seconds": [
+          209.0185,
+          359.6143,
+          28.8233,
+          320.358,
+          50.1146
+        ],
+        "total_energy_joules": 103956.0,
+        "total_trials_searched": 374710730752,
+        "total_wall_seconds": 967.929
+      },
+      "compressed_imm_rec_6a_53_9_4": {
+        "attempts_right_censored": 2,
+        "attempts_solved": 3,
+        "attempts_total": 5,
+        "censored_wall_seconds": [
+          540.217,
+          540.1719
+        ],
+        "core_verified_tx_count": 3,
+        "empirical_p50_seconds": 498.949,
+        "iid_model_prob_complete_within_10min": 0.6131,
+        "iid_model_prob_complete_within_1h": 0.9966,
+        "iid_model_prob_complete_within_cap": 0.5745,
+        "mean_seeded_rate_candidates_per_s": 391712410.4,
+        "mle_mean_seconds_with_censoring": 670.1,
+        "model_expected_seconds_at_measured_rate": 631.93,
+        "p50_caveat": "identified empirical median across 5 independent runs (3 solved, 2 right-censored)",
+        "per_attempt_cap_seconds": 540.0,
+        "solved_wall_seconds": [
+          498.9485,
+          299.9888,
+          130.9592
+        ],
+        "total_energy_joules": 211115.47,
+        "total_trials_searched": 790307536896,
+        "total_wall_seconds": 2010.285
+      },
+      "compressed_imm_rec_6a_maturity_75_7_6": {
+        "attempts_right_censored": 2,
+        "attempts_solved": 3,
+        "attempts_total": 5,
+        "censored_wall_seconds": [
+          600.1262,
+          600.1255
+        ],
+        "core_verified_tx_count": 3,
+        "empirical_p50_seconds": 220.459,
+        "iid_model_prob_complete_within_10min": 0.4124,
+        "iid_model_prob_complete_within_1h": 0.9589,
+        "iid_model_prob_complete_within_cap": 0.4124,
+        "mean_seeded_rate_candidates_per_s": 435925384.4,
+        "mle_mean_seconds_with_censoring": 560.71,
+        "model_expected_seconds_at_measured_rate": 1128.27,
+        "p50_caveat": "identified empirical median across 5 independent runs (3 solved, 2 right-censored)",
+        "per_attempt_cap_seconds": 600.0,
+        "solved_wall_seconds": [
+          220.4594,
+          101.2771,
+          160.154
+        ],
+        "total_energy_joules": 174135.34,
+        "total_trials_searched": 733617324032,
+        "total_wall_seconds": 1682.142
+      }
+    },
+    "gpu_info": "NVIDIA GeForce RTX 5080 Laptop GPU, 577.05, 16303 MiB, 11244 MiB, 66, [N/A]",
+    "paired_transport": {
+      "median_fresh_with_rng_cands_per_s": 1912183.3,
+      "median_persist_vs_fresh_speedup": 4.841,
+      "median_persist_with_rng_cands_per_s": 4737064.2,
+      "median_seeded_end2end_cands_per_s": 250509613.3,
+      "median_seeded_vs_persist_end2end_speedup": 52.88
+    },
+    "special_checks": {
+      "compressed_direct_maturity_59_9_4_pre_maturity_rejected": {
+        "height": 124,
+        "maturity": 127,
+        "reject_reason": "non-final"
+      },
+      "compressed_imm_rec_6a_53_9_4_pre_expiry_wtxid_swap_blocked": {
+        "branch": "immediate_recovery",
+        "expiry": 163,
+        "nLockTime": 0,
+        "swapped_branch3_consensus_ok": false
+      },
+      "compressed_imm_rec_6a_maturity_75_7_6_pre_expiry_wtxid_swap_blocked": {
+        "branch": "immediate_recovery",
+        "expiry": 172,
+        "nLockTime": 164,
+        "swapped_branch3_consensus_ok": false
+      },
+      "compressed_imm_rec_6a_maturity_75_7_6_pre_maturity_rejected": {
+        "height": 161,
+        "maturity": 164,
+        "reject_reason": "non-final"
+      }
+    }
+  },
+  "track_c_summary": {
+    "frontier_corrections": {
+      "design_6a_80b_5090_from_exact_unrounded_trials_seconds": 61.12,
+      "design_6a_80b_5090_from_rounded_2_pow_37_84_seconds": 60.746,
+      "design_6a_80b_5090_typo_in_pq_dlc_06_report_md": 45.5,
+      "impossibility_wording_corrected": "PQ-DLC-06 labeled >30 day projected work as COMPUTATIONALLY_INFEASIBLE_IN_201OP_SEGWIT. PQ-DLC-07 replaces this with EXCEEDS_30D_SINGLE_GPU_BUDGET_IN_SEARCHED_LAYOUTS: it is a budget classification for searched front-cosig layouts, NOT a universal 201-op P2WSH impossibility theorem. Every 128-bit model row has finite work (e.g. ungated 67/9/4: ~2^83.04 optimistic / ~2^82.24 empirical)."
+    },
+    "mc_samples_per_layout": 20000,
+    "measured_rtx5080_deadline_budgets": {
+      "compressed_direct_63_9_4": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 87.1,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          86.64,
+          87.6
+        ],
+        "expected_single_sig_seconds": 87.1,
+        "iid_p95_combined_signing_seconds": 260.93,
+        "iid_p99_combined_signing_seconds": 401.12,
+        "label": "Direct 63/9/4 (settle only; owner waits for refund expiry)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 440319007.7,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 4001.1,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 7,
+        "signatures_required_by_winner": 1
+      },
+      "compressed_direct_maturity_59_9_4": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 199.54,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          198.35,
+          200.81
+        ],
+        "expected_single_sig_seconds": 199.54,
+        "iid_p95_combined_signing_seconds": 597.77,
+        "iid_p99_combined_signing_seconds": 918.91,
+        "label": "Direct+Maturity 59/9/4 (settle only)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 385756853.2,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 4518.9,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 8,
+        "signatures_required_by_winner": 1
+      },
+      "compressed_imm_rec_6a_53_9_4": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 1263.86,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          627.22,
+          636.95
+        ],
+        "expected_single_sig_seconds": 631.93,
+        "iid_p95_combined_signing_seconds": 2997.79,
+        "iid_p99_combined_signing_seconds": 4194.98,
+        "label": "Design 6A 53/9/4 (winner signs settle on loser vault + immediate recovery on own vault)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 391712410.4,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 7795.0,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 13,
+        "signatures_required_by_winner": 2
+      },
+      "compressed_imm_rec_6a_maturity_75_7_6": {
+        "caveat": "Completion quantiles assume IID geometric/exponential trials at measured RTX 5080 seeded OP_RETURN rate; parallel 2-GPU signing halves sequential 2-signature latency.",
+        "expected_combined_signing_seconds_sequential_1_gpu": 2256.54,
+        "expected_single_sig_95_ci_from_f_seconds": [
+          1123.28,
+          1133.69
+        ],
+        "expected_single_sig_seconds": 1128.27,
+        "iid_p95_combined_signing_seconds": 5352.35,
+        "iid_p99_combined_signing_seconds": 7489.84,
+        "label": "Design 6A+Maturity 75/7/6 (winner signs settle + immediate recovery)",
+        "measured_rtx5080_seeded_op_return_rate_per_s": 435925384.4,
+        "recommended_min_refund_expiry_buffer_after_maturity_seconds": 11089.8,
+        "recommended_min_refund_expiry_buffer_blocks_10min": 19,
+        "signatures_required_by_winner": 2
+      }
+    }
+  }
+}

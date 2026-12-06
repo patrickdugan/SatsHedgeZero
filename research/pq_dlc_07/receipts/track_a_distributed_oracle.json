@@ -1,0 +1,275 @@
+{
+  "all_track_a_tests_passed": true,
+  "builds_and_pins": {
+    "bristol_fashion_circuits_commit": "1603ed6aa12348c2ef15ed8395b9b96e4c558b7f",
+    "bristol_sha256_txt_sha256": "bd0a91bb7e97bb60c1468fe8caecc546af3f832bd4152d9c8c4e7527412dd11d",
+    "malicious_ccd_binary_sha256": "8d421a13514c03f8e4a8b5d1eb906dbacca4c768a5c135b8fc983ca5b33ed95a",
+    "mp_spdz_release": "v0.4.4",
+    "mp_spdz_tarball_sha256": "73d6473526101b4433999fc4f7521fdfdc53ddf018e5f64480518d6293f62760",
+    "openssl_binary_sha256": "61ec3dc7cbc1a33d7518e2bce0b4742275275371a881004586f7cb07ec7534dd",
+    "openssl_version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+    "oracle_setup_ccd_bytecode_sha256": "2141c7dede1df1b6ae80d9a77857eff74d98a08d37163c3c8c05bc3301025b4d",
+    "oracle_setup_ccd_mpc_sha256": "b5116ee4f4e0ada1d57c191749d136f8ae31fcfb2ec76b379585907fbb23e123",
+    "pq_mtls_proxy_bin_sha256": "c1e63e1c7354f7e718f5abbd55f9433f87f17ba8539391ffcf9bf95cec982574",
+    "pq_mtls_proxy_c_sha256": "c4f6b5417902cfdf6cdfbbbd736616c36a30eae3d8702f4bffacd317c4f0e0db"
+  },
+  "captured_utc": "2026-12-06T16:38:18.672198+00:00",
+  "execution_classification": "REAL_4_PROCESS_DISTRIBUTED_MALICIOUS_CCD_OVER_PQ_MTLS_1_3",
+  "isolated_party_init_seconds_4_parties": 0.6229,
+  "pq_dlc_06_simulator_audit": {
+    "circuit_correctness_matches_hashlib_sha256": true,
+    "classification": "SIMULATED_TRUSTED_PREPROCESSING",
+    "confirmed_findings": [
+      {
+        "finding": "Authenticated4PartyBoolMpc stores all delta_shares & global delta in one process, samples full Beaver triples (u,v,w) centrally, and reauthenticates rotr/shr/shl/bitand using global delta; reported 1.47 s excludes preprocessing and network communication.",
+        "id": "A-01",
+        "location": "research/pq_dlc_06/threshold_oracle.py:222-290",
+        "resolution_in_pq_dlc_07": "Replaced by 4 isolated OS processes running reviewed MP-SPDZ v0.4.4 malicious-ccd-party.x (-N 4 -T 1 -c -S 40) over OpenSSL 3.6.3 MLKEM768+ML-DSA-65 mutual-TLS 1.3.",
+        "severity": "CRITICAL_FOR_DISTRIBUTED_CLAIM"
+      },
+      {
+        "finding": "_run_outcome_setup holds every dealer polynomial, evaluation, and final share centrally; sum-of-syndromes parity check alone does not prove per-dealer consistency without per-party distributed checks.",
+        "id": "A-02",
+        "location": "research/pq_dlc_06/threshold_oracle.py:492-556",
+        "resolution_in_pq_dlc_07": "Each party holds ONLY its own inputs; degree-1 -> degree-2 conversion, H=SHA256(S), C_j=SHA256(ctx||j||share_j), and OTP-masked delivery share_j^m_j are jointly computed inside malicious-secure 4-party CCD MPC.",
+        "severity": "CRITICAL_FOR_DISTRIBUTED_CLAIM"
+      },
+      {
+        "finding": "release_share relies on volatile in-memory self._decided list with no crash/restart durability, concurrency lock, or identity-bound session semantics.",
+        "id": "A-03",
+        "location": "research/pq_dlc_06/threshold_oracle.py:468,558-568",
+        "resolution_in_pq_dlc_07": "Each isolated party enforces atomic SQLite WAL+FULL BEGIN IMMEDIATE PRIMARY KEY(event_id, epoch) anti-equivocation + SLH-DSA-SHA2-128s release signatures.",
+        "severity": "HIGH"
+      },
+      {
+        "finding": "verify_and_reconstruct adds x_pt to seen_x BEFORE validating C_j commitment; an unauthenticated corrupt submission for x=1 permanently reserves/poisons honest oracle 0's slot (empirically reproduced!).",
+        "id": "A-04",
+        "location": "research/pq_dlc_06/threshold_oracle.py:585-595",
+        "reproduced_empirically": true,
+        "resolution_in_pq_dlc_07": "verify_and_reconstruct_authenticated validates event/epoch/transcript binding, SLH-DSA signature, and C_j BEFORE accepting a party slot, and separates invalid spam from authenticated equivocation.",
+        "severity": "HIGH"
+      },
+      {
+        "finding": "Public SHA-256 share commitments C_j change privacy from pure information-theoretic (Shamir 2-privacy) to computational hiding/preimage resistance of SHA-256; setup active security (t=1 of 4) and release threshold (3 of 4) are distinct adversary models.",
+        "id": "A-05",
+        "location": "research/pq_dlc_06/report.md & formal/CompressedOracle.lean",
+        "resolution_in_pq_dlc_07": "Explicitly separated setup adversary model (static active t=1 honest-majority CCD) from release threshold (3-of-4 reconstruction, computational C_j hiding under SHA-256 preimage/ROM).",
+        "severity": "MEDIUM_DOCUMENTATION_AND_MODEL"
+      }
+    ],
+    "retained_role": "Circuit-correctness reference oracle ONLY; NOT distributed MPC evidence.",
+    "simulator_eval_seconds_unnetworked": 2.0467,
+    "simulator_word_and_gates": 6192
+  },
+  "protocol_and_security_model": {
+    "announcement_and_release_auth": "NIST FIPS 205 SLH-DSA-SHA2-128s (OpenSSL 3.6.3) over canonical versioned JSON binding event_id, epoch, maturity, expiry, oracle_ids, H_A, H_B, C_A, C_B.",
+    "channel_assumptions": "Reviewed OpenSSL 3.6.3 RFC 8446 mutual-authenticated TLS 1.3 (TLS_AES_256_GCM_SHA384 + NIST FIPS 203 MLKEM768 key exchange + NIST FIPS 204 ML-DSA-65 mutual peer certificates; NO custom channel protocol). Runs synchronously over local loopback in this harness; WAN latency not measured.",
+    "direct_independent_hash_gate_baseline_retained": true,
+    "privacy_assumption_for_public_C_j": "Raw Shamir degree-2 shares satisfy information-theoretic 2-privacy; publishing C_j = SHA256(ctx_hash || j || share_j) reduces pre-release privacy to computational hiding/preimage resistance of SHA-256 (ROM / high-entropy 256-bit preimage). Private share delivery via share_j XOR m_j inside MPC is information-theoretically private given uniform m_j.",
+    "production_custody_enabled": false,
+    "release_threshold_model": "3-of-4 degree-2 Shamir reconstruction over GF(2^8)^32 computed inside setup MPC via linear GF(2^8) degree conversion (0 AND gates); survives 1 offline/corrupt oracle at reveal time.",
+    "setup_adversary_model": "Static active corruption of t <= 1 out of n = 4 parties (security with abort; NO claim of t = 2 active corruption security; NO claim of guaranteed output delivery without broadcast).",
+    "setup_mpc_protocol": "MP-SPDZ v0.4.4 malicious-ccd-party.x (-N 4 -T 1 -S 40 -c): active-secure honest-majority Shamir/CCD binary MPC over GF(2^40) with Beaver-triple sacrifice and communication-checked openings (ZERO OT, ZERO elliptic curves, ZERO centralized triples)."
+  },
+  "schema": "shz-pq-dlc-07/track-a-distributed-oracle/v1",
+  "test_a1_event1_distributed_setup": {
+    "all_4_parties_pre_funding_approved": true,
+    "coordinator_saw_zero_private_secrets": true,
+    "distinct_outcome_hashes": true,
+    "epoch": 1,
+    "event_id": "shz-pq-dlc-07-evt-001",
+    "expiry": 150,
+    "maturity": 130,
+    "outcome_a_hash_sha256": "d42eafc40c0ad95a036c93243de5da5da49a0c7c990b60333257ddceff8a0ae0",
+    "outcome_a_telemetry": {
+      "mp_spdz_bit_triples_used": 203157,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_online_mb_party0": 6.5748,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_online_seconds": 10.1636,
+      "mp_spdz_prep_mb_party0": 16.3472,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_prep_seconds": 1.17271,
+      "mp_spdz_total_seconds": 11.3464,
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_handshake_seconds_sum": 0.230777,
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_wire_bytes_total": 97557472,
+      "pq_mtls_wire_overhead_ratio": 1.0472,
+      "wall_seconds": 11.8235
+    },
+    "outcome_b_hash_sha256": "b9d9461e479de8bcd96f7b661051a6280545063da89c06ad41f9561f6129df6f",
+    "outcome_b_telemetry": {
+      "mp_spdz_bit_triples_used": 203157,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_online_mb_party0": 6.5748,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_online_seconds": 9.5195,
+      "mp_spdz_prep_mb_party0": 16.3472,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_prep_seconds": 1.11974,
+      "mp_spdz_total_seconds": 10.6467,
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_handshake_seconds_sum": 0.216536,
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_wire_bytes_total": 97555272,
+      "pq_mtls_wire_overhead_ratio": 1.0472,
+      "wall_seconds": 11.0413
+    },
+    "slh_dsa_sig_bytes": 7856,
+    "slh_dsa_sign_seconds_mean": 0.244023,
+    "slh_dsa_verify_4_peers_seconds": 0.029003,
+    "transcript_sha256": "e3cff9d0cf1f7d768db94bf99af3b4da038f49fef3b4a2b0f6c207ddf0896dc9"
+  },
+  "test_a2_all_4_three_subsets_reconstruction": {
+    "all_4_unique_match_H_A": true,
+    "subsets": [
+      {
+        "matches_H_A": true,
+        "reconstructed": true,
+        "subset": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "matches_H_A": true,
+        "reconstructed": true,
+        "subset": [
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "matches_H_A": true,
+        "reconstructed": true,
+        "subset": [
+          0,
+          2,
+          3
+        ]
+      },
+      {
+        "matches_H_A": true,
+        "reconstructed": true,
+        "subset": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "test_a3_withheld_shares": {
+    "one_withheld_reconstructed": true,
+    "two_withheld_reason": "INSUFFICIENT_VALID_SHARES",
+    "two_withheld_rejected_cleanly": true
+  },
+  "test_a4_corrupt_share_and_slot_poisoning_defense": {
+    "authenticated_equivocators_count": 0,
+    "distinguishes_invalid_spam_from_equivocation": true,
+    "forged_p0_submitted_first_rejected": true,
+    "honest_p0_slot_not_poisoned": true,
+    "reconstructed_exact_H_A": true
+  },
+  "test_a5_durable_anti_equivocation_concurrency_crash_restart_cross_event": {
+    "concurrent_8_thread_race": {
+      "equivocation_blocked_count": 4,
+      "idempotent_replay_count": 3,
+      "released_new_count": 1,
+      "winner_outcome": "A"
+    },
+    "cross_event_replay_rejected_all_3": true,
+    "epoch": 2,
+    "event2_outcome_a_telemetry": {
+      "mp_spdz_bit_triples_used": 203157,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_online_mb_party0": 6.5748,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_online_seconds": 9.80232,
+      "mp_spdz_prep_mb_party0": 16.3472,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_prep_seconds": 1.13142,
+      "mp_spdz_total_seconds": 10.9436,
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_handshake_seconds_sum": 0.213575,
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_wire_bytes_total": 97542908,
+      "pq_mtls_wire_overhead_ratio": 1.0471,
+      "wall_seconds": 11.3981
+    },
+    "event2_outcome_b_telemetry": {
+      "mp_spdz_bit_triples_used": 203157,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_online_mb_party0": 6.5748,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_online_seconds": 10.1807,
+      "mp_spdz_prep_mb_party0": 16.3472,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_prep_seconds": 1.16964,
+      "mp_spdz_total_seconds": 11.358,
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_handshake_seconds_sum": 0.161424,
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_wire_bytes_total": 97565304,
+      "pq_mtls_wire_overhead_ratio": 1.0473,
+      "wall_seconds": 11.8511
+    },
+    "event_id": "shz-pq-dlc-07-evt-002",
+    "sigkill_crash_and_authenticated_restart": {
+      "daemon_initial_boot_seconds": 0.058,
+      "post_crash_idempotent_replay_exact_sig": true,
+      "post_crash_opposing_outcome_blocked": true,
+      "restart_and_verify_total_seconds": 0.0756,
+      "restart_boot_seconds": 0.072
+    }
+  },
+  "test_a6_pre_funding_aborts": {
+    "mpc_context_mismatch_aborted_honest_parties": true,
+    "mpc_context_mismatch_localized_party": [
+      3
+    ],
+    "rogue_ml_dsa_65_cert_rejected_by_pq_mtls_1_3": true,
+    "tampered_transcript_aborted_pre_funding": true,
+    "unverified_transcript_release_refused": true
+  },
+  "total_wall_seconds": 93.262
+}
