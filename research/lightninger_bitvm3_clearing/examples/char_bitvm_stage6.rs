@@ -6,6 +6,7 @@ mod fixture;
 mod relation;
 
 use bincode::Options;
+use ff::PrimeField;
 use fixture::{Fixture, Lab, CAP};
 use lightninger_bitvm3_clearing::{
     fold::{prove, E1, E2, S1, S2},
@@ -262,7 +263,7 @@ fn check_instance_binding(
     Ok(())
 }
 
-fn verify_bundle(dir: &Path) -> Lab<Value> {
+fn verify_bundle(dir: &Path, wrapper_inputs: Option<&Path>) -> Lab<Value> {
     let step: SpendStep = serde_json::from_slice(&fs::read(dir.join("public-instance.json"))?)?;
     ensure(
         step.stripped_tx.len() == TX_LEN,
@@ -281,7 +282,8 @@ fn verify_bundle(dir: &Path) -> Lab<Value> {
     let params =
         PublicParams::<E1, E2, SpendStep>::setup(&step, &*S1::ck_floor(), &*S2::ck_floor())?;
     let (_, vk) = Proof::setup(&params)?;
-    let key_digest = hex::encode(sha256_native(&options().serialize(&vk)?));
+    let key_bytes = options().serialize(&vk)?;
+    let key_digest = hex::encode(sha256_native(&key_bytes));
     let proof: Proof = options().with_limit(128 * 1024).deserialize(&bytes)?;
     ensure(
         nova["relation"] == RELATION
@@ -309,15 +311,39 @@ fn verify_bundle(dir: &Path) -> Lab<Value> {
         )?;
         rejected.push(name);
     }
-    Ok(
-        json!({"relation": RELATION, "proof_sha256": proof_digest, "vk_sha256": key_digest,
+    let mut result = json!({"relation": RELATION, "proof_sha256": proof_digest, "vk_sha256": key_digest,
         "proposal_digest":hex::encode(envelope.proposal.digest()?),
         "contract_id":hex::encode(envelope.proposal.context.venue),
         "policy_hash":hex::encode(envelope.proposal.context.config),
         "epoch_id":envelope.proposal.context.ballot + 1,
         "key_reconstructed":true, "proof_verified":true, "journal_binding_recomputed":true,
-        "rejected_public_substitutions":rejected}),
-    )
+        "rejected_public_substitutions":rejected});
+    if let Some(output) = wrapper_inputs {
+        verify_spend_receipt(dir, &mut result)?;
+        let bitcoin: Value = serde_json::from_slice(&fs::read(dir.join("regtest.json"))?)?;
+        let statement = hex::decode(bitcoin["statement_hex"].as_str().ok_or("no statement")?)?;
+        let z0: Vec<u8> = z
+            .iter()
+            .flat_map(|v| v.to_repr().as_ref().to_vec())
+            .collect();
+        fs::create_dir(output)?;
+        for (name, data) in [
+            ("nova_vk.bin", key_bytes.as_slice()),
+            ("settlement.proof.bin", bytes.as_slice()),
+            ("z0.bin", z0.as_slice()),
+            ("expected_statement.bin", statement.as_slice()),
+        ] {
+            write(&output.join(name), data)?;
+        }
+        result["wrapper_inputs"] = json!({
+            "nova_steps": 1, "z0_field_elements": z.len(), "z0_encoding": "BN254 Fr canonical little-endian",
+            "z0_sha256": hex::encode(sha256_native(&z0)), "vk_bytes": key_bytes.len(),
+            "statement_sha256": hex::encode(sha256_native(&statement)),
+            "settlement_txid": hex::encode(step.txid()),
+        });
+        record(&output.join("inputs.json"), &result)?;
+    }
+    Ok(result)
 }
 
 fn verify_spend_receipt(dir: &Path, result: &mut Value) -> Lab<()> {
@@ -521,7 +547,7 @@ fn run(source: &Path, bitcoind: &Path, dir: &Path) -> Lab<()> {
     )?;
     write(&dir.join("settlement.proof.bin"), &proof_bytes)?;
     record(&dir.join("nova.json"), &json!(proof_receipt))?;
-    let independent = verify_bundle(dir)?;
+    let independent = verify_bundle(dir, None)?;
     record(&dir.join("independent-verification.json"), &independent)?;
     let statement = UtxoRefL2SettlementStatementV0 {
         network_code: BitcoinNetworkCode::Regtest,
@@ -762,12 +788,15 @@ fn main() -> Lab<()> {
     match args.as_slice() {
         [mode, dir] if mode == "verify" => {
             let dir = Path::new(dir);
-            let mut result = verify_bundle(dir)?;
+            let mut result = verify_bundle(dir, None)?;
             verify_spend_receipt(dir, &mut result)?;
             println!("{result}");
         }
+        [mode, dir, output] if mode == "export-wrap-inputs" => {
+            println!("{}", verify_bundle(Path::new(dir), Some(Path::new(output)))?);
+        }
         [source, bitcoind, dir] => run(Path::new(source), Path::new(bitcoind), Path::new(dir))?,
-        _ => return Err("usage: char_bitvm_stage6 <pinned-char-source> <bitcoind> <new-output-dir> | verify <bundle>".into()),
+        _ => return Err("usage: char_bitvm_stage6 <pinned-char-source> <bitcoind> <new-output-dir> | verify <bundle> | export-wrap-inputs <bundle> <new-output-dir>".into()),
     }
     Ok(())
 }
