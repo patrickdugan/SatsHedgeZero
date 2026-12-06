@@ -21,6 +21,7 @@ theorem available_growth (targets : List β) (blocked : β → Bool)
     available targets blocked (fun k => supply k + extra k) expanded i ≤
       available targets blocked supply capacity i + extra i := by
   unfold available
+  simp only at *
   omega
 
 theorem cut_growth (sources : List α) (targets : List β)
