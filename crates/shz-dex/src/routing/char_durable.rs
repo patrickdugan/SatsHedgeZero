@@ -155,22 +155,15 @@ impl State {
             .iter()
             .map(AuthenticatedCommand::decode)
             .collect::<Result<Vec<_>, _>>()?;
-        if let Some(policy) = gate.config.certified_window {
-            if let Event::AdmitIngressCut { cut, candidates } = &authenticated[0].event {
-                let expected = policy.plan(
-                    cut.clone(),
-                    candidates.clone(),
-                    self.router.pending_due(cut.cutoff_us),
-                )?;
-                if expected != *batch {
-                    return Err("proposal differs from the mandatory certified window".into());
-                }
-            } else if authenticated.iter().any(|command| {
+        let trading_policy = gate.config.certified_window.filter(|_| {
+            matches!(&authenticated[0].event, Event::AdmitIngressCut { .. })
+        });
+        if gate.config.certified_window.is_some() && trading_policy.is_none()
+            && authenticated.iter().any(|command| {
                 matches!(command.event, Event::AdmitIngressCut { .. } | Event::Process { .. })
                     || IngressSubmission::from_event(&command.event).is_some()
             }) {
-                return Err("trading and scheduling require a dedicated certified window".into());
-            }
+            return Err("trading and scheduling require a dedicated certified window".into());
         }
         if gate
             .anchors
@@ -201,7 +194,27 @@ impl State {
         let mut outcomes = Vec::new();
         let mut logical = self.router.clock_us().max(gate.last_time_us);
         let mut marks = Vec::new();
+        let mut window_end = 0usize;
+        let mut window_count = 0usize;
         for (index, (command, auth)) in batch.commands.iter().zip(authenticated).enumerate() {
+            if let Some(policy) = trading_policy
+                && index == window_end {
+                let Event::AdmitIngressCut { cut, candidates } = &auth.event else {
+                    return Err("checkpoint contains interleaved control or scheduling command".into());
+                };
+                window_count += 1;
+                if window_count > policy.checkpoint_windows() {
+                    return Err("checkpoint window count exceeds pinned policy".into());
+                }
+                let expected = policy.plan(
+                    cut.clone(), candidates.clone(), next.router.pending_due(cut.cutoff_us),
+                )?;
+                window_end = index.checked_add(expected.commands.len())
+                    .ok_or("checkpoint command overflow")?;
+                if batch.commands.get(index..window_end) != Some(expected.commands.as_slice()) {
+                    return Err("proposal differs from the mandatory certified window".into());
+                }
+            }
             if command.logical_time_us < logical
                 || (logical != 0
                     && command.logical_time_us - logical > gate.config.max_clock_step_us)
@@ -318,30 +331,15 @@ impl State {
                 accepted,
                 detail,
             });
-        }
-        // A claimed external send permanently pins its approved clearing vector.
-        // Check after every command batch, including changes in other asset desks.
-        for effect in next.char_gate.as_ref().unwrap().authorizations.values() {
-            next.validate_effect_authorization(effect)?;
-        }
-        // Every account and the multilateral pool must still conserve satoshis.
-        for (_, _, balance) in next.router.account_books() {
-            if !balance.conserved() {
-                return Err("account conservation failed".into());
+            if trading_policy.is_some_and(|policy| policy.is_checkpoint())
+                && index + 1 == window_end {
+                next.validate_replay_invariants()?;
             }
         }
-        let book: i128 = next
-            .router
-            .account_books()
-            .map(|(_, p, _)| p.book_value())
-            .sum();
-        if next
-            .clearing
-            .as_ref()
-            .is_some_and(|c| c.summary(book).identity != 0)
-        {
-            return Err("clearing identity failed".into());
+        if trading_policy.is_some() && window_end != batch.commands.len() {
+            return Err("incomplete certified checkpoint".into());
         }
+        next.validate_replay_invariants()?;
         let mut proposal = Proposal::new(
             context,
             batch,
@@ -357,6 +355,33 @@ impl State {
         proposal.batch_root = next.batches_root();
         proposal.clearing_root = next.clearing_root()?;
         Ok((proposal, next, outcomes))
+    }
+
+    fn validate_replay_invariants(&self) -> Result<(), String> {
+        // A claimed external send permanently pins its approved clearing vector.
+        // Check after every command batch, including changes in other asset desks.
+        for effect in self.char_gate.as_ref().unwrap().authorizations.values() {
+            self.validate_effect_authorization(effect)?;
+        }
+        // Every account and the multilateral pool must still conserve satoshis.
+        for (_, _, balance) in self.router.account_books() {
+            if !balance.conserved() {
+                return Err("account conservation failed".into());
+            }
+        }
+        let book: i128 = self
+            .router
+            .account_books()
+            .map(|(_, p, _)| p.book_value())
+            .sum();
+        if self
+            .clearing
+            .as_ref()
+            .is_some_and(|c| c.summary(book).identity != 0)
+        {
+            return Err("clearing identity failed".into());
+        }
+        Ok(())
     }
 
     fn risk_root(&self) -> Key {
@@ -608,6 +633,44 @@ impl DurableTieredRouter {
             .ok_or_else(|| fault("ingress policy is inactive"))?;
         let cut = EligibilityCut::build(receipt_policy, cutoff_us, &candidates).map_err(fault)?;
         policy.plan(cut, candidates, self.state.router.pending_due(cutoff_us)).map_err(fault)
+    }
+
+    /// Compute the next window against a read-only replay of the complete
+    /// pending prefix. Only the checkpoint policy can use this API.
+    pub fn char_plan_window_after(
+        &self,
+        prefix: &CommandBatch,
+        anchor: BitcoinAnchor,
+        cutoff_us: u64,
+        candidates: Vec<IngressCandidate>,
+    ) -> D<CommandBatch> {
+        self.ready()?;
+        let gate = self.state.char_gate.as_ref().ok_or_else(|| fault("Char inactive"))?;
+        let policy = gate.config.certified_window
+            .filter(|policy| policy.is_checkpoint())
+            .ok_or_else(|| fault("checkpoint policy is inactive"))?;
+        let first = prefix.commands.first().ok_or_else(|| fault("empty prefix"))?;
+        let last = prefix.commands.last().ok_or_else(|| fault("empty prefix"))?;
+        if cutoff_us <= last.logical_time_us {
+            return Err(fault("window does not follow prefix"));
+        }
+        let start = first.logical_time_us;
+        let end = last.logical_time_us.checked_add(1).ok_or_else(|| fault("clock overflow"))?;
+        if !matches!(AuthenticatedCommand::decode(first).map_err(fault)?.event, Event::AdmitIngressCut { .. }) {
+            return Err(fault("prefix must contain only trading windows"));
+        }
+        let (_, shadow, _) = self.state.proposal_for(prefix, (start, end), anchor).map_err(fault)?;
+        policy.check_cut(cutoff_us, candidates.len()).map_err(fault)?;
+        let receipt_policy = gate.config.ingress_policy.as_ref()
+            .ok_or_else(|| fault("ingress policy is inactive"))?;
+        let cut = EligibilityCut::build(receipt_policy, cutoff_us, &candidates).map_err(fault)?;
+        let planned = policy.plan(cut, candidates, shadow.router.pending_due(cutoff_us)).map_err(fault)?;
+        let mut all = prefix.commands.clone();
+        all.extend(planned.commands.iter().cloned());
+        let all = CommandBatch::new(all).map_err(fault)?;
+        self.state.proposal_for(&all, (start, cutoff_us.checked_add(1).ok_or_else(|| fault("clock overflow"))?), anchor)
+            .map_err(fault)?;
+        Ok(planned)
     }
 
     /// Persist the pinned committee before accepting any Char-ordered operations.

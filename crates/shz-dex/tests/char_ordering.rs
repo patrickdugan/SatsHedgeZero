@@ -2453,3 +2453,72 @@ fn signed_market_candidate_fee_and_post_only_control() {
         }));
     }
 }
+
+
+#[test]
+fn fast_checkpoint_two_windows_native_promotion_and_restart() {
+    use shz_dex::routing::char::fast::{FastStep, preview_next, verify_prefix, check_checkpoint};
+    use shz_char::signer::{DurableSigner, SignerIdentity};
+    let t = Temp::new();
+    let path = t.path("fast.wal");
+    let mut g = window_gate(8);
+    g.certified_window = Some(CertifiedWindowPolicy::CheckpointV1 {
+        interval_us: 25_000, max_cut_intents: 8, max_pending_perps: 8, max_windows: 2,
+    });
+    let anchor = g.electorate.anchor();
+    let mut router = create_with_gate(&path, g);
+    apply(&mut router, batch(vec![mark(1,T0,PRICE)]));
+    let base = router.tip().unwrap();
+    let now = T0 + 200_000;
+    let post = AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: intent(1,1,Action::Post,OrderSide::Short,1000), entitlement:None,now,
+    });
+    let first = router.char_plan_window(now,vec![ingress_candidate(&post,1,now-20)]).unwrap();
+    let p1 = preview_next(&router,anchor,&[],first.clone()).unwrap();
+    assert_ne!(p1.fast.context.domain,p1.native.context.domain);
+    assert!(router.char_apply_mock(p1.fast.clone(),p1.prefix.clone(),cert(&p1.fast)).is_err());
+    assert_eq!(router.tip().unwrap(),base);
+    let mut voters = Vec::new();
+    for n in 21..=24u8 {
+        let identity = SignerIdentity {
+            network:p1.electorate.network(),venue:p1.electorate.venue(),domain:p1.electorate.domain(),
+            namespace:[n+50;32],operator_anchor:[n;32],operator_key:pk(n),
+        };
+        let signer = DurableSigner::create(&t.path(&format!("fast-{n}.wal")),identity).unwrap();
+        voters.push((n,signer));
+    }
+    let signed = |p:&Proposal,voters:&mut Vec<(u8,DurableSigner)>| Certificate::new(
+        p.digest().unwrap(),voters.iter_mut().map(|(n,s)|s.sign(p,p.digest().unwrap(),&[*n;32]).unwrap()).collect());
+    let mut chain = vec![FastStep { window:first,proposal:p1.fast.clone(),certificate:signed(&p1.fast,&mut voters) }];
+    let later=now+25_000;
+    let take=AuthenticatedCommand::new(RouterEvent::Submit {
+        intent:intent(2,1,Action::Take,OrderSide::Long,1000),entitlement:None,now:later,
+    });
+    let second=router.char_plan_window_after(&p1.prefix,anchor,later,vec![ingress_candidate(&take,2,later-20)]).unwrap();
+    let p2=preview_next(&router,anchor,&chain,second.clone()).unwrap();
+    assert_eq!(p2.fast.context.parent,p1.fast.digest().unwrap());
+    chain.push(FastStep {window:second,proposal:p2.fast.clone(),certificate:signed(&p2.fast,&mut voters)});
+    assert_eq!(router.tip().unwrap(),base);
+    assert_eq!(router.router().unwrap().fill_count(),0);
+    assert!(router.char_authorized_effects().unwrap().is_empty());
+    assert!(verify_prefix(&router,anchor,&chain).unwrap().is_some());
+    assert!(preview_next(&router,anchor,&chain,chain[1].window.clone()).is_err());
+    assert!(check_checkpoint(&router,anchor,&chain,&p1.native,&p1.prefix).is_err());
+    let mut bad=chain.clone();
+    bad[0].certificate.votes.truncate(3);
+    assert!(verify_prefix(&router,anchor,&bad).is_err());
+    bad=chain.clone();
+    bad.swap(0,1);
+    assert!(verify_prefix(&router,anchor,&bad).is_err());
+    check_checkpoint(&router,anchor,&chain,&p2.native,&p2.prefix).unwrap();
+    let r=router.char_apply_mock(p2.native.clone(),p2.prefix.clone(),cert(&p2.native)).unwrap();
+    assert_eq!(router.router().unwrap().fill_count(),1);
+    assert_eq!(r.ballot,1);
+    assert!(verify_prefix(&router,anchor,&chain).is_err());
+    let pin=router.tip().unwrap();
+    let state=snapshot(&router);
+    drop(router);
+    let router=reopen(&path,Some(pin)).unwrap();
+    assert_eq!(snapshot(&router),state);
+    assert_eq!(router.tip().unwrap(),pin);
+}

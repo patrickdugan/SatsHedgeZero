@@ -1,0 +1,25 @@
+name: shz-char-03-fast-checkpoints
+on:
+  push:
+    branches: ['research/shz-char-03-*']
+  pull_request:
+    paths:
+      - 'crates/shz-dex/src/routing/char*'
+      - 'crates/shz-dex/tests/char_ordering.rs'
+      - 'research/shz_char_03/**'
+      - '.github/workflows/shz-char-03-ci.yml'
+jobs:
+  fast-checkpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Certified router and fast checkpoint tests
+        run: cargo test --locked -p shz-dex --features char-regtest --test char_ordering
+      - name: Default router build
+        run: cargo check --locked -p shz-dex --no-default-features
+      - name: Model
+        run: |
+          node research/shz_char_03/model.mjs > /tmp/shz-char-03-model.json
+          diff -u research/shz_char_03/receipts/model.json /tmp/shz-char-03-model.json
