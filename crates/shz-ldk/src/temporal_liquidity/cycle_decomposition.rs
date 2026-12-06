@@ -163,7 +163,7 @@ impl<'a> Problem<'a> {
             let unit_cost = route_move(&RoutedMove {
                 id:"cycle-proof".into(),kind:MoveKind::Rebalance,domain:cycle.domain.clone(),
                 from:cycle.start.clone(),to:cycle.start.clone(),sats:1,path:cycle.path.clone(),
-            },self.trace.channels,&index,&mut gross)?;
+            },&self.trace.channels,&index,&mut gross)?;
             let mut killed = false;
             for id in &cycle.path {
                 let edge = remaining.get_mut(id.as_str()).ok_or_else(|| invalid("correction outside drift support"))?;
