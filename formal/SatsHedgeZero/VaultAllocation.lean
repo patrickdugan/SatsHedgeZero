@@ -79,7 +79,8 @@ theorem domain_flow_balance (arcs : List Arc) (sources : List Nat) (targets : Li
     (closed : ∀ a ∈ arcs, a.source ∈ sources ↔ a.target ∈ targets) :
     sumOn sources (outgoing arcs) = sumOn targets (incoming arcs) := by
   unfold outgoing incoming
-  rw [sumOn_swap, sumOn_swap]
+  rw [sumOn_swap sources arcs (fun key a => indicator a.source key a.amount),
+    sumOn_swap targets arcs (fun key a => indicator a.target key a.amount)]
   apply sumOn_congr
   intro a ha
   rw [sumOn_indicator _ _ _ uniqueSources, sumOn_indicator _ _ _ uniqueTargets]
