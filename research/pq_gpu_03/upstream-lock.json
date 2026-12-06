@@ -1,0 +1,74 @@
+{
+  "base_repo": {
+    "base_commit": "2bb1ebd0a6078f15d93f53c28e13fa6c5edf7ada",
+    "branch": "research/pq-gpu-03",
+    "pqsb_02_base_commit": "25a1a03653c556de95c2f6fd0678b7997768a18d",
+    "repository": "patrickdugan/SatsHedgeZero"
+  },
+  "captured_utc": "2026-12-06T03:02:04.873165+00:00",
+  "pqsb_01_nonce_builds": {
+    "nonce_search_cpu_sha256": "d3d2e0f9be88eb19daf2fd2852003cc98dccdf1e9f42d174100259149e351421",
+    "nonce_search_sm120_sha256": "54afa5189a0d24861056f4bbc7ec110f83ef2bfffb75e3757a3c91c8c81869c5"
+  },
+  "schema": "pq-gpu-03.upstream-lock.v1",
+  "upstreams": {
+    "espresso_pqsb": {
+      "builds": {
+        "qsb_verify": {
+          "flags": "cargo build --locked --release --manifest-path verifier/Cargo.toml",
+          "sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5"
+        },
+        "search_cpu": {
+          "flags": "g++ -O2 -std=gnu++17 -x c++ -DQSB_HOST_BUILD -pthread -o search_cpu search.cu",
+          "sha256": "073ac220ef152f8e471d0f16419470fb34bbd6cd2b685148cfc8ac8344bf67e1"
+        },
+        "search_ptx_default": {
+          "flags": "nvcc -O3 -Xptxas -v -o search_ptx_default search.cu",
+          "sha256": "8ab71649ba56a31e3c3a4189e7c6a86828cc5f06e36ee76603c8b8a4cdadc77c"
+        },
+        "search_shani_cpu": {
+          "flags": "g++ -O2 -std=gnu++17 -x c++ -DQSB_HOST_BUILD -DQSB_X86_SHA -msha -msse4.1 -pthread -o search_shani_cpu search.cu",
+          "sha256": "be3b3b5c90691ca5570ebb02857c0e058f8560f97d9c8cf60362e7cca019c3a6"
+        },
+        "search_sm120": {
+          "flags": "nvcc -O3 -arch=sm_120 -Xptxas -v -o search_sm120 search.cu",
+          "sha256": "c1907f0e8859dc0764860bb168a17562b556852d42e063386a85877f969114a5"
+        }
+      },
+      "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+      "commit_subject": "Explorer: the index at quantum.espressosys.com (#1)",
+      "dirty": false,
+      "layout_root": "pqai-btc-everything/implementation-app",
+      "shared_header_sha256": "e5bd23d17600905d8d6789a349eedc9c7d53fec4a1747a2979d91a7fa3c15f58",
+      "solver_source_sha256": "0e63ab0cce76ef407f3283858cf2634a1c7ac1aec6ef03a44586cf8d28d148e5",
+      "url": "https://github.com/EspressoSystems/PQSB"
+    },
+    "fireblocks_pqb": {
+      "builds": {
+        "grind_emu": {
+          "flags": "g++ -O2 -std=c++17 -DQG_EMU -x c++ -pthread -o grind_emu grind.cu",
+          "sha256": "a8b6c9f4600709be16370f79442f20ea0ec7e7acba280d926b888c1f1f3fa8cd"
+        },
+        "grind_ptx89": {
+          "flags": "nvcc -O3 -std=c++17 -gencode arch=compute_89,code=compute_89 -Xptxas -v -o grind_ptx89 grind.cu",
+          "sha256": "a11b3be7917a5659977218fd7461cf17cd653d0ca7a0a577e346ad31224e3f85"
+        },
+        "grind_sm120": {
+          "flags": "nvcc -O3 -std=c++17 -gencode arch=compute_120,code=sm_120 -Xptxas -v -o grind_sm120 grind.cu",
+          "sha256": "95528b89883c9e61a6b74c7e5923f1cbae8cf111219fd636e35b63ecfc0ad4ad"
+        }
+      },
+      "commit": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+      "commit_subject": "PQB: post-quantum Bitcoin spending without a fork",
+      "dirty": false,
+      "grinder_files_sha256": {
+        "common.cuh": "0cdfc8649cdbe100e0ea200b107afb7dcda7ea560ef785da74f8df04537d6a56",
+        "grind.cu": "06ef837013dad6e3d6dce0e5368d8e20209041ec58dbc99ceeb6e521040bc865",
+        "ptx_field.cuh": "0c32f347784aec4c353288f0fa9ab293cb99e21051758aa719d25cafe06bd2ff"
+      },
+      "published_config_id": "PQB-v1",
+      "published_research_row": "R5c",
+      "url": "https://github.com/fireblocks-labs/pqb"
+    }
+  }
+}

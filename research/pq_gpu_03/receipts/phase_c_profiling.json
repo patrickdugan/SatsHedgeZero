@@ -1,0 +1,1410 @@
+{
+  "captured_utc": "2026-12-06T04:53:26.538197+00:00",
+  "ncu": {
+    "espresso_mode4_segwit80": {
+      "note": "==PROF== Connected to process 1637 (<HOME>/pq-gpu-03/builds/pqsb/search_sm120)\n==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM\nDONE searched=134217728 seconds=0.21 hits=0\n==PROF== Disconnected from process 1637\n\nsearch, 9 positions, GPU build\nsearched 134.2 M at 654.93 M/s\n",
+      "ok": false,
+      "permission_denied": true,
+      "returncode": 1
+    },
+    "espresso_mode7_legacy124": {
+      "note": "skipped after earlier ERR_NVGPUCTRPERM",
+      "ok": false,
+      "permission_denied": true
+    },
+    "espresso_mode8_legacy124": {
+      "note": "skipped after earlier ERR_NVGPUCTRPERM",
+      "ok": false,
+      "permission_denied": true
+    },
+    "fireblocks_pin": {
+      "note": "skipped after earlier ERR_NVGPUCTRPERM",
+      "ok": false,
+      "permission_denied": true
+    },
+    "fireblocks_round0": {
+      "note": "skipped after earlier ERR_NVGPUCTRPERM",
+      "ok": false,
+      "permission_denied": true
+    },
+    "fireblocks_round1": {
+      "note": "skipped after earlier ERR_NVGPUCTRPERM",
+      "ok": false,
+      "permission_denied": true
+    }
+  },
+  "nsys": {
+    "espresso_mode4_segwit80": {
+      "cuda_api_sum": [
+        {
+          "Avg (ns)": "11237977.4",
+          "Max (ns)": "11638890",
+          "Med (ns)": "11210873.0",
+          "Min (ns)": "10609721",
+          "Name": "cudaDeviceSynchronize",
+          "Num Calls": "8",
+          "StdDev (ns)": "313454.8",
+          "Time (%)": "54.4",
+          "Total Time (ns)": "89903819"
+        },
+        {
+          "Avg (ns)": "55199478.0",
+          "Max (ns)": "55199478",
+          "Med (ns)": "55199478.0",
+          "Min (ns)": "55199478",
+          "Name": "cudaMemcpyToSymbol",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "33.4",
+          "Total Time (ns)": "55199478"
+        },
+        {
+          "Avg (ns)": "2647464.0",
+          "Max (ns)": "7784232",
+          "Med (ns)": "145757.0",
+          "Min (ns)": "12403",
+          "Name": "cudaMalloc",
+          "Num Calls": "3",
+          "StdDev (ns)": "4449071.2",
+          "Time (%)": "4.8",
+          "Total Time (ns)": "7942392"
+        },
+        {
+          "Avg (ns)": "376358.3",
+          "Max (ns)": "1249441",
+          "Med (ns)": "306882.0",
+          "Min (ns)": "30979",
+          "Name": "cudaMemcpy",
+          "Num Calls": "17",
+          "StdDev (ns)": "326469.9",
+          "Time (%)": "3.9",
+          "Total Time (ns)": "6398091"
+        },
+        {
+          "Avg (ns)": "723557.5",
+          "Max (ns)": "4835713",
+          "Med (ns)": "147519.5",
+          "Min (ns)": "77878",
+          "Name": "cudaLaunchKernel",
+          "Num Calls": "8",
+          "StdDev (ns)": "1661920.3",
+          "Time (%)": "3.5",
+          "Total Time (ns)": "5788460"
+        },
+        {
+          "Avg (ns)": "6272.0",
+          "Max (ns)": "6272",
+          "Med (ns)": "6272.0",
+          "Min (ns)": "6272",
+          "Name": "cuModuleGetLoadingMode",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "0.0",
+          "Total Time (ns)": "6272"
+        }
+      ],
+      "cuda_gpu_kern_sum": [],
+      "cuda_gpu_mem_time_sum": [],
+      "ok": true
+    },
+    "espresso_mode7_legacy124_nonce": {
+      "cuda_api_sum": [
+        {
+          "Avg (ns)": "12334851.0",
+          "Max (ns)": "14290401",
+          "Med (ns)": "12160051.5",
+          "Min (ns)": "11607046",
+          "Name": "cudaDeviceSynchronize",
+          "Num Calls": "8",
+          "StdDev (ns)": "845712.2",
+          "Time (%)": "66.5",
+          "Total Time (ns)": "98678808"
+        },
+        {
+          "Avg (ns)": "34084989.0",
+          "Max (ns)": "34084989",
+          "Med (ns)": "34084989.0",
+          "Min (ns)": "34084989",
+          "Name": "cudaMemcpyToSymbol",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "23.0",
+          "Total Time (ns)": "34084989"
+        },
+        {
+          "Avg (ns)": "358766.0",
+          "Max (ns)": "1727716",
+          "Med (ns)": "173519.0",
+          "Min (ns)": "31219",
+          "Name": "cudaMemcpy",
+          "Num Calls": "18",
+          "StdDev (ns)": "425766.0",
+          "Time (%)": "4.4",
+          "Total Time (ns)": "6457788"
+        },
+        {
+          "Avg (ns)": "1968534.7",
+          "Max (ns)": "5870497",
+          "Med (ns)": "19116.0",
+          "Min (ns)": "15991",
+          "Name": "cudaMalloc",
+          "Num Calls": "3",
+          "StdDev (ns)": "3379198.9",
+          "Time (%)": "4.0",
+          "Total Time (ns)": "5905604"
+        },
+        {
+          "Avg (ns)": "407642.0",
+          "Max (ns)": "2281458",
+          "Med (ns)": "146858.5",
+          "Min (ns)": "72046",
+          "Name": "cudaLaunchKernel",
+          "Num Calls": "8",
+          "StdDev (ns)": "759710.4",
+          "Time (%)": "2.2",
+          "Total Time (ns)": "3261136"
+        },
+        {
+          "Avg (ns)": "3376.0",
+          "Max (ns)": "3376",
+          "Med (ns)": "3376.0",
+          "Min (ns)": "3376",
+          "Name": "cuModuleGetLoadingMode",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "0.0",
+          "Total Time (ns)": "3376"
+        }
+      ],
+      "cuda_gpu_kern_sum": [],
+      "cuda_gpu_mem_time_sum": [],
+      "ok": true
+    },
+    "espresso_mode8_legacy124_sub1": {
+      "cuda_api_sum": [
+        {
+          "Avg (ns)": "9623466.8",
+          "Max (ns)": "10577113",
+          "Med (ns)": "9589895.5",
+          "Min (ns)": "8976875",
+          "Name": "cudaDeviceSynchronize",
+          "Num Calls": "16",
+          "StdDev (ns)": "400658.3",
+          "Time (%)": "69.0",
+          "Total Time (ns)": "153975468"
+        },
+        {
+          "Avg (ns)": "30490081.0",
+          "Max (ns)": "30490081",
+          "Med (ns)": "30490081.0",
+          "Min (ns)": "30490081",
+          "Name": "cudaMemcpyToSymbol",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "13.7",
+          "Total Time (ns)": "30490081"
+        },
+        {
+          "Avg (ns)": "309842.5",
+          "Max (ns)": "7956576",
+          "Med (ns)": "86209.0",
+          "Min (ns)": "14578",
+          "Name": "cudaMemcpy",
+          "Num Calls": "66",
+          "StdDev (ns)": "1005828.0",
+          "Time (%)": "9.2",
+          "Total Time (ns)": "20449607"
+        },
+        {
+          "Avg (ns)": "1176482.5",
+          "Max (ns)": "6801267",
+          "Med (ns)": "43818.5",
+          "Min (ns)": "6933",
+          "Name": "cudaMalloc",
+          "Num Calls": "6",
+          "StdDev (ns)": "2756049.5",
+          "Time (%)": "3.2",
+          "Total Time (ns)": "7058895"
+        },
+        {
+          "Avg (ns)": "106619.2",
+          "Max (ns)": "1332411",
+          "Med (ns)": "57249.0",
+          "Min (ns)": "14838",
+          "Name": "cudaLaunchKernel",
+          "Num Calls": "47",
+          "StdDev (ns)": "210919.8",
+          "Time (%)": "2.2",
+          "Total Time (ns)": "5011102"
+        },
+        {
+          "Avg (ns)": "219429.4",
+          "Max (ns)": "2769653",
+          "Med (ns)": "41058.0",
+          "Min (ns)": "22292",
+          "Name": "cudaEventRecord",
+          "Num Calls": "16",
+          "StdDev (ns)": "680641.2",
+          "Time (%)": "1.6",
+          "Total Time (ns)": "3510870"
+        },
+        {
+          "Avg (ns)": "2259302.0",
+          "Max (ns)": "2259302",
+          "Med (ns)": "2259302.0",
+          "Min (ns)": "2259302",
+          "Name": "cudaStreamCreateWithFlags",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "1.0",
+          "Total Time (ns)": "2259302"
+        },
+        {
+          "Avg (ns)": "15875.8",
+          "Max (ns)": "93317",
+          "Med (ns)": "8707.0",
+          "Min (ns)": "5520",
+          "Name": "cudaStreamWaitEvent",
+          "Num Calls": "16",
+          "StdDev (ns)": "21208.8",
+          "Time (%)": "0.1",
+          "Total Time (ns)": "254012"
+        },
+        {
+          "Avg (ns)": "8035.0",
+          "Max (ns)": "8035",
+          "Med (ns)": "8035.0",
+          "Min (ns)": "8035",
+          "Name": "cudaEventCreateWithFlags",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "0.0",
+          "Total Time (ns)": "8035"
+        },
+        {
+          "Avg (ns)": "3787.0",
+          "Max (ns)": "3787",
+          "Med (ns)": "3787.0",
+          "Min (ns)": "3787",
+          "Name": "cuModuleGetLoadingMode",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "0.0",
+          "Total Time (ns)": "3787"
+        }
+      ],
+      "cuda_gpu_kern_sum": [],
+      "cuda_gpu_mem_time_sum": [],
+      "ok": true
+    },
+    "fireblocks_pin": {
+      "cuda_api_sum": [],
+      "cuda_gpu_kern_sum": [],
+      "cuda_gpu_mem_time_sum": [],
+      "ok": true
+    },
+    "fireblocks_round0": {
+      "cuda_api_sum": [],
+      "cuda_gpu_kern_sum": [],
+      "cuda_gpu_mem_time_sum": [],
+      "ok": true
+    },
+    "fireblocks_round1": {
+      "cuda_api_sum": [
+        {
+          "Avg (ns)": "4789.0",
+          "Max (ns)": "4789",
+          "Med (ns)": "4789.0",
+          "Min (ns)": "4789",
+          "Name": "cuModuleGetLoadingMode",
+          "Num Calls": "1",
+          "StdDev (ns)": "0.0",
+          "Time (%)": "100.0",
+          "Total Time (ns)": "4789"
+        }
+      ],
+      "cuda_gpu_kern_sum": [],
+      "cuda_gpu_mem_time_sum": [],
+      "ok": true
+    }
+  },
+  "pqb_stage_ablation": {
+    "baseline_full_fuse1_tpb128": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=99",
+        "-DQG_FUSE=1",
+        "-DQG_TPB=128"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 56.245,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 384,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 1280115337.9,
+          "steady_candidates_per_s_wall": 2297866108.4,
+          "steady_zblocks_per_s_gpu_event": 17779379.7
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 161.118,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 384,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 1191669661.7,
+          "steady_candidates_per_s_wall": 2347156266.9,
+          "steady_zblocks_per_s_gpu_event": 6206612.8
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 74.51,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 640,
+          "setup_regs": 95,
+          "steady_candidates_per_s_gpu_event": 858945879.9,
+          "steady_candidates_per_s_wall": 1627874581.0,
+          "steady_zblocks_per_s_gpu_event": 13421029.4
+        }
+      }
+    },
+    "diag_fuse1_tpb128_lbmenu3": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=99",
+        "-DQG_FUSE=1",
+        "-DQG_TPB=128",
+        "-DQG_LB_MENU=3"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 59.925,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 128,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 1201499082.4,
+          "steady_candidates_per_s_wall": 2161584761.5,
+          "steady_zblocks_per_s_gpu_event": 16687487.3
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 175.126,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 128,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 1096355945.1,
+          "steady_candidates_per_s_wall": 2170431700.0,
+          "steady_zblocks_per_s_gpu_event": 5710187.2
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 80.548,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 128,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 794553463.4,
+          "steady_candidates_per_s_wall": 1506122197.6,
+          "steady_zblocks_per_s_gpu_event": 12414897.9
+        }
+      }
+    },
+    "diag_fuse1_tpb64": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=99",
+        "-DQG_FUSE=1",
+        "-DQG_TPB=64"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 58.927,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 384,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 1221850868.5,
+          "steady_candidates_per_s_wall": 2190146656.6,
+          "steady_zblocks_per_s_gpu_event": 16970151.0
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 167.066,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 384,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 1149246876.5,
+          "steady_candidates_per_s_wall": 2273815470.4,
+          "steady_zblocks_per_s_gpu_event": 5985660.8
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 78.915,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 640,
+          "setup_regs": 95,
+          "steady_candidates_per_s_gpu_event": 810999413.1,
+          "steady_candidates_per_s_wall": 1532273090.2,
+          "steady_zblocks_per_s_gpu_event": 12671865.8
+        }
+      }
+    },
+    "diag_unfused_fuse0_tpb128": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=99",
+        "-DQG_FUSE=0",
+        "-DQG_TPB=128"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 69.008,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 768,
+          "setup_regs": 80,
+          "steady_candidates_per_s_gpu_event": 1043350347.3,
+          "steady_candidates_per_s_wall": 1941032547.7,
+          "steady_zblocks_per_s_gpu_event": 14490977.0
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 192.001,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 768,
+          "setup_regs": 80,
+          "steady_candidates_per_s_gpu_event": 999996672.8,
+          "steady_candidates_per_s_wall": 995392967.2,
+          "steady_zblocks_per_s_gpu_event": 5208316.0
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 298.79,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 768,
+          "setup_regs": 80,
+          "steady_candidates_per_s_gpu_event": 214197162.2,
+          "steady_candidates_per_s_wall": 459037240.2,
+          "steady_zblocks_per_s_gpu_event": 3346830.7
+        }
+      }
+    },
+    "stage2_comb_only": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=2"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 11.659,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 384,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 6175328095.5,
+          "steady_candidates_per_s_wall": 9498111525.2,
+          "steady_zblocks_per_s_gpu_event": 85768445.8
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 23.222,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 384,
+          "setup_regs": 168,
+          "steady_candidates_per_s_gpu_event": 8268037943.4,
+          "steady_candidates_per_s_wall": 14143549842.6,
+          "steady_zblocks_per_s_gpu_event": 43062697.6
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 27.407,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 640,
+          "setup_regs": 95,
+          "steady_candidates_per_s_gpu_event": 2335207983.0,
+          "steady_candidates_per_s_wall": 4640005774.7,
+          "steady_zblocks_per_s_gpu_event": 36487624.7
+        }
+      }
+    },
+    "stage4_comb_plus_menu_ec": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=4"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 16.14,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 1024,
+          "setup_regs": 64,
+          "steady_candidates_per_s_gpu_event": 4461032792.3,
+          "steady_candidates_per_s_wall": 6084236693.7,
+          "steady_zblocks_per_s_gpu_event": 61958788.8
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 42.451,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 896,
+          "setup_regs": 70,
+          "steady_candidates_per_s_gpu_event": 4522822805.7,
+          "steady_candidates_per_s_wall": 8284683584.3,
+          "steady_zblocks_per_s_gpu_event": 23556368.8
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 43.028,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 896,
+          "setup_regs": 70,
+          "steady_candidates_per_s_gpu_event": 1487386990.3,
+          "steady_candidates_per_s_wall": 2733760328.4,
+          "steady_zblocks_per_s_gpu_event": 23240421.7
+        }
+      }
+    },
+    "stage6_plus_sha_comp_only": {
+      "build_ok": true,
+      "flags": [
+        "-DQG_STAGE=6"
+      ],
+      "tracks": {
+        "pin": {
+          "ms_per_1m_zblocks_gpu_event": 25.11,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 640,
+          "setup_regs": 96,
+          "steady_candidates_per_s_gpu_event": 2867395766.2,
+          "steady_candidates_per_s_wall": 4455025951.0,
+          "steady_zblocks_per_s_gpu_event": 39824941.2
+        },
+        "round0": {
+          "ms_per_1m_zblocks_gpu_event": 67.603,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 640,
+          "setup_regs": 95,
+          "steady_candidates_per_s_gpu_event": 2840118536.7,
+          "steady_candidates_per_s_wall": 5363964338.1,
+          "steady_zblocks_per_s_gpu_event": 14792284.0
+        },
+        "round1": {
+          "ms_per_1m_zblocks_gpu_event": 72.083,
+          "setup_local_bytes": 0,
+          "setup_max_tpb": 640,
+          "setup_regs": 95,
+          "steady_candidates_per_s_gpu_event": 887860328.0,
+          "steady_candidates_per_s_wall": 1677625517.7,
+          "steady_zblocks_per_s_gpu_event": 13872817.6
+        }
+      }
+    }
+  },
+  "ptxas_static": {
+    "espresso_pqsb_ptx_sm52": [
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 113,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 208,
+        "symbol": "_Z19kernel_subset_tilesILi5EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 94,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 160,
+        "symbol": "_Z19kernel_subset_tilesILi4EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 90,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z19kernel_subset_tilesILi3EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_subsetILi7EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 124,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 288,
+        "symbol": "_Z18kernel_subset_runsILi7EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 48,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_subsetILi5EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 111,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 208,
+        "symbol": "_Z18kernel_subset_runsILi5EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 48,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_subsetILi4EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 91,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 160,
+        "symbol": "_Z18kernel_subset_runsILi4EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 48,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_subsetILi3EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 80,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z18kernel_subset_runsILi3EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 24,
+        "theoretical_occupancy_pct": 50.0
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 48,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_nonce4PK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 48,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z12kernel_noncePK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_52",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 64,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 704,
+        "symbol": "_Z11kernel_poolPK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      }
+    ],
+    "espresso_pqsb_sm120": [
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 64,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 208,
+        "symbol": "_Z19kernel_subset_tilesILi5EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 60,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 160,
+        "symbol": "_Z19kernel_subset_tilesILi4EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z19kernel_subset_tilesILi3EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 96,
+        "symbol": "_Z13kernel_subsetILi7EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 66,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 288,
+        "symbol": "_Z18kernel_subset_runsILi7EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 24,
+        "theoretical_occupancy_pct": 50.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 96,
+        "symbol": "_Z13kernel_subsetILi5EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 64,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 208,
+        "symbol": "_Z18kernel_subset_runsILi5EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 80,
+        "symbol": "_Z13kernel_subsetILi4EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 160,
+        "symbol": "_Z18kernel_subset_runsILi4EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 80,
+        "symbol": "_Z13kernel_subsetILi3EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z18kernel_subset_runsILi3EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_nonce4PK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z12kernel_noncePK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 67,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 672,
+        "symbol": "_Z11kernel_poolPK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 24,
+        "theoretical_occupancy_pct": 50.0
+      }
+    ],
+    "fireblocks_pqb_sm120": [
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 40,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z8hash_ptsILi16ELi4ELi1ELi1EEvPK5uint4S2_PjP3HitPKj",
+        "theoretical_active_warps_per_sm": 48,
+        "theoretical_occupancy_pct": 100.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 47,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z5ztailILi9EEv8RoundGeoPjPK5uint4S1_PKj",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 80,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z4zpreILi9EEvyjyj8RoundGeoPjP5uint4S1_PKjS5_S5_",
+        "theoretical_active_warps_per_sm": 24,
+        "theoretical_occupancy_pct": 50.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 95,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z7ec_menuILi16ELi4ELi1ELi1EEvP2feP5uint4PKjjPKS2_PjP3Hit",
+        "theoretical_active_warps_per_sm": 20,
+        "theoretical_occupancy_pct": 41.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 40,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z8hash_ptsILi16ELi4ELi3ELi1EEvPK5uint4S2_PjP3HitPKj",
+        "theoretical_active_warps_per_sm": 48,
+        "theoretical_occupancy_pct": 100.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 106,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z7ec_combILi16ELi4EEvPKjPK2geP2feS1_j",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 47,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z5ztailILi8EEv8RoundGeoPjPK5uint4S1_PKj",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 72,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z4zpreILi8EEvyjyj8RoundGeoPjP5uint4S1_PKjS5_S5_",
+        "theoretical_active_warps_per_sm": 28,
+        "theoretical_occupancy_pct": 58.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 168,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z7ec_menuILi16ELi4ELi3ELi1EEvP2feP5uint4PKjjPKS2_PjP3Hit",
+        "theoretical_active_warps_per_sm": 12,
+        "theoretical_occupancy_pct": 25.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 40,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z8hash_ptsILi12ELi2ELi3ELi1EEvPK5uint4S2_PjP3HitPKj",
+        "theoretical_active_warps_per_sm": 48,
+        "theoretical_occupancy_pct": 100.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 106,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z7ec_combILi12ELi2EEvPKjPK2geP2feS1_j",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 168,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z7ec_menuILi12ELi2ELi3ELi1EEvP2feP5uint4PKjjPKS2_PjP3Hit",
+        "theoretical_active_warps_per_sm": 12,
+        "theoretical_occupancy_pct": 25.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 10,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z7set_ctrPjS_j",
+        "theoretical_active_warps_per_sm": 48,
+        "theoretical_occupancy_pct": 100.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 128,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 46,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z8zgen_pin9PinParamsPjP5uint4j",
+        "theoretical_active_warps_per_sm": 40,
+        "theoretical_occupancy_pct": 83.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 124,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z11build_tableP2gePKS_P2feS4_",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      }
+    ],
+    "pqsb01_nonce_sm120": [
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 64,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 208,
+        "symbol": "_Z19kernel_subset_tilesILi5EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 60,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 160,
+        "symbol": "_Z19kernel_subset_tilesILi4EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z19kernel_subset_tilesILi3EEvPK6SubJobPK7TileSegjmPK7TileCutPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 96,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 672,
+        "symbol": "_Z12nonce_kernelPK8NonceJobPKhjjPmPjS5_",
+        "theoretical_active_warps_per_sm": 16,
+        "theoretical_occupancy_pct": 33.33
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 96,
+        "symbol": "_Z13kernel_subsetILi7EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 66,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 288,
+        "symbol": "_Z18kernel_subset_runsILi7EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 24,
+        "theoretical_occupancy_pct": 50.0
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 96,
+        "symbol": "_Z13kernel_subsetILi5EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 64,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 208,
+        "symbol": "_Z18kernel_subset_runsILi5EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 80,
+        "symbol": "_Z13kernel_subsetILi4EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 160,
+        "symbol": "_Z18kernel_subset_runsILi4EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 80,
+        "symbol": "_Z13kernel_subsetILi3EEvPK6SubJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 128,
+        "symbol": "_Z18kernel_subset_runsILi3EEvPK6SubJobmjjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z13kernel_nonce4PK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 56,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 0,
+        "symbol": "_Z12kernel_noncePK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 32,
+        "theoretical_occupancy_pct": 66.67
+      },
+      {
+        "arch": "sm_120",
+        "assumed_tpb": 256,
+        "barriers": 0,
+        "cmem_bytes": 0,
+        "registers": 67,
+        "smem_bytes": 0,
+        "spill_loads_bytes": 0,
+        "spill_stores_bytes": 0,
+        "stack_frame_bytes": 672,
+        "symbol": "_Z11kernel_poolPK6DevJobmjPjPm",
+        "theoretical_active_warps_per_sm": 24,
+        "theoretical_occupancy_pct": 50.0
+      }
+    ]
+  },
+  "schema": "pq-gpu-03.phase-c-profiling.v1"
+}
