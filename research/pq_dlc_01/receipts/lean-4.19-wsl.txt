@@ -1,0 +1,18 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Executable SHA256 92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023
+'PqDlc01.quorum_intersection_ge_two' depends on axioms: [propext, Quot.sound]
+'PqDlc01.quorum_intersection_has_honest' depends on axioms: [propext, Quot.sound]
+'PqDlc01.quorum_available_with_one_offline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc01.no_conflicting_valid_certificates' depends on axioms: [propext, Quot.sound]
+'PqDlc01.example_contract_valid' depends on axioms: [propext]
+'PqDlc01.settlement_refund_windows_disjoint' depends on axioms: [propext, Quot.sound]
+'PqDlc01.admissible_height_satisfies_locktime' depends on axioms: [propext, Quot.sound]
+'PqDlc01.immutable_settlement_choice' depends on axioms: [propext]
+'PqDlc01.immutable_outcome_and_payouts' depends on axioms: [propext]
+'PqDlc01.at_most_one_distinct_artifact' depends on axioms: [propext]
+'PqDlc01.identical_replay_bytes' depends on axioms: [propext]
+'PqDlc01.reorg_keeps_fence' does not depend on any axioms
+'PqDlc01.crash_after_claim_blocks_alternative_decision' depends on axioms: [propext]
+'PqDlc01.crash_without_artifact_cannot_release' depends on axioms: [propext]
+'PqDlc01.cached_artifact_verified_and_conserved' depends on axioms: [propext, Quot.sound]
+'PqDlc01.exposed_artifact_verified_and_conserved' depends on axioms: [propext, Quot.sound]

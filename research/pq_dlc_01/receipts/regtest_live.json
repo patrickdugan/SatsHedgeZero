@@ -1,0 +1,751 @@
+{
+  "schema": "shz-pq-dlc-01/regtest/v1",
+  "created_utc": "2026-12-06T06:01:13.872921+00:00",
+  "passed": true,
+  "trust_model": "trusted single-custody service with 3-of-4 off-chain SLH-DSA-SHA2-128s oracle approvals and independent SQLite fence; NOT a trustless DLC; level 64 smoke only, not production secure",
+  "network": "private_regtest",
+  "mainnet_actions": false,
+  "production_enabled": false,
+  "gpu_executed": false,
+  "paid_compute": false,
+  "secret_material_persisted": false,
+  "multiple_disclosures_from_any_pool": false,
+  "host": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "logical_cpus": 20
+  },
+  "openssl": {
+    "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+    "parsed_version": [
+      3,
+      6,
+      3
+    ],
+    "binary_sha256": "61ec3dc7cbc1a33d7518e2bce0b4742275275371a881004586f7cb07ec7534dd",
+    "signature_algorithm": "SLH-DSA-SHA2-128s"
+  },
+  "oracle_keygen_seconds": 0.1476256379996812,
+  "oracle_public_keys_der_hex": [
+    "3030300b0609608648016503040314032100e630f976363c5f20fd341bc52d5ffb6e429c4a4393953e101d5840ef5e442614",
+    "3030300b0609608648016503040314032100536f05f9d3aa0625d90d3add2099bf4e230d02610a2bc46d5b8edc155156b061",
+    "3030300b0609608648016503040314032100c9786835317d1cf2ab10b711a65d1d7badfa8d1daa278a2cb4c8cf0daa006e9e",
+    "3030300b06096086480165030403140321007ad0f4805ebc03645f3d915dc8d7d843c7b8e847d8c9ffde84598662f88141fb"
+  ],
+  "upstream": {
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "worktree_python_executed": false,
+    "upstream_bytecode_executed": false,
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true
+  },
+  "core": {
+    "chain": "regtest",
+    "version": "/Satoshi:31.1.0/",
+    "networkactive": false,
+    "peer_connections": 0,
+    "genesis": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "verifier_sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5",
+    "initial_height": 110,
+    "funded_height": 111,
+    "maturity_height": 115,
+    "expiry_height": 120
+  },
+  "parameters": {
+    "level": 64,
+    "commitments": 79,
+    "positions": 9,
+    "pins": 4,
+    "arrangement_cutoff": 120
+  },
+  "pool_hygiene": {
+    "total_fresh_pools_generated": 12,
+    "funding_pools": 4,
+    "recipient_pools": 8,
+    "distinct_pool_ids": 12,
+    "distinct_script_hashes": 12,
+    "total_commitments": 948,
+    "all_commitments_pairwise_disjoint": true,
+    "pool_generation_seconds": 0.01514555499989001
+  },
+  "source_sha256": {
+    "pq_dlc_01/run_regtest.py": "f713fa322eb5a4b8e545b73506fa032b99b9146b074266a330b4d2e611f24c92",
+    "pq_dlc_01/policy.py": "9ce3870efc7efa5c0d519c129ada8b776ea050225b54fb2292a6cb77a3a7c5cf",
+    "pq_dlc_01/refund_budget.py": "0e3ef7bd547d03aa3b27b11a53cc0c028748f40e24b7d7600953f983df5bb5dc",
+    "pqsb_01/custody.py": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692",
+    "pqsb_01/nonce_reference.py": "4f9654aec827ab260db850e59060c64fe75026beb17ea76633099e641a703976",
+    "pqsb_01/pinned_source.py": "9851388c448e71f400233e4b89eec8f001d3bf9bc68376177bbd170bf1764098",
+    "pqsb_01/run_custody_regtest.py": "0a9a74d58082cdc29b8420e16404d7f6dcfbdaa03b74f48be944671726eae643",
+    "pqsb_02/reserve_manager.py": "ee4c674477c597059d343d10d9593e7558d395da57169bd2ad5958576f59dbdf"
+  },
+  "digest_parity_256_vectors": {
+    "vectors": 256,
+    "hash_contexts": 10,
+    "exact_digest_comparisons": 2560,
+    "all_equal": true,
+    "vector_nonces": "deterministic public test vectors; excluded from signing timing"
+  },
+  "valid_outcome_quorum_combinations_checked": 8,
+  "pre_claim_controls_rejected_without_claiming_fence": [
+    "settlement_before_maturity_unclaimed",
+    "refund_before_maturity_unclaimed",
+    "two_of_four_quorum_unclaimed",
+    "duplicate_oracle_index_unclaimed",
+    "corrupted_slh_signature_unclaimed",
+    "wrong_outcome_signatures_unclaimed",
+    "early_refund_at_maturity_unclaimed",
+    "mismatched_contract_binding_unclaimed",
+    "early_refund_at_expiry_minus_1_unclaimed",
+    "settlement_A_at_expiry_unclaimed",
+    "settlement_B_at_expiry_unclaimed",
+    "refund_with_approvals_unclaimed"
+  ],
+  "scenarios": {
+    "outcome_A": {
+      "scenario": "outcome_A",
+      "outcome": "A",
+      "quorum_members": [
+        0,
+        1,
+        2
+      ],
+      "contract_id": "1d83a171a76eb99572189dd50a1f7e45588e04f368e9b6e525648449cf1c3739",
+      "funding": {
+        "pool": "3cedb5ca32ebed3e431e3b23661bdce432a42a7f2b8a318f021b8f6e6d79492e",
+        "witness_script_sha256": "c90878967e8182c545a05276e476765e584411f23088408f7a43f989fca230c0",
+        "txid": "9b074ab8ff851b3ea3459524624b625a62209c901c5aa06ee5cfdbbdf0de4b58",
+        "vout": 0,
+        "amount_sats": 100000,
+        "recipient_a_pool": "009baa7f388433173c45beeefb4314a2d5bef5788bd29bb87a5e9b245ca61b79",
+        "recipient_b_pool": "ef6214ee7551cca92c445a41b937c154467b4f85fa556d5dfdcf8cc34cca449e",
+        "recipient_a_script": "002085e2a64b031f0abcd7ed03ba0b53481c2739dba88ab0cba7fdb15e6d9420eb70",
+        "recipient_b_script": "0020ce99345e3ceac53c5d9fc0cda7cb6381df0428932ce34a35842363ed540e6a45",
+        "funding_tx_hex": "02000000000101e3a32156133173b8d29b2fcc352f883167e69d9c1aed944bad41df7054488b330000000000fdffffff02a086010000000000220020c90878967e8182c545a05276e476765e584411f23088408f7a43f989fca230c07c5e042a010000002251203b39b4f93ceae61af97447906d3d3de3429ee818f9ee41135878655ce4545aa90247304402206648c644c26875a22b8f362d79288d2dcf6ff2cefae482b6482be0085e7aef13022051177597e5092e669b8c316c2c93ca3dec9380d01142e3c5a537fa3a6fdc273e0121039049a346505b47114f6ba6b186abaafad19e3ce8ce574ea3e4cda0d2119b3be06e000000"
+      },
+      "templates_cross_checked": {
+        "A": {
+          "template_bytes": 137,
+          "template_sha256": "590b9074b6e76f117c7552bce9ee6e4c8d728712c5e7a7a360f79bea82f7e184",
+          "unsigned_txid": "78ba867ac29ff30752e0e3e8493025bba410c4f3d15b08deb628bd96e3c9a406",
+          "locktime": 115,
+          "payout_a_sats": 90000,
+          "payout_b_sats": 7500,
+          "fee_sats": 2500
+        },
+        "B": {
+          "template_bytes": 137,
+          "template_sha256": "5f5919772acf0639f557567bc58c3cb1da83bc922d8f42f868bc4b203c5256fe",
+          "unsigned_txid": "deb8ff6ad6bbe55378da25eb1c16e4bd36f1fec779c08f8a161a4e8749c87fc3",
+          "locktime": 115,
+          "payout_a_sats": 7500,
+          "payout_b_sats": 90000,
+          "fee_sats": 2500
+        },
+        "refund": {
+          "template_bytes": 137,
+          "template_sha256": "17576460340a96b9da6b2f042aa21f9e0231db0cbccd36169545f527da38db7a",
+          "unsigned_txid": "085537dd9d7d99ac9d7d3e30509b8e7c41cf6690b3080e12a78fdcff28d0f586",
+          "locktime": 120,
+          "payout_a_sats": 48750,
+          "payout_b_sats": 48750,
+          "fee_sats": 2500
+        }
+      },
+      "oracle_signing": {
+        "signatures_generated": 8,
+        "signature_bytes": 7856,
+        "quorum_certificate_bytes": 23568,
+        "sign_all_8_seconds": 1.7265605279999363,
+        "verify_all_8_seconds": 0.03107653000006394
+      },
+      "authorize_total_seconds": 0.3599298099998123,
+      "search": {
+        "nonce_mode": "op_return_os_random_256",
+        "nonce_bits": 256,
+        "random_source": "secrets.token_bytes(32), fresh call per trial",
+        "rng_assumption": "operating-system CSPRNG supplies independent pseudorandom bytes",
+        "locktime_varied": false,
+        "sequence_varied": false,
+        "nonce_output_index": 2,
+        "trials": 79963,
+        "first_position_candidates": 576,
+        "search_seconds": 0.2350044629997683,
+        "trials_per_second": 340261.6230317245,
+        "found": true,
+        "max_trials": 2000000,
+        "timeout_seconds": 120.0,
+        "assemble_seconds": 0.004279790000055073,
+        "adapter_seconds": 0.05122242199968241
+      },
+      "adapter": {
+        "model_accepted": true,
+        "consensus_library_accepted": true,
+        "relay_model_errors": [],
+        "model_peak_stack": 130,
+        "independent_arrangements": 120,
+        "arrangement_cutoff": 120,
+        "template_sha256": "590b9074b6e76f117c7552bce9ee6e4c8d728712c5e7a7a360f79bea82f7e184",
+        "artifact_sha256": "d1a89e2e7cd2d189a63c6e75b7ced12e2bd216493678f89e00589c062f99ad6d",
+        "fee_sats": 2500,
+        "vsize": 1159,
+        "txid": "6cd6b0d4a8db916830715ea29a11878f1bfb3954ccff9025be1d526b757a2239",
+        "nonce_bytes": 32,
+        "nonce_output_is_only_unsigned_template_change": true
+      },
+      "mempool": {
+        "allowed": true,
+        "vsize": 1159,
+        "fee_sats": 2500,
+        "estimated_cpfp_fee_sats_at_5sat_vb_for_110vb_child": 3845
+      },
+      "nlocktime_pre_final_check": null,
+      "first_confirmation": {
+        "txid": "6cd6b0d4a8db916830715ea29a11878f1bfb3954ccff9025be1d526b757a2239",
+        "wtxid": "4bdf7579153f9fabbad744207cb9310e3f1a602f4c314c80ab01cdbd08c4e36f",
+        "confirmations": 1,
+        "weight": 4634,
+        "vsize": 1159,
+        "locktime": 115,
+        "payout_a_sats": 90000,
+        "payout_b_sats": 7500,
+        "payout_a_script_matches": true,
+        "payout_b_script_matches": true,
+        "op_return_nonce_bytes": 32,
+        "op_return_value_sats": 0,
+        "funding_utxo_spent": true,
+        "fee_sats": 2500,
+        "fee_conserved": true,
+        "block": "468ba311e9afa7086e32e36b5cdeb099eec24ac960c45ea30f839f79c531cc39",
+        "height": 116
+      },
+      "reorg": {
+        "invalidated_block": "468ba311e9afa7086e32e36b5cdeb099eec24ac960c45ea30f839f79c531cc39",
+        "final_block": "33ac1fed726977cb20fba92502141c0a61c338ca5ae6b72c0a2d37e08aa5e8f6",
+        "final_height": 116,
+        "distinct_remined_block": true,
+        "tx_returned_to_mempool_on_disconnect": true,
+        "fence_kept_claimed": true,
+        "competing_outcome_and_refund_denied": true,
+        "identical_bytes_replayed": true,
+        "final_confirmation": {
+          "txid": "6cd6b0d4a8db916830715ea29a11878f1bfb3954ccff9025be1d526b757a2239",
+          "wtxid": "4bdf7579153f9fabbad744207cb9310e3f1a602f4c314c80ab01cdbd08c4e36f",
+          "confirmations": 1,
+          "weight": 4634,
+          "vsize": 1159,
+          "locktime": 115,
+          "payout_a_sats": 90000,
+          "payout_b_sats": 7500,
+          "payout_a_script_matches": true,
+          "payout_b_script_matches": true,
+          "op_return_nonce_bytes": 32,
+          "op_return_value_sats": 0,
+          "funding_utxo_spent": true,
+          "fee_sats": 2500,
+          "fee_conserved": true
+        }
+      },
+      "rollback_detected_and_blocked": true,
+      "mutations_rejected": [
+        {
+          "name": "payment_minus_one_sat",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_bit_flip",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_removed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "sequence_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "locktime_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "prevout_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "input_amount_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        }
+      ],
+      "signer_calls": 1,
+      "raw_tx_hex": "02000000000101584bdef0bddbcfe56ea05a1c909c20625a624b62249545a33e1b85ffb84a079b0000000000feffffff03905f01000000000022002085e2a64b031f0abcd7ed03ba0b53481c2739dba88ab0cba7fdb15e6d9420eb704c1d000000000000220020ce99345e3ceac53c5d9fc0cda7cb6381df0428932ce34a35842363ed540e6a450000000000000000226a20cbb43b0a60176dfa1933f9deb71786b423c273bf81c919bb809c0b6d0e15d2df334830450221008b3acbae2f28b475520666ba358772ed928f8544beb381c7e6e2ffd48330479f02206ad4cdf8f2f635b98279ebd8d2f88056130d17e359dc232e363cc5591fc98350013b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f236fe6b7d86f532d618eaa2a9f79552e7cc63bd48c75dd192391ebe583f7420121038397e909c64b22d0ac603a959b24a3f607d0393b850b5ea72f005967f9848eab3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302205c7de0f6de76c7f69aa5eea52f6cb342c63d03be3c6fcb4ae7db3b3e0d85ccae012103f6ae0b0e88044a686c442189a87b72b8f82aa59d23038737731bd5e6ac6564c001113b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f3f4c87a5fd7705f6e2a6e8fca143d5e1f46036bc40a34b84d849f27d2e40270121021c837ecc399b720f1bfa18e249b46cb81f5909d16061b6d958225ca463be414c3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220718b0760c16bd371d3d333da9702a1b4d53ca8bd13e8813492ac256407a6f7a8012102fb71e8eb05e93882a9cd13df189677e3486b6be7fde77e79e3c1a8be2075b28b013c3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f3740918729743b6c511dfee7d7d42550b5d8db4c1d0e3c5a22bcc1003c7bf9012103b9ac4e7f72b1fa16aa54ea13dff21d2ad4f37c6934d67a6d39aa9d598cc1549b3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022003ced0ea558c926f109885d354b3c20c16627031ca5923ddbdda0b87ab17f29a012102f218b396de5bda11aa961b046a23c956b8215ba2e9898a631f3a1f26324077ae01153b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f3761f5fbeddce190613cf461eba2d33ab0032358119b091fdd793d8edd9fb2012102efe26d4392aaa15a3504d987e69af3e196e906fe10210f3f0b1821a1b5e9be353c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302200c36f4a77b65863fede07dba8eedee6efc1fbf068f1f95e0051fcd0434df0ad6012103c7ce4ee194d6a8be89f0a85792a11bf24dec047e0ea4533e81574a30b114cc7201373b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f4f9a2ff89df7cccf353394460ae8d3c2f9b4ff817ee85bff4deef9f87244ed0121033cc8ad49c402f48bc1c9aecad078664b3281bda079251829129d68428f3c6cbd3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022025d024553818fe313d0eb4d7049334d098cca66776db8fa7d8b888541d85ba99012103c90eb012fcdb1d5990c557f5ee9a3ab36a4710b7b5a1584a9f7c9312e6507ea501052066e2c8ac92e9fe78327748e2769e2e1dbad9032905d9ed8cb831c45833b739bc3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f1c541e643475620d0658022d9f9ff39f949fd8692c268ef4ae0252ab9767ae0121033680b7066f4ea610eb8a74d4118796885d482068920bd6ab6014563cbce1e6613c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302207920e795dbcdf5414bc60cb66d4770f35ad9514d68939d41cbaacb1de7fd291c012102c3f24388443ed6407f7724c9dc5b768cc155094e573bbeec6d03482063773889013c20ba0322ee72b88f9e4d1a0c7fce83bc50069f2e13f819585b7400c00314277cb43b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f7e652611fceb4678d18751c367cda02de5355608c2a7c162cd9d10a92a38fc0121036eb01472dc425ac4fe1f9908fa8bdd6d1a5659cb2b2b8d6771cf15ab7ea5ebf93c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022012943d1ef5d896c32b5deb97966093a4159586956f271ca7fc0630acd5cc6c18012103bb6e2db9efa3d45be6a78608b930b1ee4127c21c66a2e248c70721ef85e5e428014520e23e789e1330841fd6ebce7945c6a81dbe57813ecbd372b9bed4a40d8a2de8553b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f07f2097b5fd56e5b6d5e6d2edb64d8e4c7c139e44e41d30a68b5d6c30cfd85012102d72efb1f67584bc5eb62f7e13e35ca0ffd34b0e87fd396ddc74dad7de2a009a43c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302201c0c62a2996338df0683792a47b0e71a08ad0f8b513c57ace7448f8c9f0525c5012102a0a36427c68553e67eeedb4034b8d6c5c6ba39c9d71afd58420e5aa33a52201b011a20f14f1b841c5f5f26b54fae3c1f7000c0ef456009cb098a8282f58be7f45e20093a303702153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021e367c87e86186430102054e8000281e4b6ed56b98f3917ed29032b469b86e01210222f16372bfbbe04925bedc42a5004357499031b8f97c8db4c003f89b699ce5803c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220610d879a8bb81a6fbd026eb95a362da4d147345255a3fc5ea8dbf2323c773fcb012103bdf764d20d38355d7d40fc697d9b650c573ac3aba2f95f6795ecd14671d019bc0122fdc10714747bb2bf4c5851cc6e6ef082e2b27d8979e2147214490f5be2b5cde113909662472fe78a981a7002ee14c3676a5be7bd74c849658cce39fa2be97d02efc41456796db72ba89f49417956f421f01ec1a5bb7e4914fbfab7e718631a7d9c6adca9ed3fb4f19ed8d9c4141c41b58ec96064660f9dd43a7ded6b0ab8865e9814b83614a2fc7c49e15c44510660eedb55c26181f21455ee5f95e0f96f707c396ce9e00a031ad8e634601469dc0ef653729fd9adba699db78e4e877303783414ebb6face26ef41700ddd5f9e6cdecc9fe2243c58144d4f533fe6709482354d0349ba1e2ef64b9da8211439b90057817af6e64251f27324d116b973b6447d1476d1b0069d67c7a041b29b5444f7760d04f6d1dc14cfadeb109756ca221231d4e7f9f3aa5e7eb3905b1420baed5c1300a7344001f6456dc5536b30ba9ac714e6537ea882da5d5b50df21a3f661aeb3c78fa2a814e51e25a5d0d98b2b1c287f283a53db3a3c9a019a147b091403854f265610062d399b3af186b4b94b0b14dbe662538991b499df945a2092cc06f5a618bd1d14e0cc14999c468dd49efdaad3b2238bd6e528c61914829e9bfaa3c3cfb441b70a00dcbceebf43d9533f14dd9272fb388b78aaa2e1715c207654922c1bc9f214d2d115a3397452a97a5364f9e4bef6991d1d5b2d147af963ff3c17e1f7d8544cf8a26861184ef7d90b147f43c33d6ac90394fb8a3b3598fa148fc5da44cb14dbfe87d1049b64f328daccdbd8feba5c465961b6147124d2efd0937042aeddcefd6af09a08950fe17514bc2a3de569ed930d09b36d9ba72221fbafcaf65a14d66f5282ac8d5a4a6ec1ad659150b30a443a44001428ac9920890c8bd485c4c6fecf4bdd5d0021ce97147a31ded07278321e2a86c27e7cd4fee5a28819901462866ecf9dd082eb1c36e132e87027fa178ecc9014ba9ef79e2453a69091a6f34f9f87818ed1cbd66d14e7267dcf23d6a4f744d6e35ede79780e7034dbfd14f807ed9273f1597b0946698ece226ffdf60619aa142f6c3ecbd0e4c7d03287c6fa3f23ff177d8308d0143c529f98e74cd014771d5c801d69b70d791d0c4614c01ebc2e53c9dd547b0e966179a6d1cd49aee10414b7db64b7c490a396e5513581847b9265c4c0624c14200e593b08fd49c59cc2d20885d99e82744f224114a669b2ad9a17999c80cb0078f87983e64199819914832401b717cbd9700897aa336c56df7ed55cf56314ab5e56ccb239018003882d29a6915e3506c35f1614860019b3dfa02340f4feee8159318b58fbebb9e21495711f282507c55b7d47884299346400b403d334143d15e4ffb78382c32da81a338e3d4809bb8f38ec14fbc095fad59ea7c16f2bf4baf5c1580d73ae2dc7141883270a2844f4d9666bde8bb54fef3bdbafbd6b14501ebec5c137a1c27f34729438d0fbc270f2c9aa14c8d3bb2cf49dd3bacbc3e39ad49a239de64b9a0c140a4d45381dff5337af8aa96137d26e59710d927114bc10f0f1e35908692519f8ab8bf34aa03209541c14823c5ff10d083baa90ab0ec1c3637beca281c70014dc486b9a8fd34951a77ee3fe1e19f8d8e10f7181142bea835869cf2c66b55244e49f3b11a3df3ed05c146e21fbe0ee5c58cc61f6e1cf1d0a465c0003ea46148c6ff3f2f9b95d832f5e465962e3cfa24dea7b9214a3214db981c0496a96c8b9b45bb9c7fa860fe578142c69aff6426a1bc5f1857cca76d818720b8118671418e4b641c84b50a43d8a05fd4b162b3f83b8e8f114310c592e11a016fe13658794ce1230b531a238cd14f2e5b85167b03bfb23dbaecf900f546641ce0e801444f57173d9ac668f9f4d452e579b66829d2c39c11471a740334fba344c96cf56656c62bee277422a3314cba2912393fdc1d6f753061d743b554381a7115d1464011e0e4df9c73b316eb738e29e1bf17ed983921475d1649788cb0fae8cfd625ce47d9677b089bb6a14a20497a01327a261e7ed07333b052a5a15e1be8a14a3dc15e253c3d2289637ccf1e8a4463e3c58e515144dc6ae5d99579a22f0ee4ed7540617d3c267514b14e5bb817ee131a273d815184e54dc9e97a015409f14fae198c982296af69a3cdcadf916ea5a9b852589143df3ec0819651f764e83897c4158cd539b24a799142a03cee40b9188abea8dc53cee3bc6b4d509898b148481de94c6097aeec42f547de3a9f035c6a7963614cb0749f4ba66e4b50a425c9d9d2ca9c2e7e5574114729984c5235258a3c760c948e6b4a776777bc7991443397d51d3b01518e984676b6634634ada5c84c614199892f0d0fcbe53765afce831bc3134d3590ca8014f797a015179a988014e7a7a01527aa6880151797a015379a98801507a51937a01547aa6880153797a015579a98801527a52937a01567aa6880155797a015779a98801547a53937a01587aa68801577a7a015879a988015a7a7a015b79a988015d7a7a015e79a98801607a7a016179a98801637a7a016479a9886d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d785379ad537982013a8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad2103faad76329e465243b995c4a0a1dc98a17ebcb669a235c73ca4ac8b0d7fe16c5fac73000000",
+      "passed": true
+    },
+    "outcome_B": {
+      "scenario": "outcome_B",
+      "outcome": "B",
+      "quorum_members": [
+        0,
+        2,
+        3
+      ],
+      "contract_id": "e02763843dd3457aec3052edc7ea581a32cf66b42d9bee72142b90ce3f978736",
+      "funding": {
+        "pool": "c5ddbe8dc1619355f7ef532b5ddb54a73b6687495d14607859e42ea90102ceb5",
+        "witness_script_sha256": "1081fd6cb269fc7107094dc5518e71d79a497c7919f06ecfe6670be184b36d40",
+        "txid": "4a092f5de57a352e525b1ab198e799de9e7a6b5117fbdb272bde3ce99226d1ad",
+        "vout": 1,
+        "amount_sats": 100000,
+        "recipient_a_pool": "bfc57faa9cb2cdc1a4930141d348ceb15bae110269f195566812e0ab73432318",
+        "recipient_b_pool": "a4f30a88220524febc1970168e2c76d9a05ce427f1713aef45ae2207f087d4be",
+        "recipient_a_script": "0020e9567afec2245e0246e6c6e37ac7124520033bd373fe7c82dd8b4f47507921c2",
+        "recipient_b_script": "00209860a91d1e653d3660aea082be0f089fc9bb54ba9b077f1a0510ddffac363e38",
+        "funding_tx_hex": "02000000000101593bc7795fef137f70c48c0a113445498818fa73d3bb33add258688921de1be50000000000fdffffff027c5e042a010000002251209c6df4ffdb6834b6f60357230ea030dee63a4f988202dbb5c0124956c08c96e4a0860100000000002200201081fd6cb269fc7107094dc5518e71d79a497c7919f06ecfe6670be184b36d400247304402200cad2d07f000ae0ed83425a2d7b789c1c1d431d8e66ea325ffe50525ca0b116502204664caf2238338af6998e44b356a0129aa1e7114c98bb0ec307c40d7efaa71a80121039049a346505b47114f6ba6b186abaafad19e3ce8ce574ea3e4cda0d2119b3be06e000000"
+      },
+      "templates_cross_checked": {
+        "A": {
+          "template_bytes": 137,
+          "template_sha256": "f7f44a09dbeb21572c5929c26eb9105243295765654d2d72b5770bfdd2fedece",
+          "unsigned_txid": "d85592c3d2e91a4622991567a9698da7ca4eb88d49ed801ef08da429f3d3fede",
+          "locktime": 115,
+          "payout_a_sats": 90000,
+          "payout_b_sats": 7500,
+          "fee_sats": 2500
+        },
+        "B": {
+          "template_bytes": 137,
+          "template_sha256": "a5af041a4d19aaa23dd67698d01a13b2285258afb6a1c903a0f2fa10ecee72e1",
+          "unsigned_txid": "1b3c1afefc8df4feabe1bd66730b492817f96ca4642dcc1710bd78bb0bfe59c9",
+          "locktime": 115,
+          "payout_a_sats": 7500,
+          "payout_b_sats": 90000,
+          "fee_sats": 2500
+        },
+        "refund": {
+          "template_bytes": 137,
+          "template_sha256": "efc5c54f4845124aa4424ebb59bb62f07715d5aa569268ea614c2d4c2cf64c12",
+          "unsigned_txid": "6f8f7fc14e73b598e05c5981d06164137113c2bc06dbb99b6612a1107082fb70",
+          "locktime": 120,
+          "payout_a_sats": 48750,
+          "payout_b_sats": 48750,
+          "fee_sats": 2500
+        }
+      },
+      "oracle_signing": {
+        "signatures_generated": 8,
+        "signature_bytes": 7856,
+        "quorum_certificate_bytes": 23568,
+        "sign_all_8_seconds": 1.7845909220000067,
+        "verify_all_8_seconds": 0.0331027549996179
+      },
+      "authorize_total_seconds": 0.4212639020001916,
+      "search": {
+        "nonce_mode": "op_return_os_random_256",
+        "nonce_bits": 256,
+        "random_source": "secrets.token_bytes(32), fresh call per trial",
+        "rng_assumption": "operating-system CSPRNG supplies independent pseudorandom bytes",
+        "locktime_varied": false,
+        "sequence_varied": false,
+        "nonce_output_index": 2,
+        "trials": 100335,
+        "first_position_candidates": 712,
+        "search_seconds": 0.297570086000178,
+        "trials_per_second": 337181.0700082937,
+        "found": true,
+        "max_trials": 2000000,
+        "timeout_seconds": 120.0,
+        "assemble_seconds": 0.004616348000126891,
+        "adapter_seconds": 0.052756072000192944
+      },
+      "adapter": {
+        "model_accepted": true,
+        "consensus_library_accepted": true,
+        "relay_model_errors": [],
+        "model_peak_stack": 130,
+        "independent_arrangements": 120,
+        "arrangement_cutoff": 120,
+        "template_sha256": "a5af041a4d19aaa23dd67698d01a13b2285258afb6a1c903a0f2fa10ecee72e1",
+        "artifact_sha256": "f0e38471b4b6401c8d0d9e1839ddc33cf0e8e1e97f4df13d30f5e6faf1a2d339",
+        "fee_sats": 2500,
+        "vsize": 1159,
+        "txid": "2dcb7a7b88bea8ce97552d9832fa3a40b69c8f7d679e81d8b038d4401915afb1",
+        "nonce_bytes": 32,
+        "nonce_output_is_only_unsigned_template_change": true
+      },
+      "mempool": {
+        "allowed": true,
+        "vsize": 1159,
+        "fee_sats": 2500,
+        "estimated_cpfp_fee_sats_at_5sat_vb_for_110vb_child": 3845
+      },
+      "nlocktime_pre_final_check": null,
+      "first_confirmation": {
+        "txid": "2dcb7a7b88bea8ce97552d9832fa3a40b69c8f7d679e81d8b038d4401915afb1",
+        "wtxid": "ffd512ba7a16dfe58cb716771192d872db302f1c76898bea9da26b13f2e9a495",
+        "confirmations": 1,
+        "weight": 4633,
+        "vsize": 1159,
+        "locktime": 115,
+        "payout_a_sats": 7500,
+        "payout_b_sats": 90000,
+        "payout_a_script_matches": true,
+        "payout_b_script_matches": true,
+        "op_return_nonce_bytes": 32,
+        "op_return_value_sats": 0,
+        "funding_utxo_spent": true,
+        "fee_sats": 2500,
+        "fee_conserved": true,
+        "block": "1464d7fe93b09ee774af81fb1b639721f9f1fd73f85fea3ecc19a87c4f848ab6",
+        "height": 117
+      },
+      "reorg": {
+        "invalidated_block": "1464d7fe93b09ee774af81fb1b639721f9f1fd73f85fea3ecc19a87c4f848ab6",
+        "final_block": "32d560c575f474c5100f84ba81b19a2dfb387cf9b642e2c9d6cdc2b13a3f8872",
+        "final_height": 117,
+        "distinct_remined_block": true,
+        "tx_returned_to_mempool_on_disconnect": true,
+        "fence_kept_claimed": true,
+        "competing_outcome_and_refund_denied": true,
+        "identical_bytes_replayed": true,
+        "final_confirmation": {
+          "txid": "2dcb7a7b88bea8ce97552d9832fa3a40b69c8f7d679e81d8b038d4401915afb1",
+          "wtxid": "ffd512ba7a16dfe58cb716771192d872db302f1c76898bea9da26b13f2e9a495",
+          "confirmations": 1,
+          "weight": 4633,
+          "vsize": 1159,
+          "locktime": 115,
+          "payout_a_sats": 7500,
+          "payout_b_sats": 90000,
+          "payout_a_script_matches": true,
+          "payout_b_script_matches": true,
+          "op_return_nonce_bytes": 32,
+          "op_return_value_sats": 0,
+          "funding_utxo_spent": true,
+          "fee_sats": 2500,
+          "fee_conserved": true
+        }
+      },
+      "rollback_detected_and_blocked": true,
+      "mutations_rejected": [
+        {
+          "name": "payment_minus_one_sat",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_bit_flip",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_removed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "sequence_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "locktime_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "prevout_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "input_amount_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        }
+      ],
+      "signer_calls": 1,
+      "raw_tx_hex": "02000000000101add12692e93cde2b27dbfb17516b7a9ede99e798b11a5b522e357ae55d2f094a0100000000feffffff034c1d000000000000220020e9567afec2245e0246e6c6e37ac7124520033bd373fe7c82dd8b4f47507921c2905f0100000000002200209860a91d1e653d3660aea082be0f089fc9bb54ba9b077f1a0510ddffac363e380000000000000000226a20d33995519ecf3a0fe2dafb6832c6583c98f7f553d4961e3bd20da731129c544b3347304402204a4b2c4825301169d99c251e78667ec67bd90134783f445acbd1098460799cfd022047233be994feabbcf7a2910a663edbe96421c5853808926784953ff9b62f82bd013b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f0a49e7b8f02fd21b4333a4703845ac45d472d96ede8d9651046cc5f94c500f012102bb2a0614acf9a5768bd6a91b3899a9430717fcd788524b59d9a459d65a847a773c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220796cab7bf77eeb84200ccb07ee584971c9ba8e1135beee0d66d93810f165bf730121031e95af854c34ab360a94fb300c638aa5cb2553f926416630eaf50e8e4aef81ca01223b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f77c39087840185af454747d878458dc376b867f606d7a0bb33347ff04654170121033521a9315dd7f1013ffd97911787075edf63b8a351710fa2386b8b3ff45621d43c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302202937c98fb4aab1d7528755db8f6631f0849bd9f55f9e9e4cab3f8ca5f40271e1012102e85033d20d97b1c8008c0c85b8f13a059c62ca0c72fd24bf178d3e02bd530dd101253b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f567ca96c5757a03f61f08c44bfb129ae5259e0cec66efe6fb4474b27debe15012103f503252960ff311a65b66c3211a42ecbf05c85c0fe61cf7650237f9a779ca1f83c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302204131c988fcab0bd0244e60ea835c85d95897b67893d70fe4ba4fea190c77d3bb0121033e9852ce766d8ec5590a8fe82c5e25fa07e591afb669bd8bc11d7412815f93f301393b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f5dff58525f42d47feab4b14f5d9c0d1b72a1322ab7bfeb4183c7dc8e23572b012102bc45ca9ae5b835ab3fcb2499d452c86fb704ac3bf983b8fd1c4bab206c404efa3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022030dad2d47b5d4b77d7156ecff86b8d730702f5c3ac97174b46a560a89d3a6b2c0121030a4f46d6f99ad74104953ed7eb95263cd53a7208aa9a75e00a9394368351a0b901193b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f22d6326408a6eff990841a2172120cc25de9810031e78a1db0ea8dbb8ba99101210253f1393abfdfa0edc98d005607735bfe59757e4d9a52bd2ee8156483db8307173c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302200224b26d98446999b639e17d15e7f42e401bceb8d6411239f3c50414b15b42160121036dbe3717d5d2a34cfcc781642926208ef0f4b03455fd4543a2b0c82bb87dc32c012b206f6e90a562aa45a44470f0d95a7ec317d4c6dc98aef64e070aaff8b5a9d57c913b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f3802b6745d9288cf515bbb7abd743e53a11a26d7159b543379978bbe3ba6e4012102462a95d3614e61066e4ae8692aa7d244851d5ca574e86508d2df3cdb974364c83c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302206f6f70db68d13d97a387162624aa63739304fd1dcb3d6b9b353b23c40467388b012103d9b25f656291abea596c43fc74ba25dfd5d097b3a311026e4b45a6d43a4fa521011b20b30c3514468ab9066bcb7c377a2959098f49a11520b4ec1c254a609fa3aa219e3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f38cb9ba85842aef487078f2d7dfec7a1863f0021b423f3e0c79bd795916f24012103fa06f8bdd37591fa69ede5ca3518e6b0090aa8a3308a12b4cd34327c2afc880c3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302203c5e129504036f360d8d75e8d23a57d5faf24991d2277179fa08603f4996bb8201210375c8986f68cb2db315cfa5a6a0d7b767ba60e6ce404034a2ca38858886dcc446012b20a4c80b7cb786690c101b606074e7a1ac3826ae5d186ebf0bbf08475789644f143b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f469abd646882fc667a540f862904cc9a0e44188b8d7824b4ceb99fdae9022401210358c7fef13db9f9e4399ba63cd15f23b3e0a5b74bd0b18fa5c426db241487fb0d3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220563127f8594a8730148fd6cfd9cb4f8a819cda25fcadba6b287ab4bab97aea7c01210288ecf3130b80e9147eb625c741311a3f7667f04740b34a083580b280023da7ad013a2049c141eaf1236c9894a1fbd4638a2b318c90c19b50149663451a3c0a32476b783a303702153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021e796731d315db49e8426faee62ecd1b8a9e475539386b944c812030020690012103d06f243773f745b1a5943166c3f780ba07c74884213a231c0726f5d92e6c72273c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c630220228a59a14aef011e6bb02cf9f7c62981bf5ebac58aba78a6d234f56c1b64063101210244986aa000d11151325c8fbeff1f95cc7bfdaa6438fe423137ac3937e52147b80102fdc107148e26b1479b303b74d51d0b38e214fef600cf56b914629c58c6f5e1cfa053129e698dfe52429a8901ae14330f36b07f48e45d7137a853f2c0bfda4b9c6ae81453049a5ff0b899da541bb4e4764c2e30beefe65e14f527f3b9eea5426345e27eb96e0b7abc118efee514eae7eb046f8ac74cd7cec30f340640ba51d10ca914566e35160828214ea015349bf87bd9b2a36d406814ff6da2f293a76db8ca162bb6b0495de42ec016c31484a6890a1fdeed04973dc4e8bd62027d7134c28514c45158f2d7fffed98ec8c2897f36524f0a977883145eb169e80a64d10060be4440025a45cffb9a9ed914e12a5d013c2101354c69a38f257af0b051c2a496140b6478b8b9a7336771b4e40832f5bb4b2c0af04c143dea7ac6236cf4db58caadcc53ea6e953ea1305b14a532171ed5a2b2dd5536f162fe88b2d858f9bda51488e05421a1c06dbd0d672177338fcc93f2bdab7714367740aa4fcecf12fb4a30826da49134c9b2409e14af6452812ae81d38a6449c0745a4c342ebd1281d147e6dfc8480d5f45c63c978f2c81290eefd578f1e14c381262d85783619be9b4fc9a18a888442add6bf144a5111595855bb1b5918f5e9bf61a3563dcedba2142e09ade825636ef85f4c12243bb8f0ab4f1dc37c145c6a8e399636018fef45b9e4cac238ea33cc027e14d60dd5597a2e6116cb1f143fbe6c5023ca273a56144d429e185e779e431b1918b7c875e57f8e9f9a5d1466ad47a9fd0406931031f49c5e0471a05822a8871445f44f4b27c388daf53d42a8c3fdd6b28eac9a2514a9cedf07be386ce8e0a2c8ff410d205498e55ea3146bdb734e0d21d0b6d31c772d2ee95a48ac8232a0146ea1c24ed8e86d844ebf2a56de7cc76e20a6407f14177b67babbd310b09dd394e327687223706d119e146e0cc2f2318bdc2741a0f3b04f4aacb726b2026c1441d24f162ecdcbdd38af4c4d3c52d96c7968d0b714a4750c6a9230d3c6c5d575f5fa7053fc3719757314a2a4c0af3aa1fb5d54c02ea23f10516d1dd517f114b15d4de041d861c85b377079220845e8f03dea2114172434057736e7552810106d62d6f76fcb61e463141246179240b55d9b856ac880aea2078243031564144b7e9cb0a1eec342d21dcf6b43fd9862b121820114fc90104f2fd7c46b046765b55b307cc05e5fb1c214ce81562b498d083c3c2e9f0d6eae546494c6f429146076e69656558e326876b241ae4560cacd7e2865143ea9fad70c2411b9a54b78e70fde7e258df9723414c8f021653936da9c38c7df91729bfc174a91a813143b177af33ccc76de050aec234e46b75854c411c714609e6c3a317f2319dc170f1fee1707f820406963140728fdf27f04862fa612d74192503e27389df24d1421c2f3b56d59a10f8499e4b154fccf8c405e297114a564f02160e040f0080175f49ef771fec8bfe735146024008982f7c86cdf135e69cb9416375f457d331461a0c372a03c9a63be6348e18ebe467be913269414c72cb047e92515daae43122d7f352f788a464ca6140885fedbcaa6126ded669d9a61aa38a4ca8e7ec914422db5509dcbbe582b6cc782a72fae260b3779b51457f9933a1eb9a1204fe5271a344fd82f5db889c814031b7f3a70e7e7a139a0695cae9881f73cee1cd6140b4f88b303f7c46063d230337c36605ea42e115e14154148d7001026e2a124954618bbbc8bbb003e86149edb62324522b88be88eaaff6a71f3654051f02214239e400c2016890b7245935cfd9e96773704270c142fd8fe6835fcae04e8e3b599c9c0b6824a82d4141494f5cb24456703a2889081c647945e94d10639ee14867479277a3d1c4b5b340509a4bbc9a18eb1308914e936803d76b049bfb4ac16c4bca6db1a7e74c5fd1407cdb5175f6f1ca628bb58b142c7a078011dbfe8141126563970bb04b77e9f4bcb324d6550e200ad741446c05c1396c1d76dc5e8a209a04725e8e6c818921479a2503e71983779306e200659c60cb1c7ce4dee14c36f61a6dde90c3ae5d32c50172072c337f403d1144b68e3a644d29a42cc502044a1bbf14d72c8d30f14de5e8753a71fa3b452635762f92c97ab5684c9b01470c0e4ee7e17c93a3d233d7cf2154e977e37818b14fd3fc2a148f8c943eb4cc64d4bf389d70aeeb2261432a72df9416c65a4ad2da6f9c3d82390f967337b145686e29273e819e9cb1b473cbbf5278b89d9f0501455584dda4d4eebe0be05e0f7c1471502af42c6f41439abbcd0f4e8e3ff19e506244136067a747060be145cb19bce17eb47bc63075a872a87b3306ffc342214f4c767714972ce1437fa6f307b4f22c2ae69df7b014f797a015179a988014e7a7a01527aa6880151797a015379a98801507a51937a01547aa6880153797a015579a98801527a52937a01567aa6880155797a015779a98801547a53937a01587aa68801577a7a015879a988015a7a7a015b79a988015d7a7a015e79a98801607a7a016179a98801637a7a016479a9886d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d785379ad537982013a8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad21024d72f949d546f3d2b6b7b2c7dae0c992e09b15c440e19905327e2d273c2540f8ac73000000",
+      "passed": true
+    },
+    "refund": {
+      "scenario": "refund",
+      "outcome": "refund",
+      "quorum_members": [],
+      "contract_id": "0840988b83414c4048f3e84bd94c078a6ab3c8af5f401e9f54217d984bdb1718",
+      "funding": {
+        "pool": "a87e44a5d9fd32a414f6bc2236234c5c949a0e3332c0d4c03ebb5d5042c948dc",
+        "witness_script_sha256": "77a73f9daf640cf75e3a1d33ebeea42deb4c6012099f1dc2c9d3eaab58bc2514",
+        "txid": "efc2015342a319ac5381c117a448236a0a9fa4b3c5463c42f99c73f73699cf34",
+        "vout": 0,
+        "amount_sats": 100000,
+        "recipient_a_pool": "e2b19b728e848c1c9e5ba4b24e3d339a05ddb5ad125616f488c3a8bb8ef65f71",
+        "recipient_b_pool": "3b8936842ff5c684dd92c80aff7523ea062dab82b81b401b7260f45f84180bbf",
+        "recipient_a_script": "0020cda5828d19f373c59c9d423605b6e5042c54c1d8dfd8fc4a5cc5118be4ee36f5",
+        "recipient_b_script": "0020c6b1af76ee4732b189855ed3793fddcf93a3461f26bc7e8d02d8c2b4f8c51380",
+        "funding_tx_hex": "0200000000010129303f6f628a876a7cce3e9a2c293dcc589a0016da6376afe0bfe871f5f5ba7b0000000000fdffffff02a08601000000000022002077a73f9daf640cf75e3a1d33ebeea42deb4c6012099f1dc2c9d3eaab58bc25147c5e042a01000000225120bb4f96c25712e95c23298dcd82cf6f244101906c0157d044f4ee78a5e90f6c70024730440220543d0f6a3ad531c709cd216c02fc95862247812d2a84e7fa8cf0405bc019af7a022048b75c7c55cde50b00c6bc209a4f5799556f4816e1aac221d7ddd8407b409a2c0121039049a346505b47114f6ba6b186abaafad19e3ce8ce574ea3e4cda0d2119b3be06e000000"
+      },
+      "templates_cross_checked": {
+        "A": {
+          "template_bytes": 137,
+          "template_sha256": "3b14391b41e664b65d3dcc0056cf05913a7c786a94bb04c4bad27679abd36377",
+          "unsigned_txid": "5bb936e79108f6c8e7e944077838f3580513fa15824597267b25062b68b1eb9b",
+          "locktime": 115,
+          "payout_a_sats": 90000,
+          "payout_b_sats": 7500,
+          "fee_sats": 2500
+        },
+        "B": {
+          "template_bytes": 137,
+          "template_sha256": "ad1787d109247abf8a3b614d31c313a746b179af71b397efc8309687012eb7f8",
+          "unsigned_txid": "d91f6de8e418101b3ea31a824b415b28b475f951a742ee53c60c3ae3af2c236a",
+          "locktime": 115,
+          "payout_a_sats": 7500,
+          "payout_b_sats": 90000,
+          "fee_sats": 2500
+        },
+        "refund": {
+          "template_bytes": 137,
+          "template_sha256": "88207620c857ec282c77b321c3d0e980b27432e2a77c7eba281ff4427cc2af31",
+          "unsigned_txid": "949ac5c6e4588df993b20ab5505aa3494a21ebf56faf5e4a800316e57d2d930f",
+          "locktime": 120,
+          "payout_a_sats": 48750,
+          "payout_b_sats": 48750,
+          "fee_sats": 2500
+        }
+      },
+      "oracle_signing": {
+        "signatures_generated": 8,
+        "signature_bytes": 7856,
+        "quorum_certificate_bytes": 23568,
+        "sign_all_8_seconds": 1.7028937800000676,
+        "verify_all_8_seconds": 0.03194329799998741
+      },
+      "authorize_total_seconds": 0.31453998999995747,
+      "search": {
+        "nonce_mode": "op_return_os_random_256",
+        "nonce_bits": 256,
+        "random_source": "secrets.token_bytes(32), fresh call per trial",
+        "rng_assumption": "operating-system CSPRNG supplies independent pseudorandom bytes",
+        "locktime_varied": false,
+        "sequence_varied": false,
+        "nonce_output_index": 2,
+        "trials": 69300,
+        "first_position_candidates": 500,
+        "search_seconds": 0.2089604299999337,
+        "trials_per_second": 331641.73714622424,
+        "found": true,
+        "max_trials": 2000000,
+        "timeout_seconds": 120.0,
+        "assemble_seconds": 0.004520547000083752,
+        "adapter_seconds": 0.052111193999735406
+      },
+      "adapter": {
+        "model_accepted": true,
+        "consensus_library_accepted": true,
+        "relay_model_errors": [],
+        "model_peak_stack": 130,
+        "independent_arrangements": 120,
+        "arrangement_cutoff": 120,
+        "template_sha256": "88207620c857ec282c77b321c3d0e980b27432e2a77c7eba281ff4427cc2af31",
+        "artifact_sha256": "5568123dc82d8df5429773524a3b89004af5e3d9c4b2ce218843adeda5ec9fed",
+        "fee_sats": 2500,
+        "vsize": 1159,
+        "txid": "88b1feb2796f47937508de4116233176085b55343dce6c70d3854c6fc1fa25ed",
+        "nonce_bytes": 32,
+        "nonce_output_is_only_unsigned_template_change": true
+      },
+      "mempool": {
+        "allowed": true,
+        "vsize": 1159,
+        "fee_sats": 2500,
+        "estimated_cpfp_fee_sats_at_5sat_vb_for_110vb_child": 3845
+      },
+      "nlocktime_pre_final_check": {
+        "checked_height_below_locktime": 119,
+        "tx_locktime": 120,
+        "rejected_as_non_final": true,
+        "reject_reason": "non-final"
+      },
+      "first_confirmation": {
+        "txid": "88b1feb2796f47937508de4116233176085b55343dce6c70d3854c6fc1fa25ed",
+        "wtxid": "8d0e4a9565a0eb79eb2ca0c05b6994b26fa0c6e9c058c760c34ef9ea84d6d780",
+        "confirmations": 1,
+        "weight": 4633,
+        "vsize": 1159,
+        "locktime": 120,
+        "payout_a_sats": 48750,
+        "payout_b_sats": 48750,
+        "payout_a_script_matches": true,
+        "payout_b_script_matches": true,
+        "op_return_nonce_bytes": 32,
+        "op_return_value_sats": 0,
+        "funding_utxo_spent": true,
+        "fee_sats": 2500,
+        "fee_conserved": true,
+        "block": "6041eeffe80487779b2910621e3d588560fc8d265cb0cc32394dec0099dad930",
+        "height": 121
+      },
+      "reorg": {
+        "invalidated_block": "6041eeffe80487779b2910621e3d588560fc8d265cb0cc32394dec0099dad930",
+        "final_block": "0430617b158b4614d7b1aecc0829d8221251879858d0173eff5ff2249f11f339",
+        "final_height": 121,
+        "distinct_remined_block": true,
+        "tx_returned_to_mempool_on_disconnect": true,
+        "fence_kept_claimed": true,
+        "competing_outcome_and_refund_denied": true,
+        "identical_bytes_replayed": true,
+        "final_confirmation": {
+          "txid": "88b1feb2796f47937508de4116233176085b55343dce6c70d3854c6fc1fa25ed",
+          "wtxid": "8d0e4a9565a0eb79eb2ca0c05b6994b26fa0c6e9c058c760c34ef9ea84d6d780",
+          "confirmations": 1,
+          "weight": 4633,
+          "vsize": 1159,
+          "locktime": 120,
+          "payout_a_sats": 48750,
+          "payout_b_sats": 48750,
+          "payout_a_script_matches": true,
+          "payout_b_script_matches": true,
+          "op_return_nonce_bytes": 32,
+          "op_return_value_sats": 0,
+          "funding_utxo_spent": true,
+          "fee_sats": 2500,
+          "fee_conserved": true
+        }
+      },
+      "rollback_detected_and_blocked": true,
+      "mutations_rejected": [
+        {
+          "name": "payment_minus_one_sat",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_bit_flip",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "nonce_removed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true,
+          "mempool_rejected": true,
+          "mempool_reason": "mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"
+        },
+        {
+          "name": "sequence_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "locktime_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "prevout_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        },
+        {
+          "name": "input_amount_changed",
+          "ordinary_cosignature_repaired": true,
+          "model_rejected": true,
+          "model_reason": "OP_CHECKSIGVERIFY at byte 1818",
+          "consensus_rejected": true
+        }
+      ],
+      "signer_calls": 1,
+      "raw_tx_hex": "0200000000010134cf9936f7739cf9423c46c5b3a49f0a6a2348a417c18153ac19a3425301c2ef0000000000feffffff036ebe000000000000220020cda5828d19f373c59c9d423605b6e5042c54c1d8dfd8fc4a5cc5118be4ee36f56ebe000000000000220020c6b1af76ee4732b189855ed3793fddcf93a3461f26bc7e8d02d8c2b4f8c513800000000000000000226a201121ee74ceb217ab36433a2499158862a211199b5f272b792f05d95244c0a8b6334730440220200ed8a1f17f3161d28cd10b920c524d9da5d45bbe0f8d79f8d261976a5e45b602206dcc3f577c09fb5db6d6140c4184d9dd855351dd3092fd08132071d0a618f66e013b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f75a284a6f412cf08c2d467760fbcbaf6fa0f83a35b75c1f600c8ce75822e3d012102b56f1a41a8f20e9a5c193a0d57bcad1a9d7e5cbeaa4e1325d9d2ace3472583553c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022008f789abe9afb129355a88a792405bd94a840e6eee8774f822001219ba27525b0121020a185a4435c6637dde12dc66dc74688eacd8b379b3abc975c8734902205aeacf01293b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f7775369e106d02222bfdeefb2639f1faeb3f5277cbe5f2004c871b2d94ecc00121038346cc72faa49c4dcf7793cbd7238bdf6527cd6aa22c9de9d912ec49156844db3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302205782195d4d4f3f0f27cc2b2d6a9a7f039ce56ace9a247aa660169040b0013a9201210268e9f74a5650f38dca0b89641f41613e55b4912f9a8326b541e90e65abe6f70e01243b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f498d3d42dd1267761fd3ec71ce05ea5440ae995f45678331d5972c4454f5a9012102a17f5c5623fc19cc25a2035487ca83aef5380e5a20a3381a8d97acea4c64908f3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302207607c5e9e8a2c2327e7559f6cbe9261e78a19d68bd7d1ae2a74a3d450377b0bd012103644ba3f9f14006aa2056ef42dcdb1d1372b298fde12e9583ad3f9f7d5e36002701393b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f6e81ce0cd73fdbeff0f8c262bf6ee142ef0cb661c89db479307d54b11d3e2d01210222391865e91b5b373b9ba289758e58bdeb149bb0175696c56b06f3195a474aaa3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022045ada84bb72b9d0d9b6592cd59d123125a7444b966fcc4346193f654a5b373fa012103143ad194652913194a67505389057a6992b2ccd2bf3781832764ccd09688f28d01433b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f755874f99732f1576abba254e43f751135c274c92cd6ee0cd35a1a0db0a4ca012102c068c640f456fd6e40903e0a0ff232b2cea342f715dcef0219bbfe87426c33f83c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302201574224addd46dd9b962de785ef2bd1f90665569ba409a7bc8d3ca8f4c4b23ef0121028b8d3b4e0bd01fbe314a6683bd71de25f4b1a830bc4b3374506a245246d12d8e014020d1c59deedd5a399b4cd9754360bd55bbdf86c25796c426aa58f30283ad6de4463b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f19635678a964a78e660b13ff2da02e728963315c777e8ac0879977e9cee45a01210214edc6fd93e72eabf35922bbdf121c2bd92af26370b28dbd1ea427f76641e51c3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302204a8d22cc4b1f8066071b771b64557075d7901db0619fb96eaf9f651bfb2950c4012102ffc423c6e49162f61a4d488713c77fc1ee114c71bdd18f08608e0af129bdfb570128204f0a69e9804c40be08c13cbaf74c7f46d51c2dcfaa42ca013d6ac57379e63f033b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f6268f62cc35a3f122bc16665ef66a63e90b5848f46850281ed2da5754eba4c012102cea6ea31949eaffb4c71d84efaa4d72036ccef110d28c0ed7d42393228fcaace3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302206e24daac149252f3c9e630a1c17ed2a3ddbaeb390211da8b73aba6912827d84c01210322fb96688f27a42e2f9f69ac5fa17dd46f1e15a89f6572bb43326d810848af750107201bb034b06d4eac39bcda83c1746b539001bf4bddd7ada1be81890b9b74c25aab3b303802153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021f3302bba5495dad2bee04a9d8b500d8358c046a3ce164e4552ec80cf41bbc0401210341778d9be30d67f0c0fe15b11ad953b73701b81c24a1f0e98ac2b2208ece79663c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63022020e22ca5285fb5f7b0d50a22001ca14dca5183ec4a81575c07577769fd71b83b01210397974f3992238eaea4c9dd10784286f73d36b05e46e35f9a9022d9c003110972011e2054e0a523b6a806137d5488c3fcba81501a25a1f680e772c9420e3d652b3392ac3a303702153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63021e63a6a2a567ba19cf27fbe50fdc868ae1831b0c1556dc3361764b6d0c640c012102cfdf692ce5a86e67b5e9989ff9d25620c382479dad4f7035637683520b91f3ac3c303902153b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6302205f86d1ee1b7fcf0f160020f99de9e51b720db08f2a95f42670fdd2fe46d622b70121036aae9d2ea3fe0dcde86cfec7060a079eebaa459bd997a8cd87116e84d89882e70120fdc10714a20c4ae6683e3d394ef3c1788b9be4844ef46ef514a3882348e2b333e2b29d9dc19e8b8bd93a55cdf6148dd5ef182344d0491cf50e9ab1551ec768d24d1614f07323b2d4d632c948c06f9638a5abd7ec52193e141769664071750596866f084e3a8cfba7f4c7a15f144303a056cb27c2046d03c0ef2383023421a1226314908c683c3f454195e8a0a990e0c221c74988a72714fce1963777053bef508de9f3227904c2157257c71414c0e84824ace998013cf2566f4f8340fa961e9814bd08c9b473fcbe0974e8e57893cc88d30e1edbd3147801c39b0d87c0c4b53994837b0c9e1dac98acfe1425a29938012cdfd27fabe4e3cb3ca6f54602f3ec146307bc8293ed7a6350bf7ad7388c5707d0234b1214ccd65ce2ecb9baad4dbfa817b2ea06560e13480214adaf19547931648530da50a10d0ae5cd5617b18c14cae2998eba5b0a9d5e2cc816a85c58fbe532e3ac14d0dc6b1a3f93572a9a4f3d4486b3fc844c5ab794143e3e59ccf5c4ee824bcf202d7f86c09d328c98b914fd5078f91ea18701e8bfeb31cdf5ca520d96ada014676bdad2dc510acc7059108be8008ebb5b19234d1423ed7f4e0530a5ff34f5e4708e34d2d23fef92f014fb09cad1c465cd16a61980d38bf03d0ed9070eca14dc0428bc7a341ea011e08c21d81729a504fbf88214d53d86bc21adb9d5f0a58778fb380266e1d6c012149c2f7114b0f956d858dbecc0a7879690b2e14d9b145ca3f1c7d0bfdef95486242ff6041cc01c6ae41714855de0754a97c30ac921713fce4b4e5b250f79201463cbab535e278cf13acc243eb4e3e34ea0b0d90014183f57382b9cb2b9fc017af13a22ddf76053e98c1474ff12d832914d81529494ae0ad318f4d7f1e07914be3953d39dce8d1dd8dba76fcd4d55455c6ba5ed14f76deabc7bbcd9f4b2581ca7b8a36c111232730614598b4ee01815ef283cd4e9f4116f76980f9368b714bbe81eb8b79c9c19b61fdf055a2fbe420ba18bee1415713c061fcff90a4ac257dfa8f242aab93d3aac1428d5f4d736b2c8efa554efb20e55685ac375670f143240116bc707ae5210bd0c5593a4be04b254b97c147530fc70ea14ca5cd0a1ade9fd37b3bfc8f5bc3d14b67e584ff894fd8b6f20feab03d0b77687aed6be14f529eef0200123d6fcd839828ef051d2ff37ffc214b7c034589f65a4da05a4374d2bd1fce7f665d0bb1495833349ccb95c91b120eb2fbe4e5e19000ce43a145853e1f4ed70bfb12000e589af99f3f43ec2bbdc1484da58bc49ead25cd9043670fee430344ae8d720146c370a61aa0c07b01f91ed36dfd080a2d5ccfc50147ddb48c28ce2fe7e4d602f1c77f4df01e727de6f1437eb5363ad63cd0fb418199260a4cf86031f1cbe14762377a301e34dfc9bcd62d529c1047ff27730e8146e29aba01b6f79e4addbe489f9a2f50c9c1ee5c91417dd686e9ce124c5838d4ba57fde9fd97265dac81452459bb9cb835664105096570e36364b89ff66b5140a176c35f3be11910a7a815b00434007d863445414a6c58c10c673dacde777cecc96a409aa4162c1ff1453700ee1c6ef6ebe743cd39ceabafe12697ec65914b71f7879b18a8318c15a253f2c82dda7c634afd0143d186d435af06cccd6a5a399be6ecaaa1791e30914fc4eab74686e7a189494df8fc33ad91e1d952b9514020caa61e8c064b458dd645c42a33d407267e5b814a7c3f820e47e764e6de7ee6d0a32e4f159434f7814cd3aad9a490636483cb77c5fb33d0746a00b509914db9097341882443207b64c617925c592bbddfbdc14cf92b514e2ba80a556efb49c76407c23866b39eb14f6a2fad20bddfd8a4df5271b2e81640897d77412141b3e940529d9748f0de8d4579d47e4ff2258e20714ce275f9cced5dfedfa9a56ca37322de374171e5714d48286deb15d7e501f2a606e31c24c7b64699365144414417d71c20afdec4d3b14bcb1675d5fb8cfda149dc8504016cfc42981b2dc4f2585fbb2a0f79cda148780ebb29bb6d5ab052d15db17b14e96e7158efd14a7e5515c1cca879fe6e97809672e7c32cc04ca8b14d4654a13d19d029c0c687f4631dec683d08cd27d1464149926a6216111c64af37aa45c221d001e410e1480a96956185273db51535f265141f5592dd8364c14594097addfd0ad63f23ff5dd5528d849ce4e2f971452b8422bd91f1f31443f1df6c8cda7b0bbd4663b142184325d23d76f4b2c134ebd767f8038f1725ccb14d27401dc140e4f9c20b91dbd46a8bed23607045b147997210b29129deb67320bb10aa44fe90141144b14c43e8f9ad8decb133755401cc320a1fd97cc9c9f014f797a015179a988014e7a7a01527aa6880151797a015379a98801507a51937a01547aa6880153797a015579a98801527a52937a01567aa6880155797a015779a98801547a53937a01587aa68801577a7a015879a988015a7a7a015b79a988015d7a7a015e79a98801607a7a016179a98801637a7a016479a9886d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d785379ad537982013a8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad785379ad537982013b8878adabadad2102c9fdb3bbab044f0f635aa5ed7d25d42b7855c15989464403d785278fb807d1c5ac78000000",
+      "passed": true
+    },
+    "crash_after_claim": {
+      "scenario": "crash_after_claim",
+      "contract_id": "84879a57aab8ffbf4d4ddd82e1253216267395a286335d4cedb2f6a24a5cda86",
+      "funding_pool": "6b50669fd1c7d214c24ef5586d56e3d6a22846dc2dbce7bbda16b2cbc3440479",
+      "funding_txid": "86e269c9826d13ec70fff7def593e8569af146d0dad11a1454e96a15243a17ef",
+      "funding_vout": 1,
+      "claimed_before_crash": true,
+      "artifact_cached": false,
+      "release_rejected": true,
+      "competing_outcome_B_rejected": true,
+      "post_expiry_refund_rejected_as_expected": true,
+      "funding_utxo_remains_unspent": true,
+      "signer_calls": 1,
+      "fence_status": {
+        "claimed": true,
+        "plan_sha256": "974f362bc34bb34fb32f4a2e90c2748066fb780e5e7e158d4ea80c10f65974b3",
+        "artifact_sha256": null,
+        "first_audience": null
+      },
+      "passed": true
+    }
+  },
+  "total_elapsed_seconds": 17.372126966999986
+}

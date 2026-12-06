@@ -1,0 +1,82 @@
+{
+  "schema": "shz-pq-dlc-01/source-manifest/v1",
+  "file_count": 18,
+  "total_bytes": 262924,
+  "scrub_checked": true,
+  "local_paths_found": 0,
+  "secret_markers_found": 0,
+  "files": {
+    ".gitignore": {
+      "bytes": 29,
+      "sha256": "991428deda99f2c479dc7c03d7a267a0955c720b6db3daa70a04cbd0bfe3f836"
+    },
+    "EXECUTION_BUNDLE.md": {
+      "bytes": 8623,
+      "sha256": "6cbd30cca6a0b94300d1c86c31d51d75d41b7ca39096870ed46a23f36b0a8ab3"
+    },
+    "PQ_DLC_02_REPORT.md": {
+      "bytes": 10349,
+      "sha256": "2b3f0913843c1e7c4935ab40698d600461638b723f30b5c01094bd59789a9dee"
+    },
+    "RESULTS.md": {
+      "bytes": 11336,
+      "sha256": "1fa69e11576454e16bb63203ec78ed1f62e0409f6c277043a1de93ed9d0b398a"
+    },
+    "formal/OraclePolicy.lean": {
+      "bytes": 15647,
+      "sha256": "69b725e5b5220e40e2366829bcb13b2701f6d33befafa66cf76f20ca584850b8"
+    },
+    "formal/lean-toolchain": {
+      "bytes": 25,
+      "sha256": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea"
+    },
+    "policy.py": {
+      "bytes": 7220,
+      "sha256": "9ce3870efc7efa5c0d519c129ada8b776ea050225b54fb2292a6cb77a3a7c5cf"
+    },
+    "pq_dlc_02_study.py": {
+      "bytes": 43465,
+      "sha256": "0bceb1f1222cfb025b097a8d9b2fa49d65900a94e9f6ee72ac2778d56d5d7bad"
+    },
+    "receipts/cpu_preflight.json": {
+      "bytes": 1064,
+      "sha256": "426ab4e7b0a5033685558ed9e9a3e3ee850ba8f57e7aa99ace84b5ea33223b58"
+    },
+    "receipts/lean-4.19-wsl.txt": {
+      "bytes": 1413,
+      "sha256": "b7986551de060ac79a114428790713d82b9f6a655026dfef3cc6c343ac196fcf"
+    },
+    "receipts/pq_dlc_02_study.json": {
+      "bytes": 43951,
+      "sha256": "467f2a9259904a6a2b6288a7a470ad2c1f7bc6b4c2c65c129fa02c532ec22035"
+    },
+    "receipts/regtest_live.json": {
+      "bytes": 56371,
+      "sha256": "b3d1d410482fddbcb5000d3ff31e6ae80c39123d2a7ce859125bfdd5433dbafd"
+    },
+    "receipts/unit_tests.json": {
+      "bytes": 446,
+      "sha256": "96866add00d9635a6054238e2555fb4a4ba3fcd420f1c8159ba1f631e72ab43d"
+    },
+    "refund_budget.py": {
+      "bytes": 1615,
+      "sha256": "0e3ef7bd547d03aa3b27b11a53cc0c028748f40e24b7d7600953f983df5bb5dc"
+    },
+    "run_regtest.py": {
+      "bytes": 47474,
+      "sha256": "f713fa322eb5a4b8e545b73506fa032b99b9146b074266a330b4d2e611f24c92"
+    },
+    "test_policy.py": {
+      "bytes": 5223,
+      "sha256": "b0696de9faf2bca83b466ed84ab598c27f3cdda666b61af5fcc3163ee008cd4e"
+    },
+    "test_pq_dlc_02.py": {
+      "bytes": 4167,
+      "sha256": "4a627ced3a1e6017f6dc6094ada0108725b73daa69a0358702c05b35aa8b7684"
+    },
+    "test_registry_integration.py": {
+      "bytes": 4506,
+      "sha256": "3c44f6ab92ee96804dd38c10e9aa24ff2b711154cf4aae8677974bb387798a22"
+    }
+  }
+}
