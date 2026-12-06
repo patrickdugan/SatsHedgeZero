@@ -1,0 +1,137 @@
+{
+  "acp_0x81_summary": {
+    "enabled_in_custody": false,
+    "negative_security_criterion_input_substitution_mined_txid": "a4fc598cdaa8cfa97988f1503dd795b68e8a6a7171d7e67e898c0289927c62dc",
+    "strict_exact_cet_atomicity_violated": true,
+    "synthetic_v1_txid": "306ee18a270ff8517439cca6224f2d8ee255c770c6d0b66183ca106413dc8df9",
+    "synthetic_v2_txid": "61216ad94c7a87a47329c1494b201796bd3dade8327899f835eb8a9e1a5084b1",
+    "upstream_blockers_confirmed": 5,
+    "upstream_supports_0x81_out_of_the_box": false
+  },
+  "base_branch": "research/pq-dlc-03-split-collateral",
+  "base_commit": "c5d7e28d27534fd0f38f6d9449bdf4520525e7db",
+  "bitcoin_core": {
+    "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "chain": "regtest",
+    "libbitcoinconsensus_verifier_sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5",
+    "networkactive": false,
+    "subversion": "/Satoshi:31.1.0/"
+  },
+  "budget": {
+    "acp_investigation_seconds": 10.756,
+    "cloud_spend_usd": 0,
+    "cpu_regtest_budget_seconds": 1800,
+    "lean_check_seconds_approx": 2.0,
+    "regtest_split_seconds": 174.443,
+    "total_cpu_regtest_seconds": 187.199
+  },
+  "captured_utc": "2026-12-06T09:33:24.612911+00:00",
+  "custody_policy": {
+    "acp_0x81_enabled_in_custody": false,
+    "multiple_disclosures_from_any_pool": false,
+    "production_custody_enabled": false,
+    "smoke_parameters_only_not_production_security": true,
+    "synthetic_ephemeral_regtest_keys_only": true,
+    "total_contracts": 7,
+    "total_distinct_commitments": 2312,
+    "total_fresh_disjoint_pools": 28
+  },
+  "deliverable_sha256": {
+    "EXECUTION_BUNDLE.md": "ea1663f63b6fa80c521f0812aa291c05c6eb44d8f92fcd90c2d6f1a0074b0671",
+    "README.md": "ae18a19ace96877cfdb2d8264d7cfa722047b4ab8bf5dcb423c7c7861c4fee55",
+    "acp_investigation.py": "2898cd52c522c38ec5306f65f13046f21256a60b96da1defbb728b2f442b531f",
+    "formal/SplitCollateral.lean": "af9f17e139acf7b985dc2104311b6f34dfebc6ad8ee35d068feab84f01e26499",
+    "formal/lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "receipts/acp_investigation.json": "1b089f391beb18b48f6bf3eb94d387d954b63aae53b8107ac4edf76d536fc987",
+    "receipts/lean_proof_check.txt": "e86cd2403a9dc4b28557d8e71323b9f672398e09a5036ca0c87df12f8496e8c7",
+    "receipts/regtest_split_collateral.json": "b02131fb708fc389705a147a96ad89de06469f5411b6b9f34f230807adb6ae59",
+    "report.md": "3bbd0e646ce5d2d4e3860f31d69ce746e03139cb9f52c16381f64073bc6f49b7",
+    "run_regtest_split.py": "c7c30dc369b618a48ed1329d6b09e6025bd4b8c945a9c7ecc8cf5ff5ade6b78b",
+    "split_collateral.py": "5a84748d157c7ed1ba18c84c0fe9b919946a2e1c931c8cdd32f5cd7267847260",
+    "split_model.py": "00e17433e2bddf366d61d12f423b68755ae0057960080e91f92b341665ae6c8d",
+    "test_pq_dlc_03.py": "75ccd3cf80a133f38c4d0e317aa5fac4bd4ab10c3de648a0524faa108833fcad",
+    "test_split_model.py": "8a92268731cad76658d2e6a19bd6f669678b11df533f48168ca931aeb42c6334"
+  },
+  "experiment": "PQ-DLC-03",
+  "lean_verification": {
+    "scope": "Conditional state-machine invariants over the abstract exact-CET lifecycle; not quantum/hash/liveness proofs.",
+    "sorry_axioms": 0,
+    "theorems_verified": 16,
+    "toolchain": "leanprover/lean4:v4.19.0",
+    "version_line": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)"
+  },
+  "measured_transaction_sizes_and_costs": [
+    {
+      "architecture": "altstack",
+      "kind": "atomic_two_input_cet",
+      "layout": "74/8/6",
+      "script_bytes": 3472,
+      "script_ops": 201,
+      "search_seconds": 7.125125,
+      "search_trials": 130523,
+      "vsize": 2836,
+      "weight": 11342,
+      "witness_items_total": 98
+    },
+    {
+      "architecture": "altstack",
+      "kind": "independent_owner_refund",
+      "layout": "74/8/6",
+      "script_bytes": 3472,
+      "script_ops": 201,
+      "search_seconds": 0.005837,
+      "search_trials": 58,
+      "vsize": 1445,
+      "weight": 5778,
+      "witness_items_total": 49
+    },
+    {
+      "architecture": "front_cosig",
+      "kind": "atomic_two_input_cet",
+      "layout": "67/9/4",
+      "script_bytes": 3177,
+      "script_ops": 201,
+      "search_seconds": 148.729648,
+      "search_trials": 3763783,
+      "vsize": 2751,
+      "weight": 11003,
+      "witness_items_total": 104
+    },
+    {
+      "architecture": "front_cosig",
+      "kind": "independent_owner_refund",
+      "layout": "67/9/4",
+      "script_bytes": 3177,
+      "script_ops": 201,
+      "search_seconds": 0.031334,
+      "search_trials": 731,
+      "vsize": 1402,
+      "weight": 5607,
+      "witness_items_total": 52
+    }
+  ],
+  "parent_pq_dlc_01_02_commit": "88bc1ec5ca98e85f5dca9a69f51df129fb869065",
+  "pq_dlc_01_02_retained_unchanged": true,
+  "regtest_summary": {
+    "all_six_scenarios_passed": true,
+    "scenario_1_atomic_cet_txid": "c4ee9d485ce330832bc8a705fcbbbcc9019fb099e1911a7d7c32a1df76c86982",
+    "scenario_2_offline_refunds": {
+      "order": "A_then_B",
+      "refund_A_txid": "af1572ad0fa62227b93f47f0eca4626cfb73ba49eb2a5e59ebdc4904b64430f1",
+      "refund_B_txid": "497df2696fcca31a49d3167847bd3b26cc6a8d20d5e54d414e66b7db3235f9b4"
+    },
+    "scenario_3_crashed_signer_refunds": {
+      "order": "B_then_A",
+      "refund_A_txid": "6794e15225f9734a16da9cc2120bea0f826abf60ae3c38beb45ccb1a5ee79b94",
+      "refund_B_txid": "a7e104e3d9f21cb42daf72ff045dd0c6113da30bd28134f9cecd0c57e86afc2a"
+    },
+    "scenario_4a_refund_invalidates_cet": true,
+    "scenario_4b_post_expiry_cet_race_mined": true,
+    "scenario_5_reorg_identical_byte_replay_txid": "0ff669e27250e3cc92e351ae53108bd9668740ec3608be97a3097efe7c106820",
+    "scenario_6_front_cosig_cet_txid": "d25370f45739c713037e76cdb8f4a870d34be543cfa01d4552d724e0d6e61b11",
+    "scenario_6_front_cosig_refund_txid": "184fc728343c1f352466784623f1ac0930d6c7429ed78772830d09b486abdf7f"
+  },
+  "repository": "patrickdugan/SatsHedgeZero",
+  "schema": "shz-pq-dlc-03/receipt/v1",
+  "upstream_pqsb_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb"
+}

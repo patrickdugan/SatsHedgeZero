@@ -1,0 +1,17 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'PqDlc03.cet_value_conservation' does not depend on any axioms
+'PqDlc03.refund_a_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc03.refund_b_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PqDlc03.smoke_contract_valid' depends on axioms: [propext, Quot.sound]
+'PqDlc03.exact_cet_atomic' depends on axioms: [propext, Quot.sound]
+'PqDlc03.settlement_decision_immutable' depends on axioms: [propext]
+'PqDlc03.identical_byte_replay' depends on axioms: [propext]
+'PqDlc03.reorg_preserves_fences' does not depend on any axioms
+'PqDlc03.settlement_ops_leave_refund_fences_untouched' does not depend on any axioms
+'PqDlc03.crash_leaves_refund_fences_unclaimed' does not depend on any axioms
+'PqDlc03.separate_refund_authority_A' does not depend on any axioms
+'PqDlc03.separate_refund_authority_B' does not depend on any axioms
+'PqDlc03.both_refund_orders_after_crash' does not depend on any axioms
+'PqDlc03.prior_refund_blocks_exact_cet' does not depend on any axioms
+'PqDlc03.post_expiry_cet_race_possible' does not depend on any axioms
+'PqDlc03.acp_input_substitution_breaks_atomicity' depends on axioms: [propext]

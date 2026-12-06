@@ -1,0 +1,84 @@
+{
+  "archive": "research/pq_dlc_03/bundles/pq-dlc-03-bundle.tar.gz",
+  "archive_bytes": 61085,
+  "archive_sha256": "de9cd7f3d1f18783a28f8f83f8b024d64425dcae1dbd6aec6ebdc1f8c0a2c031",
+  "members": [
+    {
+      "arcname": "pq_dlc_03/EXECUTION_BUNDLE.md",
+      "bytes": 7565,
+      "sha256": "ea1663f63b6fa80c521f0812aa291c05c6eb44d8f92fcd90c2d6f1a0074b0671"
+    },
+    {
+      "arcname": "pq_dlc_03/README.md",
+      "bytes": 3946,
+      "sha256": "ae18a19ace96877cfdb2d8264d7cfa722047b4ab8bf5dcb423c7c7861c4fee55"
+    },
+    {
+      "arcname": "pq_dlc_03/acp_investigation.py",
+      "bytes": 30889,
+      "sha256": "2898cd52c522c38ec5306f65f13046f21256a60b96da1defbb728b2f442b531f"
+    },
+    {
+      "arcname": "pq_dlc_03/formal/SplitCollateral.lean",
+      "bytes": 22125,
+      "sha256": "af9f17e139acf7b985dc2104311b6f34dfebc6ad8ee35d068feab84f01e26499"
+    },
+    {
+      "arcname": "pq_dlc_03/formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea"
+    },
+    {
+      "arcname": "pq_dlc_03/receipt.json",
+      "bytes": 6056,
+      "sha256": "6d3e36dbc51b67162c385a73a488caf1081257854415d7c12ccff3ab1fee12f5"
+    },
+    {
+      "arcname": "pq_dlc_03/receipts/acp_investigation.json",
+      "bytes": 6380,
+      "sha256": "1b089f391beb18b48f6bf3eb94d387d954b63aae53b8107ac4edf76d536fc987"
+    },
+    {
+      "arcname": "pq_dlc_03/receipts/lean_proof_check.txt",
+      "bytes": 1244,
+      "sha256": "e86cd2403a9dc4b28557d8e71323b9f672398e09a5036ca0c87df12f8496e8c7"
+    },
+    {
+      "arcname": "pq_dlc_03/receipts/regtest_split_collateral.json",
+      "bytes": 16038,
+      "sha256": "b02131fb708fc389705a147a96ad89de06469f5411b6b9f34f230807adb6ae59"
+    },
+    {
+      "arcname": "pq_dlc_03/report.md",
+      "bytes": 17193,
+      "sha256": "3bbd0e646ce5d2d4e3860f31d69ce746e03139cb9f52c16381f64073bc6f49b7"
+    },
+    {
+      "arcname": "pq_dlc_03/run_regtest_split.py",
+      "bytes": 50194,
+      "sha256": "c7c30dc369b618a48ed1329d6b09e6025bd4b8c945a9c7ecc8cf5ff5ade6b78b"
+    },
+    {
+      "arcname": "pq_dlc_03/split_collateral.py",
+      "bytes": 34263,
+      "sha256": "5a84748d157c7ed1ba18c84c0fe9b919946a2e1c931c8cdd32f5cd7267847260"
+    },
+    {
+      "arcname": "pq_dlc_03/split_model.py",
+      "bytes": 5238,
+      "sha256": "00e17433e2bddf366d61d12f423b68755ae0057960080e91f92b341665ae6c8d"
+    },
+    {
+      "arcname": "pq_dlc_03/test_pq_dlc_03.py",
+      "bytes": 17941,
+      "sha256": "75ccd3cf80a133f38c4d0e317aa5fac4bd4ab10c3de648a0524faa108833fcad"
+    },
+    {
+      "arcname": "pq_dlc_03/test_split_model.py",
+      "bytes": 2619,
+      "sha256": "8a92268731cad76658d2e6a19bd6f669678b11df533f48168ca931aeb42c6334"
+    }
+  ],
+  "schema": "shz-pq-dlc-03/bundle-manifest/v1",
+  "under_100mb_git_limit": true
+}

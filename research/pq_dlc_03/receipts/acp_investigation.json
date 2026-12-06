@@ -1,0 +1,125 @@
+{
+  "captured_utc": "2026-12-06T09:25:04.335518+00:00",
+  "core_version": "/Satoshi:31.1.0/",
+  "custody_status": "DISABLED \u2014 synthetic research fixture only; fails exact-CET atomicity",
+  "elapsed_seconds": 10.756,
+  "negative_security_criterion_input_substitution": {
+    "classification": "NEGATIVE_SECURITY_CRITERION_NOT_OPTIMIZATION_SUCCESS",
+    "enabled_in_custody": false,
+    "funding_txid": "f517fa1c24dd6f8f337ad3488a65eb10a7381c1ab47b56108d34f9a6d7c1ea64",
+    "original_cet_reject_reason": "missing-inputs",
+    "original_cet_rejected_after_refund_b": true,
+    "replacement_utxo_vout": 2,
+    "spliced_tx_accepted_by_core_mempool": true,
+    "spliced_tx_mined_block": "56eeb28fe3c3b1056f75be2138806d6b1d3588f2e3090bdd54cc4649fe8eaec1",
+    "spliced_tx_mined_txid": "a4fc598cdaa8cfa97988f1503dd795b68e8a6a7171d7e67e898c0289927c62dc",
+    "strict_exact_cet_atomicity_violated": true,
+    "vault_a_spent_after_vault_b_refunded": true,
+    "vault_a_unmodified_0x81_witness_accepted_by_consensus": true,
+    "vault_b_refunded_txid": "16c9cfca3e39e0f034c468982730b38b6c68a9926faa995817c009a8794dfb53"
+  },
+  "required_security_proof_changes": [
+    "1. Pool commitment redesign: Sigma openings must commit to trailing 0x81 (incompatible with all existing 0x01 PQSB pools) and re-audit delta(D) for sighash-byte cross-terms.",
+    "2. Loss of input-set atomicity: BIP143 0x81 zeroes hashPrevouts and hashSequence, so a single 0x81 input witness authorizes spending Input A alongside ANY replacement input that supplies the remaining output value (empirically demonstrated above). The exact-CET invariant (utxoA=settled <-> utxoB=settled) fails.",
+    "3. Refund-race semantic break: After Owner B legitimately refunds Vault B post-expiry, an adversary or counterparty holding Input A's 0x81 witness can still splice an external UTXO to satisfy the fixed payout list and consume Vault A (e.g., paying 90,000 sats to Outcome A while collecting 90,000 - 50,000 = 40,000 sats net from Vault A!).",
+    "4. One-disclosure & exact-byte fence invalidation: PQSB-01's exact-byte replay fence assumes witness validity is uniquely bound to one exact txid/input-set. Under 0x81, the identical witness bytes are valid on infinitely many distinct txids differing in the other input's outpoint/sequence.",
+    "5. Multi-epoch / partial-witness leakage: If an input-local search fails on Input B after finding Input A's 0x81 witness, any leakage of Input A's intermediate witness immediately exposes Input A to external splicing (even if the epoch nonce is discarded) unless kept strictly secret inside an atomic enclave/MPC until both inputs succeed AND never released singly."
+  ],
+  "schema": "shz-pq-dlc-03/acp-0x81-investigation/v1",
+  "synthetic_v1_v2_local_sequence_tests": {
+    "tx_v1": {
+      "bip143_0x01_parity_18_codeseps": true,
+      "bip143_0x81_consensus_parity_both_inputs": true,
+      "bip68_disabled_mechanism": "version 1 disables BIP68",
+      "core_mempool_allowed": true,
+      "core_mined_confirmations": 1,
+      "input0_digests_invariant_across_input1_sequence_search": true,
+      "input0_search": {
+        "found": true,
+        "input_index": 0,
+        "search_seconds": 0.048851,
+        "seq_start": "0x1",
+        "trials": 469,
+        "tx_version": 1,
+        "winning_sequence": "0x1d5"
+      },
+      "input1_search": {
+        "found": true,
+        "input_index": 1,
+        "search_seconds": 0.010844,
+        "seq_start": "0x1",
+        "trials": 79,
+        "tx_version": 1,
+        "winning_sequence": "0x4f"
+      },
+      "output_mutation_rejected_both_inputs": true,
+      "tx_version": 1,
+      "txid": "306ee18a270ff8517439cca6224f2d8ee255c770c6d0b66183ca106413dc8df9",
+      "vsize": 2836,
+      "weight": 11342
+    },
+    "tx_v2": {
+      "bip143_0x01_parity_18_codeseps": true,
+      "bip143_0x81_consensus_parity_both_inputs": true,
+      "bip68_disabled_mechanism": "sequence bit 31 (0x80000000) disables BIP68",
+      "core_mempool_allowed": true,
+      "core_mined_confirmations": 1,
+      "input0_digests_invariant_across_input1_sequence_search": true,
+      "input0_search": {
+        "found": true,
+        "input_index": 0,
+        "search_seconds": 0.023623,
+        "seq_start": "0x80000001",
+        "trials": 232,
+        "tx_version": 2,
+        "winning_sequence": "0x800000e8"
+      },
+      "input1_search": {
+        "found": true,
+        "input_index": 1,
+        "search_seconds": 0.107967,
+        "seq_start": "0x80000001",
+        "trials": 984,
+        "tx_version": 2,
+        "winning_sequence": "0x800003d8"
+      },
+      "output_mutation_rejected_both_inputs": true,
+      "tx_version": 2,
+      "txid": "61216ad94c7a87a47329c1494b201796bd3dade8327899f835eb8a9e1a5084b1",
+      "vsize": 2836,
+      "weight": 11342
+    }
+  },
+  "upstream_compatibility_audit": {
+    "all_blockers_confirmed_in_pinned_source": true,
+    "blockers": [
+      {
+        "blocker": "bip143_preimage() hardcodes ALL = 0x01 (no sighash flag parameter, always hashes prevouts & sequences)",
+        "evidence_present": true,
+        "file": "qsb2/tx.py"
+      },
+      {
+        "blocker": "der(r, s) hardcodes trailing sighash byte b'\\x01' (ALL); cannot emit 0x81 DER signatures",
+        "evidence_present": true,
+        "file": "qsb2/ecc.py"
+      },
+      {
+        "blocker": "items() calls ecc.der(r, u) with hardcoded 0x01; moreover, the 4-check ECDSA relation (Sigma,A)@z1, (T,B)@z1, (Sigma,B)@z0, (T,A)@z0 algebraically requires Sigma and T to evaluate under the SAME sighash type (mixing Sigma=0x01 and T=0x81 requires z0_ACP + z0_ALL == z1_ACP + z1_ALL mod N, failing with probability 1 - 2^-256).",
+        "evidence_present": true,
+        "file": "qsb2/predicate.py"
+      },
+      {
+        "blocker": "PinLock commits HASH160(ecc.der(r, s)) with hardcoded 0x01 (so existing 0x01 pools CANNOT be spent under 0x81), and try_tx() hardcodes input index 0 and SIGHASH_ALL.",
+        "evidence_present": true,
+        "file": "qsb2/p2wsh_pins.py"
+      },
+      {
+        "blocker": "Upstream CUDA/CPU solver precomputes BIP143 SHA-256 midstates strictly for SIGHASH_ALL (0x01); 0x81 is unimplemented.",
+        "evidence_present": true,
+        "file": "solver/search.cu"
+      }
+    ],
+    "upstream_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "upstream_supports_0x81_out_of_the_box": false
+  }
+}

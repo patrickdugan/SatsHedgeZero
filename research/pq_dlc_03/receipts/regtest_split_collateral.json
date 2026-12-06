@@ -1,0 +1,428 @@
+{
+  "all_passed": true,
+  "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+  "captured_utc": "2026-12-06T09:24:19.978905+00:00",
+  "chain": "regtest",
+  "core_version": "/Satoshi:31.1.0/",
+  "elapsed_seconds": 174.443,
+  "host": {
+    "logical_cpus": 20,
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "measured_transaction_sizes_and_costs": [
+    {
+      "architecture": "altstack",
+      "kind": "atomic_two_input_cet",
+      "layout": "74/8/6",
+      "script_bytes": 3472,
+      "script_ops": 201,
+      "search_seconds": 7.125125,
+      "search_trials": 130523,
+      "vsize": 2836,
+      "weight": 11342,
+      "witness_items_total": 98
+    },
+    {
+      "architecture": "altstack",
+      "kind": "independent_owner_refund",
+      "layout": "74/8/6",
+      "script_bytes": 3472,
+      "script_ops": 201,
+      "search_seconds": 0.005837,
+      "search_trials": 58,
+      "vsize": 1445,
+      "weight": 5778,
+      "witness_items_total": 49
+    },
+    {
+      "architecture": "front_cosig",
+      "kind": "atomic_two_input_cet",
+      "layout": "67/9/4",
+      "script_bytes": 3177,
+      "script_ops": 201,
+      "search_seconds": 148.729648,
+      "search_trials": 3763783,
+      "vsize": 2751,
+      "weight": 11003,
+      "witness_items_total": 104
+    },
+    {
+      "architecture": "front_cosig",
+      "kind": "independent_owner_refund",
+      "layout": "67/9/4",
+      "script_bytes": 3177,
+      "script_ops": 201,
+      "search_seconds": 0.031334,
+      "search_trials": 731,
+      "vsize": 1402,
+      "weight": 5607,
+      "witness_items_total": 52
+    }
+  ],
+  "networkactive": false,
+  "pool_hygiene": {
+    "acp_0x81_enabled_in_custody": false,
+    "multiple_disclosures_from_any_pool": false,
+    "total_contracts": 7,
+    "total_distinct_commitments": 2312,
+    "total_fresh_disjoint_pools": 28
+  },
+  "scenarios": {
+    "scenario_1_atomic_settlement_altstack_74_8_6": {
+      "architecture": "altstack",
+      "cet_block": "2677bf6be0c401eca71ed2643c47f90770248e300482097b5cf8c075324bdf9a",
+      "cet_meta": {
+        "arrangements": {
+          "input0": 2,
+          "input1": 2
+        },
+        "artifact_sha256": "161d8c477ac225e34af0d094653548600672f20a56f44d94a3e2fb78cd85e04a",
+        "bip143_parity": {
+          "all_exact_match": true,
+          "codeseparator_digests_compared": 18,
+          "inputs_checked": 2,
+          "small_codesep_cross_checked_with_split_model": 16
+        },
+        "raw_bytes": 10751,
+        "search": {
+          "found": true,
+          "input0_full_hits_checked_against_input1": 505,
+          "input0_near_hits": 130523,
+          "joint_first_pos_near_hits": 130523,
+          "mode": "atomic_two_input_sighash_all",
+          "search_seconds": 7.125125,
+          "trials": 130523,
+          "trials_per_second": 18318.7
+        },
+        "signer_calls": 1,
+        "vsize": 2836,
+        "weight": 11342,
+        "witness_items": {
+          "input0": 49,
+          "input1": 49
+        }
+      },
+      "cet_txid": "c4ee9d485ce330832bc8a705fcbbbcc9019fb099e1911a7d7c32a1df76c86982",
+      "conflicting_outcome_b_refused_by_fence": true,
+      "fee_sats": 2500,
+      "fence_statuses": {
+        "refund_A": {
+          "artifact_sha256": null,
+          "claimed": false,
+          "first_audience": null,
+          "plan_sha256": null
+        },
+        "refund_B": {
+          "artifact_sha256": null,
+          "claimed": false,
+          "first_audience": null,
+          "plan_sha256": null
+        },
+        "settlement": {
+          "artifact_sha256": "161d8c477ac225e34af0d094653548600672f20a56f44d94a3e2fb78cd85e04a",
+          "claimed": true,
+          "first_audience": "broadcaster",
+          "plan_sha256": "69d51f85761d030e4f6ee594edef5110eae045fde0d53f56585a3784fe1153b5"
+        }
+      },
+      "funding_txid": "2d866643cb4a95e6c6b281c0a896087ca4f118217a60e58a0ae00ca6fd0fe0c5",
+      "mempool_allowed": true,
+      "negative_controls": {
+        "all_negative_controls_passed": true,
+        "altered_payout_with_repaired_cosigs_rejected": true,
+        "cross_pool_input_swap_rejected": true,
+        "early_refund_expiry_height": 118,
+        "early_refund_mempool_height": 111,
+        "early_refund_mempool_rejected": true,
+        "early_refund_reject_reason": "non-final",
+        "incorrect_amount_rejected": true,
+        "lowered_locktime_cltv_consensus_rejected": true,
+        "mutated_other_outpoint_with_repaired_cosig_rejected": true,
+        "refund_pool_into_settle_branch_rejected": true,
+        "selector_flip_input0_rejected": true,
+        "selector_flip_input1_rejected": true
+      },
+      "passed": true,
+      "prefunding_verification": {
+        "contributor_a_verified_refund_recovery": true,
+        "contributor_b_verified_refund_recovery": true,
+        "cross_contributor_refund_secrets_isolated": true,
+        "four_pools_pairwise_disjoint": true,
+        "funding_outputs_verified": true,
+        "terms_digest": "bea7cdfb426449d5dc3cdcfac860f062ae58249a1a80fc5051ed92b1b18bd6eb",
+        "total_distinct_commitments": 296
+      },
+      "profile": "reduced_work_smoke_74_8_6_D59x8_NOT_production_security",
+      "script_bytes": 3472,
+      "script_ops": 201,
+      "vsize": 2836,
+      "weight": 11342
+    },
+    "scenario_2_offline_signer_refund_A_then_B": {
+      "fence_statuses": {
+        "refund_A": {
+          "artifact_sha256": "9a8d45367790806cb2f5e3afb00fad18698cc648428edfa55b1254a3e743be85",
+          "claimed": true,
+          "first_audience": "broadcaster",
+          "plan_sha256": "1d2644794d46f21a0c7b3163cb7c5e119aedc3188f9a8e2956114b42f6ee67d9"
+        },
+        "refund_B": {
+          "artifact_sha256": "4d4f050b860c4d6ce56febe3dde2bd1a77ca2e80fa7d20ca9284b8a04e1e68b5",
+          "claimed": true,
+          "first_audience": "broadcaster",
+          "plan_sha256": "37ad9abf4a46281fe8e22964878a5597153a2319e6a63ec2b55e5e3cbe2ec369"
+        },
+        "settlement": {
+          "artifact_sha256": null,
+          "claimed": false,
+          "first_audience": null,
+          "plan_sha256": null
+        }
+      },
+      "funding_txid": "15e1b4fdff979fb0e77654ea77668e6a5e1fe7fe7ac9fe4b6d80845c6f1e35ee",
+      "order": "A_then_B",
+      "passed": true,
+      "refund_A": {
+        "block": "77f04592a89165ac7893425394b4f46902d78803fb5d2ad894d820c66c0d16d0",
+        "meta": {
+          "arrangements": 2,
+          "artifact_sha256": "9a8d45367790806cb2f5e3afb00fad18698cc648428edfa55b1254a3e743be85",
+          "owner": "A",
+          "raw_bytes": 5403,
+          "search": {
+            "first_pos_near_hits": 58,
+            "found": true,
+            "mode": "refund",
+            "owner": "A",
+            "search_seconds": 0.005837,
+            "trials": 58,
+            "trials_per_second": 9937.32
+          },
+          "signer_calls": 1,
+          "vsize": 1445,
+          "weight": 5778,
+          "witness_items": 49
+        },
+        "txid": "af1572ad0fa62227b93f47f0eca4626cfb73ba49eb2a5e59ebdc4904b64430f1",
+        "vsize": 1445,
+        "weight": 5778
+      },
+      "refund_B": {
+        "block": "55d18af0d72d4e8ae1f465e52895330e0e919c375c9fc4db4313ac8344e1c376",
+        "meta": {
+          "arrangements": 2,
+          "artifact_sha256": "4d4f050b860c4d6ce56febe3dde2bd1a77ca2e80fa7d20ca9284b8a04e1e68b5",
+          "owner": "B",
+          "raw_bytes": 5402,
+          "search": {
+            "first_pos_near_hits": 489,
+            "found": true,
+            "mode": "refund",
+            "owner": "B",
+            "search_seconds": 0.02136,
+            "trials": 489,
+            "trials_per_second": 22893.3
+          },
+          "signer_calls": 1,
+          "vsize": 1445,
+          "weight": 5777,
+          "witness_items": 49
+        },
+        "txid": "497df2696fcca31a49d3167847bd3b26cc6a8d20d5e54d414e66b7db3235f9b4",
+        "vsize": 1445,
+        "weight": 5777
+      },
+      "settlement_signer_offline": true
+    },
+    "scenario_3_crashed_signer_refund_B_then_A": {
+      "fence_statuses_final": {
+        "refund_A": {
+          "artifact_sha256": "55e7846b0154f9652cccd53cdadcee1c3d28b29a2e2971bccf017d631af1d332",
+          "claimed": true,
+          "first_audience": "broadcaster",
+          "plan_sha256": "76236d1aa3090fc75f1fba770573f7a6596e4f0a46aae003acb6c38e32436c2e"
+        },
+        "refund_B": {
+          "artifact_sha256": "1d5b31cd960fe7317e87143bf56e413d407d2bfa9723181be1a4102dc0e97223",
+          "claimed": true,
+          "first_audience": "broadcaster",
+          "plan_sha256": "e596e2b6051ca150f70197c31a44f0f0b46d66138c55410ee04fa629241c3433"
+        },
+        "settlement": {
+          "artifact_sha256": null,
+          "claimed": true,
+          "first_audience": null,
+          "plan_sha256": "c64178fdf7e0669b6eecc3a8ba39e2ae56a468eaf0baa3b3a527f758a783133d"
+        }
+      },
+      "funding_txid": "cf92e65abc412d5580824b8ea95239e156748d7fd77bc2eafdec6b16453e858d",
+      "order": "B_then_A",
+      "passed": true,
+      "refund_A_second": {
+        "block": "0352bcea22b1a4adf44759093a4fe8592b679c473817560e4d20e46e0fd8dbf0",
+        "meta": {
+          "arrangements": 2,
+          "artifact_sha256": "55e7846b0154f9652cccd53cdadcee1c3d28b29a2e2971bccf017d631af1d332",
+          "owner": "A",
+          "raw_bytes": 5403,
+          "search": {
+            "first_pos_near_hits": 35,
+            "found": true,
+            "mode": "refund",
+            "owner": "A",
+            "search_seconds": 0.004861,
+            "trials": 35,
+            "trials_per_second": 7200.46
+          },
+          "signer_calls": 1,
+          "vsize": 1445,
+          "weight": 5778,
+          "witness_items": 49
+        },
+        "txid": "6794e15225f9734a16da9cc2120bea0f826abf60ae3c38beb45ccb1a5ee79b94",
+        "vsize": 1445
+      },
+      "refund_B_first": {
+        "block": "41a06a6eeb8a83bfd9137db7b20529e432aa6a8ccb936696a2afae5f163b413c",
+        "meta": {
+          "arrangements": 2,
+          "artifact_sha256": "1d5b31cd960fe7317e87143bf56e413d407d2bfa9723181be1a4102dc0e97223",
+          "owner": "B",
+          "raw_bytes": 5402,
+          "search": {
+            "first_pos_near_hits": 168,
+            "found": true,
+            "mode": "refund",
+            "owner": "B",
+            "search_seconds": 0.009073,
+            "trials": 168,
+            "trials_per_second": 18516.66
+          },
+          "signer_calls": 1,
+          "vsize": 1445,
+          "weight": 5777,
+          "witness_items": 49
+        },
+        "txid": "a7e104e3d9f21cb42daf72ff045dd0c6113da30bd28134f9cecd0c57e86afc2a",
+        "vsize": 1445
+      },
+      "refund_fences_unclaimed_after_settlement_crash": true,
+      "settlement_alt_b_refused": true,
+      "settlement_crash_burned_fence": true,
+      "settlement_release_without_artifact_refused": true,
+      "settlement_retry_a_refused": true
+    },
+    "scenario_4a_race_refund_invalidates_cet": {
+      "cached_cet_reject_reason": "missing-inputs",
+      "cached_cet_rejected_after_refund": true,
+      "cet_valid_before_refund": true,
+      "funding_txid": "1994b1c48180c6db46e26599b119721375b0db8aad611540ab4dbb73a07f026a",
+      "passed": true,
+      "refund_A_block": "192c22995bec536741a52ef5ac51e5c15fa52cbabefb51dcb7391c38e259b136",
+      "refund_A_mined_txid": "6aafe9bfbcb7562023b758bdd84e197cb47eb7b5c22fd9f5cfd818e9c15aeefa",
+      "refund_B_block": "0ec509a65c3362ab3d0b85cf15de9bd7fe331db1aa36b661394ced315beebccf",
+      "refund_B_subsequent_txid": "b8783c24b16d1ba442afb629b16323ccc319892b457b666996239a3c58f31b63"
+    },
+    "scenario_4b_race_cet_wins_post_expiry": {
+      "broadcast_height": 136,
+      "cached_cet_mined_after_expiry": true,
+      "cet_block": "79252f592c7a572a9e27cd0e285687a1e45edb17c2350ba7e6715e577c8cb7ac",
+      "cet_txid": "b077809a2e4dfe60d809a895482ca6815cb34c8a799aa41425decbd0b1c6f557",
+      "expiry_height": 134,
+      "funding_txid": "9883319294bdc057efa595714fc2f6db4ec02079ca11e6b74e7363ddba351cd8",
+      "passed": true,
+      "subsequent_refund_A_reject_reason": "missing-inputs",
+      "subsequent_refund_A_rejected": true
+    },
+    "scenario_5_reorg_and_identical_byte_replay": {
+      "artifact_sha256": "fe77da545461a10b55c1845e4ee71008b7b54b16f37e990bfc4085b0a1ada71b",
+      "cet_txid": "0ff669e27250e3cc92e351ae53108bd9668740ec3608be97a3097efe7c106820",
+      "confirmations_after_replay": 1,
+      "fence_refused_resign_after_reorg": true,
+      "funding_txid": "f36f779677a853b240b8912417b4875c27f08e7464db56bd5b090e04f37a877d",
+      "original_block": "34990ba60d417aa8353ddb7963e8389633829519714c8cb82fd69c268839d685",
+      "passed": true,
+      "remined_block": "5b593fcc8ac36fdd047a00de29e300b7a4852d927cdce50db2e714b65c131a9d",
+      "reorg_empty_blocks": [
+        "2191ba55b2a40b9f0c809b0924cb082774e68c0a0c7a7ea6a07e53b1759b46ed",
+        "33af5b807cff2afcbe38564b3e3600d309aab5228b832c82fad46cd58724bdd8"
+      ],
+      "replayed_bytes_identical": true,
+      "utxos_reopened_after_reorg": true
+    },
+    "scenario_6_front_cosig_67_9_4_measurements": {
+      "architecture": "front_cosig",
+      "cet": {
+        "block": "1fefb5d5087a29e9ea2d4fd684005e8ef301036d4c40966989f7b3fd4ebd7600",
+        "meta": {
+          "arrangements": {
+            "input0": 120,
+            "input1": 120
+          },
+          "artifact_sha256": "5fc95935ad56af0e7dce84ffb0d0abf2d66c6eec814fdce8b7546d3a11a5e7b2",
+          "bip143_parity": {
+            "all_exact_match": true,
+            "codeseparator_digests_compared": 20,
+            "inputs_checked": 2,
+            "small_codesep_cross_checked_with_split_model": 18
+          },
+          "raw_bytes": 10412,
+          "search": {
+            "found": true,
+            "input0_full_hits_checked_against_input1": 3059,
+            "input0_near_hits": 3763783,
+            "joint_first_pos_near_hits": 3763783,
+            "mode": "atomic_two_input_sighash_all",
+            "search_seconds": 148.729648,
+            "trials": 3763783,
+            "trials_per_second": 25306.21
+          },
+          "signer_calls": 1,
+          "vsize": 2751,
+          "weight": 11003,
+          "witness_items": {
+            "input0": 52,
+            "input1": 52
+          }
+        },
+        "txid": "d25370f45739c713037e76cdb8f4a870d34be543cfa01d4552d724e0d6e61b11",
+        "vsize": 2751,
+        "weight": 11003
+      },
+      "passed": true,
+      "profile": "reduced_work_smoke_67_9_4_D59x9_NOT_production_security",
+      "refund_A": {
+        "block": "743e0193cec3cd41ced24a8dbf56753755bcecd887670131cf8ee48734def51f",
+        "meta": {
+          "arrangements": 120,
+          "artifact_sha256": "780a31bbf0aecb9f4c852a70ddd7ff1c875c3ce5aed3f67d420d483323bec243",
+          "owner": "A",
+          "raw_bytes": 5232,
+          "search": {
+            "first_pos_near_hits": 731,
+            "found": true,
+            "mode": "refund",
+            "owner": "A",
+            "search_seconds": 0.031334,
+            "trials": 731,
+            "trials_per_second": 23329.29
+          },
+          "signer_calls": 1,
+          "vsize": 1402,
+          "weight": 5607,
+          "witness_items": 52
+        },
+        "txid": "184fc728343c1f352466784623f1ac0930d6c7429ed78772830d09b486abdf7f",
+        "vsize": 1402,
+        "weight": 5607
+      },
+      "script_bytes": 3177,
+      "script_ops": 201
+    }
+  },
+  "schema": "shz-pq-dlc-03/regtest-split-collateral/v1",
+  "security_scope_disclaimer": "Reduced-work smoke limits (D=(59,)*8 for 74/8/6 and D=(59,)*9 for 67/9/4) on full 201-opcode PQ-DLC-02 shared-verifier scripts. Validates exact consensus/policy mechanics, sizes, and custody fences ONLY \u2014 NOT production security parameters. Settlement signer retains PQ-DLC-01 trust assumptions; ordinary ECDSA cosignature is not quantum-resistant. Production custody disabled.",
+  "upstream_pqsb_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "verifier_sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5"
+}
