@@ -151,7 +151,8 @@ With Rust and Lean 4.19 installed, run from the repository root:
 
 ```sh
 python3 research/shz_char_01/run_checks.py --lean "$(command -v lean)"
-python3 research/shz_char_01/cli_demo.py
+cargo build --locked -p shz-char-router --features mock-regtest
+python3 research/shz_char_01/cli_demo.py --binary target/debug/shz-char-router
 ```
 
 The GitHub workflow's optional `native_regtest` input builds the pinned C++ source and executes the private-regtest qualification. [`upstream/README.md`](upstream/README.md) gives equivalent local commands. [`CLI.md`](CLI.md) documents the complete API, configuration and recovery pins.

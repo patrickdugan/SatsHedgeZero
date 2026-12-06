@@ -38,7 +38,9 @@ jobs:
       - name: Run Rust, independent canonical encoding, finite models, and Lean
         run: python3 research/shz_char_01/run_checks.py --lean "$(command -v lean)"
       - name: Run separate CLI replicas
-        run: python3 research/shz_char_01/cli_demo.py
+        run: |
+          cargo build --locked -p shz-char-router --features mock-regtest
+          python3 research/shz_char_01/cli_demo.py --binary target/debug/shz-char-router
       - name: Run certified receipt admission through the CLI
         run: |
           cargo build --locked -p shz-char-router --features mock-regtest --example ingress_cli_fixture
