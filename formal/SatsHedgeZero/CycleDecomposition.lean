@@ -125,7 +125,8 @@ theorem return_walk (nodes edges : List Nat) (arc : Nat → Arc) (flow : Nat →
     (key : Nat) (member : key ∈ edges) (positive : 0 < flow key) :
     Reachable edges arc flow (arc key).head (arc key).tail := by
   classical
-  by_contra absent
+  apply Classical.byContradiction
+  intro absent
   let w : Nat → Int := fun n => if Reachable edges arc flow (arc key).head n then 1 else 0
   have hz : sumOn nodes (fun n => w n * net edges arc flow n) = 0 := by
     calc
@@ -142,18 +143,17 @@ theorem return_walk (nodes edges : List Nat) (arc : Nat → Arc) (flow : Nat →
     · by_cases hh : Reachable edges arc flow (arc key).head (arc e).head
       · simp [w,ht,hh]
       · have hzero : flow e = 0 := by
-          by_contra h
+          apply Classical.byContradiction
+          intro h
           exact hh (reach_step ht he (by omega))
         simp [w,ht,hh,hzero]
     · by_cases hh : Reachable edges arc flow (arc key).head (arc e).head
-      · simp [w,ht,hh]
-        omega
+      · simp [w,ht,hh] <;> omega
       · simp [w,ht,hh]
   have reflex : Reachable edges arc flow (arc key).head (arc key).head :=
     ⟨[],Walk.nil _⟩
   have hlt : (w (arc key).tail - w (arc key).head) * flow key < 0 := by
-    simp [w,absent,reflex]
-    omega
+    simp [w,absent,reflex] <;> omega
   have h := sumOn_strict edges _ (fun _ => 0) hle key member hlt
   rw [sumOn_zero] at h
   omega
@@ -265,6 +265,7 @@ theorem net_sub (edges : List Nat) (arc : Nat → Arc) (f g : Nat → Int) (n : 
   rw [← sumOn_sub]
   apply sumOn_congr
   intro e _
+  simp only
   unfold incidence indicator
   split <;> split <;> omega
 
@@ -312,17 +313,20 @@ theorem support_bounded (edges : List Nat) (flow : Nat → Int) :
 
 theorem support_nonneg (edges : List Nat) (flow : Nat → Int) : 0 ≤ support edges flow := by
   unfold support
-  rw [← sumOn_zero edges]
-  apply sumOn_mono
-  intro e _
-  split <;> omega
+  have h := sumOn_mono edges (fun _ => 0)
+    (fun e => if 0 < flow e then 1 else 0) (by
+      intro e _
+      change 0 ≤ (if 0 < flow e then (1 : Int) else 0)
+      split <;> omega)
+  rw [sumOn_zero] at h
+  exact h
 
 theorem support_positive (edges : List Nat) (flow : Nat → Int) (key : Nat)
     (member : key ∈ edges) (positive : 0 < flow key) : 0 < support edges flow := by
   unfold support
   have h := sumOn_strict edges (fun _ => 0)
     (fun e => if 0 < flow e then 1 else 0)
-    (by intro e _; split <;> omega) key member (by simp [positive])
+    (by intro e _; change 0 ≤ (if 0 < flow e then (1 : Int) else 0); split <;> omega) key member (by simp [positive])
   rw [sumOn_zero] at h
   exact h
 
@@ -353,14 +357,15 @@ theorem bottleneck_step {edges nodes : List Nat} {arc : Nat → Arc} {flow : Nat
   · unfold support
     apply sumOn_strict _ _ _ ?_ key hk.1 ?_
     · intro e he
+      simp only
       rw [cycleFlow_exact path _ e uniquePath]
       by_cases h : e ∈ path
       · rw [if_pos h]
         have hp := (walk_members w e h).2
-        simp [hp]
-        split <;> omega
+        simp [hp] <;> split <;> omega
       · rw [if_neg h,Int.sub_zero]
-    · rw [cycleFlow_exact path _ key uniquePath,if_pos member]
+    · simp only
+      rw [cycleFlow_exact path _ key uniquePath,if_pos member]
       simp [hk.2]
 
 structure Component where
