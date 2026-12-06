@@ -22,3 +22,14 @@ The `hybrid_audit::raw_evidence` module adds an evidence-checked path. The recei
 The original `inspect` method is a lower-level classifier and relies on preverified observations. Use `inspect_raw` for raw evidence delivered by another component. Neither method creates a spend or authenticates graph enrollment. Terminal profile labels are receiver-pinned research metadata, not inferred security levels. Missing current outputs remain unresolved.
 
 The new unit tests use synthetic block commitments and no proof of work; they cover reorg reconciliation, wrong lineage, damaged transaction and witness commitments, missing evidence, trailing bytes, incorrect amounts and inconsistent snapshots. Native Core capture of the exact JB-PQVM-04 graph at every active-chain checkpoint is the next integration gate. The archived JB-PQVM-04 receipt lists txids and block hashes but does not include all raw blocks; do not substitute synthetic fixtures for that evidence.
+
+## Native Core cross-repository replay
+
+The CI job pins [Jurassic Bitcoin's capture hook](https://github.com/patrickdugan/jurassic-bitcoin/tree/c30bd301946d83cda89ef177cf564a8c7bfaaf59/research/jb-pqvm-05), the original Espresso revision, and the stock Core 31.1 binary hash. The hook observes the existing hybrid fixture on network-disabled regtest and exports only public test block bytes, fixture output pins, and consistent active-tip observations. The Rust ignored test is required by CI with the capture path supplied. It checks safe holding (285,000 sats), reduced-profile terminal holding (250,000 sats), terminal spent (unresolved), and reorg to reserve (unresolved). Corrupt raw block bytes and stale evidence at an unresolved snapshot must be rejected.
+
+The generating node and fixture plan supply the trust roots. This test constructs a synthetic statement envelope for the reserve amount of 300,000 sats; it is not a production accounting authorization or a proof verifier. Full active-chain and unspentness are observed from the private node, and no new cryptographic or custody authorization is created. The terminal profile is deliberately fixed to the reduced CPU fixture.
+
+Local replay, after capturing and verifying SHA256SUMS:
+```sh
+PQVM_NATIVE_CAPTURE=/path/to/capture cargo +1.96.1 test --locked -p shz-utxoref --features pqsb-regtest hybrid_audit_native_capture -- --ignored --nocapture
+```

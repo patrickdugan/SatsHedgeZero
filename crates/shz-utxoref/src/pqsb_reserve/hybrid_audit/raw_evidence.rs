@@ -430,3 +430,6 @@ mod tests {
                    CustodyLocation::Unresolved);
     }
 }
+
+#[cfg(test)]
+mod native_capture_tests;
