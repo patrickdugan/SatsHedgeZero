@@ -10,6 +10,7 @@ use shz_dlc::tagged_hash;
 use thiserror::Error;
 
 pub mod periodic;
+pub mod cycle_decomposition;
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum LiquidityError {
