@@ -2536,3 +2536,90 @@ fn fast_checkpoint_two_windows_native_promotion_and_restart() {
     assert_eq!(snapshot(&router),state);
     assert_eq!(router.tip().unwrap(),pin);
 }
+
+
+#[test]
+fn fast_checkpoint_scaled_signed_fixture() {
+    use shz_dex::routing::char::fast::{FastStep, preview_next, verify_prefix, check_checkpoint};
+    use shz_char::signer::{DurableSigner, SignerIdentity};
+    let count:usize=std::env::var("SHZ_FAST_FOLD_WINDOWS").ok()
+        .map(|s|s.parse().expect("numeric window count")).unwrap_or(4);
+    assert!((2..=32).contains(&count) && count%2==0);
+    let t=Temp::new();
+    let path=t.path("scaled.wal");
+    let mut g=window_gate(8);
+    // Keep a single policy and signing domain for all sizes in the sweep.
+    g.certified_window=Some(CertifiedWindowPolicy::CheckpointV1 {
+        interval_us:25_000,max_cut_intents:8,max_pending_perps:8,max_windows:32,
+    });
+    let anchor=g.electorate.anchor();
+    let mut router=create_with_gate(&path,g);
+    apply(&mut router,batch(vec![mark(1,T0,PRICE)]));
+    let base=router.tip().unwrap();
+    let mut chain=Vec::<FastStep>::new();
+    let mut native_prefixes=Vec::<Proposal>::new();
+    let mut voters=Vec::<(u8,DurableSigner)>::new();
+    let mut latest=None;
+    let start=std::time::Instant::now();
+    let mut step_us=Vec::new();
+    for i in 0..count {
+        let t0=std::time::Instant::now();
+        let now=T0+200_000+25_000*i as u64;
+        let (n,action,side)=if i%2==0 {(1,Action::Post,OrderSide::Short)}
+                            else {(2,Action::Take,OrderSide::Long)};
+        let auth=AuthenticatedCommand::new(RouterEvent::Submit {
+            intent:intent(n,(i/2+1) as u64,action,side,1000),entitlement:None,now,
+        });
+        let candidates=vec![ingress_candidate(&auth,i as u64+1,now-20)];
+        let window=if let Some(previous)=latest.as_ref() {
+            let previous:&shz_dex::routing::char::fast::FastPreview=previous;
+            router.char_plan_window_after(&previous.prefix,anchor,now,candidates).unwrap()
+        } else {
+            router.char_plan_window(now,candidates).unwrap()
+        };
+        let p=preview_next(&router,anchor,&chain,window.clone()).unwrap();
+        if i==0 {
+            for n in 21..=24u8 {
+                let identity=SignerIdentity {
+                    network:p.electorate.network(),venue:p.electorate.venue(),
+                    domain:p.electorate.domain(),namespace:[n+50;32],
+                    operator_anchor:[n;32],operator_key:pk(n),
+                };
+                let signer=DurableSigner::create(&t.path(&format!("scale-{n}.wal")),identity).unwrap();
+                voters.push((n,signer));
+            }
+        }
+        let digest=p.fast.digest().unwrap();
+        let certificate=Certificate::new(digest,voters.iter_mut().map(|(n,s)|
+            s.sign(&p.fast,digest,&[*n;32]).unwrap()).collect());
+        native_prefixes.push(p.native.clone());
+        chain.push(FastStep{window,proposal:p.fast.clone(),certificate});
+        latest=Some(p);
+        assert_eq!(router.tip().unwrap(),base);
+        step_us.push(t0.elapsed().as_micros());
+    }
+    let p=latest.unwrap();
+    assert_eq!(router.router().unwrap().fill_count(),0);
+    assert!(router.char_authorized_effects().unwrap().is_empty());
+    assert!(verify_prefix(&router,anchor,&chain).unwrap().is_some());
+    check_checkpoint(&router,anchor,&chain,&p.native,&p.prefix).unwrap();
+    let total_us=start.elapsed().as_micros();
+    if let Some(path)=std::env::var_os("SHZ_FAST_FOLD_SCALE_FIXTURE") {
+        let path=PathBuf::from(path);
+        let fixture=json!({"schema":"shz-char-fast-fold-fixture/v1","electorate":p.electorate,
+            "native_prefixes":native_prefixes,"steps":chain});
+        fs::write(&path,serde_json::to_vec_pretty(&fixture).unwrap()).unwrap();
+        fs::write(path.with_extension("checkpoint.hex"),hex::encode(p.native.digest().unwrap())).unwrap();
+    }
+    apply(&mut router,p.prefix.clone());
+    assert_eq!(router.router().unwrap().fill_count(),count/2);
+    let pin=router.tip().unwrap();
+    let state=snapshot(&router);
+    drop(router);
+    let router=reopen(&path,Some(pin)).unwrap();
+    assert_eq!(snapshot(&router),state);
+    println!("{}",json!({"case":"fast_checkpoint_scaled_signed_fixture","windows":count,
+        "signatures":4*count,"fills":count/2,"preview_total_us":total_us,
+        "step_preview_and_durable_votes_us":step_us,
+        "scope":"local debug build, cumulative replay and four sequential durable application signers; excludes native consensus"}));
+}

@@ -1,5 +1,5 @@
-//! Fold the eight exact BIP340 application votes emitted by the certified
-//! two-window router fixture. Reuses the existing MNR05 Secq relation.
+//! Fold exact BIP340 application votes emitted by the certified router
+//! fixture. Reuses the existing MNR05 Secq relation without shape changes.
 //! Outside the circuit: trusted checkpoint pin, proposal and command
 //! commitments, membership, weights, prefix shape. The proof does not
 //! establish deterministic execution, availability, or native acceptance.
@@ -21,11 +21,11 @@ use shz_dex::routing::char::{
 };
 use shz_dlc::tagged_hash;
 use shz_mnr05_bitvm3_ln_dlc::secq_schnorr_circuit::{
-    Bip340StepSlot, Mnr05SecqBip340Step, E1, E2, AUTH_STEP_COUNT,
-    compute_auth_accumulator_chain, prove_and_verify_secq_batch_auth,
+    Bip340StepSlot, Mnr05SecqBip340Step, E1, E2, MAX_AUTH_STEPS,
+    compute_bounded_auth_accumulator_chain, prove_and_verify_secq_slots,
     secq_from_u128, u128_halves_le_from_digest,
 };
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{collections::BTreeSet, fs, path::Path, time::Instant};
 
 type S1 = RelaxedR1CSSNARK<E1, EvaluationEngine<E1>>;
 type S2 = RelaxedR1CSSNARK<E2, EvaluationEngine<E2>>;
@@ -64,8 +64,9 @@ fn digest(p: &Proposal) -> Result<Hash,String> {
 // in the exact ordered slots that this checker reconstructs from the fixture.
 fn slots(f: &Fixture, expected_native: Hash) -> Result<Vec<Bip340StepSlot>,String> {
     need(f.schema=="shz-char-fast-fold-fixture/v1","fixture schema")?;
-    need(f.steps.len()==2 && f.native_prefixes.len()==2,"requires exactly two windows")?;
-    let final_p=&f.native_prefixes[1];
+    need(!f.steps.is_empty() && f.steps.len()<=32 &&
+        f.native_prefixes.len()==f.steps.len(),"fixture window count")?;
+    let final_p=f.native_prefixes.last().ok_or("missing native prefix")?;
     need(digest(final_p)?==expected_native,"independent native pin mismatch")?;
     let ctx=&final_p.context;
     let native_electorate=Electorate::new(ctx.network,ctx.venue,ctx.domain,ctx.anchor,
@@ -134,12 +135,14 @@ fn slots(f: &Fixture, expected_native: Hash) -> Result<Vec<Bip340StepSlot>,Strin
         need(has_strict_quorum(weight,total).map_err(|e|e.to_string())?,"underweight certificate")?;
         previous=p;
     }
-    need(result.len()==AUTH_STEP_COUNT,"wrong slot count")?;
+    need(result.len()==4*f.steps.len() && result.len()<=MAX_AUTH_STEPS,"wrong slot count")?;
     Ok(result)
 }
 
 fn verify_bytes(bytes:&[u8], slots:&[Bip340StepSlot]) -> Result<serde_json::Value,String> {
-    let (acc,_)=compute_auth_accumulator_chain(slots);
+    let (acc,_)=compute_bounded_auth_accumulator_chain(slots)?;
+    let count=slots.len();
+    need(count>=4,"requires at least one four-vote certificate")?;
     let opts=||bincode::DefaultOptions::new().with_fixint_encoding().reject_trailing_bytes();
     let pp=PublicParams::<E1,E2,Mnr05SecqBip340Step>::setup(
         &Mnr05SecqBip340Step::blank(),&*S1::ck_floor(),&*S2::ck_floor()
@@ -148,31 +151,86 @@ fn verify_bytes(bytes:&[u8], slots:&[Bip340StepSlot]) -> Result<serde_json::Valu
     let proof:Proof=opts().with_limit(MAX_PROOF).deserialize(bytes).map_err(|e|e.to_string())?;
     let z0=vec![F::from(0u64);3];
     let (lo,hi)=u128_halves_le_from_digest(&acc);
-    let expected=vec![F::from(AUTH_STEP_COUNT as u64),secq_from_u128(lo),secq_from_u128(hi)];
-    let actual=proof.verify(&vk,AUTH_STEP_COUNT,&z0).map_err(|e|format!("verify: {e:?}"))?;
+    let expected=vec![F::from(count as u64),secq_from_u128(lo),secq_from_u128(hi)];
+    let started=Instant::now();
+    let actual=proof.verify(&vk,count,&z0).map_err(|e|format!("verify: {e:?}"))?;
+    let proof_verify_seconds=started.elapsed().as_secs_f64();
     need(actual==expected,"proof output does not bind exact signature slots")?;
-    need(proof.verify(&vk,AUTH_STEP_COUNT-1,&z0).is_err(),"wrong step count accepted")?;
+    need(proof.verify(&vk,count-1,&z0).is_err(),"wrong step count accepted")?;
     // Changing a vote message changes the expected terminal accumulator; the
     // same proof must never be accepted as proof of that altered transcript.
     let mut bad=slots.to_vec();
     bad[0].sighash32[0]^=1;
-    let (other,_)=compute_auth_accumulator_chain(&bad);
+    let (other,_)=compute_bounded_auth_accumulator_chain(&bad)?;
     let (lo,hi)=u128_halves_le_from_digest(&other);
-    need(actual!=vec![F::from(AUTH_STEP_COUNT as u64),secq_from_u128(lo),secq_from_u128(hi)],
+    need(actual!=vec![F::from(count as u64),secq_from_u128(lo),secq_from_u128(hi)],
          "changed vote transcript accepted")?;
     let mut flipped=bytes.to_vec();
     let mid=flipped.len()/2; flipped[mid]^=1;
     if let Ok(p)=opts().with_limit(MAX_PROOF).deserialize::<Proof>(&flipped) {
-        need(p.verify(&vk,AUTH_STEP_COUNT,&z0).map_or(true,|out|out!=expected),
+        need(p.verify(&vk,count,&z0).map_or(true,|out|out!=expected),
              "mutated proof accepted")?;
     }
     Ok(json!({
-        "relation":RELATION,"verified":true,"signature_steps":AUTH_STEP_COUNT,
+        "relation":RELATION,"verified":true,"signature_steps":count,
+        "proof_verify_seconds_excluding_key_setup_and_controls":proof_verify_seconds,
         "auth_accumulator":hex::encode(acc),
         "vk_sha256":hex::encode(lightninger_bitvm3_clearing::gadgets::sha256_native(&opts().serialize(&vk).map_err(|e|e.to_string())?)),
         "proof_sha256":hex::encode(lightninger_bitvm3_clearing::gadgets::sha256_native(bytes)),
         "wrong_step_count_rejected":true,"changed_vote_transcript_rejected":true,"flipped_proof_rejected":true,
     }))
+}
+
+// Compare with the actual native BIP340 implementation on the same slots.
+// This intentionally measures signature checks only, excluding replay and I/O.
+fn direct(slots:&[Bip340StepSlot])->Result<serde_json::Value,String>{
+    let mut samples=Vec::new();
+    for _ in 0..7 {
+        let started=Instant::now();
+        for s in slots {
+            shz_dlc::bip340_verify(&s.pubkey_x,&s.sighash32,
+                &shz_dlc::Bip340Signature{r_x:s.sig_rx,s:s.sig_s})
+                .map_err(|_|"native BIP340 failed")?;
+        }
+        samples.push(started.elapsed().as_secs_f64());
+    }
+    samples.sort_by(f64::total_cmp);
+    let median=samples[samples.len()/2];
+    Ok(json!({"signature_steps":slots.len(),"median_seconds":median,
+        "samples_seconds":samples,"scope":"native signature checks only"}))
+}
+
+// Negative controls for the external context/quorum checker. This layer
+// never treats a digest or a valid signature as native execution authority.
+fn checker_controls(f:&Fixture,pin:Hash)->Result<serde_json::Value,String>{
+    let original=slots(f,pin)?;
+    let mut changed=f.clone();
+    changed.steps[0].certificate.votes[1]=changed.steps[0].certificate.votes[0].clone();
+    need(slots(&changed,pin).is_err(),"duplicate member accepted")?;
+    changed=f.clone();
+    changed.steps[0].certificate.votes.truncate(3);
+    need(slots(&changed,pin).is_err(),"underweight certificate accepted")?;
+    changed=f.clone();
+    changed.steps[0].certificate.votes[0].anchor=[0;32];
+    need(slots(&changed,pin).is_err(),"unknown member accepted")?;
+    changed=f.clone();
+    changed.steps[0].proposal.context.parent=[0x55;32];
+    need(slots(&changed,pin).is_err(),"wrong parent accepted")?;
+    let mut wrong=pin; wrong[0]^=1;
+    need(slots(f,wrong).is_err(),"wrong independent pin accepted")?;
+    changed=f.clone();
+    changed.steps[0].certificate.votes.reverse();
+    let reordered=slots(&changed,pin)?;
+    need(original==reordered,"vote permutation changed canonical slots")?;
+    changed=f.clone();
+    changed.steps[0].certificate.votes[0].signature.s[0]^=1;
+    let altered=slots(&changed,pin)?;
+    need(compute_bounded_auth_accumulator_chain(&original)?.0 !=
+         compute_bounded_auth_accumulator_chain(&altered)?.0,
+         "signature alteration did not change accumulator")?;
+    Ok(json!({"duplicate_rejected":true,"underweight_rejected":true,
+        "unknown_rejected":true,"wrong_parent_rejected":true,"wrong_pin_rejected":true,
+        "vote_permutation_canonical":true,"signature_alteration_changes_accumulator":true}))
 }
 
 fn main()->Result<(),String>{
@@ -184,20 +242,29 @@ fn main()->Result<(),String>{
     let pin_bytes=bounded(Path::new(pin),256)?;
     let expected_native:Hash=hex::decode(std::str::from_utf8(&pin_bytes).map_err(|e|e.to_string())?.trim())
         .map_err(|e|e.to_string())?.try_into().map_err(|_|"pin length")?;
+    let controls=checker_controls(&f,expected_native)?;
     let slots=slots(&f,expected_native)?;
     let dest=Path::new(dest);
     if mode=="prove" {
         fs::create_dir_all(dest).map_err(|e|e.to_string())?;
-        let (proof,_,receipt)=prove_and_verify_secq_batch_auth(&slots)?;
+        let direct_receipt=direct(&slots)?;
+        let (proof,_,receipt)=prove_and_verify_secq_slots(&slots)?;
         fs::write(dest.join("votes.proof.bin"),&proof).map_err(|e|e.to_string())?;
         fs::write(dest.join("prove.json"),serde_json::to_vec_pretty(&json!({
             "relation":RELATION,"native_pin":hex::encode(expected_native),"proof":receipt,
-            "scope":"eight application BIP340 signatures; semantic replay and native authority outside relation"
+            "windows":f.steps.len(),"direct":direct_receipt,"checker_controls":controls,
+            "raw_signature_bytes":64*slots.len(),
+            "slot_transcript_bytes":130*slots.len(),
+            "fixture_bytes":fs::metadata(fixture).map_err(|e|e.to_string())?.len(),
+            "scope":"application BIP340 signatures; semantic replay and native authority outside relation"
         })).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     } else if mode=="verify" {
         let proof=bounded(&dest.join("votes.proof.bin"),MAX_PROOF)?;
         let result=verify_bytes(&proof,&slots)?;
-        println!("{}",serde_json::to_string_pretty(&result).map_err(|e|e.to_string())?);
+        println!("{}",serde_json::to_string_pretty(&json!({
+            "verification":result,"native_pin":hex::encode(expected_native),
+            "windows":f.steps.len(),"checker_controls":controls
+        })).map_err(|e|e.to_string())?);
     } else {return Err("unknown mode".into())}
     Ok(())
 }
