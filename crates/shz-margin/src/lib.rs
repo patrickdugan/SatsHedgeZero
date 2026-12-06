@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
+mod inverse_arithmetic;
 pub mod liquidation_auction;
 pub mod payoff;
 pub mod portfolio_greeks;
@@ -167,6 +168,14 @@ pub struct InverseContractSpec {
     pub fee_policy: ZeroFeePolicy,
 }
 
+/// Continuous (pre-satoshi-rounding) short liquidation breakpoint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShortLiquidationPrice {
+    Covered,
+    BeyondU64,
+    WithinU64(u64),
+}
+
 impl InverseContractSpec {
     /// Computes required margin in satoshis (rounded up) for a given USD notional,
     /// entry BTC/USD price, and leverage in basis points (`10_000` = 1.0x, `100_000` = 10.0x).
@@ -253,18 +262,12 @@ impl InverseContractSpec {
         if settlement_price_usd == 0 {
             return -(self.total_collateral_sats() as i128);
         }
-        let q_sats_num = (self.usd_notional as u128) * SATS_PER_BTC;
-        let p0 = self.entry_price_usd as u128;
-        let pt = settlement_price_usd as u128;
-        let den = p0 * pt;
-
-        if pt >= p0 {
-            let diff = pt - p0;
-            round_div_nearest_u128(q_sats_num * diff, den) as i128
-        } else {
-            let diff = p0 - pt;
-            -(round_div_nearest_u128(q_sats_num * diff, den) as i128)
-        }
+        let q = u128::from(self.usd_notional) * SATS_PER_BTC;
+        let p0 = self.entry_price_usd;
+        let pt = settlement_price_usd;
+        let (whole, rem, den) = inverse_arithmetic::magnitude_parts(q, p0.min(pt), p0.max(pt));
+        let magnitude = inverse_arithmetic::round_parts(whole, rem, den) as i128;
+        if pt < p0 { -magnitude } else { magnitude }
     }
 
     /// Computes exact clamped DLC payouts `(long_sats, short_sats, 0)` at `settlement_price_usd`.
@@ -288,39 +291,28 @@ impl InverseContractSpec {
         }
     }
 
-    /// Highest integer USD price at or below which Long margin reaches 0 sats:
-    /// `P_liq_long = floor(P_0 * Q * 1e8 / (Q * 1e8 + M_long * P_0))`
+    /// Floor of the continuous (unrounded) long liquidation price.
+    /// Satoshi rounding can make the actual zero-payout boundary differ.
     pub fn long_liquidation_price_usd(&self) -> u64 {
-        let q_sats = (self.usd_notional as u128) * SATS_PER_BTC;
-        let p0 = self.entry_price_usd as u128;
-        let num = p0 * q_sats;
-        let den = q_sats + (self.long_margin_sats as u128) * p0;
-        (num / den) as u64
+        let q = u128::from(self.usd_notional) * SATS_PER_BTC;
+        inverse_arithmetic::long_breakpoint(q, self.entry_price_usd, self.long_margin_sats)
     }
 
-    /// Lowest integer USD price at or above which Short margin reaches 0 sats.
-    /// Returns `None` if Short is <= 1.0x leveraged (covered synthetic-USD SatsHedge).
+    /// Classify the continuous short liquidation breakpoint, distinguishing a
+    /// covered short from an uncovered short whose breakpoint exceeds u64.
+    pub fn short_liquidation_classification(&self) -> ShortLiquidationPrice {
+        let q = u128::from(self.usd_notional) * SATS_PER_BTC;
+        inverse_arithmetic::short_breakpoint(q, self.entry_price_usd, self.short_margin_sats)
+    }
+
+    /// Lowest representable integer USD price at or above the continuous
+    /// short liquidation threshold. None means covered OR beyond u64.
+    /// Use short_liquidation_classification to distinguish the two cases.
     pub fn short_liquidation_price_usd(&self) -> Option<u64> {
-        if self.is_covered_synthetic_usd_short() {
-            return None;
+        match self.short_liquidation_classification() {
+            ShortLiquidationPrice::WithinU64(price) => Some(price),
+            ShortLiquidationPrice::Covered | ShortLiquidationPrice::BeyondU64 => None,
         }
-        let q_sats = (self.usd_notional as u128) * SATS_PER_BTC;
-        let p0 = self.entry_price_usd as u128;
-        let m_short_p0 = (self.short_margin_sats as u128) * p0;
-        let num = p0 * q_sats;
-        let den = q_sats - m_short_p0;
-        Some(num.div_ceil(den) as u64)
-    }
-}
-
-fn round_div_nearest_u128(num: u128, den: u128) -> u128 {
-    let q = num / den;
-    let r = num % den;
-    let twice_r = r.saturating_mul(2);
-    if twice_r > den || (twice_r == den && (q & 1) == 1) {
-        q + 1
-    } else {
-        q
     }
 }
 

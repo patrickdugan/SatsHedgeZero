@@ -1,5 +1,7 @@
 # Verification findings
 
+**Follow-up:** [SHZ-LEAN-02](SHZ-LEAN-02.md) changes the runtime paths for findings 06–08. The original witnesses and first-tranche status below are historical; see the follow-up for its verification status.
+
 First tranche prepared on 2026-12-06 from `main` at `c9f6e93`.
 The source mapping and receipts record the exact files checked.
 

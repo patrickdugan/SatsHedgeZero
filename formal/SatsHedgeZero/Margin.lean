@@ -7,10 +7,10 @@ Source: `crates/shz-margin/src/lib.rs`, `payout_at_price` and the
 representative payout in `compress_dyadic_node`.
 
 `payoutAtPrice` takes the already-computed integer PnL as an argument. These
-proofs establish the clamp and split arithmetic for every such integer. They
-do not establish that `unclamped_long_pnl_sats` computes its intended rational
+proofs establish the clamp and split arithmetic for every such integer. The original first-tranche model did not establish that `unclamped_long_pnl_sats` computes its intended rational
 value for all inputs accepted by `validate_v0`. `acceptedInputOverflows`
-exhibits the missing multiplication bound in that validator.
+exhibits the missing multiplication bound in the historical implementation.
+SHZ-LEAN-02 replaces that arithmetic; see InverseArithmetic.lean.
 
 The separate bounds in `crates/shz-margin/src/payoff.rs::validate` do suffice
 for the individual inverse-PnL numerator and denominator products below.
@@ -147,7 +147,7 @@ def V0NumericValid (quantity entry longMargin shortMargin : Nat) : Prop :=
   0 < quantity ∧ quantity ≤ maxU64 ∧ 0 < entry ∧ entry ≤ maxU64 ∧
   0 < longMargin ∧ 0 < shortMargin ∧ longMargin + shortMargin ≤ maxU64
 
-/-- Kernel-checked counterexample: all numeric validation guards pass, but
+/-- Kernel-checked historical counterexample: all numeric validation guards pass, but
 the upward-PnL numerator `Q * 1e8 * (PT-P0)` exceeds u128::MAX. -/
 theorem acceptedInputOverflows :
     V0NumericValid maxU64 1 1 1 ∧
@@ -155,7 +155,7 @@ theorem acceptedInputOverflows :
   unfold V0NumericValid
   decide
 
-/-- The analogous unchecked `P0 * Q * 1e8` liquidation numerator can also
+/-- The historical unchecked `P0 * Q * 1e8` liquidation numerator can also
 overflow for a contract accepted by the same validator. -/
 theorem acceptedLiquidationInputOverflows :
     V0NumericValid maxU64 maxU64 1 1 ∧
@@ -165,7 +165,7 @@ theorem acceptedLiquidationInputOverflows :
 
 /-- A second liquidation defect needs no overflowing multiplication: the
 uncovered short has denominator one and a true threshold exceeding u64.
-Rust's final `as u64` conversion discards high bits on this accepted input. -/
+The former Rust `as u64` conversion discarded high bits on this accepted input. -/
 theorem acceptedShortLiquidationResultExceedsU64 :
     V0NumericValid 100 9999999999 1 1 ∧
     9999999999 < 100 * satsPerBtc ∧
