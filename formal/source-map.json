@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
+          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
         }
       ],
       "functions": [
@@ -60,7 +60,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
+          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
         }
       ],
       "functions": [
@@ -218,7 +218,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
+          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
         }
       ],
       "functions": [
@@ -238,7 +238,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
+          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/pnl_certificate.rs",
@@ -265,11 +265,11 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "1d8ecb3b13683f6c445a75a35351c4f809e09f27a8091208d07369efb57d55f3"
+          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "4ba02851ebfa1d6acd31e34cb674c3e99783bd6afb25250fa118d1de5de7f078"
+          "sha256": "0e79abc63026a2725463020125b850a064c842e1eda32a7cb8c380bcb3270203"
         }
       ],
       "functions": [
@@ -291,6 +291,41 @@
         "Residual closure facts stated as premises; no general existence or Edmonds-Karp termination proof",
         "Independent runtime verifier reconstructs liabilities from the shared accounting validator; external snapshot/chain authenticity and custody remain outside scope",
         "Direct destination top-up theorem does not assert sufficiency of adding funding behind unchanged restricted routes"
+      ]
+    },
+    "SatsHedgeZero/CapitalPlacement.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "ec5180b3bbea7b3c167d31a22815d5b8c9af26d1e444f1031588ba7183637591"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
+          "sha256": "0e79abc63026a2725463020125b850a064c842e1eda32a7cb8c380bcb3270203"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/funding_cut/placement.rs",
+          "sha256": "eb5ad4ead89344a6118a857f3fad8351eb5783bdd667a89472f0b4bb24877892"
+        }
+      ],
+      "functions": [
+        "analyze_capital_placement",
+        "verify_capital_placement",
+        "FundingProblem::placement_ceiling",
+        "FundingProblem::canonical_topups"
+      ],
+      "claims": [
+        "Cut capacity grows by no more than total added capital for fixed routes or one elastic self route per source",
+        "Route capacity ceiling bounds every allocation under effective route limits",
+        "Tight base cut and attained ceiling establish minimum capital, independent of augmenting path selection",
+        "Canonical top-ups bounded by augmented flow when source usage is nondecreasing"
+      ],
+      "limits": [
+        "Exact Int finite matrix projections, with source-key and tagged-target aggregation correspondence by review",
+        "Elastic self effective limits require the per-destination demand bound; no automated Rust refinement",
+        "No unconditional max-flow termination or completeness proof; runtime verifies objective witnesses",
+        "Frozen fees, unrestricted placement at existing vaults only; additional real UTXOs, signatures and spendability external",
+        "Minimum is for attaining maximum routable demand, including best effort when a route shortfall is irreducible"
       ]
     }
   }
