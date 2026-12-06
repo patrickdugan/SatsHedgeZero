@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 use shz_dlc::tagged_hash;
 use thiserror::Error;
 
+pub mod periodic;
+
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum LiquidityError {
     #[error("temporal liquidity input or report mismatch")]

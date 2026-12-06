@@ -462,7 +462,7 @@
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "e77f96997b7e11e93ac887413f9e13d28825b946815ba22a38ac616fc312db56"
+          "sha256": "b5e7e08acfa13c4b6d53d10db6b94bd689642985b5e435f89f049f551bb90c94"
         }
       ],
       "functions": [
@@ -485,6 +485,38 @@
         "Fixed exogenous payment paths and rebalance cycles; no proof of obligation-to-path translation or global optimum over alternate paths",
         "AtomicNet is an abstract execution assumption, not ordinary Lightning HTLC behavior",
         "Costs are gross-principal resource ticks, not actual fee deductions; LDK monitor state, reserves, in-flight HTLCs, commitment fees, authentication and custody remain external"
+      ]
+    },
+    "SatsHedgeZero/PeriodicRebalancing.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity.rs",
+          "sha256": "b5e7e08acfa13c4b6d53d10db6b94bd689642985b5e435f89f049f551bb90c94"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity/periodic.rs",
+          "sha256": "dfeeeb5a5b0501bee30b38050c01028cc8ca99b53101cde00501925f64885485"
+        }
+      ],
+      "functions": [
+        "analyze_periodic_rebalancing",
+        "verify_periodic_rebalancing",
+        "Problem::visit",
+        "Problem::check",
+        "Problem::impossible_channel",
+        "node_net"
+      ],
+      "claims": [
+        "Zero drift gives repeated feasibility at constant initial capacity; nonzero drift makes finite-capital repetition unbounded",
+        "Closed walks telescope to zero net principal at every node; nonzero preserved node imbalance excludes periodicity",
+        "Signed contribution interval and monotone nonnegative resource-cost bounds justify prefix pruning",
+        "Complete finite prefix cover with valid local bounds proves optimality or infeasibility over the chosen cycle amount grid"
+      ],
+      "limits": [
+        "Exact mathematical summary and finite cover model; compiled Rust correspondence including mixed-radix decoding remains reviewed",
+        "Fixed principal paths, explicit candidate cycle grid, at most 12 candidates and 4096 combinations; no continuous or unrestricted routing optimum",
+        "AtomicNet is hypothetical; gross principal resource cost not a fee debited from channel balances; actual channel reserves, HTLCs, custody, live balance and route execution outside scope",
+        "Freely redistributed initial balances require independent means of realization; objective freezes payment routes and fee assumptions"
       ]
     }
   }
