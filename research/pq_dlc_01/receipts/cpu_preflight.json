@@ -1,0 +1,38 @@
+{
+  "schema": "shz-pq-dlc-01/preflight/v1",
+  "status": "policy_cpu_pass",
+  "base_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+  "openssl": "3.5.5",
+  "signature_algorithm": "SLH-DSA-SHA2-128s",
+  "signature_bytes": 7856,
+  "policy_tests": {
+    "passed": 7,
+    "elapsed_seconds": 2.691,
+    "skipped": 0,
+    "source_blobs": {
+      "policy_py": "6a8ba94376cab70b2f2d8c015f33d4e1f1ea22b5",
+      "test_policy_py": "d526d91078ece365ef72f5a90f679c4d671ce4b7"
+    },
+    "real_slh_signatures_created": 8,
+    "valid_outcome_quorum_combinations_checked": 8,
+    "registry": "mock only"
+  },
+  "refund_budget": {
+    "blob": "49bbae9d88e5d33b45eb68df8c987b970f6d44af",
+    "assertions_passed": 4,
+    "weak_layout": {
+      "n": 50,
+      "h": 4,
+      "c": 2,
+      "ops": 98,
+      "ratio": 2332890,
+      "advantage_upper_bits": 21.15368685255891
+    },
+    "scope": "finite model bound; not a compiled Script"
+  },
+  "real_registry_tests": "prepared_not_run",
+  "core_spends": 0,
+  "gpu_runs": 0,
+  "lean_checked": false,
+  "production_enabled": false
+}
