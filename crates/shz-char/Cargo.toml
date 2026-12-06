@@ -1,0 +1,17 @@
+[package]
+name = "shz-char"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Versioned Lightninger command commitments, application quorum certificates and source-pinned Char transport."
+
+[dependencies]
+hex.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["arbitrary_precision"] }
+sha2.workspace = true
+shz-dlc.workspace = true
+thiserror.workspace = true
+

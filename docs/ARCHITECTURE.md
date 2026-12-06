@@ -338,3 +338,29 @@ Related documents: [SHZ_VENUE_API.md](SHZ_VENUE_API.md), [SHZ_VENUE_CLEARING.md]
 [SHZ_LDK_SETTLEMENT.md](SHZ_LDK_SETTLEMENT.md), [SHZ_MAXLOSS_MARGIN.md](SHZ_MAXLOSS_MARGIN.md),
 [SHZ_OPTIONS_COMBOS.md](SHZ_OPTIONS_COMBOS.md), [SHZ_PRODUCT_ROADMAP.md](SHZ_PRODUCT_ROADMAP.md),
 [SHZ_HFT_06_SECURITY_REVIEW_FINDINGS.md](SHZ_HFT_06_SECURITY_REVIEW_FINDINGS.md).
+
+## 6. Optional Char ordering
+
+The [SHZ-CHAR-01 integration](../research/shz_char_01/README.md) adds a feature-gated
+ordering boundary around `DurableTieredRouter`. A native Char decision binds a
+proposal digest. Independently enrolled application signers replay the complete
+command batch before voting, and the consumer requires strict stake-weighted
+quorum from both evidence paths. Activation places all business mutations behind
+the certified command log. Original trader signatures and custody approvals
+remain part of replay.
+
+`shz-char-router` exposes this path through a local JSON-line operator interface.
+The native adapter targets a pinned published Char revision on private regtest.
+Its receipts cover local native proofs, independent router processes and reorg
+freezes. The [operator guide](../research/shz_char_01/CLI.md) explains recovery pins,
+optional receipt admission and the settlement executor boundary. Native signature
+verification uses the local Char full node, whose executable and configuration
+need to match the qualified source.
+
+The venue's `char-ordering` feature adds `--char-shadow DIRECTORY`. The observer
+archives complete router journal frames and exposes checkpoint/error status at
+`/api/status`. It reports `certified_ordering: false`. Authoritative HTTP order
+submission through distributed operators requires a deployment that connects
+the public routes to the certified service. Settlement authorizations replicate
+before a dedicated channel executor claims an external operation; cross-replica
+payment deduplication belongs to that executor or its idempotent adapter.

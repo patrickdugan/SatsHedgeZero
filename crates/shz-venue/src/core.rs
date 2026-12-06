@@ -28,6 +28,8 @@ use shz_dlc::{Bip340Signature, BtcOutPoint, bip340_sign, bip340_verify, tagged_h
 
 pub mod agents;
 pub mod collateral;
+#[cfg(feature="char-ordering")]
+pub mod char_shadow;
 pub mod options;
 pub mod spot;
 
@@ -188,6 +190,8 @@ pub struct PendingSig {
 }
 
 pub struct Venue {
+    #[cfg(feature="char-ordering")]
+    pub char_shadow: Option<char_shadow::Observer>,
     pub keys: Keys,
     pub scope: Scope,
     pub cfg: TieredConfig,
@@ -306,6 +310,8 @@ impl Venue {
         };
         let log = OpenOptions::new().create(true).append(true).open(&vpath).map_err(|e| e.to_string())?;
         let mut v = Self {
+            #[cfg(feature="char-ordering")]
+            char_shadow: None,
             keys,
             scope,
             cfg,
@@ -803,6 +809,8 @@ impl Venue {
         }
         self.advance_settlement(now)?;
         self.options_advance(now)?;
+        #[cfg(feature="char-ordering")]
+        self.char_shadow_tick(now);
         Ok(())
     }
 
@@ -1237,10 +1245,15 @@ impl Venue {
     }
 
     pub fn status(&self) -> Value {
+        #[cfg(feature="char-ordering")]
+        let char = self.char_shadow_status();
+        #[cfg(not(feature="char-ordering"))]
+        let char = json!({"enabled": false});
         let r = self.router.router().ok();
         let tip = self.router.tip().ok();
         json!({
             "market": MARKET,
+            "char": char,
             "mark": self.mark.as_ref().map(packet_json),
             "group_key": h(&self.group_key),
             "relay": self.relay_url,

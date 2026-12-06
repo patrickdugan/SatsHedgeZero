@@ -1054,6 +1054,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "shz-char"
+version = "0.2.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shz-dlc",
+ "thiserror",
+]
+
+[[package]]
+name = "shz-char-router"
+version = "0.2.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "shz-char",
+ "shz-dex",
+ "shz-dlc",
+]
+
+[[package]]
 name = "shz-cli"
 version = "0.2.0"
 dependencies = [
@@ -1079,6 +1103,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "shz-char",
  "shz-dlc",
  "shz-margin",
  "shz-oracle",

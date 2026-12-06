@@ -1,41 +1,159 @@
-# SHZ-CHAR-01: Bitcoin-bonded ordering for Lightninger
-Date: 2026-12-06. Research proposal; no live adapter, audit, production security claim, or real funds.
+# SHZ-CHAR-01: Char ordering for Lightninger
 
-## Source and repository review
-- Upstream: https://github.com/judica-org/char (public snapshot branch; pin exact revision before integration).
-- https://char.network/docs/consensus (DecisionRoll, BallotSkipCertificate, authenticated electorate, same-context guarantees).
-- https://char.network/docs/guides/domains (curated active set and local participation are distinct; current signing path does not gate on curated membership).
-- https://char.network/docs/guides/roll-consumption and https://char.network/docs/apps/zmq (ordered cursor, notifications advisory, reorgs).
-- https://char.network/docs/rpc and https://char.network/docs/guides/votes (opaque application payload, prototype RPC).
-- https://char.network/docs/stake and https://char.network/docs/security (punishment leaf earliest maturity M; redemption M+144 blocks; spend destination not constrained; rollover rules; separate redemption key).
-- https://char.network/ (no base consensus change, no DA guarantee, BitVM enforcement and verifier SDK still hardening).
+Date: 2026-12-06.
 
-Read main docs/ARCHITECTURE.md, crates/shz-dex/src/routing/{tiered,tiered_durable}.rs, crates/shz-venue/src/core.rs, crates/shz-dex/src/lib.rs, Cargo.toml. Architecture doc describes testnet4 venue on a single host, simulated settlement, ledger-only fund, FROST co-location and unlocked collateral. Its historical deployment claims have not been reverified. Main includes newer option/spot/delegated command APIs. Do not use legacy ZeroFeeOrderBook as the venue integration point.
+This integration adds an opt-in Char gate to `DurableTieredRouter`, a local operator service, and a read-only journal mirror for the existing venue. The native adapter consumes decisions from published Char revision `36a0fa8a88cf4373d00f4a7973d19b223bed6952`. Its network gate accepts private Bitcoin regtest.
 
-## Design
-Use Char as optional BTC-weighted ordering/control plane, independently retain signed intents, oracle validity, owner/peer/monitor authorization, collateral reservation, Nova/BitVM settlement and unilateral exits. No Char key may custody traders' collateral, sign oracle events, substitute for approvals, or cancel an already authorized settlement. Separate keys, funds, and risk budgets for Char, FROST and clearing. Keep venue fees, tariff, feed tier and scheduler policy unchanged in v0.
-One domain per shared clearing/risk partition, not per market until cross-market collateral reservations are proven atomic. Include all state-changing commands, not just fills: registration, funding, marks, post/take/cancel, process, seal, approvals, resolutions, aborts, configuration, grants/revocations, option/spot and collateral events. Initially shadow only the perp path and reject unsupported event variants, including configuration changes; no partial authoritative log. An ordering layer over precomputed fills alone leaves censorship and divergent state.
+The qualification uses five funded native anchors and six router processes. All native bonds belong to one local operator; five separate test keys sign application votes. The recorded runs establish local behavior. Independently controlled operators, WAN operation and real channel settlement require their own qualification.
 
-A proposal commits to protocol version, chain ID/genesis, venue ID, domain, ballot, authenticated electorate/snapshot ID, Bitcoin anchor, previous accepted roll/root, logical window range, canonical ordered command root, data-availability manifest/hash, config/execution/tariff IDs, mark and risk inputs, pre/post-state roots, planned batch and clearing roots, and pinned journal tip. Use a versioned canonical byte encoding, fixed-width endian rules, explicit lengths and tagged hashes; test exact cross-language vectors. Bind certificate to the hash of this entire proposal; no circular dependency on its own roll hash. Store full signed commands and proofs independently of the commitment; replicas fetch/verify/replay before application-level endorsements. Char payloads are opaque: investigate whether the pinned signer supports a pre-vote application validation hook; absent that, require an independent application validity certificate or verified replay before accepting a roll, and do not promise invalid proposals are prevented or that progress is guaranteed. Verify each roll using local Char node and independently validate unique eligible anchors, weights, context, exact threshold and proposal binding; cross-check against pinned source. Reject stale/duplicate/conflicting ballots, wrong anchors, wrong parent, unavailable payload, mismatched state and invalid intents. Pin electorate explicitly in research mode; local participation alone is insufficient. Stop on unresolved gaps. Treat a verified skip as a no-op ballot only under same-context skip verification, not as a substitute for an exchange abort or release of collateral. No timeout bypass.
-Gateway signs an ingress receipt binding intent hash, venue, gateway, local monotonic counter, receive window and expiry. Receipt is evidence of gateway acceptance, not proof of global arrival. Propose a deterministic eligible-set policy with multi-gateway receipts, inclusion deadlines and bounded timestamp skew, explicit tie-breakers, no backdating or resetting sequence. Commit authenticated mark release and tier delay policy (current defaults 200/100/0ms); replay using logical clocks rather than replica wall-clock. Censorship and lawful but unfair ordering require separate mechanisms. A receipt-based omission challenge needs an authenticated eligibility cut and evidence that data was available before cut, otherwise it is only an alert. Implement fairness and MEV as separate experiments, no automatic slashing claims. Preserve market-maker quote expiry, cancellation semantics and cancel-on-disconnect explicitly.
+## Components
 
-## Deployment stages
-A. Shadow: single live router unchanged, mirror read-only event journal to local/private Char regtest. Certify checkpoint of 10 x 100ms windows initially; record root mismatches, missing data, rollback and publication latency. These are research choices, not upstream latency claims.
-B. Authoritative ordering on private regtest: order commands in Char-certified batches before canonical router application; speculative quote/fill only until ordered. A longer checkpoint window can certify multiple tentative 100ms windows but must never allow an uncertified irreversible action. Separate lifecycle labels received / indicative / quorum-ordered / owner-approved / committed / settled. Existing 10s deadline requires a consensus logical clock and a valid fenced abort, not local timeout. Ensure approval/ack commands do not deadlock waiting on their own certification; test reservation release and idempotence.
-C. Testnet qualification: at least five independently controlled bonded operators, no real funds, distinct infrastructure, source-pinned native verifier and regtest punishment path. Choose actual quorum latency from measurements; 100/250/500/1000/2000ms windows, 10/25/100ms injected network delay and larger WAN tails; measure p50/p95/p99 receipt, proposal, certificate, execution and settlement independently. Existing docs report 21ms receipt/235ms committed on host; 253ms/1.28s over Internet, historical not verified here.
-D. Only after security review, separate collateral backing, real channel adapter and exit path qualification: bind certified ordering plus execution validity to settlement proof. Do not advertise production-ready from ordering alone.
+| Component | Entry point | Behavior |
+| --- | --- | --- |
+| Canonical protocol and application quorum | [`crates/shz-char`](../../crates/shz-char) | Versioned encoding, pinned stake electorate, BIP340 votes and strict weighted quorum |
+| Native adapter | [`native.rs`](../../crates/shz-char/src/native.rs) | Cookie-authenticated loopback RPC, bounded wire parser, stake checks, canonical ancestry and exact decision binding |
+| Durable application signer | [`signer.rs`](../../crates/shz-char/src/signer.rs) | Fsync before signing, permanent ballot fence, independent rollback checkpoint and exclusive writer lock |
+| Router command gate | [`char_durable.rs`](../../crates/shz-dex/src/routing/char_durable.rs) | Replay before endorsement/application, atomic certified journal frames, original custody checks and replicated settlement authorization |
+| Gateway admission | [`ingress.rs`](../../crates/shz-char/src/ingress.rs) | Signed receipts, pinned sessions, monotone counters, deterministic eligibility cuts and inclusion checks |
+| Venue shadow | [`char_shadow.rs`](../../crates/shz-dex/src/routing/char_shadow.rs) | Complete WAL archive with prefix comparison, atomic checkpoint publication and recovery checks |
+| Operator service | [`shz-char-router`](../../bins/shz-char-router) | JSON-line API for proposals, durable votes, native publication, application, status and settlement reconciliation |
+| Formal specification | [`formal`](formal) | Lean 4.19 kernel checks with per-theorem axiom audit |
+| Executable reference model | [`model`](model) | Exhaustive finite quorum enumeration and adversarial transition scenarios |
 
-## Reorgs and atomicity
-Store Bitcoin anchor and authenticated stake snapshot per ballot; compare canonical ancestry on restart and every tip change. Char rolls are soft-final under reorg. Quorum intersection applies only to same authenticated context. Pin checkpoint depth as a configurable risk decision, and in shadow/regtest require mature anchors plus explicit reorg tests. On changed anchor/roll or snapshot freeze new risk, maintain durable signing/payment fences keyed by stable authorized operation/reservation IDs (not just reorg-dependent ballot), reconcile reversible journal suffix, never roll back sent LN payments, broadcast transactions, prior signatures or released secrets. Retain exact historical signed authorizations for recovery; use compensation only with explicit accounting and new authorization. No automatic fallback to a single sequencer during a partition. Persist consumed roll, payload, router journal head and next cursor atomically or via recoverable prepare/commit records; external payment uses idempotent intent/outbox and query-before-retry. Treat ZMQ as wakeup; poll getreferendumresolution in order and backfill; domainparticipation, getdomaininfo, addreferendumvote, get_leader_for_ballot_current_block, attestbonds, getcharstakesnapshotinfo are documented RPC names. Pin signatures and parameters using source/help rather than guessing. Store no mainnet secrets.
+`shz-dex/char-ordering` enables the authoritative router API. `shz-dex/char-regtest` additionally exposes simulated native evidence. The operator binary uses native mode by default; mock mode requires the `mock-regtest` feature and the invocation flag `--mock-regtest`. `shz-venue/char-ordering` adds `--char-shadow DIRECTORY` and observer status under `/api/status`.
 
-## Formal obligations
-For fixed finite authenticated electorate with nonnegative stake w, W>0, and conservative application quorum policy 3*q>2*W, two quorums Q1,Q2 have w(Q1 intersection Q2)>=q1+q2-W>W/3. If Byzantine stake <=W/3 and honest members sign at most one payload per same context, two distinct accepted digests impossible. Need verify actual upstream boundary convention (strict vs inclusive); inclusive 2/3 needs Byzantine <1/3. No implication across changed electorate/anchor or weak authentication. Strict policy may reduce liveness and should be compared with native rules, never silently rewritten.
-Finite arithmetic check performed in JavaScript in this review: 5 distinct anchors, each weight 1..4, 1,024 weight configurations, 36,024 unordered quorum pairs including identical pairs, zero violations of 3*intersection>W, minimum integer margin 3*intersection-W=2. This tests arithmetic only; no cryptographic or source-level implementation executed.
-Lean goals (kernel-checked, no sorry/axioms beyond standard math): weighted quorum intersection; same-context uniqueness; roll cursor monotonicity and exact replay; no commit without valid ordered input and original required acknowledgments; at-most-once settlement/reservation fence across reorg; clearing identity and asset isolation preserved by replay; prove skip/decision exclusivity from actual upstream threshold once modeled. Explicitly distinguish abstract assumptions and Rust/Char refinement; keep proof receipt with toolchain.
-Economic model: W stake, B slashable value in sats, q1+q2-W intersection lower bound when weights are proportional to BTC. If all intersecting double signers are punishable with probability p and recoverable stake fraction r, expected lower bound conditional on fork evidence is p*r*B/3 for strict 2/3. To exceed gain G requires B>3G/(p*r), plus timing, extraction, miner inclusion and correlated exposure assumptions. No guarantee for censorship or valid-but-toxic ordering, no assumption that slash proceeds compensate users. Punishment window and shared Char stake can be reused across domains: model correlated maximum extractable value, not separate security budgets. Existing FROST/NEAR bonds and clearing fund remain distinct. Compare isolated dedicated stake to common shared stake; cap notional by conservative exposure and freeze if evidence or stake freshness inadequate.
+## Proposal and acceptance
 
-## SHZ-CHAR-01 execution prompt
-For a CPU/regtest agent: read this bundle and pin SatsHedgeZero main and upstream Char revisions; inventory current Char RPC, proof encoding, stake membership and signer hooks. Implement feature-gated shz-char adapter under crates/shz-dex or separate crate with an explicit MockCharBackend and NativeCharBackend boundary. Start with shadow checkpoint replay from DurableTieredRouter journal; do not change live venue behavior, keys, tariffs, existing settlement protocol or default features. Make fixture generation deterministic. Add reference weighted quorum model and Lean lemmas; if Lean tooling unavailable report unverified. Build proof fixtures from private Char regtest with at least five anchors and a local independently verified node, document exact commands and raw receipts. No mainnet funds, no live venue contact. Benchmark single router vs static quorum vs Char shadow and gated order replay on same frozen traces; include weighted/skewed electorate, conflicting proposals, duplicate voters, unknown anchor, invalid proof, wrong domain/parent/config, missing data, out-of-order rolls, native skip, 50/50 vote split, offline leader, threshold stalls, gateway timestamp manipulation, tier bypass, cancel race, cross-market double reserve, clock mismatch, crash at every WAL/cursor/outbox boundary, lost ZMQ, and shallow/deep reorg around signed/settled state. Verify ledger invariants and fail closed under unsupported command variants. Report counts, latency distributions, actual limitations and source-pinned reproduction commands. Check cargo test for touched crate, existing router/venue regression tests, Lean checks if available; save machine-readable receipts and negative findings in research/shz_char_01/. Commit and push a draft PR to patrickdugan/SatsHedgeZero. No merge or deployment.
+A proposal binds network and venue, domain, ballot, electorate snapshot, Bitcoin anchor, preceding accepted proposal, complete router/gate configuration, execution policy, tariff, logical window, command count, command and availability roots, execution prefixes before and after replay, mark inputs, perpetual risk, batch phases and clearing view. Every application signature commits to that complete proposal.
 
-## Status
-Design and finite arithmetic review only. No Char node run, Rust changes, Lean theorem checked, latency measured, or actual settlement performed in this review. Native API and implementation still need source pinning and qualification.
+The outer protocol uses explicit lengths and little-endian integers. A router command carries the canonical JSON of an `AuthenticatedCommand`; byte-for-byte re-encoding rejects unknown fields, alternative encodings and nested journal control records. [`canonical_check.py`](canonical_check.py) independently checks the Rust fixture's encoding, tagged hashes and BIP340 signatures in Python.
+
+The pre/post execution roots commit to the full command prefix and its configuration. The specialized risk root describes perpetual positions and balances. Option, spot, delegated and collateral events receive full router replay and remain committed through the prefix. A succinct proof of Rust execution requires a further refinement layer.
+
+1. The proposer retains the complete signed command bytes and chooses an explicit logical window.
+2. Every application signer checks configuration, native stake and historical Bitcoin anchors, then replays the candidate through its own router.
+3. A signer persists its ballot decision before returning a vote. A conflicting digest for that ballot remains forbidden across anchor changes and restarts.
+4. The publisher stages the proposal digest at the expected native ballot when its Char node reports local leadership. The controlled regtest scheduler is explicitly awakened after staging.
+5. The consumer obtains the native decision and checks its bytes, active stake, distinct anchors, strict consumer threshold and exact proposal binding.
+6. Independent application votes must separately exceed two thirds of enrolled application stake.
+7. The router replays into a clone, compares proposal commitments and accounting invariants, then writes one complete `CharApply` frame through its hash-chained, fsynced WAL.
+8. After persistence succeeds, the replayed state becomes visible. Repeating the accepted envelope checks its payload and certificate before returning an idempotent receipt.
+
+```mermaid
+flowchart TD
+    Commands["Signed commands"] --> Replay["Replica replay"]
+    Replay --> Votes["Durable application votes"]
+    Replay --> Publish["Publish proposal digest"]
+    Publish --> Native["Native decision and stake checks"]
+    Votes --> Gate["Verify proposal and both certificates"]
+    Native --> Gate
+    Gate --> WAL["Fsync one certified frame"]
+    WAL --> State["Install router state"]
+```
+
+The cursor advances one ballot at a time. Missing data, an unresolved ballot or a mismatched parent stops advancement. Operators retain and distribute full commands and certificates. The availability root commits to the bytes; transport and independent archive retention remain deployment responsibilities.
+
+## Authority and logical time
+
+Activation persists the gate configuration. The ordinary public mutators, including the legacy crash-testing append hook, reject further business changes after activation. Subsequent mutations require certified envelopes. Exhaustive Rust matches classify event authorization and clocks, forcing an explicit decision when a future event is added.
+
+Original trader signatures, owner batch approvals and channel acknowledgements remain mandatory. Operator transfers and feature changes require an extra allocation-authority signature. Each authenticated administrative command is consumed once, including a rejected business operation. Fresh funding therefore needs fresh signed authorization; exact envelope retries credit once.
+
+Marks carry the full independently signed oracle packet. Its sequence, price, HOLD status, release time and digest must match. An existing options desk uses the gate's pinned oracle. Committee application keys cannot serve as an allocation authority, oracle, account owner, lane peer, monitor or delegated trading/approval key. Activation and later registration/grant commands enforce that separation.
+
+Logical time is certified with every command. Backdating, mismatched inner timestamps and excessive steps fail. Time remains monotone across events that leave the original router clock untouched. Queue processing still requires explicit `Process` commands, preserving scheduler order, cancellation races and feed-tier delays. Operators that need elapsed wall-clock deadlines must supply a shared clock policy for their unattended signers.
+
+Business rejections remain deterministic outcomes, including the original router's time advancement. Authentication failures and invariant violations reject the whole segment before a write.
+
+## Optional receipt admission
+
+An operator can pin `gate.ingress_policy` to require gateway receipts for trader
+commands. A certified `AdmitIngressCut` event records the complete candidate
+payloads and receipt evidence. Receipt payloads bind the signed intent together
+with its entitlement or delegated grant, while scheduler time is assigned when
+the router executes it. Cut time must equal the certified command time.
+
+Each replica rebuilds gateway counters, finalized cutoff and a bounded queue
+from the log. A cut orders admitted intents by the time their configured receipt
+threshold was reached, then by intent digest. A trader submission must consume
+the next eligible entry, including a submission whose business validation later
+fails. This covers the ordinary and delegated perpetual, option and spot paths,
+including their cancellation actions. Registration, key grants/revocations,
+scheduler processing, oracle/admin updates, acknowledgements and settlement
+retain their separate authority rules. Revoking a delegated key can pull its
+resting and queued orders through the existing owner-authorized path. The cut
+orders admission attempts; feed tiers and router processing determine execution.
+
+The quorum agrees which fully supplied cut to adopt. A signed receipt establishes
+what its pinned gateway accepted; it does not establish delivery to every
+sequencer. Receipt clocks remain a deployment assumption, and evidence omitted
+before the agreed cut requires external delivery evidence. The policy defaults
+to disabled for deployments that use the existing ingress rules.
+
+## Replicated settlement authorization
+
+An owner-approved Prepared batch can produce a clearing vector. `effect_template` derives an operation ID from venue, original router configuration, batch digest and lane. Its identity survives changes in Char ballot or Bitcoin anchor.
+
+First, include `AuthorizeSettlement { effect }` in a certified batch. Every replica then records the same authorization before an executor can claim it. Later replay checks every authorized vector against the resulting state. A fenced abort or an option-side cash change that invalidates a pending vector is rejected. Commitment preserves the batch's exact historical clearing report.
+
+The dedicated executor calls `claim_effect` before dispatch. Its local claim is fsynced before permission to send returns. A duplicate returns `newly_claimed: false`, requiring downstream reconciliation. `complete_effect` records the external receipt and remains available during a freeze. Authorization and send fences survive journal recovery.
+
+Each lane needs an exclusive executor or a downstream adapter that deduplicates on the stable operation ID. A local WAL fence covers its own executor. Separate replicas can each hold a local claim for the replicated authorization, so deployment must provide executor ownership or downstream deduplication. Real Lightning sends belong to the channel adapter holding the original custody authority.
+
+## Recovery and shadow operation
+
+Restarting an activated router requires an independently retained minimum WAL tip. The application signer has its own recovery pin. Missing or truncated journals fail that check. Changing a signer's local namespace with the same key, domain and ballot does not create a new protocol epoch; old voting fences must survive migration.
+
+Native operations check all accepted Bitcoin anchors before another signature, authoritative apply or external effect. Changed or unavailable ancestry persists a freeze. The cursor remains fixed and settlement authorizations survive. Reconsidering an invalidated block does not clear the freeze. Recovery requires explicit operator reconciliation; automatic rollback and resume are outside this version.
+
+A single WAL frame contains the proposal, commands, application votes, native observation and cursor transition. Torn frames fail recovery. An invalid protected record is corrupt. A bounded serializer checks router command size before endorsement and the full evidence envelope before append. An encoding-limit failure leaves the writer usable; uncertain I/O poisons it until recovery.
+
+The venue observer archives complete source frames, checks prefixes on restart, and publishes `checkpoint.json` through temporary write, rename and directory sync. It repairs a missing checkpoint from the valid archive. Source replacement, rollback and corruption stop the observer and appear in status.
+
+## Published Char behavior
+
+The source's native threshold is inclusive: `3 * weight >= 2 * total`. This consumer requires `3 * endorsed > 2 * total` with `u128` arithmetic for native evidence and its separate application certificate. An upstream decision at exact two thirds therefore stalls the application. The strict rule supplies the overlap needed when Byzantine stake is at most one third of a fixed authenticated electorate.
+
+The source exposes `ImpossibleRoll`; current website documentation discusses a newer `BallotSkipCertificate`. This adapter halts at the legacy impossible outcome. A safe skip needs a separately pinned protocol revision and complete proof semantics. A timeout grants no cursor or settlement authority.
+
+Native background signing can null-fill pending ballots. The private-regtest recipe sets a long periodic attestation interval and explicitly wakes signing after each staged proposal. Each signer node needs that scheduling policy. Unexpected null decisions still stop this consumer. The qualification covers consecutive application batches under this controlled schedule, and carries no claim of arbitrary-network liveness.
+
+RPC names, stake decimals and proof encodings follow the pinned source. Scheduling uses `domain_registry`. A source-specific `TaggedHash(const char*)` overload serializes a boolean byte; a compiled upstream-header probe verifies the resulting domain-chain bytes. [`upstream/README.md`](upstream/README.md) records the source findings and exact wire contract with primary-source links.
+
+PureSign signature and attestation-chain validation belong to the pinned local full node. Rust independently checks retrieved structures, hashes, stake and context. Authenticated enrollment supplies the mapping from native bonds to application public keys. The full enrolled weight must equal the active native denominator; stake changes can require migration.
+
+Native signing treats application bytes as opaque. The separate replay certificate supplies Lightninger execution authorization. Char's native bond penalties apply to their own cryptographic evidence. An orderbook error or gateway omission does not automatically create that evidence.
+
+## Evidence
+
+The local combined gate passed 248 Rust tests with zero failures or ignored tests.
+Both default build checks and Clippy with warnings treated as errors passed.
+The native fixture applied ballots 0 and 1 across six processes and recovered
+cursor 2 after restart before exercising a real Bitcoin reorg. Each decision
+carried four native proofs representing 40,000,000 of 50,000,000 satoshis of stake.
+
+| Check | Scope | Artifact |
+| --- | --- | --- |
+| Rust gate | Protocol, signer, router integration, legacy router/venue suites, default builds and Clippy | [`receipts/local-checks.json`](receipts/local-checks.json) |
+| Independent canonical fixture | Encoding, SHA256 commitments and BIP340 | [`receipts/canonical-python.json`](receipts/canonical-python.json) |
+| Six-process CLI run | Application votes, matching replay, certificate failures and pinned recovery | [`receipts/cli-demo.json`](receipts/cli-demo.json) |
+| CLI ingress run | Two gateway receipts per candidate, agreed cut, queue recovery and enforced admission order across six processes | [`receipts/cli-ingress.json`](receipts/cli-ingress.json) |
+| Native qualification | Source build, real regtest bonds, native decisions, router application and Bitcoin reorg | [`receipts/native/qualification.json`](receipts/native/qualification.json), [`native-router.json`](receipts/native/native-router.json) |
+| Lean | 30 abstract theorems with per-theorem axiom audit | [`formal/receipt.json`](formal/receipt.json) |
+| Finite models | 1,024 stake distributions, 36,024 strict pairs, 46,184 inclusive pairs and 684,138 fault-budget checks | [`model/receipt.json`](model/receipt.json) |
+| Local timing | Same Process trace through direct router, static quorum, durable shadow and mock-native gate | [`BENCHMARK.md`](BENCHMARK.md), [`receipts/local-latency.json`](receipts/local-latency.json) |
+
+Lean proves properties of abstract transitions under explicit authentication and storage assumptions. Rust execution, filesystem behavior, PureSign and native Bitcoin consensus remain outside that refinement boundary. Native tests use one operator controlling all bonds. Timing samples use an empty Process workload; delay/tail cells are explicit models. Their scope is recorded alongside each receipt.
+
+## Reproduce
+
+With Rust and Lean 4.19 installed, run from the repository root:
+
+```sh
+python3 research/shz_char_01/run_checks.py --lean "$(command -v lean)"
+python3 research/shz_char_01/cli_demo.py
+```
+
+The GitHub workflow's optional `native_regtest` input builds the pinned C++ source and executes the private-regtest qualification. [`upstream/README.md`](upstream/README.md) gives equivalent local commands. [`CLI.md`](CLI.md) documents the complete API, configuration and recovery pins.
+
+For the venue observer, build `cargo build --locked -p shz-venue --features char-ordering`, then add `--char-shadow /absolute/path/to/shadow-directory` to the existing launch command. `/api/status` reports `mode: "shadow"` and `certified_ordering: false`. The authoritative path lives in `shz-char-router` and the Rust API. Connecting public venue HTTP routes to a distributed operator transport remains a deployment step.

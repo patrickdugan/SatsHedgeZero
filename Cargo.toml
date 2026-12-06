@@ -8,6 +8,7 @@ members = [
     "crates/shz-oracle",
     "crates/shz-utxoref",
     "crates/shz-dex",
+    "crates/shz-char",
     "crates/shz-nova-bitvm",
     "crates/shz-ln-testnet4",
     "crates/shz-relay",
@@ -17,6 +18,7 @@ members = [
     "crates/shz-wasm-sign",
     "bins/shz-cli",
     "bins/shz-hftd",
+    "bins/shz-char-router",
 ]
 
 [workspace.package]
@@ -32,6 +34,7 @@ shz-dlc = { path = "crates/shz-dlc" }
 shz-oracle = { path = "crates/shz-oracle" }
 shz-utxoref = { path = "crates/shz-utxoref" }
 shz-dex = { path = "crates/shz-dex" }
+shz-char = { path = "crates/shz-char" }
 shz-nova-bitvm = { path = "crates/shz-nova-bitvm" }
 shz-ln-testnet4 = { path = "crates/shz-ln-testnet4" }
 

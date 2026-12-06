@@ -1,0 +1,121 @@
+{
+  "application_signers": 5,
+  "binary_sha256": "ea90d4ceeab3b9a5fcaa950cf75e084b94e2ac0412b0097265954c5f83b8ca14",
+  "checked_at_utc": "2026-12-06T00:24:20.320353+00:00",
+  "checks": [
+    "full_gate_configuration_is_bound_separately_from_router_hash",
+    "unconfigured_ingress_policy_rejected",
+    "mock_mode_cannot_request_native_attestation",
+    "duplicate_voter_rejected",
+    "minority_certificate_rejected",
+    "vote_requires_matching_local_replay",
+    "six_replicas_have_identical_journal_tips",
+    "pinned_router_and_signer_restart",
+    "frozen_gate_rejects_new_proposal"
+  ],
+  "mode": "mock_regtest",
+  "native_char_executed": false,
+  "ordered_batches": 25,
+  "router_processes": 6,
+  "runner_sha256": "921a73bec2261ed5d6eafc6009236bfb74339ddd333ecf9f164640ef4e404079",
+  "schema": "shz-char-cli-demo-receipt/v1",
+  "scope": "Local subprocess replay of Process clock commands with real BIP340 application votes and fsync. Serial local timings exclude native quorum, network delay, matching and settlement. Demo keys are public and pins use test-local storage.",
+  "success": true,
+  "timings": [
+    {
+      "five_serial_votes": {
+        "p50_ms": 10.476774999915506,
+        "p95_ms": 14.494022000690165,
+        "p99_ms": 14.494022000690165
+      },
+      "logical_window_ms": 100,
+      "propose": {
+        "p50_ms": 1.1840060005852138,
+        "p95_ms": 2.061494999907154,
+        "p99_ms": 2.061494999907154
+      },
+      "rounds": 5,
+      "six_serial_applies": {
+        "p50_ms": 27.303902999847196,
+        "p95_ms": 31.990451999263314,
+        "p99_ms": 31.990451999263314
+      }
+    },
+    {
+      "five_serial_votes": {
+        "p50_ms": 8.220552999773645,
+        "p95_ms": 9.215052999934414,
+        "p99_ms": 9.215052999934414
+      },
+      "logical_window_ms": 250,
+      "propose": {
+        "p50_ms": 1.3673690000359784,
+        "p95_ms": 5.7586160000937525,
+        "p99_ms": 5.7586160000937525
+      },
+      "rounds": 5,
+      "six_serial_applies": {
+        "p50_ms": 31.108091000533022,
+        "p95_ms": 34.21904300012102,
+        "p99_ms": 34.21904300012102
+      }
+    },
+    {
+      "five_serial_votes": {
+        "p50_ms": 7.343602000219107,
+        "p95_ms": 14.893988000039826,
+        "p99_ms": 14.893988000039826
+      },
+      "logical_window_ms": 500,
+      "propose": {
+        "p50_ms": 1.1593199997150805,
+        "p95_ms": 1.6740230003051693,
+        "p99_ms": 1.6740230003051693
+      },
+      "rounds": 5,
+      "six_serial_applies": {
+        "p50_ms": 26.921367000795726,
+        "p95_ms": 31.164406999778294,
+        "p99_ms": 31.164406999778294
+      }
+    },
+    {
+      "five_serial_votes": {
+        "p50_ms": 6.765326999811805,
+        "p95_ms": 7.1874100003697095,
+        "p99_ms": 7.1874100003697095
+      },
+      "logical_window_ms": 1000,
+      "propose": {
+        "p50_ms": 0.8899249996829894,
+        "p95_ms": 1.0571080001682276,
+        "p99_ms": 1.0571080001682276
+      },
+      "rounds": 5,
+      "six_serial_applies": {
+        "p50_ms": 23.923156999444473,
+        "p95_ms": 24.942974000623508,
+        "p99_ms": 24.942974000623508
+      }
+    },
+    {
+      "five_serial_votes": {
+        "p50_ms": 6.810835000578663,
+        "p95_ms": 12.21612399967853,
+        "p99_ms": 12.21612399967853
+      },
+      "logical_window_ms": 2000,
+      "propose": {
+        "p50_ms": 0.972109000031196,
+        "p95_ms": 0.9951219999493333,
+        "p99_ms": 0.9951219999493333
+      },
+      "rounds": 5,
+      "six_serial_applies": {
+        "p50_ms": 23.417659999722673,
+        "p95_ms": 27.698365999640373,
+        "p99_ms": 27.698365999640373
+      }
+    }
+  ]
+}

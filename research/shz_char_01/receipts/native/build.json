@@ -1,0 +1,36 @@
+{
+  "upstream_revision": "36a0fa8a88cf4373d00f4a7973d19b223bed6952",
+  "tracked_source_clean": true,
+  "cmake_version": "cmake version 4.5.1",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "ninja_version": "1.13.2.git.kitware.jobserver-pipe-1",
+  "build_type": "Release",
+  "targets": [
+    "bitcoind",
+    "bitcoin-cli"
+  ],
+  "flags": [
+    "BUILD_GUI=OFF",
+    "BUILD_TESTS=OFF",
+    "BUILD_BENCH=OFF",
+    "ENABLE_IPC=OFF",
+    "WITH_ZMQ=OFF"
+  ],
+  "build_succeeded": true,
+  "host_dependency_method": "Debian development packages extracted to a private sysroot; CPLUS_INCLUDE_PATH used for bitcoin-cli headers. Upstream tracked source unchanged.",
+  "dependency_packages": {
+    "libevent-core-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb": "faa7d20cc8fa05ac3b0497065fa60bc920eacd3711ff039649d43a7aa34421ce",
+    "libevent-dev_2.1.13-stable-1~deb13u1_amd64.deb": "1e7cffffd7488be7874510533ca929adf381d46e64cbb59f0a60df10608268f3",
+    "libevent-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb": "9a2a9a6c4ceaafe280f8f39ffa217bb50719c5e79feb75f412755c4036a76ca0",
+    "libevent-extra-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb": "57ed9e9c63bd9f77633210d4abca21384439cac103cd1d430356f05ea3ec3278",
+    "libboost1.83-dev_1.83.0-4.2_amd64.deb": "1f11fc6fb2ffe9378a0f0ebc8f2fd9223fb958b4a40bb9381c67a8857d947ca3",
+    "libsqlite3-0_3.46.1-7+deb13u2_amd64.deb": "0a459adaffd901109f7811ab65f58e7a957b4907d05539cf3d1184efdcde0468",
+    "libevent-openssl-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb": "4e641a6c93c9159c69162c1366499c39b0f4b7e9cd18bb64abfa0d8f06e57c3a",
+    "libevent-pthreads-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb": "58967d9d98cd88484d665ae963b4657a8a55b7c04b1c054faef6062d09c44771",
+    "libsqlite3-dev_3.46.1-7+deb13u2_amd64.deb": "56e1945d52292b506c1f0bcb77543fea289ccee857c478dcddded40226e1594d"
+  },
+  "binaries": {
+    "bitcoind": "e845e8bc91b5e6e8f01130d3417c8a44f16a528705c39338e3c74fc798de8ca2",
+    "bitcoin-cli": "8f67971a8a5ca03c1173b416b376e542e639794b83be8d7d9f26d2fdb00f8abc"
+  }
+}
