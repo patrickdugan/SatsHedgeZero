@@ -19,18 +19,18 @@ structure Arc where
   amount : Nat
   deriving DecidableEq
 
-def outgoing (arcs : List Arc) (key : Nat) : Int :=
+noncomputable def outgoing (arcs : List Arc) (key : Nat) : Int :=
   sumOn arcs (fun a => indicator a.source key a.amount)
 
-def incoming (arcs : List Arc) (key : Target) : Int :=
+noncomputable def incoming (arcs : List Arc) (key : Target) : Int :=
   sumOn arcs (fun a => indicator a.target key a.amount)
 
-def flowTotal (arcs : List Arc) : Int := sumOn arcs (fun a => a.amount)
+noncomputable def flowTotal (arcs : List Arc) : Int := sumOn arcs (fun a => a.amount)
 
-def usedRoute (arcs : List Arc) (source : Nat) (target : Target) : Int :=
+noncomputable def usedRoute (arcs : List Arc) (source : Nat) (target : Target) : Int :=
   sumOn arcs (fun a => indicator (a.source, a.target) (source, target) a.amount)
 
-def RoutesValid (arcs : List Arc) (sources : List Nat) (targets : List Target)
+noncomputable def RoutesValid (arcs : List Arc) (sources : List Nat) (targets : List Target)
     (sourceDomain : Nat → Nat) (targetDomain : Target → Nat)
     (allowed : Nat → Target → Prop) (capacity : Nat → Target → Nat) : Prop :=
   (∀ a ∈ arcs, a.source ∈ sources ∧ a.target ∈ targets ∧
@@ -100,8 +100,8 @@ theorem domain_members_closed (allSources localSources : List Nat)
   rw [srcExact, dstExact, same]
   simp [known.1, known.2]
 
-def vaultTargets (vaults : List Nat) : List Target := vaults.map Target.vault
-def payoutTargets (accounts : List Nat) : List Target := accounts.map Target.payout
+noncomputable def vaultTargets (vaults : List Nat) : List Target := vaults.map Target.vault
+noncomputable def payoutTargets (accounts : List Nat) : List Target := accounts.map Target.payout
 
 theorem target_sum_split (vaults accounts : List Nat) (f : Target → Int) :
     sumOn (vaultTargets vaults ++ payoutTargets accounts) f =
@@ -115,7 +115,7 @@ structure VaultAmounts where
   retained : Nat
   residual : Nat
 
-def VaultValid (arcs : List Arc) (v : Nat) (a : VaultAmounts) : Prop :=
+noncomputable def VaultValid (arcs : List Arc) (v : Nat) (a : VaultAmounts) : Prop :=
   (a.fee : Int) + outgoing arcs v ≤ a.input ∧
   incoming arcs (.vault v) = a.retained ∧
   (a.residual : Int) = (a.retained : Int) + a.input - a.fee - outgoing arcs v
@@ -206,5 +206,35 @@ theorem saturation_forces_each (ids : List α) (got need : α → Int)
     · subst y
       exact eqx
     · exact ih (fun z hz => bounded z (by simp [hz])) eqtail y mem
+
+/-- The route guard supplies the domain-closure premise of the conservation
+theorem. Local lists enumerate exactly the source and target keys of the domain. -/
+theorem certificate_domain_conservation (arcs : List Arc)
+    (allVaults localVaults localAccounts : List Nat) (allTargets : List Target)
+    (sourceDomain : Nat → Nat) (targetDomain : Target → Nat) (tag : Nat)
+    (allowed : Nat → Target → Prop) (capacity : Nat → Target → Nat)
+    (amounts : Nat → VaultAmounts) (payout : Nat → Nat)
+    (routes : RoutesValid arcs allVaults allTargets sourceDomain targetDomain allowed capacity)
+    (uniqueSources : localVaults.Nodup)
+    (uniqueTargets : (vaultTargets localVaults ++ payoutTargets localAccounts).Nodup)
+    (srcExact : ∀ k, k ∈ localVaults ↔ k ∈ allVaults ∧ sourceDomain k = tag)
+    (dstExact : ∀ k, k ∈ vaultTargets localVaults ++ payoutTargets localAccounts ↔
+      k ∈ allTargets ∧ targetDomain k = tag)
+    (vaultValid : ∀ v ∈ localVaults, VaultValid arcs v (amounts v))
+    (payoutValid : ∀ a ∈ localAccounts, incoming arcs (.payout a) = payout a) :
+    sumOn localVaults (fun v => (amounts v).input) =
+      sumOn localVaults (fun v => (amounts v).fee) +
+      sumOn localVaults (fun v => (amounts v).residual) +
+      sumOn localAccounts (fun a => payout a) := by
+  apply certificate_conservation arcs localVaults localAccounts amounts payout
+    uniqueSources uniqueTargets
+  · intro a h
+    have valid := routes.1 a h
+    exact domain_members_closed allVaults localVaults allTargets
+      (vaultTargets localVaults ++ payoutTargets localAccounts)
+      sourceDomain targetDomain tag a ⟨valid.1, valid.2.1⟩
+      valid.2.2.2.2 srcExact dstExact
+  · exact vaultValid
+  · exact payoutValid
 
 end SatsHedgeZero.VaultAllocation

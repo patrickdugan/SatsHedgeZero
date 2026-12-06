@@ -24,6 +24,7 @@ It checks every domain's input against fees, payouts and residuals before the
 batch is accepted. The final global accounting check is also enforced in release.
 Residual-network arithmetic and output reconstruction use checked operations.
 
+The new mathematical definitions use noncomputable declarations to avoid compiler-generated unsafe specialization helpers; the strict dependency audit is unchanged.
 The Lean model counts every arc once on either side, with distinct source keys
 and tagged destination keys. Vault identities and exact sink demand yield
 conservation in any closed domain. The certificate theorem assumes the validated

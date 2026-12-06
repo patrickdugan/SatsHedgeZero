@@ -8,7 +8,7 @@ namespace SatsHedgeZero.ObligationGraph
 
 open SatsHedgeZero.PnlAccounting
 
-def sumOn (ids : List α) (f : α → Int) : Int := (ids.map f).sum
+noncomputable def sumOn (ids : List α) (f : α → Int) : Int := (ids.map f).sum
 
 theorem sumOn_nil (f : α → Int) : sumOn [] f = 0 := rfl
 
@@ -63,7 +63,7 @@ theorem sumOn_swap (xs : List α) (ys : List β) (f : α → β → Int) :
     simp only [sumOn_cons, ih]
     rw [sumOn_add]
 
-def indicator [DecidableEq α] (key x : α) (n : Int) : Int :=
+noncomputable def indicator [DecidableEq α] (key x : α) (n : Int) : Int :=
   if key = x then n else 0
 
 theorem sumOn_indicator [DecidableEq α] (xs : List α) (key : α) (n : Int)
@@ -85,16 +85,16 @@ structure Obligation where
   amount : Nat
   deriving DecidableEq
 
-def edgeDelta (ob : Obligation) (key : Nat) : Int :=
+noncomputable def edgeDelta (ob : Obligation) (key : Nat) : Int :=
   indicator ob.creditor key ob.amount - indicator ob.debtor key ob.amount
 
-def applyEdge (d : Nat → Int) (ob : Obligation) : Nat → Int :=
+noncomputable def applyEdge (d : Nat → Int) (ob : Obligation) : Nat → Int :=
   fun key => d key + edgeDelta ob key
 
-def applyEdges (d : Nat → Int) (obs : List Obligation) : Nat → Int :=
+noncomputable def applyEdges (d : Nat → Int) (obs : List Obligation) : Nat → Int :=
   obs.foldl applyEdge d
 
-def deltas (obs : List Obligation) : Nat → Int := applyEdges (fun _ => 0) obs
+noncomputable def deltas (obs : List Obligation) : Nat → Int := applyEdges (fun _ => 0) obs
 
 theorem self_edge_zero (key amount : Nat) :
     edgeDelta ⟨key, key, amount⟩ x = 0 := by simp [edgeDelta]
@@ -176,7 +176,7 @@ theorem delta_is_incidence (obs : List Obligation) (key : Nat) :
   rw [applyEdges_pointwise]
   omega
 
-def rowsFor (ids : List Nat) (obs : List Obligation)
+noncomputable def rowsFor (ids : List Nat) (obs : List Obligation)
     (account : Nat → Account) (next : Nat → Nat) : List Row :=
   ids.map (fun key => ⟨account key, deltas obs key, next key⟩)
 
@@ -200,5 +200,19 @@ theorem graph_account_conservation (ids : List Nat) (obs : List Obligation)
     exact accepted key hkey
   · rw [rows_delta_sum]
     exact closed_graph_zero_sum ids obs unique closed
+
+theorem graph_domain_account_conservation (ids members : List Nat)
+    (domain : Nat → Nat) (tag : Nat) (obs : List Obligation)
+    (account : Nat → Account) (next : Nat → Nat) (unique : members.Nodup)
+    (known : ∀ ob ∈ obs, ob.debtor ∈ ids ∧ ob.creditor ∈ ids)
+    (same : ∀ ob ∈ obs, domain ob.debtor = domain ob.creditor)
+    (exactMembers : ∀ k, k ∈ members ↔ k ∈ ids ∧ domain k = tag)
+    (accepted : ∀ key ∈ members, checkedStep (account key) (deltas obs key) = some (next key)) :
+    let rows := rowsFor members obs account next
+    totalEquity rows = totalNext rows + totalPayout rows := by
+  apply graph_account_conservation members obs account next unique
+  · intro ob h
+    exact domain_closed ids members domain tag ob (known ob h) (same ob h) exactMembers
+  · exact accepted
 
 end SatsHedgeZero.ObligationGraph
