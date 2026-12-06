@@ -7,6 +7,8 @@ on:
       - 'crates/shz-dex/src/routing/char*'
       - 'crates/shz-dex/tests/char_ordering.rs'
       - 'research/shz_char_03/**'
+      - 'research/lightninger_bitvm3_clearing/examples/char_fast_fold.rs'
+      - 'research/lightninger_bitvm3_clearing/Cargo.toml'
       - '.github/workflows/shz-char-03-ci.yml'
 jobs:
   fast-checkpoints:
@@ -23,3 +25,27 @@ jobs:
         run: |
           node research/shz_char_03/model.mjs > /tmp/shz-char-03-model.json
           diff -u research/shz_char_03/receipts/model.json /tmp/shz-char-03-model.json
+
+  recursive-votes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Export exact signed fast checkpoint fixture from router replay
+        run: |
+          mkdir -p /tmp/shz-fast-fold
+          SHZ_FAST_FOLD_FIXTURE=/tmp/shz-fast-fold/fixture.json cargo test --locked -p shz-dex --features char-regtest --test char_ordering fast_checkpoint_two_windows_native_promotion_and_restart
+          test -s /tmp/shz-fast-fold/fixture.checkpoint.hex
+      - name: Fold eight exact fast certificate votes with Secq Nova
+        run: |
+          cargo run --locked --release --manifest-path research/lightninger_bitvm3_clearing/Cargo.toml --features char-stage6 --example char_fast_fold -- prove /tmp/shz-fast-fold/fixture.json /tmp/shz-fast-fold/fixture.checkpoint.hex /tmp/shz-fast-fold/proof
+      - name: Independently reconstruct vote accumulator and verify proof
+        run: |
+          set -o pipefail
+          cargo run --locked --release --manifest-path research/lightninger_bitvm3_clearing/Cargo.toml --features char-stage6 --example char_fast_fold -- verify /tmp/shz-fast-fold/fixture.json /tmp/shz-fast-fold/fixture.checkpoint.hex /tmp/shz-fast-fold/proof | tee /tmp/shz-fast-fold/verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shz-fast-vote-fold
+          path: /tmp/shz-fast-fold/

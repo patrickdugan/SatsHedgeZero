@@ -2511,6 +2511,20 @@ fn fast_checkpoint_two_windows_native_promotion_and_restart() {
     bad.swap(0,1);
     assert!(verify_prefix(&router,anchor,&bad).is_err());
     check_checkpoint(&router,anchor,&chain,&p2.native,&p2.prefix).unwrap();
+    // Opt-in public synthetic fixture for the independent Nova signature lab.
+    // The native digest is a separate expected input, never supplied by a proof.
+    if let Some(path) = std::env::var_os("SHZ_FAST_FOLD_FIXTURE") {
+        let path = PathBuf::from(path);
+        let fixture = json!({
+            "schema": "shz-char-fast-fold-fixture/v1",
+            "electorate": p2.electorate,
+            "native_prefixes": [p1.native.clone(), p2.native.clone()],
+            "steps": chain,
+        });
+        fs::write(&path,serde_json::to_vec_pretty(&fixture).unwrap()).unwrap();
+        fs::write(path.with_extension("checkpoint.hex"),
+            hex::encode(p2.native.digest().unwrap())).unwrap();
+    }
     let r=router.char_apply_mock(p2.native.clone(),p2.prefix.clone(),cert(&p2.native)).unwrap();
     assert_eq!(router.router().unwrap().fill_count(),1);
     assert_eq!(r.ballot,1);
