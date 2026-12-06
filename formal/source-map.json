@@ -6,7 +6,7 @@
       "sources": [
         {
           "path": "crates/shz-margin/src/lib.rs",
-          "sha256": "1dda246d1b4cc5c7b6bc05073b570fbd67ec2c24dbade595c8072290285b5e07"
+          "sha256": "91d4ac8f4f543b2f3f4aab83f37543e212d955c5425a83967248201f062ae13b"
         },
         {
           "path": "crates/shz-margin/src/payoff.rs",
@@ -32,7 +32,7 @@
       "limits": [
         "Computed PnL is an input to the split model; its rational correctness remains open",
         "CET error bound assumes payout lies between endpoint payouts; inverse-payoff monotonicity and complete interval coverage remain open",
-        "The inverse-contract arithmetic counterexamples describe open implementation findings"
+        "The arithmetic counterexamples describe the pre-SHZ-LEAN-02 implementation; see the new inverse arithmetic model."
       ]
     },
     "SatsHedgeZero/PnlAccounting.lean": {
@@ -106,6 +106,37 @@
         "Selected status, payment-hash match and otherHeld must correspond to the stored attempt map",
         "Exact Nat arithmetic requires u128 representation bounds for Rust correspondence",
         "Identifier parsing, uniqueness, journal I/O, checkpoint trust and node authenticity remain external"
+      ]
+    },
+    "SatsHedgeZero/InverseArithmetic.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-margin/src/lib.rs",
+          "sha256": "91d4ac8f4f543b2f3f4aab83f37543e212d955c5425a83967248201f062ae13b"
+        },
+        {
+          "path": "crates/shz-margin/src/inverse_arithmetic.rs",
+          "sha256": "79b645ce572f1a7bcda5063ed2d4e6bc9d6d30423196a915520fd421d15b48c9"
+        }
+      ],
+      "functions": [
+        "magnitude_parts",
+        "round_parts",
+        "long_breakpoint",
+        "short_breakpoint",
+        "InverseContractSpec::unclamped_long_pnl_sats",
+        "InverseContractSpec::short_liquidation_classification"
+      ],
+      "claims": [
+        "Quotient/remainder normalization identity for the exact inverse magnitude",
+        "Remainder bound and equivalence of the threshold predicate to cross multiplication",
+        "Complement comparison equals round-half-even rule",
+        "Rounded magnitude bounded by scaled notional; cross-product and signed-width bounds"
+      ],
+      "limits": [
+        "The Lean model proves arithmetic identities over Nat; the Rust fast path, branches and binary-search loops need a separate refinement proof",
+        "Liquidation thresholds describe the continuous unrounded payoff; satoshi rounding can shift the zero-payout boundary",
+        "Public methods assume validated contract fields (positive entry and representable total collateral); invalid direct struct construction remains outside these claims"
       ]
     }
   }

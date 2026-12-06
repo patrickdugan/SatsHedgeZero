@@ -44,14 +44,20 @@ jobs:
           echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
           tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Replay independent integer oracle fixtures
+        run: |
+          mkdir -p formal/artifacts
+          python3 formal/replay_inverse_oracle.py | tee formal/artifacts/inverse-oracle.log
       - name: Check source correspondence pins, proofs, and axiom rejection
-        run: python3 formal/verify.py --check-audit-rejections
+        shell: bash
+        run: python3 formal/verify.py --check-audit-rejections 2>&1 | tee formal/artifacts/lean-check.log
       - name: Test the accounting and custody implementation
         shell: bash
         run: |
           rustup toolchain install 1.96.1 --profile minimal
           cargo +1.96.1 test --locked -p shz-utxoref -p shz-margin -p shz-ldk 2>&1 | tee formal/artifacts/rust-debug.log
           cargo +1.96.1 test --locked --release -p shz-utxoref --lib lean_verification_regressions 2>&1 | tee formal/artifacts/rust-release.log
+          cargo +1.96.1 test --locked --release -p shz-margin --lib inverse_arithmetic 2>&1 | tee formal/artifacts/margin-release.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
