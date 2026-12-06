@@ -157,7 +157,7 @@ theorem member_hit_positive (price : Nat) (xs : List Range)
   | cons t ts ih =>
     rcases List.mem_cons.mp member with eq | mem
     · subst t
-      rw [hits_nil, hits_cons, if_pos hit]
+      rw [hits_cons, if_pos hit]
       omega
     · have hp := ih mem
       simp only [hits_nil, hits_cons]
@@ -171,7 +171,7 @@ theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs =
   | cons t ts ih =>
     by_cases ht : Covers t price
     · have hz : hits price ts = 0 := by
-        rw [hits_nil, hits_cons, if_pos ht] at one
+        rw [hits_cons, if_pos ht] at one
         omega
       have er : r = t := by
         rcases List.mem_cons.mp hr with eq | mem
