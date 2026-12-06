@@ -23,6 +23,8 @@ pub const UPSTREAM_REVISION: &str = "36a0fa8a88cf4373d00f4a7973d19b223bed6952";
 pub const REGTEST_GENESIS: &str =
     "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206";
 pub const MAX_RPC_BYTES: usize = 16 * 1024 * 1024;
+/// Bound the number of independent lookups and aggregate HTTP response size.
+pub const MAX_READ_BATCH: usize = 16;
 pub const MAX_NATIVE_PROOFS: usize = 4096;
 pub const MAX_NATIVE_PAYLOAD: usize = 1_048_576;
 pub const MAX_HEADERS: usize = 4096;
@@ -57,8 +59,38 @@ pub enum NativeError {
 }
 pub type NativeResult<T> = std::result::Result<T, NativeError>;
 
+fn validate_read_batch(calls: &[(&str, Value)]) -> NativeResult<()> {
+    if calls.is_empty() || calls.len() > MAX_READ_BATCH {
+        return Err(NativeError::Bounds("RPC read batch"));
+    }
+    for (method, params) in calls {
+        if !params.is_array() || !matches!(*method,
+            "getblockhash" | "getblockheader" | "getcharstakesnapshotinfo" |
+            "explaincharbondstake" | "getattestationforbondatballot"
+        ) {
+            return Err(NativeError::Schema("RPC read batch method"));
+        }
+    }
+    Ok(())
+}
+
 pub trait RpcTransport {
     fn call(&mut self, method: &str, params: Value) -> NativeResult<Value>;
+
+    /// Independent, bounded read-only lookups. Results are in request order.
+    /// The default is serial for existing transports and scripted mocks.
+    /// This does not establish a transactional snapshot; callers recheck ancestry.
+    fn read_many(&mut self, calls: &[(&str, Value)]) -> NativeResult<Vec<Value>> {
+        validate_read_batch(calls)?;
+        calls.iter().map(|(method, params)| self.call(method, params.clone())).collect()
+    }
+}
+
+fn check_read_count(calls: &[(&str, Value)], rows: &[Value]) -> NativeResult<()> {
+    if calls.len() != rows.len() {
+        return Err(NativeError::Binding("RPC read batch count"));
+    }
+    Ok(())
 }
 
 /// A local JSON-RPC client. Cookie bytes are read afresh for every request.
@@ -68,6 +100,7 @@ pub struct CookieRpcTransport {
     cookie: PathBuf,
     timeout: Duration,
     next_id: u64,
+    batch_reads: bool,
 }
 
 struct DeadlineStream {
@@ -115,12 +148,17 @@ impl CookieRpcTransport {
             cookie: cookie.as_ref().into(),
             timeout,
             next_id: 1,
+            batch_reads: false,
         })
     }
-}
 
-impl RpcTransport for CookieRpcTransport {
-    fn call(&mut self, method: &str, params: Value) -> NativeResult<Value> {
+    /// Transport-only experiment; off by default. No mutation is batched.
+    pub fn with_read_batching(mut self, enabled: bool) -> Self {
+        self.batch_reads = enabled;
+        self
+    }
+
+    fn request(&mut self, method: &str, params: Value) -> NativeResult<(u64, Value)> {
         if method.is_empty()
             || !method
                 .bytes()
@@ -129,6 +167,12 @@ impl RpcTransport for CookieRpcTransport {
         {
             return Err(NativeError::Schema("RPC request"));
         }
+        let id = self.next_id;
+        self.next_id = id.checked_add(1).ok_or(NativeError::Bounds("RPC id"))?;
+        Ok((id, json!({"jsonrpc":"2.0","id":id,"method":method,"params":params})))
+    }
+
+    fn exchange(&self, request: &Value) -> NativeResult<(u16, Value)> {
         let cookie_file = fs::File::open(&self.cookie)?;
         let mut cookie = String::new();
         cookie_file.take(2049).read_to_string(&mut cookie)?;
@@ -139,10 +183,7 @@ impl RpcTransport for CookieRpcTransport {
         {
             return Err(NativeError::Schema("cookie"));
         }
-        let id = self.next_id;
-        self.next_id = id.checked_add(1).ok_or(NativeError::Bounds("RPC id"))?;
-        let body =
-            serde_json::to_vec(&json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}))?;
+        let body = serde_json::to_vec(request)?;
         if body.len() > MAX_RPC_BYTES {
             return Err(NativeError::Bounds("RPC body"));
         }
@@ -201,7 +242,10 @@ impl RpcTransport for CookieRpcTransport {
         }
         let mut body = vec![0; count];
         reader.read_exact(&mut body)?;
-        let response: Value = serde_json::from_slice(&body)?;
+        Ok((status, serde_json::from_slice(&body)?))
+    }
+
+    fn result_for(status: u16, response: &Value, id: u64) -> NativeResult<Value> {
         if response.get("id").and_then(Value::as_u64) != Some(id) {
             return Err(NativeError::Binding("RPC id"));
         }
@@ -220,6 +264,41 @@ impl RpcTransport for CookieRpcTransport {
             .get("result")
             .cloned()
             .ok_or(NativeError::Schema("result"))
+    }
+}
+
+impl RpcTransport for CookieRpcTransport {
+    fn call(&mut self, method: &str, params: Value) -> NativeResult<Value> {
+        let (id, request) = self.request(method, params)?;
+        let (status, response) = self.exchange(&request)?;
+        Self::result_for(status, &response, id)
+    }
+
+    fn read_many(&mut self, calls: &[(&str, Value)]) -> NativeResult<Vec<Value>> {
+        validate_read_batch(calls)?;
+        if !self.batch_reads || calls.len() == 1 {
+            return calls.iter().map(|(method, params)| self.call(method, params.clone())).collect();
+        }
+        let requests: Vec<_> = calls.iter()
+            .map(|(method, params)| self.request(method, params.clone()))
+            .collect::<NativeResult<_>>()?;
+        let wire = Value::Array(requests.iter().map(|(_, row)| row.clone()).collect());
+        let (status, response) = self.exchange(&wire)?;
+        let rows = response.as_array().ok_or(NativeError::Schema("RPC read batch response"))?;
+        check_read_count(calls, rows)?;
+        let expected: BTreeSet<_> = requests.iter().map(|(id, _)| *id).collect();
+        let mut results = BTreeMap::new();
+        for row in rows {
+            let id = row.get("id").and_then(Value::as_u64)
+                .ok_or(NativeError::Binding("RPC read batch id"))?;
+            if !expected.contains(&id) || results.insert(id, row).is_some() {
+                return Err(NativeError::Binding("RPC read batch id"));
+            }
+        }
+        requests.iter().map(|(id, _)| {
+            let row = results.get(id).ok_or(NativeError::Binding("RPC read batch id"))?;
+            Self::result_for(status, row, *id)
+        }).collect()
     }
 }
 
@@ -469,8 +548,19 @@ impl<T: RpcTransport> NativeCharBackend<T> {
             }
         }
         self.check_regtest()?;
-        for (height, block_hash) in distinct {
-            self.check_canonical_anchor(BitcoinAnchor { height, block_hash })?;
+        let distinct: Vec<_> = distinct.into_iter().collect();
+        for chunk in distinct.chunks(MAX_READ_BATCH) {
+            if chunk.iter().any(|(height, hash)| *height > i64::MAX as u64 || *hash == [0; 32]) {
+                return Err(NativeError::Bounds("anchor"));
+            }
+            let calls: Vec<_> = chunk.iter().map(|(height, _)| ("getblockhash", json!([height]))).collect();
+            let rows = self.transport.read_many(&calls)?;
+            check_read_count(&calls, &rows)?;
+            for ((_, hash), actual) in chunk.iter().zip(rows) {
+                if parse_hash(actual.as_str().ok_or(NativeError::Schema("canonical block"))?)? != *hash {
+                    return Err(NativeError::Binding("historical anchor reorg"));
+                }
+            }
         }
         Ok(())
     }
@@ -510,11 +600,13 @@ impl<T: RpcTransport> NativeCharBackend<T> {
         if total as u128 != electorate.total_weight().map_err(|_| NativeError::Quorum)? {
             return Err(NativeError::Quorum);
         }
-        for member in electorate.members() {
-            let stake = self.transport.call(
-                "explaincharbondstake",
-                json!([hex::encode(member.anchor), block]),
-            )?;
+        for chunk in electorate.members().chunks(MAX_READ_BATCH) {
+            let calls: Vec<_> = chunk.iter().map(|member| (
+                "explaincharbondstake", json!([hex::encode(member.anchor), block])
+            )).collect();
+            let rows = self.transport.read_many(&calls)?;
+            check_read_count(&calls, &rows)?;
+            for (member, stake) in chunk.iter().zip(rows) {
             if hash_field(&stake, "bond_txid")? != member.anchor
                 || hash_field(&stake, "context_blockhash")? != anchor.block_hash
                 || hash_field(&stake, "snapshot_blockhash")? != snapshot_hash
@@ -527,6 +619,7 @@ impl<T: RpcTransport> NativeCharBackend<T> {
                 )? != member.weight
             {
                 return Err(NativeError::Binding("enrolled stake"));
+            }
             }
         }
         self.check_canonical_anchor(anchor)
@@ -650,11 +743,16 @@ impl<T: RpcTransport> NativeCharBackend<T> {
         }
         let mut members = Vec::new();
         let mut sum = 0u128;
-        for proof in &decision.proofs {
-            let stake = self.transport.call(
-                "explaincharbondstake",
-                json!([hex::encode(proof.anchor_id), block_hex]),
-            )?;
+        for chunk in decision.proofs.chunks(MAX_READ_BATCH / 2) {
+            let calls: Vec<_> = chunk.iter().flat_map(|proof| [
+                ("explaincharbondstake", json!([hex::encode(proof.anchor_id), block_hex])),
+                ("getattestationforbondatballot", json!([hex::encode(proof.chain_id), proof.ballot])),
+            ]).collect();
+            let rows = self.transport.read_many(&calls)?;
+            check_read_count(&calls, &rows)?;
+            let mut rows = rows.into_iter();
+            for proof in chunk {
+            let stake = rows.next().ok_or(NativeError::Binding("stake lookup"))?;
             if hash_field(&stake, "bond_txid")? != proof.anchor_id
                 || hash_field(&stake, "context_blockhash")? != decision.block_hash
                 || hash_field(&stake, "snapshot_blockhash")? != snapshot_hash
@@ -667,10 +765,7 @@ impl<T: RpcTransport> NativeCharBackend<T> {
             if weight == 0 {
                 return Err(NativeError::Quorum);
             }
-            let attestation = self.transport.call(
-                "getattestationforbondatballot",
-                json!([hex::encode(proof.chain_id), proof.ballot]),
-            )?;
+            let attestation = rows.next().ok_or(NativeError::Binding("attestation lookup"))?;
             if hash_field(&attestation, "char_hash")? != proof.attestation_hash
                 || hash_field(&attestation, "chain_id")? != proof.chain_id
                 || number(&attestation, "ballot_number")? != proof.ballot
@@ -691,6 +786,7 @@ impl<T: RpcTransport> NativeCharBackend<T> {
             }
             sum += weight as u128;
             members.push((proof.anchor_id, weight));
+            }
         }
         if sum > total as u128
             || sum * 3 <= total as u128 * 2
@@ -1538,6 +1634,79 @@ mod tests {
                 assert!(message.contains(expected));
                 assert!(!message.contains("sensitive-server-string"));
                 assert!(!message.contains("private-test-value"));
+            }
+            worker.join().unwrap();
+            fs::remove_file(cookie).unwrap();
+        }
+    }
+
+    #[test]
+    fn rpc_read_batch_is_bounded_and_rejects_mutations_before_io() {
+        let mut rpc = MockCharBackend::default();
+        assert!(rpc.read_many(&[]).is_err());
+        let calls = vec![("getblockhash", json!([0])); MAX_READ_BATCH + 1];
+        assert!(rpc.read_many(&calls).is_err());
+        assert!(rpc.read_many(&[
+            ("getblockhash", json!([0])),
+            ("attestbonds", json!([true])),
+        ]).is_err());
+        assert!(rpc.read_many(&[("getblockhash", json!({}))]).is_err());
+        assert!(rpc.calls.is_empty());
+    }
+
+    #[test]
+    fn read_batch_http_preserves_request_order_and_fails_closed() {
+        use std::{net::TcpListener, thread};
+        for (case, response) in [
+            (0, json!([{"id":2,"result":"second"},{"id":1,"result":"first"}])),
+            (1, json!([{"id":1,"result":"first"},{"id":1,"result":"second"}])),
+            (2, json!([{"id":1,"result":"first"}])),
+            (3, json!([{"id":1,"result":"first"},{"id":3,"result":"second"}])),
+            (4, json!([{"id":1,"result":"first"},{"id":2,"error":{"code":-8,"message":"redacted-secret"}}])),
+            (5, json!({"id":1,"result":"first"})),
+            (6, json!([{"id":1,"result":"first"},{"id":2}])),
+        ] {
+            let cookie = std::env::temp_dir().join(format!(
+                "shz-char-batch-cookie-{}-{case}", std::process::id()
+            ));
+            fs::write(&cookie, "__cookie__:private-test-value").unwrap();
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = listener.local_addr().unwrap();
+            let worker = thread::spawn(move || {
+                let (stream, _) = listener.accept().unwrap();
+                stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+                let mut reader = BufReader::new(stream);
+                let mut line = String::new();
+                let mut length = None;
+                loop {
+                    line.clear();
+                    assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+                    if line == "\r\n" { break; }
+                    if let Some(value) = line.strip_prefix("Content-Length: ") {
+                        length = Some(value.trim().parse::<usize>().unwrap());
+                    }
+                }
+                let mut body = vec![0; length.unwrap()];
+                reader.read_exact(&mut body).unwrap();
+                let request: Value = serde_json::from_slice(&body).unwrap();
+                assert_eq!(request, json!([
+                    {"jsonrpc":"2.0","id":1,"method":"getblockhash","params":[0]},
+                    {"jsonrpc":"2.0","id":2,"method":"getblockhash","params":[100]}
+                ]));
+                let body = serde_json::to_vec(&response).unwrap();
+                let mut stream = reader.into_inner();
+                write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n", body.len()).unwrap();
+                stream.write_all(&body).unwrap();
+            });
+            let mut rpc = CookieRpcTransport::new(address, &cookie, Duration::from_secs(3))
+                .unwrap().with_read_batching(true);
+            let result = rpc.read_many(&[("getblockhash", json!([0])), ("getblockhash", json!([100]))]);
+            if case == 0 {
+                assert_eq!(result.unwrap(), vec![json!("first"), json!("second")]);
+            } else {
+                let err = result.unwrap_err().to_string();
+                assert!(!err.contains("redacted-secret"));
+                assert!(!err.contains("private-test-value"));
             }
             worker.join().unwrap();
             fs::remove_file(cookie).unwrap();

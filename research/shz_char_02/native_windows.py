@@ -152,7 +152,8 @@ def run_windows(args, root, nodes, receipt, pool):
                     certified_window={"version": "v1", "interval_us": args.window_ms * 1000,
                                       "max_pending_perps": 32, "max_cut_intents": 8})
         config["native"] = {"address": node.rpc_address, "cookie_file": str(node.rpc.cookie),
-                            "domain_preimage_hex": domain, "timeout_ms": 30_000 if args.settle else 5_000}
+                            "domain_preimage_hex": domain, "timeout_ms": 30_000 if args.settle else 5_000,
+                            "batch_rpc_reads": args.batch_rpc_reads}
         identity = config["signer"]["identity"]
         identity["domain"] = domain_hash(domain)
         identity["operator_anchor"] = list(bytes.fromhex(anchors[index]))
@@ -341,6 +342,8 @@ def main():
         parser.add_argument(f"--{name}", type=lambda p: Path(p).resolve(), required=True)
     parser.add_argument("--window-ms", type=int, choices=[25, 50, 100, 250, 500], default=100)
     parser.add_argument("--settle", action="store_true", help="certify fixture owner approvals and channel heads")
+    parser.add_argument("--batch-rpc-reads", action="store_true",
+                        help="enable bounded read-only JSON-RPC batch transport in router processes")
     args = parser.parse_args()
     require({link["ifname"] for link in json.loads(run("ip", "-j", "link", "show"))} == {"lo"},
             "run only in an isolated loopback network namespace")
@@ -351,7 +354,7 @@ def main():
     receipt = {
         "schema": "shz-char-02-native-window/v1", "upstream_revision": REVISION,
         "genesis": GENESIS, "window_ms": args.window_ms, "signed_settlement_requested": args.settle,
-        "single_host": True, "native_nodes": 5,
+        "single_host": True, "native_nodes": 5, "batch_rpc_reads": args.batch_rpc_reads,
         "distinct_administrative_operators": False, "network_qdisc": run("tc", "qdisc", "show", "dev", "lo").strip(),
         "sha256": {name: sha(getattr(args, name)) for name in ("bitcoind", "router", "fixture")},
         "runner_sha256": sha(Path(__file__)), "ballots": [], "reopened": [], "qualified": False,

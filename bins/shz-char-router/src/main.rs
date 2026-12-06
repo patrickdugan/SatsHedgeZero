@@ -77,6 +77,9 @@ pub struct NativeConfig {
     pub cookie_file: PathBuf,
     pub domain_preimage_hex: String,
     pub timeout_ms: u64,
+    /// Optional bounded JSON-RPC read batching; default preserves serial RPC.
+    #[serde(default)]
+    pub batch_rpc_reads: bool,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -337,7 +340,8 @@ impl Service {
                 relative(base, &settings.cookie_file),
                 Duration::from_millis(settings.timeout_ms),
             )
-            .map_err(|error| error.to_string())?;
+            .map_err(|error| error.to_string())?
+            .with_read_batching(settings.batch_rpc_reads);
             let mut backend =
                 NativeCharBackend::new(transport, domain).map_err(|error| error.to_string())?;
             if backend.domain().hash != config.gate.electorate.domain() {
