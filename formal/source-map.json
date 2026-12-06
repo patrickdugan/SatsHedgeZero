@@ -138,6 +138,81 @@
         "Liquidation thresholds describe the continuous unrounded payoff; satoshi rounding can shift the zero-payout boundary",
         "Public methods assume validated contract fields (positive entry and representable total collateral); invalid direct struct construction remains outside these claims"
       ]
+    },
+    "SatsHedgeZero/PayoffMonotonicity.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-margin/src/lib.rs",
+          "sha256": "91d4ac8f4f543b2f3f4aab83f37543e212d955c5425a83967248201f062ae13b"
+        },
+        {
+          "path": "crates/shz-margin/src/inverse_arithmetic.rs",
+          "sha256": "79b645ce572f1a7bcda5063ed2d4e6bc9d6d30423196a915520fd421d15b48c9"
+        }
+      ],
+      "claims": [
+        "Ordering of floor and half-even rounded rational magnitudes by cross products",
+        "Signed inverse PnL and clamped long payout are monotone on the positive-entry domain, including zero settlement price"
+      ],
+      "limits": [
+        "Exact Nat/Int arithmetic; prior width and quotient-remainder model supplies implementation arithmetic obligations",
+        "No automated Rust refinement"
+      ],
+      "functions": [
+        "InverseContractSpec::unclamped_long_pnl_sats",
+        "InverseContractSpec::payout_at_price",
+        "magnitude_parts",
+        "round_parts"
+      ]
+    },
+    "SatsHedgeZero/LiquidationSearch.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-margin/src/lib.rs",
+          "sha256": "91d4ac8f4f543b2f3f4aab83f37543e212d955c5425a83967248201f062ae13b"
+        },
+        {
+          "path": "crates/shz-margin/src/inverse_arithmetic.rs",
+          "sha256": "79b645ce572f1a7bcda5063ed2d4e6bc9d6d30423196a915520fd421d15b48c9"
+        }
+      ],
+      "claims": [
+        "Lower/upper midpoint bracketing and correctness of first/last true searches with 2^fuel width",
+        "Exact monotone predicates for continuous liquidation thresholds and 64-iteration budget for u64 brackets"
+      ],
+      "limits": [
+        "Models the fallback search with explicit fuel; checked fast paths and Rust refinement remain separate",
+        "Short search assumes upper endpoint reaches threshold; zero sentinel for long search"
+      ],
+      "functions": [
+        "long_breakpoint",
+        "short_breakpoint"
+      ]
+    },
+    "SatsHedgeZero/CetCoverage.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-margin/src/lib.rs",
+          "sha256": "91d4ac8f4f543b2f3f4aab83f37543e212d955c5425a83967248201f062ae13b"
+        },
+        {
+          "path": "crates/shz-margin/src/inverse_arithmetic.rs",
+          "sha256": "79b645ce572f1a7bcda5063ed2d4e6bc9d6d30423196a915520fd421d15b48c9"
+        }
+      ],
+      "claims": [
+        "Exactly one matching range per in-domain price, no hits outside, and ranges stay within domain",
+        "Monotone payoff representative error and specialization to the exact inverse payoff"
+      ],
+      "limits": [
+        "Models interval recursion with exclusive upper endpoint and power-of-two width; Rust prefix byte encoding and binary lookup refinement remain external",
+        "The error guarantee covers the clamped oracle domain; allocation and resource limits for huge output lists are not proved"
+      ],
+      "functions": [
+        "compress_cet_ranges",
+        "compress_dyadic_node",
+        "lookup_cet_for_price"
+      ]
     }
   }
 }

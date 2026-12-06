@@ -1,0 +1,197 @@
+import SatsHedgeZero.PayoffMonotonicity
+
+/-! Dyadic CET partition. The Rust interval has inclusive maximum price; this
+model uses an exclusive end. A full domain has width 2^depth. A root with
+positive depth cannot stop early. Range-list order matches depth-first Rust
+recursion; the theorems below establish membership, exactly one matching
+range, and error for an arbitrary monotone payoff and then the inverse payoff. -/
+namespace SatsHedgeZero.CetCoverage
+
+open SatsHedgeZero.PayoffMonotonicity
+open SatsHedgeZero.Margin
+
+structure Range where
+  lo : Nat
+  stop : Nat
+  payout : Nat
+  deriving DecidableEq
+
+abbrev Covers (r : Range) (price : Nat) : Prop := r.lo ≤ price ∧ price < r.stop
+
+def representative (f : Nat → Nat) (lo stop : Nat) : Nat :=
+  midpoint (f lo) (f (stop - 1))
+
+def spreadError (f : Nat → Nat) (lo stop : Nat) : Nat :=
+  (f (stop - 1) - f lo + 1) / 2
+
+def ranges (f : Nat → Nat) (tol : Nat) : Nat → Nat → Bool → List Range
+  | 0, lo, _ => [⟨lo, lo + 1, f lo⟩]
+  | depth + 1, lo, allow =>
+    if allow = true ∧ spreadError f lo (lo + 2 ^ (depth + 1)) ≤ tol then
+      [⟨lo, lo + 2 ^ (depth + 1), representative f lo (lo + 2 ^ (depth + 1))⟩]
+    else ranges f tol depth lo true ++ ranges f tol depth (lo + 2 ^ depth) true
+
+def hits (price : Nat) : List Range → Nat
+  | [] => 0
+  | r :: rs => (if Covers r price then 1 else 0) + hits price rs
+
+theorem hits_append (price : Nat) (xs ys : List Range) :
+    hits price (xs ++ ys) = hits price xs + hits price ys := by
+  induction xs with
+  | nil => simp [hits]
+  | cons r rs ih => simp [hits, ih, Nat.add_assoc]
+
+theorem cover_count (f : Nat → Nat) (tol depth lo price : Nat) (allow : Bool) :
+    hits price (ranges f tol depth lo allow) =
+      if lo ≤ price ∧ price < lo + 2 ^ depth then 1 else 0 := by
+  induction depth generalizing lo allow with
+  | zero => simp [ranges, hits, Covers]
+  | succ depth ih =>
+    simp only [ranges]
+    split
+    · simp [hits, Covers]
+    · simp only [hits_append, ih, Nat.pow_succ]
+      split <;> split <;> split <;> omega
+
+theorem range_inside (f : Nat → Nat) (tol depth lo : Nat) (allow : Bool)
+    (r : Range) (member : r ∈ ranges f tol depth lo allow) :
+    lo ≤ r.lo ∧ r.lo < r.stop ∧ r.stop ≤ lo + 2 ^ depth := by
+  induction depth generalizing lo allow with
+  | zero =>
+    simp [ranges] at member
+    subst r
+    simp
+  | succ depth ih =>
+    simp only [ranges] at member
+    split at member
+    · have h := List.mem_singleton.mp member
+      subst r
+      have hpos : 0 < 2 ^ (depth + 1) := Nat.pow_pos (by decide)
+      simp only [Nat.le_refl, true_and]
+      omega
+    · rcases List.mem_append.mp member with left | right
+      · obtain ⟨h1, h2, h3⟩ := ih lo true left
+        simp only [Nat.pow_succ]
+        omega
+      · obtain ⟨h1, h2, h3⟩ := ih (lo + 2 ^ depth) true right
+        simp only [Nat.pow_succ]
+        omega
+
+theorem ranges_error (f : Nat → Nat) (mono : ∀ x y, x ≤ y → f x ≤ f y)
+    (tol depth lo price : Nat) (allow : Bool)
+    (r : Range) (member : r ∈ ranges f tol depth lo allow)
+    (hit : Covers r price) :
+    (r.payout - f price) + (f price - r.payout) ≤ tol := by
+  induction depth generalizing lo allow with
+  | zero =>
+    simp [ranges] at member
+    subst r
+    have heq : price = lo := by change lo ≤ price ∧ price < lo + 1 at hit; omega
+    subst price
+    simp
+  | succ depth ih =>
+    simp only [ranges] at member
+    split at member
+    next guard =>
+      have h := List.mem_singleton.mp member
+      subst r
+      change lo ≤ price ∧ price < lo + 2 ^ (depth + 1) at hit
+      have hlow := mono lo price hit.1
+      have hhigh := mono price (lo + 2 ^ (depth + 1) - 1) (by omega)
+      have he := midpoint_error_bound hlow hhigh
+      exact Nat.le_trans he guard.2
+    next _ =>
+      rcases List.mem_append.mp member with left | right
+      · exact ih lo true left
+      · exact ih (lo + 2 ^ depth) true right
+
+theorem root_split (f : Nat → Nat) (tol depth : Nat) :
+    ranges f tol (depth + 1) 0 false =
+      ranges f tol depth 0 true ++ ranges f tol depth (2 ^ depth) true := by
+  simp [ranges]
+
+theorem unique_domain_hit (f : Nat → Nat) (tol depth price : Nat)
+    (inside : price < 2 ^ depth) :
+    hits price (ranges f tol depth 0 false) = 1 := by
+  rw [cover_count]
+  simp [inside]
+
+theorem no_outside_hit (f : Nat → Nat) (tol depth price : Nat)
+    (outside : 2 ^ depth ≤ price) :
+    hits price (ranges f tol depth 0 false) = 0 := by
+  rw [cover_count]
+  simp [show ¬ price < 2 ^ depth by omega]
+
+theorem hit_exists (price : Nat) (xs : List Range) (positive : 0 < hits price xs) :
+    ∃ r ∈ xs, Covers r price := by
+  induction xs with
+  | nil => simp [hits] at positive
+  | cons r rs ih =>
+    by_cases h : Covers r price
+    · exact ⟨r, by simp, h⟩
+    · have hpos : 0 < hits price rs := by simpa [hits, h] using positive
+      obtain ⟨t, hm, hc⟩ := ih hpos
+      exact ⟨t, by simp [hm], hc⟩
+
+theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs = 1)
+    (r s : Range) (hr : r ∈ xs) (hs : s ∈ xs)
+    (hcr : Covers r price) (hcs : Covers s price) : r = s := by
+  induction xs with
+  | nil => simp at hr
+  | cons t ts ih =>
+    by_cases ht : Covers t price
+    · have hz : hits price ts = 0 := by simp [hits, ht] at one; omega
+      have hnone : ∀ x ∈ ts, ¬ Covers x price := by
+        intro x hx hc
+        have hp : 0 < hits price ts := by
+          clear hz one hr hs ih hcr hcs ht
+          induction ts with
+          | nil => simp at hx
+          | cons u us ju =>
+            rcases List.mem_cons.mp hx with eq | mem
+            · subst u
+              simp [hits, hc]
+            · have := ju mem
+              simp only [hits]
+              omega
+        omega
+      have er : r = t := by
+        rcases List.mem_cons.mp hr with eq | mem
+        · exact eq
+        · exact False.elim (hnone r mem hcr)
+      have es : s = t := by
+        rcases List.mem_cons.mp hs with eq | mem
+        · exact eq
+        · exact False.elim (hnone s mem hcs)
+      omega
+    · have hone : hits price ts = 1 := by simpa [hits, ht] using one
+      have hrt : r ∈ ts := by
+        rcases List.mem_cons.mp hr with eq | mem
+        · subst r
+          contradiction
+        · exact mem
+      have hst : s ∈ ts := by
+        rcases List.mem_cons.mp hs with eq | mem
+        · subst s
+          contradiction
+        · exact mem
+      exact ih hone hrt hst
+
+/-- Every in-domain integer oracle price has exactly one matching range by
+occurrence count, and the representative payout error is bounded. -/
+theorem inverse_cet_correct (q entry total longMargin tol depth price : Nat)
+    (entryPos : 0 < entry) (inside : price < 2 ^ depth) :
+    let f := longPayoff q entry total longMargin
+    let rs := ranges f tol depth 0 false
+    hits price rs = 1 ∧
+    ∃ r ∈ rs, Covers r price ∧
+      (r.payout - f price) + (f price - r.payout) ≤ tol := by
+  let f := longPayoff q entry total longMargin
+  let rs := ranges f tol depth 0 false
+  have hc : hits price rs = 1 := unique_domain_hit f tol depth price inside
+  obtain ⟨r, hm, hp⟩ := hit_exists price rs (by omega)
+  exact ⟨hc, r, hm, hp, ranges_error f
+    (fun x y h => longPayoff_mono q entry total longMargin x y entryPos h)
+    tol depth 0 price false r hm hp⟩
+
+end SatsHedgeZero.CetCoverage
