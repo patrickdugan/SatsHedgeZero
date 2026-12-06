@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-04:** see [Obligation graphs and allocation certificates](SHZ-LEAN-04.md) for the subsequent verification tranche.
+
 **SHZ-LEAN-03:** see [Payoff order and CET coverage](SHZ-LEAN-03.md) for the subsequent proof tranche and regression suite.
 
 **SHZ-LEAN-02:** see [Exact inverse arithmetic](SHZ-LEAN-02.md) for the subsequent tranche, full-width fixtures, current proof scope and commands. Counts and receipts below describe SHZ-LEAN-01.

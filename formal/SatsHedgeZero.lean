@@ -6,3 +6,5 @@ import SatsHedgeZero.InverseArithmetic
 import SatsHedgeZero.PayoffMonotonicity
 import SatsHedgeZero.LiquidationSearch
 import SatsHedgeZero.CetCoverage
+import SatsHedgeZero.ObligationGraph
+import SatsHedgeZero.VaultAllocation

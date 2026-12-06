@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "fedf8d1e078df8dc8488680e4a4e768ae85df82a4651599b7fc7a87142a6a69c"
+          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
         }
       ],
       "functions": [
@@ -60,7 +60,7 @@
       "sources": [
         {
           "path": "crates/shz-utxoref/src/pnl_batch.rs",
-          "sha256": "fedf8d1e078df8dc8488680e4a4e768ae85df82a4651599b7fc7a87142a6a69c"
+          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
         }
       ],
       "functions": [
@@ -212,6 +212,53 @@
         "compress_cet_ranges",
         "compress_dyadic_node",
         "lookup_cet_for_price"
+      ]
+    },
+    "SatsHedgeZero/ObligationGraph.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
+        }
+      ],
+      "functions": [
+        "solve_and_verify_pnl_batch obligation loop and account loop"
+      ],
+      "claims": [
+        "Sequential exact debit/credit updates preserve sum on unique closed account sets",
+        "Global and per-domain zero-sum deltas derived from endpoint validity",
+        "Accepted account rows conserve total equity after payout without a supplied zero-sum premise"
+      ],
+      "limits": [
+        "Functional exact Int update model, reviewed correspondence to checked BTreeMap operations; no compiled Rust refinement",
+        "Rejected intermediates and identity/hash/persistence guarantees are separate"
+      ]
+    },
+    "SatsHedgeZero/VaultAllocation.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "5cb3211258595ffb2a39844635a1315f6a82d5c57ff71077ff7b12ae0c6df0c8"
+        },
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch/pnl_certificate.rs",
+          "sha256": "cb17dab60b0c0e90f4b2dfb6d86791dc66a9183cca0323f73bb9c6338b0ff17f"
+        }
+      ],
+      "functions": [
+        "pnl_certificate::verify_allocation",
+        "solve_and_verify_pnl_batch residual reconstruction"
+      ],
+      "claims": [
+        "Allocation certificate aggregate route capacity and domain authorization premises",
+        "Exact double-sum balance of outgoing and incoming flows, including domain-local lists",
+        "Vault supply, retained liabilities, exact payout demands and local surplus imply satoshi conservation",
+        "Demand saturation forces each individual demand satisfied under per-target bounds"
+      ],
+      "limits": [
+        "Feasible certificate theorem, not Edmonds-Karp termination/optimality or infeasibility proof",
+        "Unique and complete key lists and correct aggregation required; exact Int versus checked u128 Rust correspondence remains reviewed",
+        "Upstream authenticated input, node behavior and signer correctness remain external"
       ]
     }
   }
