@@ -6,6 +6,7 @@ from contextlib import ExitStack
 import json
 from pathlib import Path
 import socket
+import subprocess
 import tempfile
 import time
 
@@ -82,6 +83,8 @@ def drill(nodes, root, args, network, case, pool, state):
         try:
             state["replayed"] = recovered.call("status")
             require(state["replayed"] == after, "pinned replay changed the fault outcome")
+            if args.exit_cli is not None:
+                state["exit_during_halt"] = exit_during_halt(args, nodes, recovered, after)
         finally:
             recovered.close()
     finally:
@@ -124,11 +127,42 @@ def seed_application_ballot(args, folder, config, coordinator, nodes, domain, po
     return 1
 
 
+def exit_during_halt(args, nodes, client, frozen):
+    for node in nodes:
+        node.call("setnetworkactive", [False])
+    wait_until(lambda: all(node.call("getconnectioncount") == 0 for node in nodes),
+               15, "native committee disconnection")
+    result = {"native_peer_connections": 0, "during": {}}
+    for command in ("dlc-oracle-regtest", "mnr03-regtest"):
+        with tempfile.TemporaryFile(mode="w+") as output:
+            process = subprocess.Popen([str(args.exit_cli), command, str(args.core)],
+                                       stdout=output, stderr=subprocess.PIPE, text=True)
+            try:
+                result["during"][command] = client.call("status")
+                require(result["during"][command] == frozen, "cursor changed during independent exit")
+                _, error = process.communicate(timeout=180)
+                require(process.returncode == 0, f"{command} failed: {error}")
+                output.seek(0)
+                result[command] = json.load(output)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+    result["after"] = client.call("status")
+    require(result["after"] == frozen, "exit changed the application cursor")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("char-source", "bitcoind", "router", "output"):
         parser.add_argument("--" + flag, type=lambda p: Path(p).resolve(), required=True)
+    parser.add_argument("--case", choices=["impossible", "null", "both"], default="both")
+    for flag in ("exit-cli", "core"):
+        parser.add_argument("--" + flag, type=lambda p: Path(p).resolve())
     args = parser.parse_args()
+    if (args.exit_cli is None) != (args.core is None) or (args.exit_cli is not None and args.case == "both"):
+        parser.error("paired --exit-cli and --core require a single --case")
     require({link["ifname"] for link in json.loads(run("ip", "-j", "link", "show"))} == {"lo"},
             "run only in an isolated loopback network namespace")
     require(run("git", "-C", str(args.char_source), "rev-parse", "HEAD").strip() == REVISION
@@ -139,6 +173,8 @@ def main():
         "bitcoind_sha256": sha(args.bitcoind), "router_sha256": sha(args.router),
         "runner_sha256": sha(Path(__file__)), "passed": False, "cases": {},
     }
+    if args.exit_cli is not None:
+        receipt["exit_executable_sha256"] = {"core": sha(args.core), "shz_cli": sha(args.exit_cli)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="shz-char02-fault-") as folder, ThreadPoolExecutor(5) as pool:
         root = Path(folder)
@@ -154,7 +190,7 @@ def main():
                 nodes.append(Node(args.bitcoind, root / f"node-{i}", *ports[2*i:2*i+2]))
                 nodes[-1].rpc.timeout = 90
             receipt["network"] = setup(nodes, pool)
-            for case in ("impossible", "null"):
+            for case in ("impossible", "null") if args.case == "both" else (args.case,):
                 state = {}
                 receipt["cases"][case] = state
                 drill(nodes, root, args, receipt["network"], case, pool, state)
