@@ -20,7 +20,7 @@ def roundParts (a r d : Nat) : Nat :=
   if d - r < r ∨ (r = d - r ∧ a % 2 = 1) then a + 1 else a
 
 theorem normalize_exact {a b x y d n : Nat}
-    (hd : 0 < d) (hx : x < d) (hy : y < d)
+    (_hd : 0 < d) (hx : x < d) (hy : y < d)
     (h : n + b * d + y = a * d + x) :
     (normalize a b x y d).1 * d + (normalize a b x y d).2 = n ∧
     (normalize a b x y d).2 < d := by
@@ -122,7 +122,7 @@ theorem round_bounded {a r d cap : Nat}
   · have he : a = cap := by omega
     rw [← he] at bound
     have hr : r = 0 := by omega
-    have hd : d ≠ 0 := by omega
+    have hd : (0 : Nat) ≠ d := by omega
     simp [roundParts, hr, hd, ha]
 
 theorem rounded_magnitude_le_q (q lo hi : Nat) (positive : 0 < lo) (ordered : lo ≤ hi) :
