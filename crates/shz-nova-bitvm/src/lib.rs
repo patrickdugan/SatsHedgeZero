@@ -21,6 +21,8 @@ pub mod merkle;
 pub mod nova;
 pub mod oracle_epoch_bridge;
 #[cfg(feature = "pqsb-regtest")]
+pub mod hybrid_statement;
+#[cfg(feature = "pqsb-regtest")]
 pub mod pqsb_binding;
 pub mod secq_claim;
 pub mod statement;

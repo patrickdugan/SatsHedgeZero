@@ -1,0 +1,77 @@
+{
+  "receipt_label": "SYNTHETIC_APPLICATION_BOUND_RECEIPT_NO_V1_SNARK",
+  "statement_v1_hex": "53485a5f5051534230335f4859425249445f534554544c454d454e545f563100010000000f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206111111111111111111111111111111111111111111111111111111111111111101000000000000004f0e7b4920e74736c5fe289504284a276261814927a47f9c3da87790f47de532678a5b9d61f266ad5bbce397d5d0b34bb7c2abe31d29fea678505d61cb27e2f6cf7fff78a758a7f8fbbf1cb2fa8832afd442c1e73a0f42f93a21dd4757624540896b4dd82e66bb5fbfd6822ab4b6e595507ceed9305d524a850eaa519412509f50205293cc5abcc580a163febd318434279b64bbd5b96713697cff56bc27768800c0bcf7e90a0000e42d44fcbc392840d2827f101bbde8bd55ace1cdd64cb01bfa4341d195d3807534b63f9e23f9a9127a83cf30eed22e8b66a558effb062a340c9d6df5c333bacecb716909b0ed3e847aca3b663f1679969eaf665c80542dc8e66b4a64cccd01f07b6043ffb3b4170d08837f7df426028b507b0e0386caa3742829dd73ec5ee98a0000000048590400000000008b98caf01b2efc08a02f3489c93550ea1cb49d37c613cb291997de455931d872ff5d4405b8ef5c9917f078f81571625cb41f828315585f228695e91c7fdb22550000000090d0030000000000f7f453b9ae5bd8a63512158c8a56cf76cb3353755e4256d974705dcba6c28408f000000000000000983a000000000000b8880000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "statement_v1_digest_hex": "91319a2dfc53084f3d6a87c97bba494f42eeb6912fce376e38f54ade138d7141",
+  "public_inputs_be_dec": [
+    "192995609069317886182647612850598201679",
+    "88968517275562261703434140300144898369"
+  ],
+  "epoch_id": 1,
+  "prior_accounting_state_root_hex": "4f0e7b4920e74736c5fe289504284a276261814927a47f9c3da87790f47de532",
+  "pnl_snapshot_hash_hex": "678a5b9d61f266ad5bbce397d5d0b34bb7c2abe31d29fea678505d61cb27e2f6",
+  "next_accounting_state_root_hex": "cf7fff78a758a7f8fbbf1cb2fa8832afd442c1e73a0f42f93a21dd4757624540",
+  "economic_policy_hash_hex": "e42d44fcbc392840d2827f101bbde8bd55ace1cdd64cb01bfa4341d195d38075",
+  "graph_manifest_hash_hex": "34b63f9e23f9a9127a83cf30eed22e8b66a558effb062a340c9d6df5c333bace",
+  "utxoref_statement_digest_hex": "cb716909b0ed3e847aca3b663f1679969eaf665c80542dc8e66b4a64cccd01f0",
+  "safe_txid_hex": "7b6043ffb3b4170d08837f7df426028b507b0e0386caa3742829dd73ec5ee98a",
+  "safe_sats": 285000,
+  "terminal_txid_hex": "ff5d4405b8ef5c9917f078f81571625cb41f828315585f228695e91c7fdb2255",
+  "terminal_sats": 250000,
+  "anchor_sats": 240,
+  "recovery_debit_sats": 15000,
+  "sweep_fee_sats": 35000,
+  "terminal_profile": "ReducedCpuFixture",
+  "archived_v0_audits": [
+    {
+      "relation_name": "lightninger/v3-clearing-batch-fold/v1",
+      "network_code": 0,
+      "epoch_id": 313,
+      "statement_sha256_hex": "b05dccf54f9308ce47317ebf4b767f4570fb0ab186105ef1260c5ba1e9c4cf32",
+      "public_limbs_be_dec": [
+        "234431167913074962991513348295378763589",
+        "150177018928374403521509990670524534578"
+      ],
+      "codec_and_digest_verified": true,
+      "covers_hybrid_v1_fields": false,
+      "v0_authenticated_fields": [
+        "network_code",
+        "chain_genesis_hash",
+        "contract_id",
+        "commitment_hash",
+        "assertion_txid",
+        "settlement_txid",
+        "program_hash",
+        "verifying_key_hash",
+        "policy_hash",
+        "epoch_id",
+        "assertion_vout"
+      ],
+      "v1_fields_missing_from_v0": [
+        "deployment_hash",
+        "prior_accounting_state_root",
+        "pnl_snapshot_hash",
+        "next_accounting_state_root",
+        "oracle_event_id",
+        "outcome_e8",
+        "economic_policy_hash",
+        "graph_manifest_hash",
+        "utxoref_statement_digest",
+        "safe_outpoint_and_script_pin",
+        "terminal_outpoint_and_script_pin",
+        "anchor_sats",
+        "recovery_debit_sats",
+        "sweep_fee_sats",
+        "terminal_profile"
+      ]
+    }
+  ],
+  "honesty_flags": {
+    "application_accounting_verified": true,
+    "graph_manifest_and_txids_bound": true,
+    "archived_v0_reference_codec_verified": true,
+    "v1_nova_snark_verified": false,
+    "synthetic_proof_receipt": true,
+    "bitcoin_consensus_enforces_proof": false,
+    "production_ready": false
+  }
+}

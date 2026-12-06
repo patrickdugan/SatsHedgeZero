@@ -1,0 +1,28 @@
+{
+  "schema": "jb-pqvm04-native-capture-v1",
+  "scope": "isolated stock Core synthetic test coins, read-only observation",
+  "profile": "reduced_cpu_fixture",
+  "captures": [
+    "safe_holding",
+    "terminal_holding",
+    "terminal_spent",
+    "reorg_to_reserve"
+  ],
+  "source_checks": 41,
+  "source_passed": 41,
+  "blocks": {
+    "14e2b9c9c6916876f6ca21780ff71657554d92b0c912ba0f2f99c68ac67367c6": {
+      "sha256": "755e5ac4be953abe7141ff550da37baebf99f99b9fa34821743a8a58ffe2a8be",
+      "bytes": 495
+    },
+    "10a62ac4c100588e45e6834f82bba2e8d64e715de61d3dcc022dac7115302641": {
+      "sha256": "159a799540785cc30c2607a3621046e7477dc67141a2bb6cf0d95f2501f75aae",
+      "bytes": 5225
+    },
+    "47f2e916a961dbcaf5820a99b3e8ef4a8adbecde1b36d412e7ca3796645b66f9": {
+      "sha256": "2b420e65ba36d33a9f7f5d5b040783ae4d9684497989bd0ee18cc3a445c6297e",
+      "bytes": 13761
+    }
+  },
+  "production_ready": false
+}

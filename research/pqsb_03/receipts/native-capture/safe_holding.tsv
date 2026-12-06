@@ -1,0 +1,9 @@
+name	safe_holding
+tip_hash	5a6bef88ee53f65ad3160c4295b5dcb96b3f4b9192a67d5f735b4d0bee21828a
+tip_height	121
+safe_present	1
+terminal_present	0
+safe_hash	10a62ac4c100588e45e6834f82bba2e8d64e715de61d3dcc022dac7115302641
+safe_height	115
+safe_sats	285000
+safe_script_sha256	8b98caf01b2efc08a02f3489c93550ea1cb49d37c613cb291997de455931d872

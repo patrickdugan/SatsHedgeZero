@@ -1,0 +1,13 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+'Pqsb03.two_stage_conservation' depends on axioms: [propext]
+'Pqsb03.hybrid_monotonic_value_bounds' does not depend on any axioms
+'Pqsb03.reduced_fixture_never_reports_level124' depends on axioms: [propext]
+'Pqsb03.insufficient_confirmations_never_terminal' depends on axioms: [propext]
+'Pqsb03.reorg_frozen_never_reports_terminal' depends on axioms: [propext]
+'Pqsb03.at_most_one_distinct_hybrid_artifact' depends on axioms: [propext]
+'Pqsb03.accounting_graph_consistency' depends on axioms: [propext, Quot.sound]
+'Pqsb03.reorg_preserves_fence_and_demotes' depends on axioms: [propext]
+'Pqsb03.separation_proof_without_binding_allows_redirect' does not depend on any axioms
+'Pqsb03.separation_binding_without_liveness_allows_timeout' does not depend on any axioms
+'Pqsb03.separation_retained_setup_breaks_safety' does not depend on any axioms
+'Pqsb03.terminal_profile_does_not_elevate_stage1_bound' does not depend on any axioms

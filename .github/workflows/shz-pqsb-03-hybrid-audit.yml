@@ -13,36 +13,73 @@ jobs:
       CARGO_BUILD_JOBS: "2"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Test experimental UTXORef hybrid observation adapter
+      - name: Test UTXORef & Nova/BitVM (default + pqsb-regtest) and Clippy
         run: |
-          rustup toolchain install 1.96.1 --profile minimal
-          cargo +1.96.1 test --locked -p shz-utxoref --features pqsb-regtest hybrid_audit
+          set -euo pipefail
+          rustup toolchain install 1.96.1 --profile minimal --component clippy
+          cargo +1.96.1 test --locked -p shz-utxoref -p shz-nova-bitvm
+          cargo +1.96.1 test --locked -p shz-utxoref -p shz-nova-bitvm --features pqsb-regtest
+          cargo +1.96.1 clippy --locked -p shz-utxoref -p shz-nova-bitvm --all-targets --features pqsb-regtest -- -D warnings -A clippy::too_many_arguments
+
+      - name: Verify archived manifests and WP5 operational audit
+        run: |
+          set -euo pipefail
+          (cd research/pqsb_03/receipts/native-capture && sha256sum -c SHA256SUMS)
+          (cd research/pqsb_03/receipts && sha256sum -c SHA256SUMS)
+          python3 -m unittest discover -s research/pqsb_03 -p 'test_*.py' -v
+          python3 research/pqsb_03/operational_audit.py "$RUNNER_TEMP/operational-audit-check.json"
+          diff -u research/pqsb_03/receipts/operational-audit.json "$RUNNER_TEMP/operational-audit-check.json"
 
       - name: Fetch pinned private-regtest capture sources and stock Core
         run: |
           set -euo pipefail
           git init "$RUNNER_TEMP/jb"
-          git -C "$RUNNER_TEMP/jb" fetch --depth 1 https://github.com/patrickdugan/jurassic-bitcoin.git c30bd301946d83cda89ef177cf564a8c7bfaaf59
+          git -C "$RUNNER_TEMP/jb" fetch --depth 1 https://github.com/patrickdugan/jurassic-bitcoin.git 3079c5c3c113b68a6e5ad223b2caf374e7c2d763
           git -C "$RUNNER_TEMP/jb" checkout --detach FETCH_HEAD
-          test "$(git -C "$RUNNER_TEMP/jb" rev-parse HEAD)" = "c30bd301946d83cda89ef177cf564a8c7bfaaf59"
+          test "$(git -C "$RUNNER_TEMP/jb" rev-parse HEAD)" = "3079c5c3c113b68a6e5ad223b2caf374e7c2d763"
           git init "$RUNNER_TEMP/pqsb"
           git -C "$RUNNER_TEMP/pqsb" fetch --depth 1 https://github.com/EspressoSystems/PQSB.git 944bc932151ea61bfd4774b6855a36a2b96b62bb
           git -C "$RUNNER_TEMP/pqsb" checkout --detach FETCH_HEAD
-          test "$(git -C "$RUNNER_TEMP/pqsb" rev-parse HEAD)" = 944bc932151ea61bfd4774b6855a36a2b96b62bb
+          test "$(git -C "$RUNNER_TEMP/pqsb" rev-parse HEAD)" = "944bc932151ea61bfd4774b6855a36a2b96b62bb"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/bitcoin-31.1.tar.gz" https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
           echo "b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e  $RUNNER_TEMP/bitcoin-31.1.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/bitcoin-31.1.tar.gz" -C "$RUNNER_TEMP"
+
       - name: Capture actual blocks from the isolated hybrid fixture
         run: |
           set -euo pipefail
           BITCOIN_BIN="$RUNNER_TEMP/bitcoin-31.1/bin" python3 "$RUNNER_TEMP/jb/research/jb-pqvm-05/capture_hybrid.py" "$RUNNER_TEMP/pqsb/pqai-btc-everything/implementation-app" "$RUNNER_TEMP/pqvm-native-capture"
           (cd "$RUNNER_TEMP/pqvm-native-capture" && sha256sum -c SHA256SUMS)
-      - name: Independently replay raw native evidence in UTXORef
+
+      - name: Independently replay raw native evidence in UTXORef (WP1 + WP2)
         run: |
-          PQVM_NATIVE_CAPTURE="$RUNNER_TEMP/pqvm-native-capture" cargo +1.96.1 test --locked -p shz-utxoref --features pqsb-regtest hybrid_audit_native_capture -- --ignored --nocapture
+          set -euo pipefail
+          PQVM_NATIVE_CAPTURE="$RUNNER_TEMP/pqvm-native-capture" cargo +1.96.1 test --locked -p shz-utxoref --features pqsb-regtest -- --ignored --nocapture
+
+      - name: Verify Lean 4.19.0 formal models (Reserve.lean + HybridReserve.lean)
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain leanprover/lean4:v4.19.0
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lean research/pqsb_02/formal/Reserve.lean | tee "$RUNNER_TEMP/lean-reserve.txt"
+          ! grep -q 'sorryAx\|Classical.choice' "$RUNNER_TEMP/lean-reserve.txt"
+          lean research/pqsb_03/formal/HybridReserve.lean | tee "$RUNNER_TEMP/lean-hybrid.txt"
+          ! grep -q 'sorryAx\|Classical.choice' "$RUNNER_TEMP/lean-hybrid.txt"
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pqvm-native-capture
           path: ${{ runner.temp }}/pqvm-native-capture/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pqsb03-lean-and-audit
+          path: |
+            ${{ runner.temp }}/lean-reserve.txt
+            ${{ runner.temp }}/lean-hybrid.txt
+            ${{ runner.temp }}/operational-audit-check.json
           if-no-files-found: warn

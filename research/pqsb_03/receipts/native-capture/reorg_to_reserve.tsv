@@ -1,0 +1,10 @@
+name	reorg_to_reserve
+tip_hash	3bd530f2dee74ec8d43265628a7be248ac4ebba542f8fe18b8d01c0589f27b6d
+tip_height	113
+safe_present	0
+terminal_present	0
+reserve_present	1
+reserve_hash	14e2b9c9c6916876f6ca21780ff71657554d92b0c912ba0f2f99c68ac67367c6
+reserve_height	111
+reserve_sats	300000
+reserve_script_sha256	01a1986dde1307f7e5c205c05dd3c32f05291e91e8b9a9838ceed1ac70fe6ca6
