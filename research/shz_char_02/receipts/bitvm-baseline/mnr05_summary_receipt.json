@@ -1,0 +1,191 @@
+{
+  "milestone": "SHZ-MNR-05: Batched BitVM3 Settlement & PTLC Lightning Clearing for Multilateral LN-DLC",
+  "trusted_setup_ceremony": false,
+  "bitvm3_tapscript_disprove_regtest_verified": true,
+  "full_groth16_garbled_circuit_l1_verified": false,
+  "nova_secq256k1_bip340_auth_verified": true,
+  "nova_unified_batch_nullifier_verified": true,
+  "ptlc_atomic_ln_double_offline_verified": true,
+  "production_ready": false,
+  "peak_rss_kib": 2533400,
+  "core_regtest": {
+    "scenario": "SHZ-MNR-05: Batched BitVM3 Taproot Assert/Disprove + PTLC Lightning Double-Offline Multilateral LN-DLC Clearing on Bitcoin Core 31.1",
+    "core_version": "Bitcoin Core v310100 (/Satoshi:31.1.0/)",
+    "network_code": "Regtest",
+    "regtest_genesis_hash_hex": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "shzidx01_anchor_txid": "89b0a496ac41912373b18b26270050dc15fa6c93986073492174df7d801b3ac2",
+    "shzidx01_anchor_vout": 0,
+    "oracle_checkpoint_root_hex": "412a3b800c88540e009ed3d27a814feacbb702bb274fad7de9f390765aca051d",
+    "funded_vault_outpoints": [
+      "29005e608754ec9e99452bf76b5f2a00cfe96a6d658f32a41026460148b16f79:0",
+      "e11d9966354d82fb5daa84e7e589bb700f988bb46536a9feeba58fe6e9ec34af:1",
+      "ddee12537187a2c9621a7878e5d08fdcbbba4bc0acced38f5139d3681d4f9bfc:1"
+    ],
+    "double_offline_clearing_txid": "eeebb1de5b1c3d3215f06eeab46babd205affc835d144bd35fc54bbacd9671ac",
+    "double_offline_clearing_wtxid": "559b2771295e35aa8f894f1cea9130c107e340621777cd4159d8662c1c03e06c",
+    "double_offline_clearing_vsize": 599,
+    "double_offline_clearing_stripped_bytes": 348,
+    "cpfp_child_txid": "658f5e4a87264eb8103bd21b611a64e16ea4925667f42c75a2f40a2d90110008",
+    "cleared_outputs_sats": [
+      55000000,
+      35000000,
+      71498500,
+      82498500,
+      330
+    ],
+    "ptlc_lightning_bridge": {
+      "channel_id_hex": "03ef6d8d652afc5bd14e56523f7368e6c8e3f1a28eb422b15ad57a8cee021ac2",
+      "ptlc_point_compressed_hex": "035ef41280b738218ccbc6b20d0637bfda052e6ae701233d9a10799c61c2416cd7",
+      "alice_posted_margin_sats": 60500000,
+      "alice_winner_pnl_sats": 11000000,
+      "alice_fee_share_sats": 1500,
+      "ln_ptlc_settled_to_alice_sats": 71498500,
+      "router_lp_l1_reimbursement_vout2_sats": 71498500,
+      "alice_ln_balance_before_sats": 5000000,
+      "alice_ln_balance_after_sats": 76498500,
+      "router_lp_ln_balance_before_sats": 95000000,
+      "router_lp_ln_balance_after_sats": 23501500,
+      "ptlc_secret_extracted_and_verified": true,
+      "bob_online_at_l1_clearing": false,
+      "alice_online_at_l1_clearing": false,
+      "frost_threshold_quorum": "2-of-3 {signer_1, signer_3}",
+      "frost_attested_price_usd": 60000,
+      "forged_ptlc_claim_rejected": true
+    },
+    "bitvm3_taproot_drills": {
+      "honest_assertion_txid": "e747ab0c2ddc217a34b6d9a38ea5cd99f30bbd426ce1e522b6dd112a292038f6",
+      "honest_assertion_vout": 1,
+      "challenge_csv_blocks": 10,
+      "bond_sats": 1000000,
+      "optimistic_payout_txid": "47cacf29901cd0636af51ab1b883e05e74b8db60a6416896003e0f4ca84b738c",
+      "optimistic_payout_vsize": 145,
+      "disprove_boundary_bad_assert_txid": "17a3e66d6e9e65667f3762f6e55d10395a3f1af576f5a1b72eb426c405867f6e",
+      "disprove_boundary_slash_txid": "aded2b49b3c005698717a3ba36545d9bef16c6ba33d7bd5e0d2e486d99094de9",
+      "disprove_boundary_slash_vsize": 181,
+      "disprove_equivocation_bad_assert_txid": "a8e59391f91644ae607265ca3c17c0ad373a13c2217ad79398f3c700adf41605",
+      "disprove_equivocation_slash_txid": "a5825278405ea048db3d1e2654cd97b6bbb09b9ba9df5723d7904d09dad521dd",
+      "disprove_equivocation_slash_vsize": 189,
+      "honest_operator_unslashable_verified": true,
+      "premature_csv_rejected_verified": true
+    },
+    "unilateral_fallback_ab_txid": "83e0f4d4a4d83b181466c27478fbc9ca5aa726579a363c20981d9a8397831825",
+    "unilateral_fallback_bc_txid": "14ae2f98c74d70a7f2c616b89ad65dba72142ca197b6fc818a5d28566827caf2",
+    "mempool_adversarial_probes": [
+      {
+        "probe_id": "clearing-premature-before-maturity",
+        "description": "Broadcast double-offline clearing tx at height 148 (< maturity 150)",
+        "core_accepted": false,
+        "core_reject_reason": "non-final"
+      },
+      {
+        "probe_id": "clearing-shave-1sat-offline-bob-vout0",
+        "description": "Shave 1 sat from offline Bob's 0x83 output vout[0] to RouterLP vout[2]",
+        "core_accepted": false,
+        "core_reject_reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)"
+      },
+      {
+        "probe_id": "clearing-swap-bob-vout0-vout1",
+        "description": "Swap offline Bob's vout[0] and vout[1] across the two 0x83 inputs",
+        "core_accepted": false,
+        "core_reject_reason": "mempool-script-verify-flag-failed (Invalid Schnorr signature)"
+      },
+      {
+        "probe_id": "clearing-premature-unilateral-cltv",
+        "description": "Broadcast unilateral CLTV fallback at height 150 (< 170)",
+        "core_accepted": false,
+        "core_reject_reason": "non-final"
+      },
+      {
+        "probe_id": "bitvm3-premature-optimistic-payout-before-csv",
+        "description": "Operator attempts bond reclaim at 1 confirmation (< CSV 10)",
+        "core_accepted": false,
+        "core_reject_reason": "non-BIP68-final"
+      },
+      {
+        "probe_id": "bitvm3-grief-honest-operator-boundary-leaf",
+        "description": "Malicious Challenger attempts boundary slash against honest Operator",
+        "core_accepted": false,
+        "core_reject_reason": "mempool-script-verify-flag-failed (Script failed an OP_VERIFY operation)"
+      },
+      {
+        "probe_id": "bitvm3-boundary-slash-wrong-preimage",
+        "description": "Challenger submits non-matching boundary preimage on Leaf 1",
+        "core_accepted": false,
+        "core_reject_reason": "mempool-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)"
+      },
+      {
+        "probe_id": "bitvm3-equivocation-without-second-preimage",
+        "description": "Attempt Leaf 2 equivocation slash with only pre_0 (missing pre_1)",
+        "core_accepted": false,
+        "core_reject_reason": "mempool-script-verify-flag-failed (Script failed an OP_EQUALVERIFY operation)"
+      },
+      {
+        "probe_id": "bitvm3-garbled-nand-grief-honest-gate",
+        "description": "Challenger attempts garbled NAND slash against honest (1,1)->0 output label",
+        "core_accepted": false,
+        "core_reject_reason": "mempool-script-verify-flag-failed (Script failed an OP_VERIFY operation)"
+      }
+    ],
+    "bitvm3_tapscript_disprove_regtest_verified": true,
+    "full_groth16_garbled_circuit_l1_verified": false,
+    "production_ready": false
+  },
+  "secq_auth_proof": {
+    "relation": "shz/mnr05-secq256k1-bip340-batch-auth/v1",
+    "curve_cycle": "Secq256k1Engine / Secp256k1Engine (Spartan + IPA, zero trusted setup)",
+    "trusted_setup_ceremony": false,
+    "signature_steps": 8,
+    "primary_constraints": 144959,
+    "secondary_constraints": 10787,
+    "auth_accumulator_root_hex": "0befbe4f092947a69bada2523cfb3c4eda46a36293f14ca7b0321de6c890352c",
+    "vk_sha256_hex": "da8001750089b51e77c778b0f65c2de30a6f711ff482431c0cf0a32c966cb126",
+    "proof_bytes": 11980,
+    "proof_sha256_hex": "45904be675aa0afc7f9c0909f1fb17f42dee2b9915c0c0eb4f61db07991ce7bb",
+    "setup_seconds": 5.733100581,
+    "fold_seconds": 2.31643693,
+    "compress_seconds": 30.778053533,
+    "verify_seconds": 0.496126627,
+    "wrong_accumulator_rejected": true,
+    "nova_authorization_verified": true
+  },
+  "unified_batch_proof": {
+    "relation": "shz/mnr05-unified-bitvm3-batch-clearing/v1",
+    "curve_cycle": "Bn256EngineIPA / GrumpkinEngine (Spartan + IPA, zero trusted setup)",
+    "trusted_setup_ceremony": false,
+    "folds": 3,
+    "primary_constraints": 962221,
+    "secondary_constraints": 10538,
+    "initial_nullifier_root_hex": "357792c40bde114590f705f669b40ebc5a2f7b6f720ec94f55600bada1a3e9a2",
+    "final_nullifier_root_hex": "413fbdba0a74e31d7c8fb54ca44718a33727e3b1c5af700ea54a13915edce931",
+    "oracle_checkpoint_root_hex": "412a3b800c88540e009ed3d27a814feacbb702bb274fad7de9f390765aca051d",
+    "settlement_txid_hex": "eeebb1de5b1c3d3215f06eeab46babd205affc835d144bd35fc54bbacd9671ac",
+    "auth_accumulator_root_hex": "0befbe4f092947a69bada2523cfb3c4eda46a36293f14ca7b0321de6c890352c",
+    "bitvm3_statement_304b_sha256_hex": "475ec1917dcb030f80e7b33231375eaa53442d9e403076cc6bf48b5a7e21f1fc",
+    "bitvm3_public_limbs_be_dec": [
+      "94867189637499422736112043630494441130",
+      "110679925082875857386757829090718380540"
+    ],
+    "vk_sha256_hex": "3d35e9d007cb300a0977248aa4b04a283aae4ef0ce4cc7a66aba6a05104ad9d6",
+    "proof_bytes": 12784,
+    "proof_sha256_hex": "26414673c74c9b7f7c75641fc5f0df2afca8828cc3ec8d9e8737b77028b7efb6",
+    "setup_seconds": 26.572568122,
+    "fold_seconds": 2.277542956,
+    "compress_seconds": 361.077836805,
+    "verify_seconds": 12.156694973,
+    "wrong_txid_rejected": true,
+    "wrong_nullifier_root_rejected": true
+  },
+  "independent_verification": {
+    "secq_vk_reconstructed_match": true,
+    "secq_proof_verified": true,
+    "secq_tampered_proof_rejected": true,
+    "secq_mutated_state_rejected": true,
+    "secq_verify_seconds": 51.134026595,
+    "unified_vk_reconstructed_match": true,
+    "unified_proof_verified": true,
+    "unified_tampered_proof_rejected": true,
+    "unified_mutated_state_rejected": true,
+    "unified_verify_seconds": 247.571135456,
+    "peak_rss_kib": 2533400
+  }
+}
