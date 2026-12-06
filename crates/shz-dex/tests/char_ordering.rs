@@ -1911,3 +1911,102 @@ fn ingress_payload_binds_entitlement_and_delegation() {
         changed.canonical_bytes().unwrap()
     );
 }
+
+
+#[test]
+fn parity_closed_cut_replays_resting_quote_cancel_before_take() {
+    use shz_dex::routing::char::parity::{check_closed_perp_cut, plan_closed_perp_cut};
+    let temp = Temp::new();
+    let mut a = create_with_gate(&temp.path("a.wal"), receipt_gate());
+    let mut b = create_with_gate(&temp.path("b.wal"), receipt_gate());
+    let now = T0 + 200_000;
+    let post = intent(1, 1, Action::Post, OrderSide::Short, 1000);
+    let submit_post = AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: post.clone(), entitlement: None, now,
+    });
+    let cut = batch(vec![mark(1, T0, PRICE),
+        cut_command(vec![ingress_candidate(&submit_post, 1, now - 20)], now)]);
+    for r in [&mut a, &mut b] { apply(r, cut.clone()); }
+    let planned = plan_closed_perp_cut(&a, now).unwrap();
+    for r in [&mut a, &mut b] { apply(r, planned.clone()); }
+    assert_eq!(a.router().unwrap().resting(), 1);
+    let now = now + 100_000;
+    let take = AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: intent(2, 1, Action::Take, OrderSide::Long, 1000), entitlement: None, now,
+    });
+    let mut cancel = intent(1, 2, Action::Cancel, OrderSide::Short, 0);
+    cancel.cancel_target = post.id();
+    cancel.limit_usd = 0;
+    cancel.leverage_bps = 0;
+    cancel.max_mark_age_us = 0;
+    let cancel = AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: cancel.signed(&[1; 32]).unwrap(), entitlement: None, now,
+    });
+    let cut = batch(vec![cut_command(vec![
+        ingress_candidate(&take, 2, now - 20),
+        ingress_candidate(&cancel, 3, now - 10),
+    ], now)]);
+    for r in [&mut a, &mut b] { apply(r, cut.clone()); }
+    let planned = plan_closed_perp_cut(&a, now).unwrap();
+    let other = plan_closed_perp_cut(&b, now).unwrap();
+    assert_eq!(planned, other);
+    let p = a.char_propose(&planned, (now, now+1)).unwrap();
+    check_closed_perp_cut(&b, &p, &planned, now).unwrap();
+    let interleaved = batch(vec![(now, take), event(now, RouterEvent::Process { now }),
+        (now, cancel), event(now, RouterEvent::Process { now })]);
+    let adversarial = a.char_propose(&interleaved, (now, now+1)).unwrap();
+    assert!(check_closed_perp_cut(&a, &adversarial, &interleaved, now).is_err());
+    let receipt = apply(&mut a, planned.clone());
+    assert!(receipt.outcomes[2].detail.contains("Cancelled"), "{:?}", receipt.outcomes);
+    apply(&mut b, planned);
+    assert_eq!(a.router().unwrap().fill_count(), 0);
+    assert_eq!(a.router().unwrap().resting(), 0);
+    assert_eq!(snapshot(&a), snapshot(&b));
+}
+
+#[test]
+fn parity_closed_cut_rejects_same_cut_post_cancel_dependency() {
+    use shz_dex::routing::char::parity::plan_closed_perp_cut;
+    let t = Temp::new();
+    let mut d = create_with_gate(&t.path("router.wal"), receipt_gate());
+    let now = T0 + 200_000;
+    let post = intent(1, 1, Action::Post, OrderSide::Short, 1000);
+    let mut cancel = intent(1, 2, Action::Cancel, OrderSide::Short, 0);
+    cancel.cancel_target = post.id();
+    cancel.limit_usd = 0;
+    cancel.leverage_bps = 0;
+    cancel.max_mark_age_us = 0;
+    let p = AuthenticatedCommand::new(RouterEvent::Submit { intent: post, entitlement: None, now });
+    let c = AuthenticatedCommand::new(RouterEvent::Submit {
+        intent: cancel.signed(&[1;32]).unwrap(), entitlement: None, now,
+    });
+    apply(&mut d, batch(vec![mark(1,T0,PRICE), cut_command(vec![
+        ingress_candidate(&p,1,now-20), ingress_candidate(&c,2,now-10),
+    ],now)]));
+    let tip = d.tip().unwrap();
+    assert!(plan_closed_perp_cut(&d,now).unwrap_err().contains("dependency"));
+    assert_eq!(d.tip().unwrap(),tip);
+}
+
+#[test]
+fn parity_effect_binding_requires_accepted_authorization_and_exact_payload() {
+    use shz_dex::routing::char::parity::{accepted_effect_binding, check_payload};
+    let t = Temp::new();
+    let mut d = create(&t.path("router.wal"), EvidenceMode::MockRegtest);
+    let b = committed(&mut d);
+    let effect = d.char_effect_template(b.sequence(),channel(1)).unwrap();
+    let now = d.char_status().unwrap().unwrap().last_time_us + 1;
+    let commands = batch(vec![event(now,RouterEvent::AuthorizeSettlement { effect:effect.clone() })]);
+    let p = d.char_propose(&commands,(now,now+1)).unwrap();
+    assert_eq!(check_payload(&p,&commands).unwrap(),p.availability_root);
+    assert!(accepted_effect_binding(&d,&p,&commands,&effect).is_err());
+    d.char_apply_mock(p.clone(),commands.clone(),cert(&p)).unwrap();
+    assert_ne!(accepted_effect_binding(&d,&p,&commands,&effect).unwrap(),[0;32]);
+    let mut bad = effect.clone();
+    bad.amount_sats += 1;
+    assert!(accepted_effect_binding(&d,&p,&commands,&bad).is_err());
+    let wrong = batch(vec![event(now,RouterEvent::Process { now })]);
+    assert!(check_payload(&p,&wrong).is_err());
+    d.char_freeze("parity fixture").unwrap();
+    assert!(accepted_effect_binding(&d,&p,&commands,&effect).is_err());
+}
