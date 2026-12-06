@@ -16,6 +16,8 @@ mod joint_expansion;
 pub use joint_expansion::{
     CapitalOffer, JointExpansionPlan, JointExpansionPolicy, RouteOffer,
     analyze_joint_expansion, verify_joint_expansion,
+    RouteSensitivityInterval, RouteSensitivityPoint, RouteSensitivityReport, RouteSensitivityRequest,
+    analyze_route_sensitivity, verify_route_sensitivity,
 };
 
 mod placement;

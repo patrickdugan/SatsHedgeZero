@@ -16,6 +16,8 @@ pub use funding_cut::{
     CapitalOffer, CapitalPlacementPlan, CapitalPlacementPolicy, FundingAnalysis, FundingCutCertificate,
     JointExpansionPlan, JointExpansionPolicy, RouteOffer, analyze_capital_placement,
     analyze_joint_expansion, verify_capital_placement, verify_funding_cut, verify_joint_expansion,
+    RouteSensitivityInterval, RouteSensitivityPoint, RouteSensitivityReport, RouteSensitivityRequest,
+    analyze_route_sensitivity, verify_route_sensitivity,
 };
 
 #[derive(

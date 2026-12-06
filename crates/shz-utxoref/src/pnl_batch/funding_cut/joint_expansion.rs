@@ -10,7 +10,12 @@ use crate::pnl_batch::{PnlBatchSnapshotV1, RouteTarget, prepare_batch};
 use crate::UtxoRefError;
 
 mod min_cost;
+mod sensitivity;
 use min_cost::{Arc, Network, Witness};
+pub use sensitivity::{
+    RouteSensitivityInterval, RouteSensitivityPoint, RouteSensitivityReport, RouteSensitivityRequest,
+    analyze_route_sensitivity, verify_route_sensitivity,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CapitalOffer {
@@ -417,5 +422,111 @@ mod tests {
                 target: RouteTarget::Vault("b".into()), max_additional_sats: u64::MAX, unit_cost: u64::MAX }],
         };
         assert!(analyze_joint_expansion(&snap, &hash, &overflow).is_err());
+    }
+
+    #[test]
+    fn route_sensitivity_exhaustive() {
+        let mut cases = 0;
+        let mut intervals = 0;
+        let mut stable = 0;
+        let mut improving = 0;
+        let mut positive_savings = 0;
+        let request = RouteSensitivityRequest { from_vault_id: "a".into(),
+            target: RouteTarget::Vault("b".into()), capacity_steps_sats: vec![1, 2, 3] };
+        for mask in 0..1024u64 {
+            let pair = |shift: u32| [(mask >> shift) & 1u64, (mask >> (shift + 1)) & 1u64];
+            let t = Tiny { s: pair(0), d: pair(2), cross: pair(4), extra: pair(6),
+                expand: pair(8), capital_cost: [1, 3], route_cost: [4, 2] };
+            let snap = world(t.s, t.d, t.cross);
+            let hash = snap.snapshot_hash();
+            for elastic in [false, true] {
+                let policy = t.policy(elastic);
+                let report = analyze_route_sensitivity(&snap, &hash, &policy, &request).unwrap();
+                verify_route_sensitivity(&snap, &hash, &policy, &request, &report).unwrap();
+                for point in &report.points {
+                    let mut expanded = t;
+                    expanded.cross[0] += point.additional_capacity_sats;
+                    assert_eq!((point.scenario.routed_sats, point.scenario.cost_units),
+                        expanded.brute(elastic), "mask {mask}, elastic {elastic}, point {point:?}");
+                    if let Some(change) = &point.change_from_previous {
+                        intervals += 1;
+                        if let Some(savings) = change.equal_service_savings_units {
+                            stable += 1;
+                            positive_savings += usize::from(savings > 0);
+                            assert!(change.savings_lower_bound_units.unwrap() <= savings);
+                            assert!(savings <= change.savings_upper_bound_units.unwrap());
+                        } else {
+                            improving += 1;
+                            assert!(change.service_gain_sats > 0);
+                        }
+                    }
+                    cases += 1;
+                }
+            }
+        }
+        assert_eq!((cases, intervals, stable + improving), (8192, 6144, 6144));
+        println!("Route sensitivity oracle: {cases} optimal points, {stable} stable-service intervals, {improving} service gains, {positive_savings} positive savings");
+    }
+
+    #[test]
+    fn route_sensitivity_breakpoint_and_mutations() {
+        let snap = world([2, 0], [0, 3], [0, 0]);
+        let hash = snap.snapshot_hash();
+        let policy = JointExpansionPolicy {
+            self_retention: CapitalPlacementPolicy::ElasticSelfRetention,
+            capital_offers: vec![CapitalOffer { vault_id: "b".into(), max_additional_sats: 3, unit_cost: 5 }],
+            route_offers: vec![RouteOffer { from_vault_id: "a".into(),
+                target: RouteTarget::Vault("b".into()), max_additional_sats: 1, unit_cost: 2 }],
+        };
+        let request = RouteSensitivityRequest { from_vault_id: "a".into(),
+            target: RouteTarget::Vault("b".into()), capacity_steps_sats: vec![1, 2, 3, u64::MAX] };
+        let report = analyze_route_sensitivity(&snap, &hash, &policy, &request).unwrap();
+        verify_route_sensitivity(&snap, &hash, &policy, &request, &report).unwrap();
+        assert_eq!(report.points.iter().map(|p| p.scenario.cost_units).collect::<Vec<_>>(), vec![12, 7, 5, 5, 5]);
+        assert!(report.points.iter().all(|p| p.scenario.routed_sats == 3));
+        assert_eq!(report.points.iter().map(|p| p.equal_service_savings_from_base).collect::<Vec<_>>(),
+            vec![Some(0), Some(5), Some(7), Some(7), Some(7)]);
+        assert_eq!(report.points[4].effective_capacity_sats, 3);
+        let mut bad = report.clone(); bad.points[1].scenario.cost_units += 1;
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad = report.clone(); bad.points[1].shadow_price_units_per_sat += 1;
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad = report.clone(); bad.points[1].change_from_previous.as_mut().unwrap().savings_upper_bound_units = Some(0);
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad = report.clone(); bad.points[1].additional_route_flow_sats = 0;
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad = report.clone(); bad.points.swap(1, 2);
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad = report.clone(); bad.points.pop();
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad = report.clone(); bad.snapshot_hash[0] ^= 1;
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &request, &bad).is_err());
+        let mut bad_request = request.clone(); bad_request.capacity_steps_sats = vec![1, 1];
+        assert!(analyze_route_sensitivity(&snap, &hash, &policy, &bad_request).is_err());
+        let mut bad_request = request.clone(); bad_request.target = RouteTarget::Vault("a".into());
+        assert!(analyze_route_sensitivity(&snap, &hash, &policy, &bad_request).is_err());
+        let mut bad_request = request.clone(); bad_request.target = RouteTarget::Payout("b".into());
+        assert!(analyze_route_sensitivity(&snap, &hash, &policy, &bad_request).is_err());
+        let mut bad_request = request.clone(); bad_request.capacity_steps_sats = vec![2, 3];
+        assert!(verify_route_sensitivity(&snap, &hash, &policy, &bad_request, &report).is_err());
+    }
+
+    #[test]
+    fn route_sensitivity_service_gain_is_not_a_saving() {
+        let snap = world([1, 0], [0, 2], [0, 0]);
+        let hash = snap.snapshot_hash();
+        let policy = JointExpansionPolicy {
+            self_retention: CapitalPlacementPolicy::FixedRoutes,
+            capital_offers: vec![], route_offers: vec![],
+        };
+        let request = RouteSensitivityRequest { from_vault_id: "a".into(),
+            target: RouteTarget::Vault("b".into()), capacity_steps_sats: vec![1, 2] };
+        let report = analyze_route_sensitivity(&snap, &hash, &policy, &request).unwrap();
+        let first = report.points[1].change_from_previous.as_ref().unwrap();
+        assert_eq!(first.service_gain_sats, 1);
+        assert_eq!(first.equal_service_savings_units, None);
+        assert_eq!(report.points[1].equal_service_savings_from_base, None);
+        assert_eq!(report.points[2].change_from_previous.as_ref().unwrap().equal_service_savings_units, Some(0));
+        verify_route_sensitivity(&snap, &hash, &policy, &request, &report).unwrap();
     }
 }
