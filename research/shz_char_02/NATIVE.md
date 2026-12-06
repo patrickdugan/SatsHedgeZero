@@ -15,6 +15,20 @@ Real BIP340 oracle, account, trader, gateway and operator signatures were exerci
 
 These quantiles describe two trading ballots with no injected delay. The native phase includes explicit signing wakes, relay and polling. The verification phase times the combined RPC, replay and durable write path. The run supplies neither separate fsync timing nor a sustained-throughput estimate. [Raw native signed workload, certificates, rolls and timing](receipts/native-smoke/window-100ms.json.gz)
 
+## Injected-delay matrix
+
+The 15 cells covered logical windows of 25, 50, 100, 250 and 500 ms at loopback packet delays of 10, 25 and 100 ms. Ten cells completed, with 40 admitted signed orders, ten fills and ten cancellations. The five failed cells stayed in the dataset. Three hit an RPC timeout and two timed out while waiting for a leader vote to propagate.
+
+| Loopback packet delay | Cells completed | Trading ballots timed | App votes p50 / p95 / p99 | Native rolls p50 / p95 / p99 | Verify and WAL p50 / p95 / p99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 ms | 4/5 | 8 | 0.820 / 0.831 / 0.831 s | 5.556 / 7.642 / 7.642 s | 1.773 / 1.880 / 1.880 s |
+| 25 ms | 5/5 | 10 | 1.995 / 2.153 / 2.153 s | 9.247 / 12.130 / 12.130 s | 4.294 / 4.396 / 4.396 s |
+| 100 ms | 1/5 | 2 | 7.842 / 7.855 / 7.855 s | 18.486 / 20.654 / 20.654 s | 16.886 / 16.900 / 16.900 s |
+
+Each cell drives two trading ballots sequentially. The results show RPC, relay and disk-path cost with injected latency on a single host. They cannot establish sustainable cadence, backlog under concurrent load, or statistically stable tail latency. Failed cells contribute no throughput count. The summary references each raw JSON receipt by its uncompressed name. The repository stores those same bytes with a `.gz` suffix. [Matrix summary](receipts/native-matrix/summary.json) · [Raw cells](receipts/native-matrix/)
+
+## Independent payment and exit baselines
+
 Separate tests on stock Bitcoin Core 31.1 exercised real LDK channel payments with six cleared batches, node restart, and lost responses reconciled from durable monitors. The native signed-order run and LDK test did not share one accepted effect or the same channel outpoints. [LDK settlement](receipts/ldk-baseline/settlement.json) · [LDK crash receipt](receipts/ldk-baseline/crash.json)
 
 The checked-in DLC exit reproduction was run on private Bitcoin Core 31.1. The unilateral CET and unattested refund both rejected early as non-final, then confirmed at heights 119 and 271, respectively. The refund and its CPFP child confirmed in the same block. These are custody-path baselines. A failed sequencer linked to this same funded contract, UTXORef closeout, and exit reorg reconciliation remain separate qualifications. [DLC receipt](receipts/exit-baseline/dlc-refund.json)

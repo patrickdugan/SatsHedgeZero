@@ -2367,3 +2367,59 @@ fn signed_market_replay_compares_immediate_due_and_certified_windows() {
         }));
     }
 }
+
+#[test]
+fn signed_market_candidate_fee_and_post_only_control() {
+    let temp = Temp::new();
+    let start = T0 + 200_000;
+    for (name, maker_ppm, taker_ppm) in [("current", 0, 0), ("candidate_tariff", 25, 50)] {
+        let mut cfg = config();
+        if name == "candidate_tariff" {
+            cfg.tariff.version += 1;
+            cfg.tariff.maker_ppm[0] = maker_ppm;
+            cfg.tariff.taker_ppm[0] = taker_ppm;
+        }
+        let tariff_version = cfg.tariff.version;
+        let new_intent = |n, sequence, action, side| {
+            let mut i = intent(n, sequence, action, side, 1000);
+            i.tariff_version = tariff_version;
+            i.max_fee_ppm = 50;
+            i.max_fee_sats = 100;
+            i.signed(&[n; 32]).unwrap()
+        };
+        let mut router = DurableTieredRouter::create(
+            &temp.path(&format!("{name}.wal")), &registry(), cfg, lanes(), recipients(),
+        ).unwrap();
+        router.enable_char(window_gate(8)).unwrap();
+        apply(&mut router, batch(vec![mark(1, T0, PRICE)]));
+        let signed_post = new_intent(1, 1, Action::Post, OrderSide::Short);
+        let crosses = new_intent(2, 1, Action::Post, OrderSide::Long);
+        let take = new_intent(3, 1, Action::Take, OrderSide::Long);
+        let mut candidates = Vec::new();
+        for (index, i) in [signed_post, crosses.clone(), take.clone()].into_iter().enumerate() {
+            let now = start + 25_000 * index as u64;
+            let post_only_would_reject = i.action == Action::Post
+                && router.router().unwrap().resting_quotes().iter().any(|(resting, _)| {
+                    resting.side != i.side && match i.side {
+                        OrderSide::Long => i.limit_usd >= resting.limit_usd,
+                        OrderSide::Short => i.limit_usd <= resting.limit_usd,
+                    }
+                });
+            assert_eq!(post_only_would_reject, i.id() == crosses.id());
+            let auth = AuthenticatedCommand::new(RouterEvent::Submit { intent: i, entitlement: None, now });
+            let window = router.char_plan_window(
+                now, vec![ingress_candidate(&auth, index as u64 + 1, now - 1)],
+            ).unwrap();
+            let result = apply(&mut router, window);
+            candidates.push(json!({"crossing_post_shadow": post_only_would_reject, "outcomes":result.outcomes}));
+        }
+        let fill = &router.router().unwrap().fill(&take.id()).unwrap().fill;
+        assert_eq!(fill.maker_fee_sats, u64::from(maker_ppm));
+        assert_eq!(fill.taker_fee_sats, u64::from(taker_ppm));
+        println!("{}", json!({
+            "case": "candidate_fee_and_post_only", "arm": name, "tariff_version": tariff_version,
+            "maker_fee_sats": fill.maker_fee_sats, "taker_fee_sats": fill.taker_fee_sats,
+            "post_only": "shadow comparison against the pre-admission book", "commands": candidates,
+        }));
+    }
+}
