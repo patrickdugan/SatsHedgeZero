@@ -1,0 +1,108 @@
+{
+  "artifact_sha256": {
+    "EXECUTION_BUNDLE.md": "f2329ed55f7569a68bc77c316a60d10b15a98ef9ed4d6ba72dd69da41e3a5380",
+    "PROTOCOL_RESEARCH_NOTE.md": "c9c8f645f2953ef541d64dfe351e4b2e280d3964508cb58a721b51e6b768ddaa",
+    "README.md": "f53e3cd6c725b59e955a3da700af328d134f1bef6b398fd09a487a458182043f",
+    "audit_baseline.py": "90de5c43ab53f42e5c209d3a1d796036051f142e419f4ddbae4f5c485c688b99",
+    "frontier_update.py": "a257eb8045b6e61f026f70000ca5a56efe49fd783c60744ee8b1f6adb1f90209",
+    "legacy_persistent.py": "4bc5d91e87a5e2156cd654910e32308ae6f94a26dd8d4d19808fa143abc2d8ad",
+    "patches/espresso_search_daemon.patch": "78e288a05e2849e100aff6a5e9337f42a8fc04b72a6cee38df60043867242077",
+    "patches/fireblocks_opt1_sha_s01_lop3.patch": "33630d2b6f8abedd4b235b9dd1aecb983d2970d15043465975fb829bb134a77a",
+    "patches/fireblocks_opt2a_blk2_shared_alu.patch": "4bb47ef5e9a4084b81aff286ad3f5eb63be4d2602d0c808f6446b87d54f69c6b",
+    "patches/fireblocks_opt2b_blk2_lut64k.patch": "8c20c3bd40a2f3ddea25eff4b622f926163b84c1eebbbb37f451feebb2e6df48",
+    "patches/fireblocks_opt3_ec_menu_reg_defer.patch": "7c65cc81da366f3608173197d73382200235a1fa558777cd620b8bbbf70627d9",
+    "patches/fireblocks_opt4_ztail_wk.patch": "6a7d768e45c9a5402b4612766677c822da90dc360fe4f640fd43f58f952cb986",
+    "patches/fireblocks_opt5_signed_comb.patch": "74afc83ce771f9c756e60912b44da42ad3c7f651aa2ac33f5e581d3e039af8ac",
+    "patches/fireblocks_opt_combined.patch": "7c86a1ae35267a4375564a0882ee8d0ec4359cefbc519b680592239d859db818",
+    "receipts/baseline_audit.json": "0fa7120c34ebfefb2f2b72ac1706327ee2ee490614d55914f2d37ac659016688",
+    "receipts/frontier_5080.json": "08fc529930e3ebafd824fe13c1406b165a9732ca5bee675902b9c2547d76c35f",
+    "receipts/pq04_cuda_transport/machine.json": "9fee96e48106785f179b67dffc71f7f6e7fa65b1f380125ba1c92d9ea18e10de",
+    "receipts/pq04_cuda_transport/raw_runs.jsonl": "d04a3aee9e81dd89f927bdda2ba4ce848100a0977184c722ce7f57c372540d84",
+    "receipts/pq04_cuda_transport/summary.json": "90ca62e7d9476cf0ffbdc9f60c338148d8a230a68610347c7e0a031fb907f3a0",
+    "receipts/pq04_worker_cuda_oracle.json": "d615d586f5378aa6b132579beb9b85ed47857922667cb0701b3bbf069dc9b1f6",
+    "receipts/stage1_parity.json": "008673e8b657da1646e7ac18719b1e16e0041bd246461d314d13b5585aac8dba",
+    "receipts/stage1_raw_runs.jsonl": "da4a4505b5dee0f0508843af93194c08863135f22eedf0b82a3dee144839ce18",
+    "receipts/stage1_regtest_custody.json": "c92eec22f1a64d3b0560ae2f417f8bc271444fdc1b05cf52487a4f34b4f32dbd",
+    "receipts/stage1_summary.json": "fcc78f703da836719b59c62e1f7039d6b9171f2404ad4fff1c1ca7a72881045a",
+    "receipts/stage2_fireblocks.json": "d0cfed120c1375931f2fc1c3fbb067bea467798a16de7215f5ceee14b90314a0",
+    "receipts/stage2_raw_runs.jsonl": "3b6a056c0ffd865b680d0c5beb277dfecae7fe35b4b435abfc0c633e38367edd",
+    "report.md": "f89a11e4c0a5949512a2e22d5a6bc09fb03316eed64abe5774ae7189ef17ec59",
+    "stage1_legacy_bench.py": "0aef3bf87b877cdaf385c82ea68001707c9400cf75d244fcc48b5d550c03917e",
+    "stage2_fireblocks_opt.py": "632674a7d729c5ebbe743b63091fcf70d9e4a1ad256358cd19c5a1871dc99aed",
+    "test_pq_gpu_05.py": "cc162c25e5696f1a89d73f927e6e78a3deade4ce68cc5f2c88b18bb5578b723a"
+  },
+  "base_branch": "research/pq-gpu-05-baseline-adapt",
+  "base_commit": "c207253bd850fca34099a38985af0c6e4ba30fb7",
+  "captured_utc": "2026-12-06T07:12:27.443305+00:00",
+  "cloud_spend_usd": 0,
+  "deliverable_branch": "research/pq-gpu-05-rtx5080",
+  "gpu_wall_breakdown_s": {
+    "stage1a_pq04_cuda_worker": 6.2,
+    "stage1b_espresso_legacy_daemon": 1056.08,
+    "stage2_fireblocks_cuda_opt": 927.26
+  },
+  "gpu_wall_budget_cap_s": 7200.0,
+  "hardware": {
+    "bitcoind": "Bitcoin Core daemon version v31.1.0 bitcoind",
+    "cuda_toolkit": "12.8.93",
+    "driver_version": "577.05",
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (GB203M, sm_120, 60 SMs, 16303 MiB GDDR7)",
+    "os": "WSL2 Ubuntu 24.04"
+  },
+  "headline_results": {
+    "stage1a_pq04_cuda_paired_speedup_median": {
+      "batch_262144": 25.71,
+      "batch_4096": 301.04,
+      "batch_65536": 76.32
+    },
+    "stage1b_espresso_legacy_fixed_work_median_speedup": {
+      "4calls_cold": 1.8389,
+      "4calls_warm": 2.2923,
+      "8calls_cold": 2.0017,
+      "8calls_warm": 2.3077
+    },
+    "stage1b_espresso_legacy_full_sign_l124_speedup": {
+      "mean_amortized_warm_vs_fresh": 1.8302,
+      "mean_cold_vs_fresh": 1.8245,
+      "mean_warm_vs_fresh": 1.8558,
+      "median_cold_vs_fresh": 2.3634,
+      "median_warm_vs_fresh": 2.2303
+    },
+    "stage2_fireblocks_model_projection_hours": {
+      "baseline_expected_hours": 24.0625,
+      "candidate_expected_hours": 22.705,
+      "projected_hours_saved": 1.3575,
+      "projected_speedup": 1.0598,
+      "scope": "Model projection via live upstream fleet.expected_hours() \u2014 NOT a measured full-parameter signing run"
+    },
+    "stage2_fireblocks_opt_combined_h2h_delta_pct": {
+      "pin": 3.74,
+      "round0": 3.34,
+      "round1": 10.52
+    },
+    "stage3_frontier_128bit_required_advantage_bits": {
+      "l80_1p335_Gs_60s": 91.779299,
+      "l80_1p335_Gs_7200s": 84.872408,
+      "l88_1p102_Gs_60s": 92.055219,
+      "l88_1p102_Gs_7200s": 85.148329
+    }
+  },
+  "integrated_pq_gpu_03_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+  "peak_vram_mib": 5398.0,
+  "pq_gpu_04_commit": "de55fb041a0773b7f1ace3d148e19794d8401cb0",
+  "production_custody_enabled": false,
+  "repository": "patrickdugan/SatsHedgeZero",
+  "schema": "shz-pq-gpu-05/receipt/v1",
+  "total_gpu_wall_s": 1989.53,
+  "upstreams": {
+    "espresso_pqsb": {
+      "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+      "repo": "https://github.com/EspressoSystems/PQSB"
+    },
+    "fireblocks_pqb": {
+      "commit": "e99da3d2ed5d7e248bfdadb6f935ca837214572d",
+      "repo": "https://github.com/fireblocks-labs/pqb"
+    }
+  },
+  "vram_cap_mib": 12288.0
+}

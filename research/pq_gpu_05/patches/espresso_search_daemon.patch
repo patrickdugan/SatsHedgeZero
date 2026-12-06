@@ -1,0 +1,312 @@
+--- a/pqai-btc-everything/implementation-app/solver/search.cu
++++ b/pqai-btc-everything/implementation-app/solver/search.cu
+@@ -1368,10 +1368,26 @@
+     }
+ }
+ 
++static SubJob *g_persist_sub_host = NULL;
++static SubJob *g_persist_d_sub = NULL;
++static DevJob *g_persist_d_dev = NULL;
++static uint32_t *g_persist_d_hit_cnt = NULL;
++static uint64_t *g_persist_d_hits = NULL;
++
++static void ensure_common_buffers(void) {
++    if (!g_persist_d_hit_cnt) check(cudaMalloc((void **)&g_persist_d_hit_cnt, 4), "allocate");
++    if (!g_persist_d_hits) check(cudaMalloc((void **)&g_persist_d_hits, MAX_HITS * 16), "allocate");
++}
++
+ static int run_subset(const char **paths, int n_jobs, uint64_t from, uint64_t limit, int max_hits, uint32_t batch,
+                       uint32_t run) {
+-    SubJob *h = (SubJob *)calloc(1, sizeof(SubJob));
+-    if (!h) die("out of memory");
++    if (!g_persist_sub_host) {
++        g_persist_sub_host = (SubJob *)calloc(1, sizeof(SubJob));
++        if (!g_persist_sub_host) die("out of memory");
++    } else {
++        memset(g_persist_sub_host, 0, sizeof(SubJob));
++    }
++    SubJob *h = g_persist_sub_host;
+     uint64_t start, count;
+     int job_i = 0;
+     load_subset(paths[0], h, &start, &count);
+@@ -1379,12 +1395,11 @@
+     static WideSub wide;
+     if (wide_lanes > 0 && wide_sub_takes(h)) wide_sub_build(&wide, h);
+ #endif
+-    SubJob *d_job;
+-    uint32_t *d_hit_cnt;
+-    uint64_t *d_hits;
+-    check(cudaMalloc((void **)&d_job, sizeof(SubJob)), "allocate");
+-    check(cudaMalloc((void **)&d_hit_cnt, 4), "allocate");
+-    check(cudaMalloc((void **)&d_hits, MAX_HITS * 16), "allocate");
++    ensure_common_buffers();
++    if (!g_persist_d_sub) check(cudaMalloc((void **)&g_persist_d_sub, sizeof(SubJob)), "allocate");
++    SubJob *d_job = g_persist_d_sub;
++    uint32_t *d_hit_cnt = g_persist_d_hit_cnt;
++    uint64_t *d_hits = g_persist_d_hits;
+     check(cudaMemcpy(d_job, h, sizeof(SubJob), cudaMemcpyHostToDevice), "copy");
+     uint64_t pos = from, searched = 0;
+     int hits_out = 0, done = 0;
+@@ -1447,15 +1462,15 @@
+         }
+     }
+     printf("DONE searched=%llu seconds=%.2f hits=%d\n", (unsigned long long)searched, now_s() - t0, hits_out);
+-    free(h);
++    fflush(stdout);
+     return 0;
+ }
+ 
+ int main(int argc, char **argv) {
+     const char *job_paths[MAX_JOB_FILES];
+-    int n_jobs = 0, job_i = 0;
++    int n_jobs = 0;
+     uint64_t from = 0, limit = 0;
+-    int max_hits = 1, device = 0, threads = 1;
++    int max_hits = 1, device = 0, threads = 1, daemon_mode = 0;
+     /* A CPU core runs a GPU thread's ranks one after another, so longer runs cost it nothing in parallelism: 64 ranks
+      * a thread, as search_metal takes, made mode 8 1.3 to 1.4 times as fast on 4 x86 cores as 8. */
+ #ifdef QSB_HOST_BUILD
+@@ -1473,13 +1488,14 @@
+         else if (!strcmp(a, "--threads") && v) { threads = atoi(v); i++; }
+         else if (!strcmp(a, "--batch") && v) { batch = (uint32_t)strtoul(v, 0, 0); i++; }
+         else if (!strcmp(a, "--run") && v) { run = (uint32_t)strtoul(v, 0, 0); i++; }
++        else if (!strcmp(a, "--daemon")) { daemon_mode = 1; }
+ #ifdef QSB_CPU_WIDE
+         else if (!strcmp(a, "--lanes") && v) { wide_lanes = atoi(v); i++; }
+ #endif
+         else if (a[0] != '-' && n_jobs < MAX_JOB_FILES) job_paths[n_jobs++] = a;
+         else die("usage: search JOB [JOB ...] [--from N] [--limit N] [--max-hits N] [--batch N] [--run N] [--device N] [--threads N]");
+     }
+-    if (!n_jobs) die("no job file");
++    if (!daemon_mode && !n_jobs) die("no job file");
+     if (batch == 0 || run == 0 || max_hits < 1 || threads < 1) die("bad --batch, --run, --max-hits or --threads");
+ #ifdef QSB_HOST_BUILD
+     qsb_host_threads = threads;
+@@ -1490,93 +1506,154 @@
+     (void)threads;
+ #endif
+     check(cudaSetDevice(device), "select device");
+-    uint32_t mode0 = peek_mode(job_paths[0]);
+-    if (mode0 == MODE_SUBSET || mode0 == MODE_SUBSET4) return run_subset(job_paths, n_jobs, from, limit, max_hits, batch, run);
+ 
+-    Job job;
+-    load_job(job_paths[0], &job);
+-    const DevJob *h = &job.d;
+-#ifdef QSB_CPU_WIDE
+-    static WideNonce wide_nonce;
+-    if (wide_lanes > 0 && wide_nonce_takes(h)) wide_nonce_build(&wide_nonce, h);
+-#endif
+-
+-    DevJob *d_job;
+-    uint32_t *d_hit_cnt;
+-    uint64_t *d_hits;
+-    check(cudaMalloc((void **)&d_job, sizeof(DevJob)), "allocate");
+-    check(cudaMalloc((void **)&d_hit_cnt, 4), "allocate");
+-    check(cudaMalloc((void **)&d_hits, MAX_HITS * 16), "allocate");
+-    check(cudaMemcpy(d_job, h, sizeof(DevJob), cudaMemcpyHostToDevice), "copy");
+-    /* No stack limit is set: no kernel recurses, and the largest frame (mode 4's, 672 bytes on sm_120) is under the
+-     * default of 1 KB. A limit of 16 KB cost about 0.05 s a start on an RTX 5090 for the memory it reserves. */
++    auto run_devjob = [&](const char **paths, int nj, uint64_t p_from, uint64_t p_limit, int p_max_hits, uint32_t p_batch) -> int {
++        int ji = 0;
++        Job job;
++        load_job(paths[0], &job);
++        const DevJob *h = &job.d;
++#ifdef QSB_CPU_WIDE
++        static WideNonce wide_nonce;
++        if (wide_lanes > 0 && wide_nonce_takes(h)) wide_nonce_build(&wide_nonce, h);
++#endif
++        ensure_common_buffers();
++        if (!g_persist_d_dev) check(cudaMalloc((void **)&g_persist_d_dev, sizeof(DevJob)), "allocate");
++        DevJob *d_job = g_persist_d_dev;
++        uint32_t *d_hit_cnt = g_persist_d_hit_cnt;
++        uint64_t *d_hits = g_persist_d_hits;
++        check(cudaMemcpy(d_job, h, sizeof(DevJob), cudaMemcpyHostToDevice), "copy");
+ 
+-    uint64_t inner_end = job.gate_count, pos = from, searched = 0;
+-    int hits_out = 0, done = 0;
+-    double start = now_s(), last = start;
+-    if (pos >= inner_end) die("the start is past the end of the search space");
++        uint64_t inner_end = job.gate_count, pos = p_from, searched = 0;
++        int hits_out = 0, done = 0;
++        double start = now_s(), last = start;
++        if (pos >= inner_end) die("the start is past the end of the search space");
+ #ifdef QSB_HOST_BUILD
+-    const char *build = "CPU build";
++        const char *build = "CPU build";
+ #else
+-    const char *build = "GPU build";
++        const char *build = "GPU build";
+ #endif
+-    fprintf(stderr, "search, %u positions, %s\n", h->g_count, build);
+-    if (n_jobs > 1) printf("JOB 0\n");
++        fprintf(stderr, "search, %u positions, %s\n", h->g_count, build);
++        if (nj > 1) printf("JOB 0\n");
+ 
+-    while (!done) {
+-        uint64_t left = inner_end - pos;
+-        uint32_t count = left < batch ? (uint32_t)left : batch;
+-        if (limit && searched + count > limit) count = (uint32_t)(limit - searched);
+-        uint32_t zero = 0;
+-        check(cudaMemcpy(d_hit_cnt, &zero, 4, cudaMemcpyHostToDevice), "copy");
++        while (!done) {
++            uint64_t left = inner_end - pos;
++            uint32_t count = left < p_batch ? (uint32_t)left : p_batch;
++            if (p_limit && searched + count > p_limit) count = (uint32_t)(p_limit - searched);
++            uint32_t zero = 0;
++            check(cudaMemcpy(d_hit_cnt, &zero, 4, cudaMemcpyHostToDevice), "copy");
+ #ifdef QSB_CPU_WIDE
+-        if (wide_lanes > 0 && wide_nonce_takes(h)) wide_nonce_launch(d_job, &wide_nonce, pos, count, d_hit_cnt, d_hits);
+-        else
++            if (wide_lanes > 0 && wide_nonce_takes(h)) wide_nonce_launch(d_job, &wide_nonce, pos, count, d_hit_cnt, d_hits);
++            else
+ #endif
+-        if (h->mode == MODE_NONCE) QSB_LAUNCH(kernel_nonce, (count + 255) / 256, 256, d_job, pos, count, d_hit_cnt, d_hits);
+-        else if (h->mode == MODE_NONCE4) QSB_LAUNCH(kernel_nonce4, (count + 255) / 256, 256, d_job, pos, count, d_hit_cnt, d_hits);
+-        else QSB_LAUNCH(kernel_pool, (count + 255) / 256, 256, d_job, pos, count, d_hit_cnt, d_hits);
+-        check(cudaDeviceSynchronize(), "search kernel");
+-        check(cudaGetLastError(), "search kernel");
+-        searched += count;
++            if (h->mode == MODE_NONCE) QSB_LAUNCH(kernel_nonce, (count + 255) / 256, 256, d_job, pos, count, d_hit_cnt, d_hits);
++            else if (h->mode == MODE_NONCE4) QSB_LAUNCH(kernel_nonce4, (count + 255) / 256, 256, d_job, pos, count, d_hit_cnt, d_hits);
++            else QSB_LAUNCH(kernel_pool, (count + 255) / 256, 256, d_job, pos, count, d_hit_cnt, d_hits);
++            check(cudaDeviceSynchronize(), "search kernel");
++            check(cudaGetLastError(), "search kernel");
++            searched += count;
+ 
+-        uint32_t n_hits;
+-        check(cudaMemcpy(&n_hits, d_hit_cnt, 4, cudaMemcpyDeviceToHost), "copy");
+-        if (n_hits > MAX_HITS) n_hits = MAX_HITS;
+-        if (n_hits) {
+-            uint64_t found[MAX_HITS * 2];
+-            check(cudaMemcpy(found, d_hits, (size_t)n_hits * 16, cudaMemcpyDeviceToHost), "copy");
+-            qsort(found, n_hits, 16, cmp_hit);
+-            for (uint32_t i = 0; i < n_hits && hits_out < max_hits; i++, hits_out++)
+-                if (h->mode == MODE_NONCE4)
+-                    printf("HIT b=%u j=%u e=%d\n", h->g_start + (uint32_t)found[2 * i], (uint32_t)(found[2 * i + 1] >> 1),
+-                           (found[2 * i + 1] & 1) ? -1 : 1);
+-                else printf("HIT b=%u\n", h->g_start + (uint32_t)found[2 * i]);
+-            fflush(stdout);
+-        }
++            uint32_t n_hits;
++            check(cudaMemcpy(&n_hits, d_hit_cnt, 4, cudaMemcpyDeviceToHost), "copy");
++            if (n_hits > MAX_HITS) n_hits = MAX_HITS;
++            if (n_hits) {
++                uint64_t found[MAX_HITS * 2];
++                check(cudaMemcpy(found, d_hits, (size_t)n_hits * 16, cudaMemcpyDeviceToHost), "copy");
++                qsort(found, n_hits, 16, cmp_hit);
++                for (uint32_t i = 0; i < n_hits && hits_out < p_max_hits; i++, hits_out++)
++                    if (h->mode == MODE_NONCE4)
++                        printf("HIT b=%u j=%u e=%d\n", h->g_start + (uint32_t)found[2 * i], (uint32_t)(found[2 * i + 1] >> 1),
++                               (found[2 * i + 1] & 1) ? -1 : 1);
++                    else printf("HIT b=%u\n", h->g_start + (uint32_t)found[2 * i]);
++                fflush(stdout);
++            }
+ 
+-        pos += count;
+-        if (pos >= inner_end) done = 1;
+-        if (hits_out >= max_hits || (limit && searched >= limit)) done = 1;
+-        else if (done && job_i + 1 < n_jobs) {       /* the next job, on the device as it is set up */
+-            uint32_t was = h->mode;
+-            load_job(job_paths[++job_i], &job);
+-            if (h->mode != was) die("several job files must be of one mode");
++            pos += count;
++            if (pos >= inner_end) done = 1;
++            if (hits_out >= p_max_hits || (p_limit && searched >= p_limit)) done = 1;
++            else if (done && ji + 1 < nj) {
++                uint32_t was = h->mode;
++                load_job(paths[++ji], &job);
++                if (h->mode != was) die("several job files must be of one mode");
+ #ifdef QSB_CPU_WIDE
+-            if (wide_lanes > 0 && wide_nonce_takes(h)) wide_nonce_build(&wide_nonce, h);
++                if (wide_lanes > 0 && wide_nonce_takes(h)) wide_nonce_build(&wide_nonce, h);
+ #endif
+-            check(cudaMemcpy(d_job, h, sizeof(DevJob), cudaMemcpyHostToDevice), "copy");
+-            inner_end = job.gate_count;
+-            pos = 0;
+-            printf("JOB %d\n", job_i);
+-            done = 0;
++                check(cudaMemcpy(d_job, h, sizeof(DevJob), cudaMemcpyHostToDevice), "copy");
++                inner_end = job.gate_count;
++                pos = 0;
++                printf("JOB %d\n", ji);
++                done = 0;
++            }
++            double t = now_s();
++            if (t - last > 5 || done) {
++                fprintf(stderr, "searched %.1f M at %.2f M/s\n", searched / 1e6, searched / 1e6 / (t - start + 1e-9));
++                last = t;
++            }
+         }
+-        double t = now_s();
+-        if (t - last > 5 || done) {
+-            fprintf(stderr, "searched %.1f M at %.2f M/s\n", searched / 1e6, searched / 1e6 / (t - start + 1e-9));
+-            last = t;
++        printf("DONE searched=%llu seconds=%.2f hits=%d\n", (unsigned long long)searched, now_s() - start, hits_out);
++        fflush(stdout);
++        return 0;
++    };
++
++    if (!daemon_mode) {
++        uint32_t mode0 = peek_mode(job_paths[0]);
++        if (mode0 == MODE_SUBSET || mode0 == MODE_SUBSET4) return run_subset(job_paths, n_jobs, from, limit, max_hits, batch, run);
++        return run_devjob(job_paths, n_jobs, from, limit, max_hits, batch);
++    }
++
++    /* Persistent daemon mode: initialize CUDA context and reusable device buffers once, then serve RUN requests. */
++#ifndef QSB_HOST_BUILD
++    check(cudaFree(0), "init context");
++#endif
++    ensure_common_buffers();
++    if (!g_persist_d_dev) check(cudaMalloc((void **)&g_persist_d_dev, sizeof(DevJob)), "allocate");
++    if (!g_persist_d_sub) check(cudaMalloc((void **)&g_persist_d_sub, sizeof(SubJob)), "allocate");
++    printf("READY\n");
++    fflush(stdout);
++
++    static char line[65536];
++    while (fgets(line, sizeof line, stdin)) {
++        char *toks[MAX_JOB_FILES + 32];
++        int nt = 0;
++        for (char *p = strtok(line, " \t\r\n"); p && nt < MAX_JOB_FILES + 32; p = strtok(NULL, " \t\r\n"))
++            toks[nt++] = p;
++        if (nt == 0) continue;
++        if (!strcmp(toks[0], "QUIT")) break;
++        if (strcmp(toks[0], "RUN")) {
++            printf("END_RUN status=1\n");
++            fflush(stdout);
++            continue;
++        }
++        const char *r_paths[MAX_JOB_FILES];
++        int r_njobs = 0, r_max_hits = 1;
++        uint64_t r_from = 0, r_limit = 0;
++#ifdef QSB_HOST_BUILD
++        uint32_t r_batch = 1 << 20, r_run = 64;
++#else
++        uint32_t r_batch = 1 << 20, r_run = RUN_AUTO;
++#endif
++        int bad = 0;
++        for (int i = 1; i < nt; i++) {
++            const char *a = toks[i];
++            const char *v = i + 1 < nt ? toks[i + 1] : NULL;
++            if (!strcmp(a, "--from") && v) { r_from = strtoull(v, 0, 0); i++; }
++            else if (!strcmp(a, "--limit") && v) { r_limit = strtoull(v, 0, 0); i++; }
++            else if (!strcmp(a, "--max-hits") && v) { r_max_hits = atoi(v); i++; }
++            else if (!strcmp(a, "--batch") && v) { r_batch = (uint32_t)strtoul(v, 0, 0); i++; }
++            else if (!strcmp(a, "--run") && v) { r_run = (uint32_t)strtoul(v, 0, 0); i++; }
++            else if (a[0] != '-' && r_njobs < MAX_JOB_FILES) r_paths[r_njobs++] = a;
++            else { bad = 1; break; }
++        }
++        if (bad || !r_njobs || r_batch == 0 || r_run == 0 || r_max_hits < 1) {
++            printf("END_RUN status=1\n");
++            fflush(stdout);
++            continue;
+         }
++        uint32_t r_mode = peek_mode(r_paths[0]);
++        int rc = (r_mode == MODE_SUBSET || r_mode == MODE_SUBSET4)
++                     ? run_subset(r_paths, r_njobs, r_from, r_limit, r_max_hits, r_batch, r_run)
++                     : run_devjob(r_paths, r_njobs, r_from, r_limit, r_max_hits, r_batch);
++        printf("END_RUN status=%d\n", rc);
++        fflush(stdout);
+     }
+-    printf("DONE searched=%llu seconds=%.2f hits=%d\n", (unsigned long long)searched, now_s() - start, hits_out);
+     return 0;
+ }

@@ -1,0 +1,25 @@
+--- a/grinder/common.cuh
++++ b/grinder/common.cuh
+@@ -570,10 +570,22 @@
+ // SHA-256 compression, fully unrolled, message words passed by value so constant words fold.
+ // Rotations via a funnel shift (qg_rotr). Maj is folded into the rounds as b ^ (ab & bc).
+ #define SHA_ROTR(x, n) qg_rotr((x), (n))
++#if defined(__CUDACC__) && !defined(QG_EMU)
++QG_FI uint qg_xor3(uint a, uint b, uint c) {
++    uint r;
++    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(r) : "r"(a), "r"(b), "r"(c));
++    return r;
++}
++#define SHA_S0(x) qg_xor3(SHA_ROTR((x), 2), SHA_ROTR((x), 13), SHA_ROTR((x), 22))
++#define SHA_S1(x) qg_xor3(SHA_ROTR((x), 6), SHA_ROTR((x), 11), SHA_ROTR((x), 25))
++#define SHA_s0(x) qg_xor3(SHA_ROTR((x), 7), SHA_ROTR((x), 18), ((x) >> 3))
++#define SHA_s1(x) qg_xor3(SHA_ROTR((x), 17), SHA_ROTR((x), 19), ((x) >> 10))
++#else
+ #define SHA_S0(x) SHA_ROTR((x) ^ SHA_ROTR((x) ^ SHA_ROTR((x), 9), 11), 2)      // = ROTR2^ROTR13^ROTR22
+ #define SHA_S1(x) SHA_ROTR((x) ^ SHA_ROTR((x) ^ SHA_ROTR((x), 14), 5), 6)      // = ROTR6^ROTR11^ROTR25 (0.8% faster)
+ #define SHA_s0(x) (SHA_ROTR(x, 7) ^ SHA_ROTR(x, 18) ^ ((x) >> 3))
+ #define SHA_s1(x) (SHA_ROTR(x, 17) ^ SHA_ROTR(x, 19) ^ ((x) >> 10))
++#endif
+ #define SHA_CH(e, f, g) ((g) ^ ((e) & ((f) ^ (g))))
+ 
+ struct shst { uint a, b, c, d, e, f, g, h; };

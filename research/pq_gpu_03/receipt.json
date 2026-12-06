@@ -1,0 +1,52 @@
+{
+  "artifacts_sha256": {
+    "machine.json": "c3dcbbad7a00caf356edee7b2097c3ec4fb438bb4edd5c2a773c664325690744",
+    "raw_runs.jsonl": "48a22ae38a0eb1aee3acb70ff20b49f58d54a9d22c04a3df978277a3270b2cb8",
+    "receipts/fireblocks_projection.json": "354a4ebc8e2da31d41c3b1fef976f050f6814abbff4fffe49dc5fc396b1a58f9",
+    "receipts/phase_c_profiling.json": "f7e4e1e6f1460e05c7e88fa14f83e49e171fcbf19789a5e349aa7b77a5cf2143",
+    "receipts/regtest_phase_d.json": "82147f17435d8794212c89ed9fc1aac646ef74bac37dc87d6669aef3b321503c",
+    "summary.csv": "2cf665864c609ea72d59028745834a13aca0560253dbb0a56e3770ad3e515d28",
+    "upstream-lock.json": "08e638ae6e7e543614ab2a5f4ab7b228e2aaeaaa7f6ea897ff667a80bef655c2"
+  },
+  "budget_audit": {
+    "gpu_wall_cap_seconds": 7200.0,
+    "gpu_wall_minutes_used": 98.58,
+    "gpu_wall_seconds_used": 5914.98,
+    "peak_vram_mib_observed": 5394.0,
+    "total_measured_gpu_energy_j": 535260.68,
+    "total_measured_gpu_energy_wh": 148.684,
+    "vram_cap_mib": 12288,
+    "within_gpu_wall_cap": true,
+    "within_vram_cap": true
+  },
+  "cloud_spend_usd": 0.0,
+  "counts": {
+    "censored_records": 4,
+    "cpu_records": 22,
+    "gpu_records": 170,
+    "summary_rows_measured": 63,
+    "summary_rows_projection": 15,
+    "total_raw_records": 192
+  },
+  "generated_utc": "2026-12-06T05:08:31.508720+00:00",
+  "phase_a_validation": {
+    "espresso_tests_pins_regtest": "PASS (0 failed)",
+    "espresso_tests_run_regtest": "PASS (0 failed, 0 skipped)",
+    "fireblocks_kat_cpu_gpu_parity": "PASS (grind_sm120 == grind_ptx89 == grind_emu == Python KAT, hits=[192,47])",
+    "fireblocks_make_test": "PASS (481 tests OK, 33 skipped docker/metal/cloud)",
+    "fireblocks_regress_fast": "PASS (24 rows, 0 failed)",
+    "fireblocks_test_gpu_sm120": "PASS (2/2 tests, all 3 stages + deterministic queue/done)",
+    "shz_pqsb01_cpu_kernel_parity": "PASS (40,960 nonces, 1,536 digest checks, 322 positives, 0 diffs)",
+    "shz_pqsb01_cuda_level64_regtest": "PASS (3 runs + 8,192 parity vectors)",
+    "shz_pqsb01_unit_tests": "PASS (70/70)",
+    "shz_pqsb02_lean_reserve": "PASS (6 theorems verified, standard axioms only)",
+    "shz_pqsb02_unit_tests": "PASS (3/3)",
+    "shz_rust_pqsb_regtest_tests": "PASS (shz-utxoref + shz-nova-bitvm --features pqsb-regtest)"
+  },
+  "phase_c_available": true,
+  "phase_d_available": true,
+  "phase_d_live_spends_count": 7,
+  "production_custody_enabled": false,
+  "schema": "pq-gpu-03.receipt.v1",
+  "secret_scrub_findings": []
+}

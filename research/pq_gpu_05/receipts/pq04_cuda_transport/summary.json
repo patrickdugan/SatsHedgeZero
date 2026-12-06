@@ -1,0 +1,53 @@
+[
+  {
+    "batch_count": 4096,
+    "backend": "cuda",
+    "cuda_arch": "sm_120",
+    "complete_pairs": 5,
+    "observed_windows": 10,
+    "median_paired_transport_speedup": 301.0444690887435,
+    "minimum_paired_transport_speedup": 262.3097730163716,
+    "maximum_paired_transport_speedup": 468.7602681666747,
+    "fresh_process_host_seconds_median": 0.2813869450000084,
+    "persistent_host_seconds_median": 0.0008567749999883745,
+    "fresh_process_candidates_per_host_second_median": 14556.467784956683,
+    "persistent_candidates_per_host_second_median": 4780718.391707949,
+    "p90": null,
+    "p90_reason": "short fixed-work paired experiment; individual windows retained",
+    "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+  },
+  {
+    "batch_count": 65536,
+    "backend": "cuda",
+    "cuda_arch": "sm_120",
+    "complete_pairs": 5,
+    "observed_windows": 10,
+    "median_paired_transport_speedup": 76.31670283666743,
+    "minimum_paired_transport_speedup": 68.7185864880403,
+    "maximum_paired_transport_speedup": 95.95815270914122,
+    "fresh_process_host_seconds_median": 0.272215650000021,
+    "persistent_host_seconds_median": 0.0035908730000073774,
+    "fresh_process_candidates_per_host_second_median": 240750.3021960528,
+    "persistent_candidates_per_host_second_median": 18250715.076769732,
+    "p90": null,
+    "p90_reason": "short fixed-work paired experiment; individual windows retained",
+    "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+  },
+  {
+    "batch_count": 262144,
+    "backend": "cuda",
+    "cuda_arch": "sm_120",
+    "complete_pairs": 5,
+    "observed_windows": 10,
+    "median_paired_transport_speedup": 25.71345846519121,
+    "minimum_paired_transport_speedup": 23.174962864030604,
+    "maximum_paired_transport_speedup": 30.417464046317836,
+    "fresh_process_host_seconds_median": 0.2616204639999751,
+    "persistent_host_seconds_median": 0.010042058999943038,
+    "fresh_process_candidates_per_host_second_median": 1002001.1278629373,
+    "persistent_candidates_per_host_second_median": 26104606.635102123,
+    "p90": null,
+    "p90_reason": "short fixed-work paired experiment; individual windows retained",
+    "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+  }
+]

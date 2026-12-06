@@ -1,0 +1,114 @@
+--- a/grinder/grind.cu
++++ b/grinder/grind.cu
+@@ -100,7 +100,8 @@
+ 
+ struct Hit { uint a, b, c, d; };                   // c = j | recid<<8 | enc<<16 | lvl<<24
+ QG_CMEM ge c_cpts[64];                             // C[j][recid] at j * npts + recid
+-QG_CMEM uint c_gate[2];                            // gate_bits, tag
++QG_CMEM uint c_gate[2];
++QG_CMEM ge c_p256;                            // gate_bits, tag
+ // Deterministic rounds (--queue): binomial coefficients C(a, b) for unranking a (t-1)-prefix.
+ #define QG_BN 129                                  // a <= 128: up to 129 live slots
+ #define QG_BK 10                                   // b <= 9: t <= 10
+@@ -139,19 +140,22 @@
+ // One thread per (window, chunk of 64): double-and-add to the chunk start, sequential adds, one
+ // batch inversion for the chunk (Z and prefix products in zq / zz scratch).
+ #define TB_CHUNK 64u
++#define TB_STRIDE 32769u
++#define TB_CHUNKS_PER_WIN (32768u / TB_CHUNK)
+ KERNEL build_table(ge *table, const ge *bases, fe *zq, fe *zz) {
+     uint tid = GID;
+-    if (tid >= 16 * (65536 / TB_CHUNK)) return;
+-    uint w = tid / (65536 / TB_CHUNK), c = tid % (65536 / TB_CHUNK);
++    if (tid >= 16u * TB_CHUNKS_PER_WIN) return;
++    uint w = tid / TB_CHUNKS_PER_WIN, c = tid % TB_CHUNKS_PER_WIN;
+     ge base = bases[w];
+-    uint lo = qg_max(c * TB_CHUNK, 1u), hi = c * TB_CHUNK + TB_CHUNK;
++    uint lo = qg_max(c * TB_CHUNK, 1u);
++    uint hi = (c == TB_CHUNKS_PER_WIN - 1u) ? TB_STRIDE : (c * TB_CHUNK + TB_CHUNK);
+     gej acc; acc.x = base.x; acc.y = base.y; acc.z = fe_one();
+     int top = 31 - (int)qg_clz(lo);
+     for (int bit = top - 1; bit >= 0; bit--) {
+         acc = gej_double(acc);
+         if ((lo >> bit) & 1u) acc = gej_add_ge(acc, base);
+     }
+-    uint o = w * 65536;
++    uint o = w * TB_STRIDE;
+     fe q = fe_one();
+     for (uint d = lo; d < hi; d++) {
+         if (d > lo) acc = (d == 2) ? gej_double(acc) : gej_add_ge(acc, base);
+@@ -440,21 +444,38 @@
+     pts[i * 4 + 3] = make_uint4(y.v3, y.v2, y.v1, y.v0);
+ }
+ 
++QG_FI fe fe_neg_norm(fe y) {
++    fe p;
++    p.v0 = 0xFFFFFC2Fu; p.v1 = 0xFFFFFFFEu;
++    p.v2 = p.v3 = p.v4 = p.v5 = p.v6 = p.v7 = 0xFFFFFFFFu;
++    return fe_sub(p, y);
++}
++
+ QG_FI gej comb(const uint *zw, const ge *table) {
+     fe z; z.v0 = zw[7]; z.v1 = zw[6]; z.v2 = zw[5]; z.v3 = zw[4]; z.v4 = zw[3]; z.v5 = zw[2]; z.v6 = zw[1]; z.v7 = zw[0];
+     gej w; bool inf = true;
+     w.x = fe_zero(); w.y = fe_zero(); w.z = fe_zero();
++    uint carry = 0u;
+     for (uint win = 0; win < 16; win++) {
+-        uint dg = z.v0 & 0xFFFFu;
++        uint dg = (z.v0 & 0xFFFFu) + carry;
+         z.v0 = (z.v0 >> 16) | (z.v1 << 16); z.v1 = (z.v1 >> 16) | (z.v2 << 16); z.v2 = (z.v2 >> 16) | (z.v3 << 16);
+         z.v3 = (z.v3 >> 16) | (z.v4 << 16); z.v4 = (z.v4 >> 16) | (z.v5 << 16); z.v5 = (z.v5 >> 16) | (z.v6 << 16);
+         z.v6 = (z.v6 >> 16) | (z.v7 << 16); z.v7 >>= 16;
+-        if (dg) {
+-            ge t = table[win * 65536 + dg];
++        bool neg = dg > 32768u;
++        uint mag = neg ? (65536u - dg) : dg;
++        carry = neg ? 1u : 0u;
++        if (mag) {
++            ge t = table[win * TB_STRIDE + mag];
++            if (neg) t.y = fe_neg_norm(t.y);
+             if (inf) { w.x = t.x; w.y = t.y; w.z = fe_one(); inf = false; }
+             else w = gej_add_ge(w, t);
+         }
+     }
++    if (carry) {
++        ge p256 = c_p256;
++        if (inf) { w.x = p256.x; w.y = p256.y; w.z = fe_one(); inf = false; }
++        else w = gej_add_ge(w, p256);
++    }
+     return w;
+ }
+ 
+@@ -707,10 +728,10 @@
+     for (int i = 0; i < 256; i++) { if ((e.w[i / 64] >> (i % 64)) & 1) r = mulm(r, b); b = mulm(b, b); }
+     return r;
+ }
+-static void window_bases(const uint32_t *B32, uint32_t *out) {   // 16 x (x, y), 8 LE 32-bit limbs each
++static void window_bases(const uint32_t *B32, uint32_t *out, int nwin = 16) {   // 16 x (x, y), 8 LE 32-bit limbs each
+     U256 x, y;
+     for (int i = 0; i < 4; i++) { x.w[i] = (uint64_t)B32[2 * i] | (uint64_t)B32[2 * i + 1] << 32; y.w[i] = (uint64_t)B32[8 + 2 * i] | (uint64_t)B32[8 + 2 * i + 1] << 32; }
+-    for (int w = 0; w < 16; w++) {
++    for (int w = 0; w < nwin; w++) {
+         if (w) for (int k = 0; k < 16; k++) {
+             U256 x2 = mulm(x, x), num = addm(addm(x2, x2), x2), den = invm(addm(y, y));
+             U256 l = mulm(num, den), nx = subm(subm(mulm(l, l), x), x);
+@@ -1020,12 +1041,13 @@
+ 
+     mark("buffers");
+     // ---- comb table
+-    std::vector<uint32_t> bases(16 * 16);
+-    window_bases(P.B.data(), bases.data());
+-    ge *table = (ge *)dalloc((size_t)16 * 65536 * sizeof(ge));
+-    ge *based = (ge *)dalloc(bases.size() * 4);
+-    h2d(based, bases.data(), bases.size() * 4);
+-    LAUNCH(build_table, 16 * (65536 / TB_CHUNK), 64, slots[0].st, table, based, slots[0].scratch, slots[1].scratch);
++    std::vector<uint32_t> bases(17 * 16);
++    window_bases(P.B.data(), bases.data(), 17);
++    TO_SYMBOL(c_p256, &bases[16 * 16], sizeof(ge));
++    ge *table = (ge *)dalloc((size_t)16 * TB_STRIDE * sizeof(ge));
++    ge *based = (ge *)dalloc(16 * 16 * 4);
++    h2d(based, bases.data(), 16 * 16 * 4);
++    LAUNCH(build_table, 16u * TB_CHUNKS_PER_WIN, 64, slots[0].st, table, based, slots[0].scratch, slots[1].scratch);
+ #if defined(__CUDACC__) && !defined(QG_EMU)
+     CK(cudaDeviceSynchronize());
+     mark("table");

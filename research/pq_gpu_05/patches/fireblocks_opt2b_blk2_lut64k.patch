@@ -1,0 +1,98 @@
+--- a/grinder/grind.cu
++++ b/grinder/grind.cu
+@@ -100,7 +100,8 @@
+ 
+ struct Hit { uint a, b, c, d; };                   // c = j | recid<<8 | enc<<16 | lvl<<24
+ QG_CMEM ge c_cpts[64];                             // C[j][recid] at j * npts + recid
+-QG_CMEM uint c_gate[2];                            // gate_bits, tag
++QG_CMEM uint c_gate[2];
++QG_CMEM const uint4 *c_blk2_wk;                            // gate_bits, tag
+ // Deterministic rounds (--queue): binomial coefficients C(a, b) for unranking a (t-1)-prefix.
+ #define QG_BN 129                                  // a <= 128: up to 129 live slots
+ #define QG_BK 10                                   // b <= 9: t <= 10
+@@ -178,6 +179,41 @@
+     return (w0 >> sh) == (c_gate[1] >> sh);
+ }
+ 
++
++#if defined(__CUDACC__) && !defined(QG_EMU)
++#define QG_LDG_U4(ptr) __ldg(ptr)
++#else
++#define QG_LDG_U4(ptr) (*(ptr))
++#endif
++
++QG_FI shst sha_wk(shst s, const uint4 *wk) {
++    uint a = s.a, b = s.b, c = s.c, d = s.d, e = s.e, f = s.f, g = s.g, h = s.h;
++    uint bc = b ^ c, ab;
++#define QG_WK_R4(idx) do { \
++    uint4 q_ = QG_LDG_U4(wk + (idx)); \
++    { uint t1 = h + SHA_S1(e) + SHA_CH(e, f, g) + q_.x; d += t1; ab = a ^ b; h = t1 + SHA_S0(a) + (b ^ (ab & bc)); bc = ab; } \
++    { uint t1 = g + SHA_S1(d) + SHA_CH(d, e, f) + q_.y; c += t1; ab = h ^ a; g = t1 + SHA_S0(h) + (a ^ (ab & bc)); bc = ab; } \
++    { uint t1 = f + SHA_S1(c) + SHA_CH(c, d, e) + q_.z; b += t1; ab = g ^ h; f = t1 + SHA_S0(g) + (h ^ (ab & bc)); bc = ab; } \
++    { uint t1 = e + SHA_S1(b) + SHA_CH(b, c, d) + q_.w; a += t1; ab = f ^ g; e = t1 + SHA_S0(f) + (g ^ (ab & bc)); bc = ab; } \
++} while (0)
++#define QG_WK_R4B(idx) do { \
++    uint4 q_ = QG_LDG_U4(wk + (idx)); \
++    { uint t1 = d + SHA_S1(a) + SHA_CH(a, b, c) + q_.x; h += t1; ab = e ^ f; d = t1 + SHA_S0(e) + (f ^ (ab & bc)); bc = ab; } \
++    { uint t1 = c + SHA_S1(h) + SHA_CH(h, a, b) + q_.y; g += t1; ab = d ^ e; c = t1 + SHA_S0(d) + (e ^ (ab & bc)); bc = ab; } \
++    { uint t1 = b + SHA_S1(g) + SHA_CH(g, h, a) + q_.z; f += t1; ab = c ^ d; b = t1 + SHA_S0(c) + (d ^ (ab & bc)); bc = ab; } \
++    { uint t1 = a + SHA_S1(f) + SHA_CH(f, g, h) + q_.w; e += t1; ab = b ^ c; a = t1 + SHA_S0(b) + (c ^ (ab & bc)); bc = ab; } \
++} while (0)
++    QG_WK_R4(0);  QG_WK_R4B(1);  QG_WK_R4(2);  QG_WK_R4B(3);
++    QG_WK_R4(4);  QG_WK_R4B(5);  QG_WK_R4(6);  QG_WK_R4B(7);
++    QG_WK_R4(8);  QG_WK_R4B(9);  QG_WK_R4(10); QG_WK_R4B(11);
++    QG_WK_R4(12); QG_WK_R4B(13); QG_WK_R4(14); QG_WK_R4B(15);
++#undef QG_WK_R4
++#undef QG_WK_R4B
++    shst r; r.a = s.a + a; r.b = s.b + b; r.c = s.c + c; r.d = s.d + d;
++    r.e = s.e + e; r.f = s.f + f; r.g = s.g + g; r.h = s.h + h;
++    return r;
++}
++
+ QG_FI shst sha_of_digest(shst d) {
+     return sha_blk(SHA_IV, d.a, d.b, d.c, d.d, d.e, d.f, d.g, d.h,
+                    0x80000000u, 0u, 0u, 0u, 0u, 0u, 0u, 256u);
+@@ -213,7 +249,7 @@
+                         (x6 << 24) | (x7 >> 8), (x7 << 24) | (y0 >> 8), (y0 << 24) | (y1 >> 8), (y1 << 24) | (y2 >> 8),
+                         (y2 << 24) | (y3 >> 8), (y3 << 24) | (y4 >> 8), (y4 << 24) | (y5 >> 8), (y5 << 24) | (y6 >> 8),
+                         (y6 << 24) | (y7 >> 8));
+-            s = sha_blk(s, (y7 << 24) | 0x00800000u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 520u);
++            s = sha_wk(s, c_blk2_wk + (size_t)(y7 & 0xFFu) * 16u);
+         }
+ #if QG_STAGE == 6 || QG_STAGE == 7
+         if (s.a == 0x9E3779B9u) atom_add(count, 1u);
+@@ -652,6 +688,13 @@
+ static const uint32_t IV[8] = {0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+                                0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+ static inline uint32_t rotr(uint32_t x, int n) { return (x >> n) | (x << (32 - n)); }
++static void build_wk_words(const uint32_t *m16, uint32_t *out64) {
++    uint32_t w[64];
++    for (int i = 0; i < 16; i++) w[i] = m16[i];
++    for (int i = 16; i < 64; i++)
++        w[i] = w[i-16] + (rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >> 3)) + w[i-7] + (rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >> 10));
++    for (int i = 0; i < 64; i++) out64[i] = w[i] + K256[i];
++}
+ static void compress(uint32_t *st, const uint8_t *p) {
+     uint32_t w[64];
+     for (int i = 0; i < 16; i++) w[i] = (uint32_t)p[4*i] << 24 | (uint32_t)p[4*i+1] << 16 | (uint32_t)p[4*i+2] << 8 | p[4*i+3];
+@@ -847,6 +890,20 @@
+     uint32_t gatev[2] = {(uint32_t)P.gate_bits, P.tag};
+     TO_SYMBOL(c_gate, gatev, sizeof gatev);
+     TO_SYMBOL(c_cpts, P.C.data(), P.C.size() * 4);
++    uint4 *d_blk2_wk = nullptr;
++    {
++        std::vector<uint32_t> h_b2(256 * 64);
++        for (uint32_t b = 0; b < 256; b++) {
++            uint32_t m16[16] = {0};
++            m16[0] = (b << 24) | 0x00800000u;
++            m16[15] = 520u;
++            build_wk_words(m16, &h_b2[b * 64]);
++        }
++        d_blk2_wk = (uint4 *)dalloc(h_b2.size() * 4);
++        h2d(d_blk2_wk, h_b2.data(), h_b2.size() * 4);
++        const uint4 *ptr_b2 = d_blk2_wk;
++        TO_SYMBOL(c_blk2_wk, &ptr_b2, sizeof(ptr_b2));
++    }
+     const std::vector<uint8_t> &pre = P.pre;
+ 
+     mark("context+consts");

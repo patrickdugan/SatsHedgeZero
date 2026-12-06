@@ -1,0 +1,193 @@
+{
+  "assumptions": [
+    "Uses Fireblocks upstream fleet.stage_models(PQB-v1, rates=measured_5080_sm120_steady_median) and fleet.expected_hours() including re-pin probabilities.",
+    "Assumes sustained RTX 5080 Laptop steady-state clock/thermal envelope holds over multi-hour runs; laptop thermal throttling over hours would increase wall time.",
+    "Does not assume RTX 4090-hour scaling transfers linearly; uses directly measured per-stage RTX 5080 sm_120 rates."
+  ],
+  "captured_utc": "2026-12-06T04:46:38.525543+00:00",
+  "config_id": "PQB-v1",
+  "measured_input_rates_sm120_steady_wall": {
+    "max_candidates_per_s": {
+      "pin": 2096301940.9086516,
+      "round0": 2242968805.4374127,
+      "round1": 1598151680.1735868
+    },
+    "median_candidates_per_s": {
+      "pin": 1984237031.937993,
+      "round0": 2173398716.7908945,
+      "round1": 1534281215.48293
+    },
+    "min_candidates_per_s": {
+      "pin": 1965621771.164895,
+      "round0": 2121419690.6888926,
+      "round1": 1518173691.3003585
+    }
+  },
+  "measurement_type": "projection",
+  "projected_full_sign_hours": {
+    "expected_hours_at_fastest_observed_rate": 22.9036,
+    "expected_hours_at_median_rate": 23.923,
+    "expected_hours_at_slowest_observed_rate": 24.2558,
+    "mc_mean_hours": 24.0021,
+    "mc_p10_hours": 7.7805,
+    "mc_p50_hours": 19.5898,
+    "mc_p90_hours": 46.4595,
+    "monte_carlo_n": 20000
+  },
+  "research_row": "R5c",
+  "schema": "pq-gpu-03.fireblocks-projection.v1",
+  "security_published": {
+    "der_trials_log2": 47.198,
+    "grover_bits": 64.054,
+    "nist_category_1": true,
+    "sec_bits": 128.108,
+    "source": "rc_model.evaluate()"
+  },
+  "stages": [
+    {
+      "expected_trials_per_attempt": 47267048017541.25,
+      "expected_trials_per_attempt_log2": 45.4259,
+      "lambda_expected_solutions_in_space": null,
+      "measured_cuda_event_rate_summary": {
+        "ci95_halfwidth": 15640543.575887,
+        "max": 1170186201.542833,
+        "mean": 1116449261.806248,
+        "min": 1095827394.073202,
+        "n": 9,
+        "p50": 1105639529.110946,
+        "p90": 1141769313.96106,
+        "se_mean": 7979869.171371,
+        "stdev": 23939607.514113
+      },
+      "measured_rate_median_candidates_per_s": 1984237031.937993,
+      "measured_rate_summary": {
+        "ci95_halfwidth": 27786929.892937,
+        "max": 2096301940.908652,
+        "mean": 2001586487.759061,
+        "min": 1965621771.164895,
+        "n": 9,
+        "p50": 1984237031.937993,
+        "p90": 2047675502.031752,
+        "se_mean": 14177005.047417,
+        "stdev": 42531015.142251
+      },
+      "p_empty_repin": null,
+      "p_solve": 2.1156387841882795e-14,
+      "projected_unit_hours_per_attempt": 6.617,
+      "single_filter": false,
+      "space_subsets": null,
+      "stage_idx": 0,
+      "track": "pin",
+      "tries_per_z": 72,
+      "verify_form": false
+    },
+    {
+      "expected_trials_per_attempt": 47267048017541.25,
+      "expected_trials_per_attempt_log2": 45.4259,
+      "lambda_expected_solutions_in_space": 1.5432,
+      "measured_cuda_event_rate_summary": {
+        "ci95_halfwidth": 11381931.135991,
+        "max": 1142493213.046207,
+        "mean": 1107504553.455073,
+        "min": 1083222342.267621,
+        "n": 9,
+        "p50": 1109985639.16371,
+        "p90": 1122148996.568529,
+        "se_mean": 5807107.722444,
+        "stdev": 17421323.167333
+      },
+      "measured_rate_median_candidates_per_s": 2173398716.7908945,
+      "measured_rate_summary": {
+        "ci95_halfwidth": 23006917.686259,
+        "max": 2242968805.437413,
+        "mean": 2169527337.008342,
+        "min": 2121419690.688893,
+        "n": 9,
+        "p50": 2173398716.790895,
+        "p90": 2202008845.379197,
+        "se_mean": 11738223.309316,
+        "stdev": 35214669.927948
+      },
+      "p_empty_repin": 0.213696,
+      "p_solve": 2.1156387841882795e-14,
+      "projected_unit_hours_per_attempt": 6.0411,
+      "single_filter": false,
+      "space_subsets": 379908847539,
+      "stage_idx": 1,
+      "track": "round0",
+      "tries_per_z": 192,
+      "verify_form": false
+    },
+    {
+      "expected_trials_per_attempt": 47267048017541.25,
+      "expected_trials_per_attempt_log2": 45.4259,
+      "lambda_expected_solutions_in_space": 2.827603,
+      "measured_cuda_event_rate_summary": {
+        "ci95_halfwidth": 9776386.720417,
+        "max": 846355272.351797,
+        "mean": 819591101.361048,
+        "min": 804733228.736976,
+        "n": 9,
+        "p50": 813622454.38303,
+        "p90": 839744555.522676,
+        "se_mean": 4987952.408376,
+        "stdev": 14963857.225129
+      },
+      "measured_rate_median_candidates_per_s": 1534281215.48293,
+      "measured_rate_summary": {
+        "ci95_halfwidth": 18229982.687013,
+        "max": 1598151680.173587,
+        "mean": 1545302261.663308,
+        "min": 1518173691.300359,
+        "n": 9,
+        "p50": 1534281215.48293,
+        "p90": 1579189830.606427,
+        "se_mean": 9301011.575007,
+        "stdev": 27903034.72502
+      },
+      "p_empty_repin": 0.059154,
+      "p_solve": 2.1156387841882795e-14,
+      "projected_unit_hours_per_attempt": 8.5576,
+      "single_filter": false,
+      "space_subsets": 2088319702700,
+      "stage_idx": 2,
+      "track": "round1",
+      "tries_per_z": 64,
+      "verify_form": false
+    }
+  ],
+  "upstream_card_comparison": {
+    "H100 SXM": {
+      "expected_hours": 14.144,
+      "rates_candidates_per_s": {
+        "pin": 3330000000.0,
+        "round0": 3850000000.0,
+        "round1": 2530000000.0
+      }
+    },
+    "RTX 4080": {
+      "expected_hours": 13.07,
+      "rates_candidates_per_s": {
+        "pin": 3620000000.0,
+        "round0": 3920000000.0,
+        "round1": 2850000000.0
+      }
+    },
+    "RTX 4090": {
+      "expected_hours": 7.977,
+      "rates_candidates_per_s": {
+        "pin": 5930000000.0,
+        "round0": 6370000000.0,
+        "round1": 4700000000.0
+      }
+    },
+    "RTX 5090": {
+      "expected_hours": 6.429,
+      "rates_candidates_per_s": {
+        "pin": 7390000000.0,
+        "round0": 8250000000.0,
+        "round1": 5620000000.0
+      }
+    }
+  }
+}

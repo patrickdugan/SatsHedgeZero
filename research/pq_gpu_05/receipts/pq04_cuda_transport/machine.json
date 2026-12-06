@@ -1,0 +1,22 @@
+{
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cuda_compiler": {
+    "available": true,
+    "returncode": 0,
+    "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+    "stderr": ""
+  },
+  "gpu": {
+    "available": true,
+    "returncode": 0,
+    "stdout": "NVIDIA GeForce RTX 5080 Laptop GPU, 577.05, 16303 MiB, 0 MiB, 0 %, 15.66 W, 62",
+    "stderr": ""
+  },
+  "cpu_compiler": {
+    "available": true,
+    "returncode": 0,
+    "stdout": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "stderr": ""
+  }
+}

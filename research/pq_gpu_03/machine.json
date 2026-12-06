@@ -1,0 +1,85 @@
+{
+  "caps": {
+    "cloud_spend_usd": 0.0,
+    "gpu_wall_budget_hours": 2.0,
+    "production_custody_enabled": false,
+    "vram_cap_gib": 12.0
+  },
+  "captured_utc": "2026-12-06T03:02:04.339944+00:00",
+  "cpu": {
+    "logical_cpus": 20,
+    "model": "AMD Ryzen AI 9 365 w/ Radeon 880M",
+    "relevant_isa_flags": [
+      "adx",
+      "aes",
+      "avx2",
+      "avx512bw",
+      "avx512f",
+      "avx512vl",
+      "bmi2",
+      "sha_ni",
+      "sse4_1"
+    ]
+  },
+  "environment": "WSL2 Ubuntu-24.04 on Windows host",
+  "gpu": {
+    "cuda_device_prop": {
+      "async_engine_count": 1,
+      "clock_rate_khz": 1500000,
+      "compute_capability": "12.0",
+      "concurrent_kernels": 1,
+      "device_count": 1,
+      "driver_version_int": 12090,
+      "l2_cache_size_bytes": 50331648,
+      "max_threads_per_block": 1024,
+      "max_threads_per_mp": 1536,
+      "memory_bus_width_bits": 256,
+      "memory_clock_rate_khz": 14001000,
+      "multi_processor_count": 60,
+      "name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "regs_per_block": 65536,
+      "regs_per_mp": 65536,
+      "runtime_version_int": 12080,
+      "shared_mem_per_block_bytes": 49152,
+      "shared_mem_per_block_optin_bytes": 101376,
+      "shared_mem_per_mp_bytes": 102400,
+      "total_const_mem_bytes": 65536,
+      "total_global_mem_bytes": 17094475776,
+      "warp_size": 32
+    },
+    "nvidia_smi_summary": {
+      "driver_version": "577.05",
+      "idle_temp_c": "72",
+      "max_mem_clock": "14001 MHz",
+      "max_sm_clock": "3090 MHz",
+      "memory_total": "16303 MiB",
+      "name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+      "power_limit": "[N/A]",
+      "power_max_limit": "150.00 W"
+    }
+  },
+  "memory": {
+    "ram_total_gib": 19.53
+  },
+  "os": {
+    "distro": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "release": "6.18.58.1-microsoft-standard-WSL2",
+    "system": "Linux"
+  },
+  "schema": "pq-gpu-03.machine.v1",
+  "toolchains": {
+    "bitcoind": "Bitcoin Core daemon version v31.1.0 bitcoind",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "lean": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+    "ncu": "Version 2025.1.1.0 (build 35528883) (public-release)",
+    "nsys": "NVIDIA Nsight Systems version 2024.6.2.225-246235244400v0",
+    "nvcc": [
+      "Cuda compilation tools, release 12.8, V12.8.93",
+      "Build cuda_12.8.r12.8/compiler.35583870_0"
+    ],
+    "python3": "3.12.3",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  }
+}

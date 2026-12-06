@@ -1,0 +1,118 @@
+--- a/grinder/grind.cu
++++ b/grinder/grind.cu
+@@ -178,6 +178,41 @@
+     return (w0 >> sh) == (c_gate[1] >> sh);
+ }
+ 
++
++#if defined(__CUDACC__) && !defined(QG_EMU)
++#define QG_LDG_U4(ptr) __ldg(ptr)
++#else
++#define QG_LDG_U4(ptr) (*(ptr))
++#endif
++
++QG_FI shst sha_wk(shst s, const uint4 *wk) {
++    uint a = s.a, b = s.b, c = s.c, d = s.d, e = s.e, f = s.f, g = s.g, h = s.h;
++    uint bc = b ^ c, ab;
++#define QG_WK_R4(idx) do { \
++    uint4 q_ = QG_LDG_U4(wk + (idx)); \
++    { uint t1 = h + SHA_S1(e) + SHA_CH(e, f, g) + q_.x; d += t1; ab = a ^ b; h = t1 + SHA_S0(a) + (b ^ (ab & bc)); bc = ab; } \
++    { uint t1 = g + SHA_S1(d) + SHA_CH(d, e, f) + q_.y; c += t1; ab = h ^ a; g = t1 + SHA_S0(h) + (a ^ (ab & bc)); bc = ab; } \
++    { uint t1 = f + SHA_S1(c) + SHA_CH(c, d, e) + q_.z; b += t1; ab = g ^ h; f = t1 + SHA_S0(g) + (h ^ (ab & bc)); bc = ab; } \
++    { uint t1 = e + SHA_S1(b) + SHA_CH(b, c, d) + q_.w; a += t1; ab = f ^ g; e = t1 + SHA_S0(f) + (g ^ (ab & bc)); bc = ab; } \
++} while (0)
++#define QG_WK_R4B(idx) do { \
++    uint4 q_ = QG_LDG_U4(wk + (idx)); \
++    { uint t1 = d + SHA_S1(a) + SHA_CH(a, b, c) + q_.x; h += t1; ab = e ^ f; d = t1 + SHA_S0(e) + (f ^ (ab & bc)); bc = ab; } \
++    { uint t1 = c + SHA_S1(h) + SHA_CH(h, a, b) + q_.y; g += t1; ab = d ^ e; c = t1 + SHA_S0(d) + (e ^ (ab & bc)); bc = ab; } \
++    { uint t1 = b + SHA_S1(g) + SHA_CH(g, h, a) + q_.z; f += t1; ab = c ^ d; b = t1 + SHA_S0(c) + (d ^ (ab & bc)); bc = ab; } \
++    { uint t1 = a + SHA_S1(f) + SHA_CH(f, g, h) + q_.w; e += t1; ab = b ^ c; a = t1 + SHA_S0(b) + (c ^ (ab & bc)); bc = ab; } \
++} while (0)
++    QG_WK_R4(0);  QG_WK_R4B(1);  QG_WK_R4(2);  QG_WK_R4B(3);
++    QG_WK_R4(4);  QG_WK_R4B(5);  QG_WK_R4(6);  QG_WK_R4B(7);
++    QG_WK_R4(8);  QG_WK_R4B(9);  QG_WK_R4(10); QG_WK_R4B(11);
++    QG_WK_R4(12); QG_WK_R4B(13); QG_WK_R4(14); QG_WK_R4B(15);
++#undef QG_WK_R4
++#undef QG_WK_R4B
++    shst r; r.a = s.a + a; r.b = s.b + b; r.c = s.c + c; r.d = s.d + d;
++    r.e = s.e + e; r.f = s.f + f; r.g = s.g + g; r.h = s.h + h;
++    return r;
++}
++
+ QG_FI shst sha_of_digest(shst d) {
+     return sha_blk(SHA_IV, d.a, d.b, d.c, d.d, d.e, d.f, d.g, d.h,
+                    0x80000000u, 0u, 0u, 0u, 0u, 0u, 0u, 256u);
+@@ -393,28 +428,20 @@
+ }
+ 
+ template <int T>
+-KERNEL ztail(RoundGeo g, uint *zbuf, const uint4 *zinfo, uint *ctr, const uint *rw) {
++KERNEL ztail(RoundGeo g, uint *zbuf, const uint4 *zinfo, uint *ctr, const uint4 *rt_wk) {
+     uint nz = *(volatile uint *)&ctr[2];
+     uint zi = atom_add(&ctr[3], 1u);
+     if (zi >= nz) return;
+-    const uint *rT = rw + T * g.rwn;
+     uint4 *zo = (uint4 *)(zbuf + zi * 8);
+     uint4 s0 = zo[0], s1 = zo[1];
+     shst S; S.a = s0.x; S.b = s0.y; S.c = s0.z; S.d = s0.w; S.e = s1.x; S.f = s1.y; S.g = s1.z; S.h = s1.w;
+     uint b = zinfo[zi].w;
+     for (;;) {
+-        bool fin = b >= g.nblk;
+-        const uint *src = rT + qg_min(b, g.nblk - 1) * 16;
+-        uint w[16];
+-#pragma unroll
+-        for (int i = 0; i < 16; i++) w[i] = src[i];
+-        if (fin) {
+-            w[0] = S.a; w[1] = S.b; w[2] = S.c; w[3] = S.d; w[4] = S.e; w[5] = S.f; w[6] = S.g; w[7] = S.h;
+-            w[8] = 0x80000000u; w[9] = 0; w[10] = 0; w[11] = 0; w[12] = 0; w[13] = 0; w[14] = 0; w[15] = 256u;
+-        }
+-        shst in = fin ? SHA_IV : S;
+-        shst r = sha_blk(in, w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11], w[12], w[13], w[14], w[15]);
+-        if (!fin) { S = r; b++; continue; }
++        while (b < g.nblk) {
++            S = sha_wk(S, rt_wk + (size_t)b * 16u);
++            b++;
++        }
++        shst r = sha_of_digest(S);
+         zo[0] = make_uint4(r.a, r.b, r.c, r.d); zo[1] = make_uint4(r.e, r.f, r.g, r.h);
+         zi = atom_add(&ctr[3], 1u);
+         if (zi >= nz) break;
+@@ -652,6 +679,13 @@
+ static const uint32_t IV[8] = {0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+                                0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+ static inline uint32_t rotr(uint32_t x, int n) { return (x >> n) | (x << (32 - n)); }
++static void build_wk_words(const uint32_t *m16, uint32_t *out64) {
++    uint32_t w[64];
++    for (int i = 0; i < 16; i++) w[i] = m16[i];
++    for (int i = 16; i < 64; i++)
++        w[i] = w[i-16] + (rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >> 3)) + w[i-7] + (rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >> 10));
++    for (int i = 0; i < 64; i++) out64[i] = w[i] + K256[i];
++}
+ static void compress(uint32_t *st, const uint8_t *p) {
+     uint32_t w[64];
+     for (int i = 0; i < 16; i++) w[i] = (uint32_t)p[4*i] << 24 | (uint32_t)p[4*i+1] << 16 | (uint32_t)p[4*i+2] << 8 | p[4*i+3];
+@@ -1012,10 +1046,15 @@
+ #endif
+     }
+     uint *rwd = nullptr, *midd = nullptr, *soffd = nullptr;
++    uint4 *rt_wkd = nullptr;
+     if (ROUND) {
+         rwd = (uint *)dalloc(rwords.size() * 4); h2d(rwd, rwords.data(), rwords.size() * 4);
+         midd = (uint *)dalloc(mids.size() * 4); h2d(midd, mids.data(), mids.size() * 4);
+         soffd = (uint *)dalloc(P.slot_offs.size() * 4); h2d(soffd, P.slot_offs.data(), P.slot_offs.size() * 4);
++        std::vector<uint32_t> rt_wk((size_t)nblk * 64u);
++        const uint32_t *rT_host = rwords.data() + (size_t)T * rwn;
++        for (uint b = 0; b < nblk; b++) build_wk_words(rT_host + (size_t)b * 16u, &rt_wk[(size_t)b * 64u]);
++        rt_wkd = (uint4 *)dalloc(rt_wk.size() * 4); h2d(rt_wkd, rt_wk.data(), rt_wk.size() * 4);
+     }
+ 
+     mark("buffers");
+@@ -1088,7 +1127,7 @@
+             seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+             LAUNCH(zpre<T>, LANES, 64, s.st, seed, nz, DET ? s.lo : 0ull, DET ? (uint)(s.hi - s.lo) : 0u,
+                    geo, s.zbuf, s.zinfo, s.ctr, rwd, soffd, midd);
+-            LAUNCH(ztail<T>, LANES, 64, s.st, geo, s.zbuf, s.zinfo, s.ctr, rwd);
++            LAUNCH(ztail<T>, LANES, 64, s.st, geo, s.zbuf, s.zinfo, s.ctr, rt_wkd);
+         }
+         uint nth = (cap + ZB - 1) / ZB;
+         const uint *nzp = s.ctr + 2;

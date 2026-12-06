@@ -1,0 +1,66 @@
+--- a/grinder/grind.cu
++++ b/grinder/grind.cu
+@@ -199,7 +199,7 @@
+     uint x0 = x.v7, x1 = x.v6, x2 = x.v5, x3 = x.v4, x4 = x.v3, x5 = x.v2, x6 = x.v1, x7 = x.v0;
+     uint y0 = y.v7, y1 = y.v6, y2 = y.v5, y3 = y.v4, y4 = y.v3, y5 = y.v2, y6 = y.v1, y7 = y.v0;
+     uint c = (jr / NP) | ((jr % NP) << 8);
+-#pragma unroll
++#pragma unroll 1
+     for (int e = 0; e < (QG_STAGE == 6 ? 1 : NE); e++) {     // cut 6: compressed only
+         shst s;
+         if (e == 0) {
+@@ -533,28 +533,39 @@
+     for (int s = NE - 1; s >= 0; s--) {               // b ascending (the forward pass ran b descending)
+         uint b = ZB - 1 - (uint)s / NPAIR, p = (uint)s % NPAIR;
+         if (p == NPAIR - 1) { xW = sw[(2 * b) * nth + gid]; yW = sw[(2 * b + 1) * nth + gid]; }
+-        ge c0 = c_cpts[2 * p], c1 = c_cpts[2 * p + 1];
++        ge c0 = c_cpts[2 * p];
+         fe D = fe_sub(c0.x, xW);
+         fe il = s > 0 ? fe_mul(inv, sq[(s - 1) * nth + gid]) : inv;     // 1/(x_C - x_W)
+         if (s > 0) inv = fe_mul(inv, D);
+-        fe l0 = fe_mul(fe_sub(c0.y, yW), il);
+-        fe x0 = fe_sub(fe_sub(fe_sqr(l0), xW), c0.x);
+-        fe y0 = fe_sub(fe_mul(l0, fe_sub(xW, x0)), yW);
+-        fe l1 = fe_mul(fe_sub(c1.y, yW), il);
+-        fe x1 = fe_sub(fe_sub(fe_sqr(l1), xW), c1.x);
+-        fe y1 = fe_sub(fe_mul(l1, fe_sub(xW, x1)), yW);
+-#if QG_STAGE == 4
+-        acc4 ^= x0.v0 ^ y0.v1 ^ x1.v2 ^ y1.v3; continue;
+-#endif
+         uint zi = gid * ZB + b;
++#if QG_STAGE != 4
+         if (zi >= nz) continue;
+-#if QG_FUSE
+-        hash_point<NP, NENC, H>(x0, y0, 2 * p, zi, zinfo, count, hits);
+-        hash_point<NP, NENC, H>(x1, y1, 2 * p + 1, zi, zinfo, count, hits);
++#endif
++        {
++            fe l0 = fe_mul(fe_sub(c0.y, yW), il);
++            fe x0 = fe_sub(fe_sub(fe_sqr(l0), xW), c0.x);
++            fe y0 = fe_sub(fe_mul(l0, fe_sub(xW, x0)), yW);
++#if QG_STAGE == 4
++            acc4 ^= x0.v0 ^ y0.v1;
++#elif QG_FUSE
++            hash_point<NP, NENC, H>(x0, y0, 2 * p, zi, zinfo, count, hits);
+ #else
+-        store_pt(pts, zi * PPZ + 2 * p, x0, y0);
+-        store_pt(pts, zi * PPZ + 2 * p + 1, x1, y1);
++            store_pt(pts, zi * PPZ + 2 * p, x0, y0);
+ #endif
++        }
++        {
++            ge c1 = c_cpts[2 * p + 1];
++            fe l1 = fe_mul(fe_sub(c1.y, yW), il);
++            fe x1 = fe_sub(fe_sub(fe_sqr(l1), xW), c1.x);
++            fe y1 = fe_sub(fe_mul(l1, fe_sub(xW, x1)), yW);
++#if QG_STAGE == 4
++            acc4 ^= x1.v2 ^ y1.v3;
++#elif QG_FUSE
++            hash_point<NP, NENC, H>(x1, y1, 2 * p + 1, zi, zinfo, count, hits);
++#else
++            store_pt(pts, zi * PPZ + 2 * p + 1, x1, y1);
++#endif
++        }
+     }
+ #if QG_STAGE == 4
+     if (acc4 == 0x9E3779B9u) sw[2].v0 = acc4;

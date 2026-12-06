@@ -1,0 +1,332 @@
+--- a/grinder/grind.cu
++++ b/grinder/grind.cu
+@@ -178,6 +178,256 @@
+     return (w0 >> sh) == (c_gate[1] >> sh);
+ }
+ 
++QG_FI void sha_blk2_pair(shst &s1, shst &s2, uint w0_in) {
++    uint w0 = w0_in, w1 = 0u, w2 = 0u, w3 = 0u, w4 = 0u, w5 = 0u, w6 = 0u, w7 = 0u;
++    uint w8 = 0u, w9 = 0u, w10 = 0u, w11 = 0u, w12 = 0u, w13 = 0u, w14 = 0u, w15 = 520u;
++    uint a1 = s1.a, b1 = s1.b, c1 = s1.c, d1 = s1.d, e1 = s1.e, f1 = s1.f, g1 = s1.g, h1 = s1.h;
++    uint a2 = s2.a, b2 = s2.b, c2 = s2.c, d2 = s2.d, e2 = s2.e, f2 = s2.f, g2 = s2.g, h2 = s2.h;
++    uint bc1 = b1 ^ c1, ab1, bc2 = b2 ^ c2, ab2;
++    { uint kw = 0x428a2f98u + w0;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x71374491u;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0xb5c0fbcfu;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0xe9b5dba5u;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x3956c25bu;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x59f111f1u;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x923f82a4u;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0xab1c5ed5u;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0xd807aa98u;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x12835b01u;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x243185beu;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x550c7dc3u;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x72be5d74u;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x80deb1feu;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0x9bdc06a7u;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    { uint kw = 0xc19bf174u + 520u;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w0 += SHA_s1(w14) + w9 + SHA_s0(w1);
++    { uint kw = 0xe49b69c1u + w0;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w1 += SHA_s1(w15) + w10 + SHA_s0(w2);
++    { uint kw = 0xefbe4786u + w1;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w2 += SHA_s1(w0) + w11 + SHA_s0(w3);
++    { uint kw = 0x0fc19dc6u + w2;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w3 += SHA_s1(w1) + w12 + SHA_s0(w4);
++    { uint kw = 0x240ca1ccu + w3;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w4 += SHA_s1(w2) + w13 + SHA_s0(w5);
++    { uint kw = 0x2de92c6fu + w4;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w5 += SHA_s1(w3) + w14 + SHA_s0(w6);
++    { uint kw = 0x4a7484aau + w5;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w6 += SHA_s1(w4) + w15 + SHA_s0(w7);
++    { uint kw = 0x5cb0a9dcu + w6;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w7 += SHA_s1(w5) + w0 + SHA_s0(w8);
++    { uint kw = 0x76f988dau + w7;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w8 += SHA_s1(w6) + w1 + SHA_s0(w9);
++    { uint kw = 0x983e5152u + w8;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w9 += SHA_s1(w7) + w2 + SHA_s0(w10);
++    { uint kw = 0xa831c66du + w9;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w10 += SHA_s1(w8) + w3 + SHA_s0(w11);
++    { uint kw = 0xb00327c8u + w10;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w11 += SHA_s1(w9) + w4 + SHA_s0(w12);
++    { uint kw = 0xbf597fc7u + w11;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w12 += SHA_s1(w10) + w5 + SHA_s0(w13);
++    { uint kw = 0xc6e00bf3u + w12;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w13 += SHA_s1(w11) + w6 + SHA_s0(w14);
++    { uint kw = 0xd5a79147u + w13;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w14 += SHA_s1(w12) + w7 + SHA_s0(w15);
++    { uint kw = 0x06ca6351u + w14;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w15 += SHA_s1(w13) + w8 + SHA_s0(w0);
++    { uint kw = 0x14292967u + w15;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w0 += SHA_s1(w14) + w9 + SHA_s0(w1);
++    { uint kw = 0x27b70a85u + w0;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w1 += SHA_s1(w15) + w10 + SHA_s0(w2);
++    { uint kw = 0x2e1b2138u + w1;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w2 += SHA_s1(w0) + w11 + SHA_s0(w3);
++    { uint kw = 0x4d2c6dfcu + w2;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w3 += SHA_s1(w1) + w12 + SHA_s0(w4);
++    { uint kw = 0x53380d13u + w3;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w4 += SHA_s1(w2) + w13 + SHA_s0(w5);
++    { uint kw = 0x650a7354u + w4;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w5 += SHA_s1(w3) + w14 + SHA_s0(w6);
++    { uint kw = 0x766a0abbu + w5;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w6 += SHA_s1(w4) + w15 + SHA_s0(w7);
++    { uint kw = 0x81c2c92eu + w6;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w7 += SHA_s1(w5) + w0 + SHA_s0(w8);
++    { uint kw = 0x92722c85u + w7;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w8 += SHA_s1(w6) + w1 + SHA_s0(w9);
++    { uint kw = 0xa2bfe8a1u + w8;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w9 += SHA_s1(w7) + w2 + SHA_s0(w10);
++    { uint kw = 0xa81a664bu + w9;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w10 += SHA_s1(w8) + w3 + SHA_s0(w11);
++    { uint kw = 0xc24b8b70u + w10;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w11 += SHA_s1(w9) + w4 + SHA_s0(w12);
++    { uint kw = 0xc76c51a3u + w11;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w12 += SHA_s1(w10) + w5 + SHA_s0(w13);
++    { uint kw = 0xd192e819u + w12;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w13 += SHA_s1(w11) + w6 + SHA_s0(w14);
++    { uint kw = 0xd6990624u + w13;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w14 += SHA_s1(w12) + w7 + SHA_s0(w15);
++    { uint kw = 0xf40e3585u + w14;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w15 += SHA_s1(w13) + w8 + SHA_s0(w0);
++    { uint kw = 0x106aa070u + w15;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w0 += SHA_s1(w14) + w9 + SHA_s0(w1);
++    { uint kw = 0x19a4c116u + w0;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w1 += SHA_s1(w15) + w10 + SHA_s0(w2);
++    { uint kw = 0x1e376c08u + w1;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w2 += SHA_s1(w0) + w11 + SHA_s0(w3);
++    { uint kw = 0x2748774cu + w2;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w3 += SHA_s1(w1) + w12 + SHA_s0(w4);
++    { uint kw = 0x34b0bcb5u + w3;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w4 += SHA_s1(w2) + w13 + SHA_s0(w5);
++    { uint kw = 0x391c0cb3u + w4;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w5 += SHA_s1(w3) + w14 + SHA_s0(w6);
++    { uint kw = 0x4ed8aa4au + w5;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w6 += SHA_s1(w4) + w15 + SHA_s0(w7);
++    { uint kw = 0x5b9cca4fu + w6;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w7 += SHA_s1(w5) + w0 + SHA_s0(w8);
++    { uint kw = 0x682e6ff3u + w7;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w8 += SHA_s1(w6) + w1 + SHA_s0(w9);
++    { uint kw = 0x748f82eeu + w8;
++      uint t1 = h1 + SHA_S1(e1) + SHA_CH(e1, f1, g1) + kw; d1 += t1; ab1 = a1 ^ b1; h1 = t1 + SHA_S0(a1) + (b1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = h2 + SHA_S1(e2) + SHA_CH(e2, f2, g2) + kw; d2 += t2; ab2 = a2 ^ b2; h2 = t2 + SHA_S0(a2) + (b2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w9 += SHA_s1(w7) + w2 + SHA_s0(w10);
++    { uint kw = 0x78a5636fu + w9;
++      uint t1 = g1 + SHA_S1(d1) + SHA_CH(d1, e1, f1) + kw; c1 += t1; ab1 = h1 ^ a1; g1 = t1 + SHA_S0(h1) + (a1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = g2 + SHA_S1(d2) + SHA_CH(d2, e2, f2) + kw; c2 += t2; ab2 = h2 ^ a2; g2 = t2 + SHA_S0(h2) + (a2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w10 += SHA_s1(w8) + w3 + SHA_s0(w11);
++    { uint kw = 0x84c87814u + w10;
++      uint t1 = f1 + SHA_S1(c1) + SHA_CH(c1, d1, e1) + kw; b1 += t1; ab1 = g1 ^ h1; f1 = t1 + SHA_S0(g1) + (h1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = f2 + SHA_S1(c2) + SHA_CH(c2, d2, e2) + kw; b2 += t2; ab2 = g2 ^ h2; f2 = t2 + SHA_S0(g2) + (h2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w11 += SHA_s1(w9) + w4 + SHA_s0(w12);
++    { uint kw = 0x8cc70208u + w11;
++      uint t1 = e1 + SHA_S1(b1) + SHA_CH(b1, c1, d1) + kw; a1 += t1; ab1 = f1 ^ g1; e1 = t1 + SHA_S0(f1) + (g1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = e2 + SHA_S1(b2) + SHA_CH(b2, c2, d2) + kw; a2 += t2; ab2 = f2 ^ g2; e2 = t2 + SHA_S0(f2) + (g2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w12 += SHA_s1(w10) + w5 + SHA_s0(w13);
++    { uint kw = 0x90befffau + w12;
++      uint t1 = d1 + SHA_S1(a1) + SHA_CH(a1, b1, c1) + kw; h1 += t1; ab1 = e1 ^ f1; d1 = t1 + SHA_S0(e1) + (f1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = d2 + SHA_S1(a2) + SHA_CH(a2, b2, c2) + kw; h2 += t2; ab2 = e2 ^ f2; d2 = t2 + SHA_S0(e2) + (f2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w13 += SHA_s1(w11) + w6 + SHA_s0(w14);
++    { uint kw = 0xa4506cebu + w13;
++      uint t1 = c1 + SHA_S1(h1) + SHA_CH(h1, a1, b1) + kw; g1 += t1; ab1 = d1 ^ e1; c1 = t1 + SHA_S0(d1) + (e1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = c2 + SHA_S1(h2) + SHA_CH(h2, a2, b2) + kw; g2 += t2; ab2 = d2 ^ e2; c2 = t2 + SHA_S0(d2) + (e2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w14 += SHA_s1(w12) + w7 + SHA_s0(w15);
++    { uint kw = 0xbef9a3f7u + w14;
++      uint t1 = b1 + SHA_S1(g1) + SHA_CH(g1, h1, a1) + kw; f1 += t1; ab1 = c1 ^ d1; b1 = t1 + SHA_S0(c1) + (d1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = b2 + SHA_S1(g2) + SHA_CH(g2, h2, a2) + kw; f2 += t2; ab2 = c2 ^ d2; b2 = t2 + SHA_S0(c2) + (d2 ^ (ab2 & bc2)); bc2 = ab2; }
++    w15 += SHA_s1(w13) + w8 + SHA_s0(w0);
++    { uint kw = 0xc67178f2u + w15;
++      uint t1 = a1 + SHA_S1(f1) + SHA_CH(f1, g1, h1) + kw; e1 += t1; ab1 = b1 ^ c1; a1 = t1 + SHA_S0(b1) + (c1 ^ (ab1 & bc1)); bc1 = ab1;
++      uint t2 = a2 + SHA_S1(f2) + SHA_CH(f2, g2, h2) + kw; e2 += t2; ab2 = b2 ^ c2; a2 = t2 + SHA_S0(b2) + (c2 ^ (ab2 & bc2)); bc2 = ab2; }
++    s1.a += a1; s1.b += b1; s1.c += c1; s1.d += d1; s1.e += e1; s1.f += f1; s1.g += g1; s1.h += h1;
++    s2.a += a2; s2.b += b2; s2.c += c2; s2.d += d2; s2.e += e2; s2.f += f2; s2.g += g2; s2.h += h2;
++}
++
+ QG_FI shst sha_of_digest(shst d) {
+     return sha_blk(SHA_IV, d.a, d.b, d.c, d.d, d.e, d.f, d.g, d.h,
+                    0x80000000u, 0u, 0u, 0u, 0u, 0u, 0u, 256u);
+@@ -199,32 +449,49 @@
+     uint x0 = x.v7, x1 = x.v6, x2 = x.v5, x3 = x.v4, x4 = x.v3, x5 = x.v2, x6 = x.v1, x7 = x.v0;
+     uint y0 = y.v7, y1 = y.v6, y2 = y.v5, y3 = y.v4, y4 = y.v3, y5 = y.v2, y6 = y.v1, y7 = y.v0;
+     uint c = (jr / NP) | ((jr % NP) << 8);
+-#pragma unroll
+-    for (int e = 0; e < (QG_STAGE == 6 ? 1 : NE); e++) {     // cut 6: compressed only
+-        shst s;
+-        if (e == 0) {
+-            s = sha_blk(SHA_IV, 0x02000000u | ((y7 & 1u) << 24) | (x0 >> 8), (x0 << 24) | (x1 >> 8), (x1 << 24) | (x2 >> 8),
+-                        (x2 << 24) | (x3 >> 8), (x3 << 24) | (x4 >> 8), (x4 << 24) | (x5 >> 8), (x5 << 24) | (x6 >> 8),
+-                        (x6 << 24) | (x7 >> 8), (x7 << 24) | 0x00800000u, 0u, 0u, 0u, 0u, 0u, 0u, 264u);
+-        } else {
+-            uint pfx = e == 1 ? 0x04000000u : (0x06000000u | ((y7 & 1u) << 24));
+-            s = sha_blk(SHA_IV, pfx | (x0 >> 8), (x0 << 24) | (x1 >> 8), (x1 << 24) | (x2 >> 8),
+-                        (x2 << 24) | (x3 >> 8), (x3 << 24) | (x4 >> 8), (x4 << 24) | (x5 >> 8), (x5 << 24) | (x6 >> 8),
+-                        (x6 << 24) | (x7 >> 8), (x7 << 24) | (y0 >> 8), (y0 << 24) | (y1 >> 8), (y1 << 24) | (y2 >> 8),
+-                        (y2 << 24) | (y3 >> 8), (y3 << 24) | (y4 >> 8), (y4 << 24) | (y5 >> 8), (y5 << 24) | (y6 >> 8),
+-                        (y6 << 24) | (y7 >> 8));
+-            s = sha_blk(s, (y7 << 24) | 0x00800000u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 520u);
+-        }
++    {
++        shst s0 = sha_blk(SHA_IV, 0x02000000u | ((y7 & 1u) << 24) | (x0 >> 8), (x0 << 24) | (x1 >> 8), (x1 << 24) | (x2 >> 8),
++                          (x2 << 24) | (x3 >> 8), (x3 << 24) | (x4 >> 8), (x4 << 24) | (x5 >> 8), (x5 << 24) | (x6 >> 8),
++                          (x6 << 24) | (x7 >> 8), (x7 << 24) | 0x00800000u, 0u, 0u, 0u, 0u, 0u, 0u, 264u);
+ #if QG_STAGE == 6 || QG_STAGE == 7
+-        if (s.a == 0x9E3779B9u) atom_add(count, 1u);
+-        continue;
+-#endif
+-        uint ce = c | ((uint)e << 16);
+-        if (gate(s.a)) emit(count, hits, zinfo[zi], ce | (1u << 24));
++        if (s0.a == 0x9E3779B9u) atom_add(count, 1u);
++#else
++        if (gate(s0.a)) emit(count, hits, zinfo[zi], c | (1u << 24));
+         for (uint lvl = 2; lvl <= (uint)H; lvl++) {
+-            s = sha_of_digest(s);
+-            if (gate(s.a)) emit(count, hits, zinfo[zi], ce | (lvl << 24));
++            s0 = sha_of_digest(s0);
++            if (gate(s0.a)) emit(count, hits, zinfo[zi], c | (lvl << 24));
++        }
++#endif
++    }
++    if constexpr (NE == 3 && QG_STAGE != 6) {
++        uint w1 = (x0 << 24) | (x1 >> 8), w2 = (x1 << 24) | (x2 >> 8), w3 = (x2 << 24) | (x3 >> 8);
++        uint w4 = (x3 << 24) | (x4 >> 8), w5 = (x4 << 24) | (x5 >> 8), w6 = (x5 << 24) | (x6 >> 8);
++        uint w7 = (x6 << 24) | (x7 >> 8), w8 = (x7 << 24) | (y0 >> 8), w9 = (y0 << 24) | (y1 >> 8);
++        uint w10 = (y1 << 24) | (y2 >> 8), w11 = (y2 << 24) | (y3 >> 8), w12 = (y3 << 24) | (y4 >> 8);
++        uint w13 = (y4 << 24) | (y5 >> 8), w14 = (y5 << 24) | (y6 >> 8), w15 = (y6 << 24) | (y7 >> 8);
++        shst s1 = sha_blk(SHA_IV, 0x04000000u | (x0 >> 8), w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15);
++        shst s2 = sha_blk(SHA_IV, (0x06000000u | ((y7 & 1u) << 24)) | (x0 >> 8), w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15);
++        sha_blk2_pair(s1, s2, (y7 << 24) | 0x00800000u);
++#if QG_STAGE == 6 || QG_STAGE == 7
++        if ((s1.a ^ s2.a) == 0x9E3779B9u) atom_add(count, 1u);
++#else
++        {
++            uint ce = c | (1u << 16);
++            if (gate(s1.a)) emit(count, hits, zinfo[zi], ce | (1u << 24));
++            for (uint lvl = 2; lvl <= (uint)H; lvl++) {
++                s1 = sha_of_digest(s1);
++                if (gate(s1.a)) emit(count, hits, zinfo[zi], ce | (lvl << 24));
++            }
+         }
++        {
++            uint ce = c | (2u << 16);
++            if (gate(s2.a)) emit(count, hits, zinfo[zi], ce | (1u << 24));
++            for (uint lvl = 2; lvl <= (uint)H; lvl++) {
++                s2 = sha_of_digest(s2);
++                if (gate(s2.a)) emit(count, hits, zinfo[zi], ce | (lvl << 24));
++            }
++        }
++#endif
+     }
+ }
+ 

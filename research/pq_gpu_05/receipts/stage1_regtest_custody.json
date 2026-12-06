@@ -1,0 +1,44 @@
+{
+  "bitcoind_version": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "captured_utc": "2026-12-06T06:11:54.956625+00:00",
+  "core_consensus_all_mined_and_verified": true,
+  "custody_fence": {
+    "artifact_sha256": "e11c37948589218993d7635b5ba9754476d84ff4e63a40a865c6b779050e5819",
+    "conflicting_second_spend_refused": true,
+    "exact_byte_replay_allowed": true,
+    "exact_byte_replay_identical": true,
+    "fence_scheme": "PQSB-01 IndependentFence + VaultStore",
+    "production_custody_disabled": true,
+    "second_distinct_spend_rejected": true,
+    "signer_invocations": 1
+  },
+  "schema": "shz-pq-gpu-05/stage1-regtest-custody/v1",
+  "spends": [
+    {
+      "block_included": true,
+      "confirmations": 1,
+      "consensus_accepted": true,
+      "funding_txid": "86a6d77b38cc2e51c259a579df35d3276fb75e9b061091a1e769d5e87a345766",
+      "level_bits": 124,
+      "policy_accepted": false,
+      "policy_reject_reason": "scriptsig-size",
+      "spend_block_hash": "0f098980dd63b69b511583896dc4ceb4b965d68d6a56370d20dc7f1865b3a54d",
+      "spend_txid": "ba187bfc8a7755699efbf99e14a711f1568433eb3f4a9043905d1c4b78071e0e",
+      "vsize": 1744,
+      "weight": 6976
+    },
+    {
+      "block_included": true,
+      "confirmations": 1,
+      "consensus_accepted": true,
+      "funding_txid": "96b2237d2aa1f570a544be1b8188d059dbb322a57c797fb1c18a1b0e8b6c26d0",
+      "level_bits": 132,
+      "policy_accepted": false,
+      "policy_reject_reason": "scriptsig-size",
+      "spend_block_hash": "359cdbf0b184c244ed6032f5e11dfb90ef041000ee30ffc6d54f49a1159f9809",
+      "spend_txid": "9862c2b8f7538905f2a3ccebd9df07857c410581cec5d1e672351caae75d5f47",
+      "vsize": 1744,
+      "weight": 6976
+    }
+  ]
+}

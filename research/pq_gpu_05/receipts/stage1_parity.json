@@ -1,0 +1,106 @@
+{
+  "captured_utc": "2026-12-06T05:47:49.841069+00:00",
+  "cases": [
+    {
+      "case": "legacy124_mode7_all_hits",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 200,
+      "hits_reported": 200,
+      "searched": 262144
+    },
+    {
+      "case": "legacy124_mode7_early_stop_1",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 1,
+      "hits_reported": 1,
+      "searched": 65536
+    },
+    {
+      "case": "legacy124_mode8_c1_t4",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 200,
+      "hits_reported": 200,
+      "searched": 196608
+    },
+    {
+      "case": "legacy124_mode8_c2_t4",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 200,
+      "hits_reported": 200,
+      "searched": 196608
+    },
+    {
+      "case": "legacy124_mode8_c3_t4",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 200,
+      "hits_reported": 200,
+      "searched": 196608
+    },
+    {
+      "case": "legacy124_mode8_multijob_early_stop",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 1,
+      "hits_reported": 1,
+      "searched": 65536
+    },
+    {
+      "case": "legacy140_mode8_t3",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 110,
+      "hits_reported": 110,
+      "searched": 131072
+    },
+    {
+      "case": "legacy140_mode8_t4",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 125,
+      "hits_reported": 125,
+      "searched": 131072
+    },
+    {
+      "case": "legacy140_mode8_t5",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 117,
+      "hits_reported": 117,
+      "searched": 131072
+    },
+    {
+      "case": "segwit64_mode4",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 17,
+      "hits_python_verified": 24,
+      "hits_reported": 41,
+      "searched": 1048576
+    },
+    {
+      "case": "legacy124_mode7_repeat",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 200,
+      "hits_reported": 200,
+      "searched": 262144
+    },
+    {
+      "case": "legacy124_mode8_c1_repeat",
+      "exact_parity_baseline_vs_cli_vs_daemon": true,
+      "hits_python_gate_skipped": 0,
+      "hits_python_verified": 200,
+      "hits_reported": 200,
+      "searched": 196608
+    }
+  ],
+  "daemon_startup_s": 0.345409,
+  "passed": true,
+  "schema": "shz-pq-gpu-05/stage1-parity/v1",
+  "total_cases": 12,
+  "total_python_verified_hits": 1578
+}

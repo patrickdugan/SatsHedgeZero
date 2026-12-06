@@ -1,0 +1,1641 @@
+{
+  "baseline_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+  "kind": "cpu_mathematical_frontier_projection_separate_from_gpu_benchmarks",
+  "measured_rates_used": {
+    "L80": {
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU (sm_120, WSL2)",
+      "level": "L80",
+      "n_censored": 0,
+      "n_completed": 30,
+      "n_total": 30,
+      "rate_mean": 1342865917.3,
+      "rate_p50": 1334646782.7,
+      "rate_unit": "locktime_tries/s",
+      "source_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+      "source_file": "research/pq_gpu_03/summary.csv"
+    },
+    "L88": {
+      "device": "NVIDIA GeForce RTX 5080 Laptop GPU (sm_120, WSL2)",
+      "level": "L88",
+      "n_censored": 1,
+      "n_completed": 4,
+      "n_total": 5,
+      "rate_mean": 1108223323.7,
+      "rate_p50": 1102315508.0,
+      "rate_unit": "locktime_tries/s",
+      "source_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+      "source_file": "research/pq_gpu_03/summary.csv"
+    }
+  },
+  "op_return_worker_rate_contrast": {
+    "caveat": "OP_RETURN 256-bit nonces recompute hashOutputs every candidate and are NOT interchangeable with BIP143 locktime-only search rates (1.335 G/s L80 / 1.102 G/s L88).",
+    "measured_batch_262144_persistent_cand_s": 26104606.64,
+    "ratio_vs_locktime_l80": 51.13,
+    "worker": "research/pq_gpu_04/persistent_nonce.cu (OP_RETURN 256-bit OS-random nonce)"
+  },
+  "scenarios": {
+    "rtx5080_segwit_l80_median": {
+      "all_fixed_gap_screens_pq04_compat": [
+        {
+          "additional_advantage_bits_required": 8.509298570494273,
+          "budget_seconds": 60.0,
+          "expected_one_hit_target_bits": 87.49070142950572,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 36.22070142950572,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 96.0,
+          "required_selection_advantage_bits": 59.77929857049428,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 40.50929857049427,
+          "budget_seconds": 60.0,
+          "expected_one_hit_target_bits": 87.49070142950572,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 36.22070142950572,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 128.0,
+          "required_selection_advantage_bits": 91.77929857049428,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 1.6024079748857503,
+          "budget_seconds": 7200.0,
+          "expected_one_hit_target_bits": 94.39759202511425,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 43.12759202511425,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 96.0,
+          "required_selection_advantage_bits": 52.87240797488575,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 33.60240797488576,
+          "budget_seconds": 7200.0,
+          "expected_one_hit_target_bits": 94.39759202511425,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 43.12759202511425,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 128.0,
+          "required_selection_advantage_bits": 84.87240797488576,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        }
+      ],
+      "announced_multi_position_pins_hypothetical": [
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.269999999999996,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 28.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_80",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 80,
+          "per_query_bound_bits": 80.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 0.33359953110598073,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.5046862788852837,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.27,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 36.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_88",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 88,
+          "per_query_bound_bits": 88.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 85.40147996313085,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.00409404634472099,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 0.38877735246203904,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 50.85,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 44.15,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_95",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 95,
+          "per_query_bound_bits": 95.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 14625.407137559929,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 2,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.0027406279827692616,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 0.2805921569225756,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.27,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 44.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_96",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 96,
+          "per_query_bound_bits": 96.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 21862.7788705615,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        }
+      ],
+      "fixed_gap_screens_128bit_classical": [
+        {
+          "achievability_claim": "none \u2014 conditional arithmetic only; no valid Script layout or security proof exists for 128-bit SegWit pins",
+          "budget_seconds": 60.0,
+          "log2_trial_budget": 36.220701,
+          "required_selection_advantage_bits": 91.779299,
+          "target_classical_bits": 128.0,
+          "vs_announced_multi_position_l88_hypothetical": {
+            "additional_advantage_bits_required": 40.509299,
+            "anchor_gap_bits": 51.27,
+            "anchor_id": "announced_multi_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 87.490701
+          },
+          "vs_released_single_position_l88": {
+            "additional_advantage_bits_required": 43.474198,
+            "anchor_gap_bits": 48.305101,
+            "anchor_id": "runnable_single_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 84.525802
+          }
+        },
+        {
+          "achievability_claim": "none \u2014 conditional arithmetic only; no valid Script layout or security proof exists for 128-bit SegWit pins",
+          "budget_seconds": 7200.0,
+          "log2_trial_budget": 43.127592,
+          "required_selection_advantage_bits": 84.872408,
+          "target_classical_bits": 128.0,
+          "vs_announced_multi_position_l88_hypothetical": {
+            "additional_advantage_bits_required": 33.602408,
+            "anchor_gap_bits": 51.27,
+            "anchor_id": "announced_multi_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 94.397592
+          },
+          "vs_released_single_position_l88": {
+            "additional_advantage_bits_required": 36.567307,
+            "anchor_gap_bits": 48.305101,
+            "anchor_id": "runnable_single_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 91.432693
+          }
+        }
+      ],
+      "measured_rate_provenance": {
+        "device": "NVIDIA GeForce RTX 5080 Laptop GPU (sm_120, WSL2)",
+        "level": "L80",
+        "n_censored": 0,
+        "n_completed": 30,
+        "n_total": 30,
+        "rate_mean": 1342865917.3,
+        "rate_p50": 1334646782.7,
+        "rate_unit": "locktime_tries/s",
+        "source_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+        "source_file": "research/pq_gpu_03/summary.csv"
+      },
+      "rate_candidates_per_second": 1334646782.7,
+      "rate_ghz_equivalent": 1.334647,
+      "rate_label": "Measured RTX 5080 sm_120 SegWit L80 full-sign median locktime rate (1.335 G/s, n=30, PQ-GPU-03 e2ea27fc)",
+      "released_single_position_pins": [
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510061620589,
+          "exceptional_term_bits": 86.94122858610217,
+          "expected_trials_log2": 15.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_64",
+          "lengths": [
+            58,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 64,
+          "per_query_bound_bits": 64.09310921331598,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 4.2393357709201194e-05,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.305100603354276,
+          "exceptional_term_bits": 94.84732005107617,
+          "expected_trials_log2": 23.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_72",
+          "lengths": [
+            57,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 72,
+          "per_query_bound_bits": 72.09310920046437,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 0.010852699573555506,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.9999999995821962,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510058997379,
+          "exceptional_term_bits": 102.7556339368939,
+          "expected_trials_log2": 31.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_80",
+          "lengths": [
+            56,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 80,
+          "per_query_bound_bits": 80.09310918708388,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 2.7782910908302094,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.2864495082970866,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 49.21226675057892,
+          "exceptional_term_bits": 110.6271544420083,
+          "expected_trials_log2": 37.787733138070735,
+          "family": "single_position_pins",
+          "h": 8,
+          "id": "runnable_single_position_pins_87",
+          "lengths": [
+            55,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": false,
+          "n": 88,
+          "nominal_level_bits": 87,
+          "per_query_bound_bits": 86.99999988864965,
+          "pins": 6,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 177.77668302031606,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 2,
+          "retained_fraction_estimate": 0.947,
+          "script_bytes": 2176,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.08089913823189378,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 0.9999598596830943,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510053858052,
+          "exceptional_term_bits": 110.4493716423649,
+          "expected_trials_log2": 39.78800859711009,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_88",
+          "lengths": [
+            55,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 88,
+          "per_query_bound_bits": 88.09310913569061,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 711.2425192525336,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 80078806962,
+              "independent_trial_hit_probability": 0.0013174988288788651,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 9609456835440,
+              "independent_trial_hit_probability": 0.14632447032520093,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 49.21223937493255,
+          "exceptional_term_bits": 110.67964383098388,
+          "expected_trials_log2": 45.787733138070735,
+          "family": "single_position_pins",
+          "h": 8,
+          "id": "runnable_single_position_pins_95",
+          "lengths": [
+            55,
+            58,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": false,
+          "n": 88,
+          "nominal_level_bits": 95,
+          "per_query_bound_bits": 94.99997251300329,
+          "pins": 6,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 45510.83085320091,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 2,
+          "retained_fraction_estimate": 0.947,
+          "script_bytes": 2176,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        }
+      ]
+    },
+    "rtx5080_segwit_l88_median": {
+      "all_fixed_gap_screens_pq04_compat": [
+        {
+          "additional_advantage_bits_required": 8.785219334954405,
+          "budget_seconds": 60.0,
+          "expected_one_hit_target_bits": 87.2147806650456,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 35.94478066504559,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 96.0,
+          "required_selection_advantage_bits": 60.05521933495441,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 40.78521933495441,
+          "budget_seconds": 60.0,
+          "expected_one_hit_target_bits": 87.2147806650456,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 35.94478066504559,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 128.0,
+          "required_selection_advantage_bits": 92.05521933495442,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 1.878328739345882,
+          "budget_seconds": 7200.0,
+          "expected_one_hit_target_bits": 94.12167126065413,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 42.851671260654115,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 96.0,
+          "required_selection_advantage_bits": 53.148328739345885,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 33.87832873934588,
+          "budget_seconds": 7200.0,
+          "expected_one_hit_target_bits": 94.12167126065413,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 42.851671260654115,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 128.0,
+          "required_selection_advantage_bits": 85.14832873934589,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        }
+      ],
+      "announced_multi_position_pins_hypothetical": [
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.269999999999996,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 28.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_80",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 80,
+          "per_query_bound_bits": 80.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 0.4039111648793252,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.4402492771799179,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.27,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 36.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_88",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 88,
+          "per_query_bound_bits": 88.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 103.401258209107,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.0033825739911875676,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 0.33408746067445055,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 50.85,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 44.15,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_95",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 95,
+          "per_query_bound_bits": 95.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 17707.954247362315,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 2,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.002264088280711362,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 0.238144690946148,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.27,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 44.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_96",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 96,
+          "per_query_bound_bits": 96.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 26470.72210153139,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        }
+      ],
+      "fixed_gap_screens_128bit_classical": [
+        {
+          "achievability_claim": "none \u2014 conditional arithmetic only; no valid Script layout or security proof exists for 128-bit SegWit pins",
+          "budget_seconds": 60.0,
+          "log2_trial_budget": 35.944781,
+          "required_selection_advantage_bits": 92.055219,
+          "target_classical_bits": 128.0,
+          "vs_announced_multi_position_l88_hypothetical": {
+            "additional_advantage_bits_required": 40.785219,
+            "anchor_gap_bits": 51.27,
+            "anchor_id": "announced_multi_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 87.214781
+          },
+          "vs_released_single_position_l88": {
+            "additional_advantage_bits_required": 43.750119,
+            "anchor_gap_bits": 48.305101,
+            "anchor_id": "runnable_single_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 84.249881
+          }
+        },
+        {
+          "achievability_claim": "none \u2014 conditional arithmetic only; no valid Script layout or security proof exists for 128-bit SegWit pins",
+          "budget_seconds": 7200.0,
+          "log2_trial_budget": 42.851671,
+          "required_selection_advantage_bits": 85.148329,
+          "target_classical_bits": 128.0,
+          "vs_announced_multi_position_l88_hypothetical": {
+            "additional_advantage_bits_required": 33.878329,
+            "anchor_gap_bits": 51.27,
+            "anchor_id": "announced_multi_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 94.121671
+          },
+          "vs_released_single_position_l88": {
+            "additional_advantage_bits_required": 36.843228,
+            "anchor_gap_bits": 48.305101,
+            "anchor_id": "runnable_single_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 91.156772
+          }
+        }
+      ],
+      "measured_rate_provenance": {
+        "device": "NVIDIA GeForce RTX 5080 Laptop GPU (sm_120, WSL2)",
+        "level": "L88",
+        "n_censored": 1,
+        "n_completed": 4,
+        "n_total": 5,
+        "rate_mean": 1108223323.7,
+        "rate_p50": 1102315508.0,
+        "rate_unit": "locktime_tries/s",
+        "source_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+        "source_file": "research/pq_gpu_03/summary.csv"
+      },
+      "rate_candidates_per_second": 1102315508.0,
+      "rate_ghz_equivalent": 1.102316,
+      "rate_label": "Measured RTX 5080 sm_120 SegWit L88 full-sign median locktime rate (1.102 G/s, n=4 completed + 1 censored at 115.14s, PQ-GPU-03 e2ea27fc)",
+      "released_single_position_pins": [
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510061620589,
+          "exceptional_term_bits": 86.94122858610217,
+          "expected_trials_log2": 15.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_64",
+          "lengths": [
+            58,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 64,
+          "per_query_bound_bits": 64.09310921331598,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 5.1328460920496764e-05,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.305100603354276,
+          "exceptional_term_bits": 94.84732005107617,
+          "expected_trials_log2": 23.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_72",
+          "lengths": [
+            57,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 72,
+          "per_query_bound_bits": 72.09310920046437,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 0.013140085995647172,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.999999982067323,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510058997379,
+          "exceptional_term_bits": 102.7556339368939,
+          "expected_trials_log2": 31.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_80",
+          "lengths": [
+            56,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 80,
+          "per_query_bound_bits": 80.09310918708388,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 3.363862014885676,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.24327149622961242,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 0.999999999999997,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 49.21226675057892,
+          "exceptional_term_bits": 110.6271544420083,
+          "expected_trials_log2": 37.787733138070735,
+          "family": "single_position_pins",
+          "h": 8,
+          "id": "runnable_single_position_pins_87",
+          "lengths": [
+            55,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": false,
+          "n": 88,
+          "nominal_level_bits": 87,
+          "per_query_bound_bits": 86.99999988864965,
+          "pins": 6,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 215.2460673102879,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 2,
+          "retained_fraction_estimate": 0.947,
+          "script_bytes": 2176,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.06730252450181773,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 0.9997661721949995,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510053858052,
+          "exceptional_term_bits": 110.4493716423649,
+          "expected_trials_log2": 39.78800859711009,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_88",
+          "lengths": [
+            55,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 88,
+          "per_query_bound_bits": 88.09310913569061,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 861.148675810733,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 66138930480,
+              "independent_trial_hit_probability": 0.0010882774643337927,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 7936671657600,
+              "independent_trial_hit_probability": 0.12248778910448957,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 49.21223937493255,
+          "exceptional_term_bits": 110.67964383098388,
+          "expected_trials_log2": 45.787733138070735,
+          "family": "single_position_pins",
+          "h": 8,
+          "id": "runnable_single_position_pins_95",
+          "lengths": [
+            55,
+            58,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": false,
+          "n": 88,
+          "nominal_level_bits": 95,
+          "per_query_bound_bits": 94.99997251300329,
+          "pins": 6,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 55102.993231433706,
+          "rate_transfer_status": "direct_same_family_measured_rate",
+          "release_arrangement_cutoff": 2,
+          "retained_fraction_estimate": 0.947,
+          "script_bytes": 2176,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        }
+      ]
+    },
+    "upstream_rtx5090_reference": {
+      "all_fixed_gap_screens_pq04_compat": [
+        {
+          "additional_advantage_bits_required": 6.9078346424079555,
+          "budget_seconds": 60.0,
+          "expected_one_hit_target_bits": 89.09216535759205,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 37.82216535759204,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 96.0,
+          "required_selection_advantage_bits": 58.17783464240796,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 38.907834642407956,
+          "budget_seconds": 60.0,
+          "expected_one_hit_target_bits": 89.09216535759205,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 37.82216535759204,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 128.0,
+          "required_selection_advantage_bits": 90.17783464240796,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 0.0009440467994394908,
+          "budget_seconds": 7200.0,
+          "expected_one_hit_target_bits": 95.99905595320055,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 44.72905595320056,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 96.0,
+          "required_selection_advantage_bits": 51.27094404679944,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        },
+        {
+          "additional_advantage_bits_required": 32.00094404679944,
+          "budget_seconds": 7200.0,
+          "expected_one_hit_target_bits": 95.99905595320055,
+          "held_selection_advantage_bits": 51.27,
+          "log2_trial_budget": 44.72905595320056,
+          "model": "fixed_selection_gap_and_rate",
+          "requested_target_bits": 128.0,
+          "required_selection_advantage_bits": 83.27094404679944,
+          "scope": "conditional screen; existence and security of a corresponding construction remain open"
+        }
+      ],
+      "announced_multi_position_pins_hypothetical": [
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.269999999999996,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 28.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_80",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 80,
+          "per_query_bound_bits": 80.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 0.1099351952841545,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 0.8813927678310524,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.27,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 36.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_88",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 88,
+          "per_query_bound_bits": 88.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 28.143409992743486,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 0.012371760924548945,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 0.7754981640771136,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 50.85,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 44.15,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_95",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 95,
+          "per_query_bound_bits": 95.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 4819.691995511599,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 2,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        },
+        {
+          "availability_at_pinned_commit": "announced_layout_source_absent",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 0.008293301340268793,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 0.6318798320121597,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 51.27,
+          "exceptional_term_bits": null,
+          "expected_trials_log2": 44.73,
+          "family": "multi_position_pins",
+          "h": 8,
+          "id": "announced_multi_position_pins_96",
+          "measured_here": false,
+          "meets_exact_nominal_threshold": null,
+          "n": 105,
+          "nominal_level_bits": 96,
+          "per_query_bound_bits": 96.0,
+          "pins": 3,
+          "probability_basis": "rounded author figures; full announced implementation awaits reproduction",
+          "projected_search_seconds": 7204.712958142332,
+          "rate_transfer_status": "hypothetical_rate_transfer_unverified_layout",
+          "rate_transfer_warning": "Announced multi-position-pin source is absent at pinned commit 944bc932; applying single-position locktime throughput is strictly hypothetical.",
+          "release_arrangement_cutoff": 1,
+          "script_bytes": 2526,
+          "source_commit": null,
+          "source_observed_date": "2026-12-06",
+          "source_url": "https://delvingbitcoin.org/t/practical-quantum-safe-bitcoin/3228"
+        }
+      ],
+      "fixed_gap_screens_128bit_classical": [
+        {
+          "achievability_claim": "none \u2014 conditional arithmetic only; no valid Script layout or security proof exists for 128-bit SegWit pins",
+          "budget_seconds": 60.0,
+          "log2_trial_budget": 37.822165,
+          "required_selection_advantage_bits": 90.177835,
+          "target_classical_bits": 128.0,
+          "vs_announced_multi_position_l88_hypothetical": {
+            "additional_advantage_bits_required": 38.907835,
+            "anchor_gap_bits": 51.27,
+            "anchor_id": "announced_multi_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 89.092165
+          },
+          "vs_released_single_position_l88": {
+            "additional_advantage_bits_required": 41.872734,
+            "anchor_gap_bits": 48.305101,
+            "anchor_id": "runnable_single_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 86.127266
+          }
+        },
+        {
+          "achievability_claim": "none \u2014 conditional arithmetic only; no valid Script layout or security proof exists for 128-bit SegWit pins",
+          "budget_seconds": 7200.0,
+          "log2_trial_budget": 44.729056,
+          "required_selection_advantage_bits": 83.270944,
+          "target_classical_bits": 128.0,
+          "vs_announced_multi_position_l88_hypothetical": {
+            "additional_advantage_bits_required": 32.000944,
+            "anchor_gap_bits": 51.27,
+            "anchor_id": "announced_multi_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 95.999056
+          },
+          "vs_released_single_position_l88": {
+            "additional_advantage_bits_required": 34.965844,
+            "anchor_gap_bits": 48.305101,
+            "anchor_id": "runnable_single_position_pins_88",
+            "expected_one_hit_target_bits_at_fixed_gap": 93.034156
+          }
+        }
+      ],
+      "measured_rate_provenance": null,
+      "rate_candidates_per_second": 4050000000.0,
+      "rate_ghz_equivalent": 4.05,
+      "rate_label": "Reported upstream RTX 5090 locktime candidate rate (4.050 G/s, PQSB docs/opt-cuda.md)",
+      "released_single_position_pins": [
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510061620589,
+          "exceptional_term_bits": 86.94122858610217,
+          "expected_trials_log2": 15.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_64",
+          "lengths": [
+            58,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 64,
+          "per_query_bound_bits": 64.09310921331598,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 1.3970409499860646e-05,
+          "rate_transfer_status": "upstream_reported_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.305100603354276,
+          "exceptional_term_bits": 94.84732005107617,
+          "expected_trials_log2": 23.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_72",
+          "lengths": [
+            57,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 72,
+          "per_query_bound_bits": 72.09310920046437,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 0.0035764248319643255,
+          "rate_transfer_status": "upstream_reported_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510058997379,
+          "exceptional_term_bits": 102.7556339368939,
+          "expected_trials_log2": 31.788008597110093,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_80",
+          "lengths": [
+            56,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 80,
+          "per_query_bound_bits": 80.09310918708388,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 0.9155647569828673,
+          "rate_transfer_status": "upstream_reported_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 0.6408997503212451,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 1.0,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 49.21226675057892,
+          "exceptional_term_bits": 110.6271544420083,
+          "expected_trials_log2": 37.787733138070735,
+          "family": "single_position_pins",
+          "h": 8,
+          "id": "runnable_single_position_pins_87",
+          "lengths": [
+            55,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": false,
+          "n": 88,
+          "nominal_level_bits": 87,
+          "per_query_bound_bits": 86.99999988864965,
+          "pins": 6,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 58.58495753880063,
+          "rate_transfer_status": "upstream_reported_rate",
+          "release_arrangement_cutoff": 2,
+          "retained_fraction_estimate": 0.947,
+          "script_bytes": 2176,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 0.22584993281166316,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 0.9999999999999544,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 48.30510053858052,
+          "exceptional_term_bits": 110.4493716423649,
+          "expected_trials_log2": 39.78800859711009,
+          "family": "single_position_pins",
+          "h": 9,
+          "id": "runnable_single_position_pins_88",
+          "lengths": [
+            55,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": true,
+          "n": 79,
+          "nominal_level_bits": 88,
+          "per_query_bound_bits": 88.09310913569061,
+          "pins": 4,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 234.38457778761403,
+          "rate_transfer_status": "upstream_reported_rate",
+          "release_arrangement_cutoff": 120,
+          "retained_fraction_estimate": 0.952,
+          "script_bytes": 1985,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        },
+        {
+          "availability_at_pinned_commit": "runnable",
+          "budget_completion_projection": [
+            {
+              "completed_trials_assumed": 243000000000,
+              "independent_trial_hit_probability": 0.00399260858143788,
+              "seconds": 60.0
+            },
+            {
+              "completed_trials_assumed": 29160000000000,
+              "independent_trial_hit_probability": 0.38126118290979244,
+              "seconds": 7200.0
+            }
+          ],
+          "counted_operations": 201,
+          "effective_selection_gap_bits": 49.21223937493255,
+          "exceptional_term_bits": 110.67964383098388,
+          "expected_trials_log2": 45.787733138070735,
+          "family": "single_position_pins",
+          "h": 8,
+          "id": "runnable_single_position_pins_95",
+          "lengths": [
+            55,
+            58,
+            59,
+            59,
+            59,
+            59,
+            59,
+            59
+          ],
+          "measured_here": false,
+          "meets_exact_nominal_threshold": false,
+          "n": 88,
+          "nominal_level_bits": 95,
+          "per_query_bound_bits": 94.99997251300329,
+          "pins": 6,
+          "probability_basis": "exact alpha and theta; empirical retained fraction from pinned upstream",
+          "projected_search_seconds": 14997.749129932961,
+          "rate_transfer_status": "upstream_reported_rate",
+          "release_arrangement_cutoff": 2,
+          "retained_fraction_estimate": 0.947,
+          "script_bytes": 2176,
+          "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+          "source_url": "https://github.com/EspressoSystems/PQSB/blob/944bc932151ea61bfd4774b6855a36a2b96b62bb/pqai-btc-everything/implementation-app/qsb2/p2wsh_pins.py"
+        }
+      ]
+    }
+  },
+  "schema": "shz-pq-gpu-05/frontier-5080/v1",
+  "scope_and_caveats": {
+    "censoring_note": "The L88 rate (1.102 G/s) is the median across 4 completed sm_120 runs (with 1 additional run right-censored at 115.14 s due to outer stage cap); L80 (1.335 G/s) is the median across 30/30 completed runs.",
+    "no_achievability_claim": "Required selection-advantage bits for a 128-bit classical target at 60 s and 7200 s are pure conditional arithmetic (A_req = 128 - log2(R * t)) with no claim that a Script-valid or secure construction exists.",
+    "rate_transfer": "Applying RTX 5080 single-position locktime rates (1.335 G/s L80 or 1.102 G/s L88) to the announced multi-position layout is strictly hypothetical until multi-position source exists and is benchmarked.",
+    "separation": "Released single-position-pin layouts and announced multi-position-pin layouts are reported in separate arrays.",
+    "timing_basis": "Search-only projection; excludes setup, entropy generation, process/IPC overhead, host verification, and Bitcoin Core validation."
+  },
+  "upstream_pqsb_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb"
+}

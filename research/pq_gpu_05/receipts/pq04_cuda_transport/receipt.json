@@ -1,0 +1,226 @@
+{
+  "backend": "cuda",
+  "budget_scope": "benchmark phase after compilation",
+  "budget_seconds": 180.0,
+  "builds": [
+    {
+      "backend": "cuda",
+      "binary_sha256": "8eb9f0fc3b52ab340b6b29be8d85e6b4bf73a3a206389e799cf6f8fdcc2209f3",
+      "build_seconds": 22.833666247999986,
+      "candidate_kernel_sha256": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b",
+      "compiler": "/usr/local/cuda/bin/nvcc",
+      "compiler_stderr": "",
+      "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver",
+      "cuda_arch": "sm_120",
+      "cuda_target_description": "sm_120",
+      "flags": [
+        "-O3",
+        "-std=c++17",
+        "-arch=sm_120"
+      ],
+      "upstream": {
+        "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+        "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+        "execution_source": "git archive",
+        "git_blob_files_verified": 63,
+        "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+        "local_export_attributes_checked": true,
+        "upstream_bytecode_executed": false,
+        "url": "https://github.com/EspressoSystems/PQSB",
+        "worktree_python_executed": false
+      },
+      "worker_kind": "fresh_process",
+      "worker_sha256": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b"
+    },
+    {
+      "backend": "cuda",
+      "binary_sha256": "6339c1764d1142effe8f234dafb3bd273c26332dab90f53293b5f5172277bbc9",
+      "build_seconds": 21.49697758000002,
+      "candidate_kernel_sha256": "9fe8b3180ee3ec92bb2c061a555e1dcfaf8166f39783fb33ba226b422a03959b",
+      "compiler": "/usr/local/cuda/bin/nvcc",
+      "compiler_stderr": "",
+      "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver",
+      "cuda_arch": "sm_120",
+      "cuda_target_description": "sm_120",
+      "flags": [
+        "-O3",
+        "-std=c++17",
+        "-arch=sm_120"
+      ],
+      "upstream": {
+        "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+        "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+        "execution_source": "git archive",
+        "git_blob_files_verified": 63,
+        "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+        "local_export_attributes_checked": true,
+        "upstream_bytecode_executed": false,
+        "url": "https://github.com/EspressoSystems/PQSB",
+        "worktree_python_executed": false
+      },
+      "worker_kind": "persistent",
+      "worker_sha256": "6185ba3e1709d8182bc6043937828fc1d26212e9608efd088ad04cd756a162d1"
+    }
+  ],
+  "core_verification": "outside this fixed-work experiment",
+  "created_utc": "2026-12-06T05:40:11.144072+00:00",
+  "elapsed_benchmark_seconds": 5.0344355590000305,
+  "fixture": "public deterministic scalars and synthetic unfunded transaction",
+  "full_signatures_produced": 0,
+  "gpu_executed": true,
+  "gpu_executed_definition": "at least one completed CUDA batch was confirmed by the driver",
+  "gpu_execution_attempted": true,
+  "job_sha256": "ea7ce007658c27daada796e5abd55dc79c47205199b4153888c707c7def37157",
+  "layout": {
+    "commitments": 79,
+    "layout_id": "single-position-pin",
+    "limits": [
+      56,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59
+    ],
+    "output_mode": "p2wpkh",
+    "pins": 4,
+    "positions": 9,
+    "script_bytes": 1985
+  },
+  "level_label": 80,
+  "machine": {
+    "cpu_compiler": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "cuda_compiler": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0"
+    },
+    "gpu": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "NVIDIA GeForce RTX 5080 Laptop GPU, 577.05, 16303 MiB, 0 MiB, 0 %, 15.66 W, 62"
+    },
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "machine_after": {
+    "cpu_compiler": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "cuda_compiler": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0"
+    },
+    "gpu": {
+      "available": true,
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "NVIDIA GeForce RTX 5080 Laptop GPU, 577.05, 16303 MiB, 0 MiB, 5 %, 28.56 W, 62"
+    },
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "max_batch_nonce_bytes": 8388608,
+  "raw_measurements": "raw_runs.jsonl",
+  "runner_sha256": "85083d12f6908429c210ccee2ab58c3a236a20b7daee9cfbada6949c812c7ab0",
+  "sampling": "fresh OS CSPRNG bytes, same buffer for each paired arm",
+  "schema": "shz-pq-gpu-04/nonce-transport/v1",
+  "sessions": [
+    {
+      "setup": {
+        "backend": "cuda",
+        "capacity": 262144,
+        "contexts": 10,
+        "setup_seconds": 0.295882356
+      },
+      "startup_seconds": 0.29724214599991683
+    }
+  ],
+  "status": "completed",
+  "summary": [
+    {
+      "backend": "cuda",
+      "batch_count": 4096,
+      "complete_pairs": 5,
+      "cuda_arch": "sm_120",
+      "fresh_process_candidates_per_host_second_median": 14556.467784956683,
+      "fresh_process_host_seconds_median": 0.2813869450000084,
+      "maximum_paired_transport_speedup": 468.7602681666747,
+      "median_paired_transport_speedup": 301.0444690887435,
+      "minimum_paired_transport_speedup": 262.3097730163716,
+      "observed_windows": 10,
+      "p90": null,
+      "p90_reason": "short fixed-work paired experiment; individual windows retained",
+      "persistent_candidates_per_host_second_median": 4780718.391707949,
+      "persistent_host_seconds_median": 0.0008567749999883745,
+      "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+    },
+    {
+      "backend": "cuda",
+      "batch_count": 65536,
+      "complete_pairs": 5,
+      "cuda_arch": "sm_120",
+      "fresh_process_candidates_per_host_second_median": 240750.3021960528,
+      "fresh_process_host_seconds_median": 0.272215650000021,
+      "maximum_paired_transport_speedup": 95.95815270914122,
+      "median_paired_transport_speedup": 76.31670283666743,
+      "minimum_paired_transport_speedup": 68.7185864880403,
+      "observed_windows": 10,
+      "p90": null,
+      "p90_reason": "short fixed-work paired experiment; individual windows retained",
+      "persistent_candidates_per_host_second_median": 18250715.076769732,
+      "persistent_host_seconds_median": 0.0035908730000073774,
+      "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+    },
+    {
+      "backend": "cuda",
+      "batch_count": 262144,
+      "complete_pairs": 5,
+      "cuda_arch": "sm_120",
+      "fresh_process_candidates_per_host_second_median": 1002001.1278629373,
+      "fresh_process_host_seconds_median": 0.2616204639999751,
+      "maximum_paired_transport_speedup": 30.417464046317836,
+      "median_paired_transport_speedup": 25.71345846519121,
+      "minimum_paired_transport_speedup": 23.174962864030604,
+      "observed_windows": 10,
+      "p90": null,
+      "p90_reason": "short fixed-work paired experiment; individual windows retained",
+      "persistent_candidates_per_host_second_median": 26104606.635102123,
+      "persistent_host_seconds_median": 0.010042058999943038,
+      "scope": "transport plus candidate-filter kernel, session startup and RNG recorded separately"
+    }
+  ],
+  "upstream": {
+    "archive_sha256": "75628ade28275aec9e04fbf511a9e9c78dcad507aa8211758a175af8ffd909e4",
+    "commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+    "execution_source": "git archive",
+    "git_blob_files_verified": 63,
+    "git_blob_manifest_sha256": "0a01eb689e9bdadfded76911addeb1ac7428b306b14d0cb9438957f364db93e1",
+    "local_export_attributes_checked": true,
+    "upstream_bytecode_executed": false,
+    "url": "https://github.com/EspressoSystems/PQSB",
+    "worktree_python_executed": false
+  },
+  "warmups": [
+    {
+      "exact_digests_each_arm": 80,
+      "passed": true,
+      "searched_each_arm": 256
+    }
+  ]
+}

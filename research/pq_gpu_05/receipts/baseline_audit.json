@@ -1,0 +1,188 @@
+{
+  "all_censored_runs": [
+    {
+      "level_or_track": 140,
+      "run_idx": 0,
+      "scheme": "legacy",
+      "system": "espresso_pqsb",
+      "timeout_cap_s": 900.0,
+      "trials_log2": 38.5737,
+      "wall_s": 900.089096
+    },
+    {
+      "level_or_track": 88,
+      "run_idx": 4,
+      "scheme": "segwit_pins",
+      "system": "espresso_pqsb",
+      "timeout_cap_s": 114.65716772500036,
+      "trials_log2": 36.585,
+      "wall_s": 115.138086
+    },
+    {
+      "level_or_track": 95,
+      "run_idx": 0,
+      "scheme": "segwit_pins",
+      "system": "espresso_pqsb",
+      "timeout_cap_s": 180.0,
+      "trials_log2": 37.4594,
+      "wall_s": 180.510299
+    },
+    {
+      "level_or_track": "pin",
+      "run_idx": 99,
+      "scheme": "pqb_v1",
+      "system": "fireblocks_pqb",
+      "timeout_cap_s": 360,
+      "trials_log2": 39.3555,
+      "wall_s": 360.248125
+    }
+  ],
+  "artifact_hash_checks": {
+    "machine.json": {
+      "checked_out_sha256": "c3dcbbad7a00caf356edee7b2097c3ec4fb438bb4edd5c2a773c664325690744",
+      "crlf_normalized_match": false,
+      "exact_match": true,
+      "expected_sha256": "c3dcbbad7a00caf356edee7b2097c3ec4fb438bb4edd5c2a773c664325690744"
+    },
+    "raw_runs.jsonl": {
+      "checked_out_sha256": "48a22ae38a0eb1aee3acb70ff20b49f58d54a9d22c04a3df978277a3270b2cb8",
+      "crlf_normalized_match": false,
+      "exact_match": true,
+      "expected_sha256": "48a22ae38a0eb1aee3acb70ff20b49f58d54a9d22c04a3df978277a3270b2cb8"
+    },
+    "receipts/fireblocks_projection.json": {
+      "checked_out_sha256": "354a4ebc8e2da31d41c3b1fef976f050f6814abbff4fffe49dc5fc396b1a58f9",
+      "crlf_normalized_match": false,
+      "exact_match": true,
+      "expected_sha256": "354a4ebc8e2da31d41c3b1fef976f050f6814abbff4fffe49dc5fc396b1a58f9"
+    },
+    "receipts/phase_c_profiling.json": {
+      "checked_out_sha256": "f7e4e1e6f1460e05c7e88fa14f83e49e171fcbf19789a5e349aa7b77a5cf2143",
+      "crlf_normalized_match": false,
+      "exact_match": true,
+      "expected_sha256": "f7e4e1e6f1460e05c7e88fa14f83e49e171fcbf19789a5e349aa7b77a5cf2143"
+    },
+    "receipts/regtest_phase_d.json": {
+      "checked_out_sha256": "82147f17435d8794212c89ed9fc1aac646ef74bac37dc87d6669aef3b321503c",
+      "crlf_normalized_match": false,
+      "exact_match": true,
+      "expected_sha256": "82147f17435d8794212c89ed9fc1aac646ef74bac37dc87d6669aef3b321503c"
+    },
+    "summary.csv": {
+      "checked_out_sha256": "8bb940ff39005467452f81623480506266aa211c98752f67bbaefdcefe4abd8e",
+      "crlf_normalized_match": true,
+      "exact_match": false,
+      "expected_sha256": "2cf665864c609ea72d59028745834a13aca0560253dbb0a56e3770ad3e515d28"
+    },
+    "upstream-lock.json": {
+      "checked_out_sha256": "08e638ae6e7e543614ab2a5f4ab7b228e2aaeaaa7f6ea897ff667a80bef655c2",
+      "crlf_normalized_match": false,
+      "exact_match": true,
+      "expected_sha256": "08e638ae6e7e543614ab2a5f4ab7b228e2aaeaaa7f6ea897ff667a80bef655c2"
+    }
+  },
+  "baseline_commit": "e2ea27fc348501a88d1254bd9007082a9b61a62c",
+  "captured_utc": "2026-12-06T05:39:18.464224+00:00",
+  "cohorts_completed_descriptive": {
+    "legacy_124": {
+      "censored_details": [],
+      "median_e2e_wall_s": 3.4763725,
+      "median_optimistic_e2e_minus_overhead_s": 1.3560555,
+      "median_search_wall_s": 3.33433,
+      "median_solver_s": 1.185,
+      "median_subprocess_overhead_fraction": 0.607223,
+      "n_censored": 0,
+      "n_completed": 30,
+      "n_total": 30
+    },
+    "legacy_132": {
+      "censored_details": [],
+      "median_e2e_wall_s": 54.1863815,
+      "median_optimistic_e2e_minus_overhead_s": 26.856405,
+      "median_search_wall_s": 53.7060485,
+      "median_solver_s": 24.3,
+      "median_subprocess_overhead_fraction": 0.471078,
+      "n_censored": 0,
+      "n_completed": 22,
+      "n_total": 22
+    },
+    "segwit_80": {
+      "censored_details": [],
+      "median_e2e_wall_s": 4.0817235,
+      "median_optimistic_e2e_minus_overhead_s": 2.950713,
+      "median_search_wall_s": 3.8992755,
+      "median_solver_s": 1.81,
+      "median_subprocess_overhead_fraction": 0.31913,
+      "n_censored": 0,
+      "n_completed": 30,
+      "n_total": 30
+    },
+    "segwit_88": {
+      "censored_details": [
+        {
+          "run_idx": 4,
+          "solver_s": 94.01,
+          "timeout_cap_s": 114.65716772500036,
+          "tries_log2": 36.585,
+          "wall_s": 115.138086
+        }
+      ],
+      "kaplan_meier_e2e": {
+        "caveat": "Small sample (n=5 total, 4 events, 1 right-censored); descriptive risk-set estimate only, not a tight population quantile.",
+        "curve": [
+          {
+            "event": false,
+            "n_at_risk": 5,
+            "survival": 1.0,
+            "time_s": 115.1381
+          },
+          {
+            "event": true,
+            "n_at_risk": 4,
+            "survival": 0.75,
+            "time_s": 208.7272
+          },
+          {
+            "event": true,
+            "n_at_risk": 3,
+            "survival": 0.5,
+            "time_s": 310.042
+          },
+          {
+            "event": true,
+            "n_at_risk": 2,
+            "survival": 0.25,
+            "time_s": 535.0168
+          },
+          {
+            "event": true,
+            "n_at_risk": 1,
+            "survival": 0.0,
+            "time_s": 631.5054
+          }
+        ],
+        "final_survival": 0.0,
+        "km_median_s": 310.042,
+        "n_censored": 1,
+        "n_events": 4,
+        "n_total": 5
+      },
+      "median_e2e_wall_s": 422.529402,
+      "median_optimistic_e2e_minus_overhead_s": 393.582344,
+      "median_search_wall_s": 422.2625,
+      "median_solver_s": 374.08,
+      "median_subprocess_overhead_fraction": 0.066268,
+      "n_censored": 1,
+      "n_completed": 4,
+      "n_total": 5
+    }
+  },
+  "counts": {
+    "censored_rows": 4,
+    "gpu_rows": 170,
+    "peak_temp_c_observed": 92.0,
+    "total_raw_rows": 192
+  },
+  "pq_gpu_04_commit": "de55fb041a0773b7f1ace3d148e19794d8401cb0",
+  "schema": "shz-pq-gpu-05/baseline-audit/v1"
+}
