@@ -462,7 +462,7 @@
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "ba9388da4bc0677949937df35b133239545ea5d0783c4198b3dccc381b931268"
+          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
         }
       ],
       "functions": [
@@ -491,7 +491,7 @@
       "sources": [
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "ba9388da4bc0677949937df35b133239545ea5d0783c4198b3dccc381b931268"
+          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity/periodic.rs",
@@ -523,7 +523,7 @@
       "sources": [
         {
           "path": "crates/shz-ldk/src/temporal_liquidity.rs",
-          "sha256": "ba9388da4bc0677949937df35b133239545ea5d0783c4198b3dccc381b931268"
+          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
         },
         {
           "path": "crates/shz-ldk/src/temporal_liquidity/periodic.rs",
@@ -554,6 +554,42 @@
         "Rust signed-to-oriented construction correspondence, execution, path selection and arithmetic overflow rejection remain outside automated refinement",
         "No guarantee of liquidity at the original split, optimal capital timing, fees, HTLC state or actual channel execution",
         "Wide algebraic amounts may exceed u64 scheduling domain; timing helper limits 12 binary offers; alternative decompositions and split amounts excluded"
+      ]
+    },
+    "SatsHedgeZero/SplitScheduling.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity.rs",
+          "sha256": "c1f0f4160a187b7a23ad4fa8607d85de82f56494feb5b35373765bd14fbb068d"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity/split_scheduling.rs",
+          "sha256": "8b6db7bd72bce5522db88336d390ce2b84d83fd2f059b5242028af7e3f148250"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity/cycle_decomposition.rs",
+          "sha256": "4ee2629e4ff620445d66139e9ab9a770b78834c26da94b97c3a884a4e59833e6"
+        }
+      ],
+      "functions": [
+        "analyze_split_schedule",
+        "verify_split_schedule",
+        "Problem::block",
+        "Problem::bound",
+        "Problem::visit",
+        "compositions"
+      ],
+      "claims": [
+        "Per-cycle amount conservation preserves signed drift correction and gross linear resource cost",
+        "Completed temporal prefixes and mandatory gross-reserved epoch capacity bound all continuations; monotone bounds for all three capital objectives",
+        "Bounded-head/remainder characterization of all integer compositions and quantum conservation",
+        "Complete ranked prefix cover and local lower bounds certify finite-grid optimum"
+      ],
+      "limits": [
+        "Exact mathematical arithmetic, composition and cover model; Rust ranking/binomial counting and compiled correspondence remain reviewed and regression tested",
+        "Fixed validated decomposition and eligible epochs; common quantum divides each u64 cycle amount, at most 12 cycles, 16 eligible epochs and 4096 complete schedules",
+        "No unrestricted optimal routing, different decomposition, external replenishment or actual live channel execution; atomic netting is hypothetical",
+        "Gross resource prices are linear ticks, no fixed fee per split; freely split objective assumes independently realizable redistribution"
       ]
     }
   }

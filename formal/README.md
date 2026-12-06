@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-13:** see [Minimum-capital split scheduling](SHZ-LEAN-13.md) for exact quantum compositions and temporal prefix certificates.
+
 **SHZ-LEAN-12:** see [Constructive integer cycle decomposition](SHZ-LEAN-12.md) for circulation existence, support-bounded extraction and automatic timing offers.
 
 **SHZ-LEAN-11:** see [Periodic rebalancing](SHZ-LEAN-11.md) for node-imbalance obstructions and finite optimal cycle selection.
