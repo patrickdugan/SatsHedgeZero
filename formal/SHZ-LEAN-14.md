@@ -74,3 +74,14 @@ fixture, requiring no Bitcoin node or network. Expected capital:
 3,000,000,000,000 sats for the synthetic one-trillion-sat payment rounds,
 certified with a root dual. This is an arithmetic scale stress, not a
 real channel or market size recommendation.
+
+## Independent solver comparison
+
+`python3 formal/replay_linear_schedule_oracle.py` reproduces the independently
+constructed shared-edge model comparison, direct balance simulation oracle,
+large amount stress cases and Farkas generation. The retained local run receipt
+is `formal/receipts/linear-scheduling-14.json` (Python 3.13.5, NumPy 2.3.5,
+SciPy 1.17.0). All 972 policy-worlds matched exhaustive enumeration of 8,748
+schedules and closed with one exact root dual. All six large amount cases
+closed at the root. These results do not establish general integrality of the
+relaxation or universally efficient proof generation.
