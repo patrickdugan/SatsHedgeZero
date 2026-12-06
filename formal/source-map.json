@@ -453,6 +453,39 @@
         "At most 12 candidate directed expansion routes; shared reservation budget charges full offered capacity, not live channel liquidity",
         "Frozen liabilities and explicit offers; no bidirectional channel pairing, actual authorization, fee uncertainty or execution"
       ]
+    },
+    "SatsHedgeZero/TemporalLiquidity.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-ldk/src/lib.rs",
+          "sha256": "b34567c93e06ef5c3b8d4397a311fd933e5989d9d42c41a625ce9202036bf362"
+        },
+        {
+          "path": "crates/shz-ldk/src/temporal_liquidity.rs",
+          "sha256": "e77f96997b7e11e93ac887413f9e13d28825b946815ba22a38ac616fc312db56"
+        }
+      ],
+      "functions": [
+        "analyze_temporal_liquidity",
+        "verify_temporal_liquidity",
+        "Summary::epoch",
+        "Summary::then",
+        "Summary::repeated",
+        "Summary::requirement",
+        "route_move"
+      ],
+      "claims": [
+        "Composed directional funding requirements are necessary and sufficient for the fixed ordered principal trace",
+        "Gross reservation implies idealized atomic-net feasibility; final balances conserve capacity",
+        "Exact minimum initial capacity, feasible split interval, and minimum fixed-split or freely-split capital additions",
+        "Repeated-block sizing formula, zero-drift invariance and linear drift growth"
+      ],
+      "limits": [
+        "Exact Int summary model, reviewed Rust path aggregation and checked i128/u128 correspondence, not compiled Rust refinement",
+        "Fixed exogenous payment paths and rebalance cycles; no proof of obligation-to-path translation or global optimum over alternate paths",
+        "AtomicNet is an abstract execution assumption, not ordinary Lightning HTLC behavior",
+        "Costs are gross-principal resource ticks, not actual fee deductions; LDK monitor state, reserves, in-flight HTLCs, commitment fees, authentication and custody remain external"
+      ]
     }
   }
 }
