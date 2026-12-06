@@ -3,3 +3,6 @@ import SatsHedgeZero.PnlAccounting
 import SatsHedgeZero.PnlReservation
 import SatsHedgeZero.LightningBudget
 import SatsHedgeZero.InverseArithmetic
+import SatsHedgeZero.PayoffMonotonicity
+import SatsHedgeZero.LiquidationSearch
+import SatsHedgeZero.CetCoverage

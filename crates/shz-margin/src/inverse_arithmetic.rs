@@ -132,10 +132,11 @@ mod tests {
             assert_eq!(spec.short_liquidation_classification(), up, "{row}");
             let option = match up { ShortLiquidationPrice::WithinU64(p) => Some(p), _ => None };
             assert_eq!(spec.short_liquidation_price_usd(), option, "{row}");
-            if let Some((prev_key, prev_price, prev_long)) = previous {
-                if prev_key == (qty, entry, lm, sm) && prev_price <= price {
-                    assert!(prev_long <= long, "{row}");
-                }
+            if let Some((prev_key, prev_price, prev_long)) = previous
+                && prev_key == (qty, entry, lm, sm)
+                && prev_price <= price
+            {
+                assert!(prev_long <= long, "{row}");
             }
             previous = Some(((qty, entry, lm, sm), price, long));
             count += 1;
