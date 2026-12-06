@@ -12,7 +12,7 @@ open SatsHedgeZero.ObligationGraph
 theorem sumOn_mono (xs : List α) (f g : α → Int)
     (h : ∀ x ∈ xs, f x ≤ g x) : sumOn xs f ≤ sumOn xs g := by
   induction xs with
-  | nil => rfl
+  | nil => simp [sumOn_nil]
   | cons x xs ih =>
     have hx := h x (by simp)
     have ht := ih (fun y hy => h y (by simp [hy]))
@@ -60,11 +60,13 @@ theorem part_le_total (xs : List α) (selected : α → Bool) (f : α → Int)
 theorem complement_zero (xs : List α) (selected : α → Bool) (f : α → Int)
     (h : ∀ x ∈ xs, selected x = false → f x = 0) :
     complement xs selected f = 0 := by
-  unfold complement
-  rw [← sumOn_zero xs]
-  apply sumOn_congr
-  intro x hx
-  cases hb : selected x <;> simp [hb, h x hx]
+  calc
+    complement xs selected f = sumOn xs (fun _ => 0) := by
+      unfold complement
+      apply sumOn_congr
+      intro x hx
+      cases hb : selected x <;> simp [hb, h x hx]
+    _ = 0 := sumOn_zero xs
 
 theorem part_congr (xs : List α) (selected : α → Bool) (f g : α → Int)
     (h : ∀ x ∈ xs, selected x = true → f x = g x) :

@@ -269,7 +269,7 @@
         },
         {
           "path": "crates/shz-utxoref/src/pnl_batch/funding_cut.rs",
-          "sha256": "d1d5e79cbb6540707596598d1237c1295c1e3d8d5a0fd9bd4d07f45f3adccfb4"
+          "sha256": "4ba02851ebfa1d6acd31e34cb674c3e99783bd6afb25250fa118d1de5de7f078"
         }
       ],
       "functions": [

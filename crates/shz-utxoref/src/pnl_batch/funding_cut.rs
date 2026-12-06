@@ -44,8 +44,8 @@ fn add<K: Ord>(map: &mut BTreeMap<K, u128>, key: K, value: u128) -> Result<u128,
     Ok(*sum)
 }
 
-fn sum(values: impl Iterator<Item = u128>) -> Result<u128, UtxoRefError> {
-    values.into_iter().try_fold(0u128, |a, b| a.checked_add(b))
+fn sum(mut values: impl Iterator<Item = u128>) -> Result<u128, UtxoRefError> {
+    values.try_fold(0u128, |a, b| a.checked_add(b))
         .ok_or_else(|| err("funding cut sum overflow"))
 }
 
@@ -267,11 +267,11 @@ mod tests {
 
     fn check_world<const N: usize>(s: [u64; N], d: [u64; N], c: [[u64; N]; N]) -> bool {
         let mut snap = snapshot();
-        for i in 0..N {
+        for (i, row) in c.iter().enumerate() {
             snap.vaults.push(vault(&i.to_string(), "x", (i + 1) as u8, s[i], d[i]));
-            for j in 0..N {
+            for (j, &cap) in row.iter().enumerate() {
                 if i != j {
-                    snap.routes.push(route(&i.to_string(), RouteTarget::Vault(j.to_string()), c[i][j]));
+                    snap.routes.push(route(&i.to_string(), RouteTarget::Vault(j.to_string()), cap));
                 }
             }
         }
