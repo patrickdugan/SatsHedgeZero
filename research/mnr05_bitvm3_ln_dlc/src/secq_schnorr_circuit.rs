@@ -43,6 +43,9 @@ pub const RELATION_SECQ_BIP340_V1: &str = "shz/mnr05-secq256k1-bip340-batch-auth
 pub const AUTH_ACC_DOMAIN: &[u8] = b"SHZ/MNR05/AUTH_ACC/V1";
 pub const BIP340_CHALLENGE_TAG: &[u8] = b"BIP0340/challenge";
 pub const AUTH_STEP_COUNT: usize = 8;
+/// The unchanged step relation binds a u8 index to the incoming counter.
+/// The last valid index is 255 and its output count is 256.
+pub const MAX_AUTH_STEPS: usize = 256;
 
 /// `secp256k1` base field modulus `p = 2^256 - 2^32 - 977` split into big-endian 128-bit halves:
 /// `P_HI = 0xffffffffffffffffffffffffffffffff`, `P_LO = 0xfffffffffffffffffffffffefffffc2f`.
@@ -194,14 +197,27 @@ impl Bip340StepSlot {
 
 pub fn compute_auth_accumulator_chain(slots: &[Bip340StepSlot]) -> ([u8; 32], Vec<[u8; 32]>) {
     assert_eq!(slots.len(), AUTH_STEP_COUNT);
+    compute_bounded_auth_accumulator_chain(slots).expect("legacy eight-slot transcript")
+}
+
+/// Checked variable-length driver for the same fixed-shape relation.
+/// No reset or repeated index, including the u8 boundary.
+pub fn compute_bounded_auth_accumulator_chain(
+    slots: &[Bip340StepSlot],
+) -> Result<([u8; 32], Vec<[u8; 32]>), String> {
+    if slots.is_empty() || slots.len() > MAX_AUTH_STEPS {
+        return Err("signature step count outside 1..=256".into());
+    }
     let mut acc = [0u8; 32];
-    let mut prevs = Vec::with_capacity(AUTH_STEP_COUNT);
+    let mut prevs = Vec::with_capacity(slots.len());
     for (i, s) in slots.iter().enumerate() {
-        assert_eq!(s.step_idx as usize, i);
+        if usize::from(s.step_idx) != i {
+            return Err("nonconsecutive signature slot index".into());
+        }
         prevs.push(acc);
         acc = s.next_accumulator(&acc);
     }
-    (acc, prevs)
+    Ok((acc, prevs))
 }
 
 #[derive(Clone, Debug)]
@@ -778,7 +794,27 @@ where
     if slots.len() != AUTH_STEP_COUNT {
         return Err("expected 8 BIP-340 authorization slots".into());
     }
-    let (final_acc, prevs) = compute_auth_accumulator_chain(slots);
+    prove_and_verify_secq_slots_with_progress(slots, on_progress)
+}
+
+/// Variable-length research driver. The fixed eight-signature settlement API
+/// above remains unchanged. This exposes the same relation, not a new key or
+/// circuit shape, and proves exactly the supplied count.
+pub fn prove_and_verify_secq_slots(
+    slots: &[Bip340StepSlot],
+) -> Result<(Vec<u8>, [u8; 32], SecqBatchAuthProofReceipt), String> {
+    prove_and_verify_secq_slots_with_progress(slots, &mut |_, _, _, _| {})
+}
+
+pub fn prove_and_verify_secq_slots_with_progress<F>(
+    slots: &[Bip340StepSlot],
+    on_progress: &mut F,
+) -> Result<(Vec<u8>, [u8; 32], SecqBatchAuthProofReceipt), String>
+where
+    F: FnMut(&str, String, Option<u32>, Option<u32>),
+{
+    let (final_acc, prevs) = compute_bounded_auth_accumulator_chain(slots)?;
+    let step_count = slots.len();
     let steps: Vec<Mnr05SecqBip340Step> = prevs
         .into_iter()
         .zip(slots.iter().cloned())
@@ -801,8 +837,8 @@ where
 
     let z0 = vec![SecqScalar::ZERO, SecqScalar::ZERO, SecqScalar::ZERO];
     let (final_lo, final_hi) = u128_halves_le_from_digest(&final_acc);
-    let expected_z8 = vec![
-        SecqScalar::from(AUTH_STEP_COUNT as u64),
+    let expected_final = vec![
+        SecqScalar::from(step_count as u64),
         secq_from_u128(final_lo),
         secq_from_u128(final_hi),
     ];
@@ -816,28 +852,28 @@ where
             format!(
                 "Secq256k1 BIP-340 Schnorr fold {} / {} (flag 0x{:02x})",
                 idx + 1,
-                AUTH_STEP_COUNT,
+                step_count,
                 s.slot.sighash_flag
             ),
             Some((idx + 1) as u32),
-            Some(AUTH_STEP_COUNT as u32),
+            Some(step_count as u32),
         );
         rec.prove_step(&pp, s)
             .map_err(|e| format!("Secq prove_step: {e:?}"))?;
     }
     let zn = rec
-        .verify(&pp, AUTH_STEP_COUNT, &z0)
+        .verify(&pp, step_count, &z0)
         .map_err(|e| format!("Secq RecursiveSNARK::verify: {e:?}"))?;
-    if zn != expected_z8 {
+    if zn != expected_final {
         return Err("Secq terminal state mismatch".into());
     }
     let fold_seconds = t_fold.elapsed().as_secs_f64();
 
     on_progress(
         "secq_compress",
-        "Compressing 8-step Secq256k1 RecursiveSNARK via Spartan/IPA".into(),
-        Some(AUTH_STEP_COUNT as u32),
-        Some(AUTH_STEP_COUNT as u32),
+        format!("Compressing {step_count}-step Secq256k1 RecursiveSNARK via Spartan/IPA"),
+        Some(step_count as u32),
+        Some(step_count as u32),
     );
     let t_comp = std::time::Instant::now();
     let compressed = CompressedSNARK::<E1, E2, Mnr05SecqBip340Step, S1, S2>::prove(&pp, &pk, &rec)
@@ -864,14 +900,14 @@ where
             .deserialize(&proof_bytes)
             .map_err(|e| format!("deserialize Secq proof: {e}"))?;
     let verified_zn = decoded_proof
-        .verify(&vk, AUTH_STEP_COUNT, &z0)
+        .verify(&vk, step_count, &z0)
         .map_err(|e| format!("independent Secq verify: {e:?}"))?;
-    if verified_zn != expected_z8 {
+    if verified_zn != expected_final {
         return Err("independent Secq verified state mismatch".into());
     }
     let mut bad_z0 = z0.clone();
     bad_z0[1] += SecqScalar::ONE;
-    let wrong_acc_rejected = decoded_proof.verify(&vk, AUTH_STEP_COUNT, &bad_z0).is_err();
+    let wrong_acc_rejected = decoded_proof.verify(&vk, step_count, &bad_z0).is_err();
     if !wrong_acc_rejected {
         return Err("Secq verifier accepted mutated initial accumulator".into());
     }
@@ -882,7 +918,7 @@ where
         relation: RELATION_SECQ_BIP340_V1.into(),
         curve_cycle: "Secq256k1Engine / Secp256k1Engine (Spartan + IPA, zero trusted setup)".into(),
         trusted_setup_ceremony: false,
-        signature_steps: AUTH_STEP_COUNT,
+        signature_steps: step_count,
         primary_constraints: c1,
         secondary_constraints: c2,
         auth_accumulator_root_hex: hex::encode(final_acc),
@@ -897,4 +933,37 @@ where
         nova_authorization_verified: true,
     };
     Ok((proof_bytes, vk_sha, receipt))
+}
+
+
+#[cfg(test)]
+mod variable_slot_bounds_tests {
+    use super::*;
+    fn slots(n: usize) -> Vec<Bip340StepSlot> {
+        (0..n).map(|i| Bip340StepSlot {
+            step_idx: i as u8, sighash_flag: 0, pubkey_x:[1;32],
+            sighash32:[2;32], sig_rx:[3;32], sig_s:[4;32],
+        }).collect()
+    }
+
+    #[test]
+    fn bounded_accumulator_retains_legacy_and_rejects_wrapped_indices() {
+        // These are transcript hashing tests, not valid Schnorr witnesses.
+        let eight=slots(8);
+        assert_eq!(compute_auth_accumulator_chain(&eight),
+                   compute_bounded_auth_accumulator_chain(&eight).unwrap());
+        for n in [1,8,16,32,64,128,255,256] {
+            let input=slots(n);
+            let (root,prevs)=compute_bounded_auth_accumulator_chain(&input).unwrap();
+            assert_eq!(prevs.len(),n);
+            assert_eq!(prevs[0],[0;32]);
+            assert_eq!(root,input[n-1].next_accumulator(&prevs[n-1]));
+        }
+        assert!(compute_bounded_auth_accumulator_chain(&[]).is_err());
+        assert!(compute_bounded_auth_accumulator_chain(&slots(257)).is_err());
+        let mut bad=slots(16);
+        bad[8].step_idx=7;
+        assert!(compute_bounded_auth_accumulator_chain(&bad).is_err());
+        assert!(prove_and_verify_secq_batch_auth(&slots(16)).is_err());
+    }
 }

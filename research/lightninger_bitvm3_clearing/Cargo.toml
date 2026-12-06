@@ -43,3 +43,7 @@ k256 = { version = "0.13", features = ["arithmetic", "schnorr", "ecdsa", "sha256
 [[example]]
 name = "char_bitvm_stage6"
 required-features = ["char-stage6"]
+
+[[example]]
+name = "char_fast_fold"
+required-features = ["char-stage6"]

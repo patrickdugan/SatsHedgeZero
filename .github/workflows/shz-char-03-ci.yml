@@ -1,0 +1,59 @@
+name: shz-char-03-fast-checkpoints
+on:
+  push:
+    branches: ['research/shz-char-03-*']
+  pull_request:
+    paths:
+      - 'crates/shz-dex/src/routing/char*'
+      - 'crates/shz-dex/tests/char_ordering.rs'
+      - 'research/shz_char_03/**'
+      - 'research/lightninger_bitvm3_clearing/examples/char_fast_fold.rs'
+      - 'research/lightninger_bitvm3_clearing/Cargo.toml'
+      - 'research/mnr05_bitvm3_ln_dlc/src/secq_schnorr_circuit.rs'
+      - '.github/workflows/shz-char-03-ci.yml'
+jobs:
+  fast-checkpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Certified router and fast checkpoint tests
+        run: cargo test --locked -p shz-dex --features char-regtest --test char_ordering
+      - name: Default router build
+        run: cargo check --locked -p shz-dex --no-default-features
+      - name: Model
+        run: |
+          node research/shz_char_03/model.mjs > /tmp/shz-char-03-model.json
+          diff -u research/shz_char_03/receipts/model.json /tmp/shz-char-03-model.json
+
+  recursive-votes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        windows: [2, 4, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Export exact signed fast checkpoint fixture from router replay
+        run: |
+          mkdir -p /tmp/shz-fast-fold
+          set -o pipefail
+          SHZ_FAST_FOLD_WINDOWS=${{ matrix.windows }} SHZ_FAST_FOLD_SCALE_FIXTURE=/tmp/shz-fast-fold/fixture.json cargo test --locked -p shz-dex --features char-regtest --test char_ordering fast_checkpoint_scaled_signed_fixture -- --nocapture | tee /tmp/shz-fast-fold/router-replay.log
+          test -s /tmp/shz-fast-fold/fixture.checkpoint.hex
+      - name: Check bounded transcript driver
+        run: cargo test --locked --manifest-path research/mnr05_bitvm3_ln_dlc/Cargo.toml bounded_accumulator_retains_legacy_and_rejects_wrapped_indices
+      - name: Fold exact fast certificate votes with Secq Nova
+        run: |
+          cargo run --locked --release --manifest-path research/lightninger_bitvm3_clearing/Cargo.toml --features char-stage6 --example char_fast_fold -- prove /tmp/shz-fast-fold/fixture.json /tmp/shz-fast-fold/fixture.checkpoint.hex /tmp/shz-fast-fold/proof
+      - name: Independently reconstruct vote accumulator and verify proof
+        run: |
+          set -o pipefail
+          cargo run --locked --release --manifest-path research/lightninger_bitvm3_clearing/Cargo.toml --features char-stage6 --example char_fast_fold -- verify /tmp/shz-fast-fold/fixture.json /tmp/shz-fast-fold/fixture.checkpoint.hex /tmp/shz-fast-fold/proof | tee /tmp/shz-fast-fold/verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shz-fast-vote-fold-${{ matrix.windows }}-windows
+          path: /tmp/shz-fast-fold/

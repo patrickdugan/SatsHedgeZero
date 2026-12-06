@@ -20,6 +20,8 @@ mod ingress;
 pub mod parity;
 #[path = "char_archive.rs"]
 pub mod archive;
+#[path = "char_fast.rs"]
+pub mod fast;
 #[path = "char_window.rs"]
 pub(crate) mod window;
 pub(crate) use ingress::IngressState;
