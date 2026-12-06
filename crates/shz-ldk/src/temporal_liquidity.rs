@@ -510,7 +510,7 @@ mod tests {
         let mut bad = trace.clone(); bad.channels[1].domain = "y".into(); variants.push(bad);
         let mut bad = trace.clone(); bad.epochs[0].moves[0].to = "b".into(); variants.push(bad);
         let mut bad = trace.clone(); bad.epochs[0].moves[0].path.push("bc".into()); variants.push(bad);
-        let mut bad = trace.clone(); bad.epochs[0].moves.push(bad.epochs[0].moves[0].clone()); variants.push(bad);
+        let mut bad = trace.clone(); let duplicate = bad.epochs[0].moves[0].clone(); bad.epochs[0].moves.push(duplicate); variants.push(bad);
         let mut bad = trace.clone(); bad.epochs.push(bad.epochs[0].clone()); variants.push(bad);
         let mut bad = trace.clone(); bad.channels.push(bad.channels[0].clone()); variants.push(bad);
         let mut bad = trace.clone(); bad.repetitions = 0; variants.push(bad);
