@@ -10,3 +10,4 @@ import SatsHedgeZero.ObligationGraph
 import SatsHedgeZero.VaultAllocation
 import SatsHedgeZero.CapitalBounds
 import SatsHedgeZero.CapitalPlacement
+import SatsHedgeZero.JointExpansion
