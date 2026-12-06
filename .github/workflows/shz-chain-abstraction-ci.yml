@@ -1,0 +1,29 @@
+name: Chain abstraction pilot
+on:
+  pull_request:
+    paths:
+      - 'integrations/chain-abstraction/**'
+      - 'ui/venue/settle.js'
+      - 'ui/venue/crypto.js'
+      - 'ui/venue/sign.wasm'
+      - '.github/workflows/shz-chain-abstraction-ci.yml'
+  push:
+    branches: [main, 'research/ln-intents-01-wallet-onboarding']
+    paths:
+      - 'integrations/chain-abstraction/**'
+      - 'ui/venue/settle.js'
+      - 'ui/venue/crypto.js'
+      - 'ui/venue/sign.wasm'
+      - '.github/workflows/shz-chain-abstraction-ci.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test integrations/chain-abstraction/*.test.mjs
