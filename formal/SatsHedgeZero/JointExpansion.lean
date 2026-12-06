@@ -231,7 +231,7 @@ theorem joint_certificate_optimal {nodes edges : List Nat} {arc : Nat → Arc}
     exact residual_cost_minimum valid otherValid residual unique known
 
 theorem paid_capacity_lower_bound (base limit used paid : Int)
-    (hbase : 0 ≤ base) (hpaid : 0 ≤ paid) (limitBound : paid ≤ limit)
+    (hpaid : 0 ≤ paid) (limitBound : paid ≤ limit)
     (usedBound : used ≤ base + paid) :
     max 0 (used - base) ≤ paid ∧ max 0 (used - base) ≤ limit := by omega
 
