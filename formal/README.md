@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-11:** see [Periodic rebalancing](SHZ-LEAN-11.md) for node-imbalance obstructions and finite optimal cycle selection.
+
 **SHZ-LEAN-10:** see [Temporal channel liquidity](SHZ-LEAN-10.md) for exact directional sizing and repeated-block drift bounds.
 
 **SHZ-LEAN-09:** see [Fixed-charge topology optimization](SHZ-LEAN-09.md) for shared budgets and complete prefix-cover certificates.

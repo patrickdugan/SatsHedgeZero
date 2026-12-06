@@ -64,6 +64,7 @@ jobs:
           cargo +1.96.1 test --locked --release -p shz-utxoref --lib route_sensitivity -- --nocapture 2>&1 | tee formal/artifacts/route-sensitivity-release.log
           cargo +1.96.1 test --locked --release -p shz-utxoref --lib topology -- --nocapture 2>&1 | tee formal/artifacts/topology-release.log
           cargo +1.96.1 test --locked --release -p shz-ldk --lib temporal_liquidity -- --nocapture 2>&1 | tee formal/artifacts/temporal-liquidity-release.log
+          cargo +1.96.1 test --locked --release -p shz-ldk --lib periodic_rebalancing -- --nocapture 2>&1 | tee formal/artifacts/periodic-rebalancing-release.log
           cargo +1.96.1 test --locked --release -p shz-margin --lib inverse_arithmetic 2>&1 | tee formal/artifacts/margin-release.log
           cargo +1.96.1 test --locked --release -p shz-margin --test cet_formal_regressions -- --nocapture 2>&1 | tee formal/artifacts/cet-release.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
