@@ -10,6 +10,8 @@ use shz_margin::CollateralAsset;
 
 use crate::UtxoRefError;
 
+mod pnl_certificate;
+
 #[derive(
     Debug, Clone, PartialEq, Eq, Serialize, Deserialize, BorshSerialize, BorshDeserialize,
 )]
@@ -200,7 +202,7 @@ impl MaxFlowGraph {
 
     /// Edmonds-Karp shortest-augmenting-path max-flow (`O(V * E^2)`).
     /// Defeats greedy-allocation starvation whenever a feasible alternative routing exists!
-    fn edmonds_karp(&mut self, source: usize, sink: usize) -> u64 {
+    fn edmonds_karp(&mut self, source: usize, sink: usize) -> Result<u64, UtxoRefError> {
         let n = self.adj.len();
         let mut total_flow = 0u64;
 
@@ -236,14 +238,19 @@ impl MaxFlowGraph {
             cur = sink;
             while let Some((u, e_idx)) = parent[cur] {
                 let rev_idx = self.adj[u][e_idx].rev;
-                self.adj[u][e_idx].res_cap -= push;
-                self.adj[cur][rev_idx].res_cap += push;
+                self.adj[u][e_idx].res_cap = self.adj[u][e_idx].res_cap
+                    .checked_sub(push)
+                    .ok_or(UtxoRefError::AccountingViolation("forward residual underflow"))?;
+                self.adj[cur][rev_idx].res_cap = self.adj[cur][rev_idx].res_cap
+                    .checked_add(push)
+                    .ok_or(UtxoRefError::AccountingViolation("reverse residual overflow"))?;
                 cur = u;
             }
-            total_flow += push;
+            total_flow = total_flow.checked_add(push)
+                .ok_or(UtxoRefError::AccountingViolation("total flow overflow"))?;
         }
 
-        total_flow
+        Ok(total_flow)
     }
 }
 
@@ -362,11 +369,24 @@ pub fn solve_and_verify_pnl_batch(
                 "cross-domain obligation forbidden",
             ));
         }
-        *net_deltas.get_mut(&ob.from_account_id).unwrap() -= ob.sats as i128;
-        *net_deltas.get_mut(&ob.to_account_id).unwrap() += ob.sats as i128;
+        let debit = net_deltas.get_mut(&ob.from_account_id).unwrap();
+        *debit = debit.checked_sub(i128::from(ob.sats))
+            .ok_or(UtxoRefError::AccountingViolation("obligation debit overflow"))?;
+        let credit = net_deltas.get_mut(&ob.to_account_id).unwrap();
+        *credit = credit.checked_add(i128::from(ob.sats))
+            .ok_or(UtxoRefError::AccountingViolation("obligation credit overflow"))?;
     }
 
-    debug_assert_eq!(net_deltas.values().sum::<i128>(), 0);
+    // Verify the incidence-vector identity for every collateral domain in release builds.
+    let mut domain_delta = BTreeMap::<&str, i128>::new();
+    for a in &snapshot.accounts {
+        let sum = domain_delta.entry(a.netting_set_id.as_str()).or_default();
+        *sum = sum.checked_add(net_deltas[&a.id])
+            .ok_or(UtxoRefError::AccountingViolation("domain delta sum overflow"))?;
+    }
+    if domain_delta.values().any(|&delta| delta != 0) {
+        return Err(UtxoRefError::AccountingViolation("nonzero domain net delta"));
+    }
 
     // 5. Compute post-batch equities `e'_i = e_i + b_i - p_i` & per-vault liability demands.
     let mut post_equities = BTreeMap::new();
@@ -385,7 +405,10 @@ pub fn solve_and_verify_pnl_batch(
                 "payout_sats exceeds positive net PnL in current batch",
             ));
         }
-        let e_next_i128 = (a.equity_sats as i128) + b_i - (a.payout_sats as i128);
+        let e_next_i128 = i128::from(a.equity_sats)
+            .checked_add(b_i)
+            .and_then(|v| v.checked_sub(i128::from(a.payout_sats)))
+            .ok_or(UtxoRefError::AccountingViolation("post-batch intermediate overflow"))?;
         if e_next_i128 < (a.locked_sats as i128) {
             return Err(UtxoRefError::AccountingViolation(
                 "post-batch equity falls below locked_sats",
@@ -495,7 +518,7 @@ pub fn solve_and_verify_pnl_batch(
         }
     }
 
-    let achieved = graph.edmonds_karp(source, sink);
+    let achieved = graph.edmonds_karp(source, sink)?;
     if achieved < required_sink_flow {
         return Err(UtxoRefError::CapacitatedFlowDeficit {
             deficit_sats: required_sink_flow - achieved,
@@ -512,22 +535,33 @@ pub fn solve_and_verify_pnl_batch(
         let mut used_from_src = 0u64;
         for e in &graph.adj[src_node] {
             if let Some((ref from_id, ref target)) = e.route_meta {
-                let net_flow = e.initial_cap - e.res_cap;
+                let net_flow = e.initial_cap.checked_sub(e.res_cap)
+                    .ok_or(UtxoRefError::AccountingViolation("route residual exceeds capacity"))?;
                 if net_flow > 0 {
-                    used_from_src += net_flow;
+                    used_from_src = used_from_src.checked_add(net_flow)
+                        .ok_or(UtxoRefError::AccountingViolation("route usage overflow"))?;
                     route_allocations.push((from_id.clone(), target.clone(), net_flow));
                 }
             }
         }
-        let unallocated_local_surplus = avail - used_from_src;
-        let residual = vault_retained_demand[&v.id] + unallocated_local_surplus;
+        let unallocated_local_surplus = avail.checked_sub(used_from_src)
+            .ok_or(UtxoRefError::AccountingViolation("route usage exceeds vault supply"))?;
+        let residual = vault_retained_demand[&v.id].checked_add(unallocated_local_surplus)
+            .ok_or(UtxoRefError::AccountingViolation("vault residual overflow"))?;
         vault_residuals.insert(v.id.clone(), residual);
     }
 
-    // Verify global satoshi conservation: inputs == fees + payouts + residuals!
-    let sum_payouts: u64 = direct_payouts.values().sum();
-    let sum_residuals: u64 = vault_residuals.values().sum();
-    debug_assert_eq!(total_input_sats, total_fee_sats + sum_payouts + sum_residuals);
+    // Check the allocation certificate independently of the residual-network solver.
+    // The certificate reconstructs supplies, permissions, demands and local surplus.
+    pnl_certificate::verify_allocation(
+        snapshot, &post_equities, &direct_payouts, &vault_residuals, &route_allocations,
+    )?;
+    let outputs = direct_payouts.values().chain(vault_residuals.values())
+        .try_fold(total_fee_sats, |sum, &value| sum.checked_add(value))
+        .ok_or(UtxoRefError::AccountingViolation("total output overflow"))?;
+    if outputs != total_input_sats {
+        return Err(UtxoRefError::AccountingViolation("global satoshi conservation"));
+    }
 
     let mut next_root_payload = borsh::to_vec(&(
         snapshot.epoch_id,
