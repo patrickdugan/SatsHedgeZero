@@ -15,6 +15,7 @@ pub mod durable_capability;
 pub mod adapter;
 pub mod journal;
 pub mod node;
+pub mod temporal_liquidity;
 
 pub use adapter::{AttestError, LaneSettlement, LdkSettlement, SettleError, Side, attest};
 pub use journal::{JournalingPersist, LaneJournal, MonitorRecord};

@@ -1,5 +1,7 @@
 # Lean verification: first tranche
 
+**SHZ-LEAN-10:** see [Temporal channel liquidity](SHZ-LEAN-10.md) for exact directional sizing and repeated-block drift bounds.
+
 **SHZ-LEAN-09:** see [Fixed-charge topology optimization](SHZ-LEAN-09.md) for shared budgets and complete prefix-cover certificates.
 
 **SHZ-LEAN-08:** see [Certified route-value sensitivity](SHZ-LEAN-08.md) for dual interval bounds and capacity sweeps.
