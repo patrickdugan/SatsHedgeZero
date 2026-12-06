@@ -67,8 +67,8 @@ theorem range_inside (f : Nat → Nat) (tol depth lo : Nat) (allow : Bool)
     · have h := List.mem_singleton.mp member
       subst r
       have hpos : 0 < 2 ^ (depth + 1) := Nat.pow_pos (by decide)
-      simp only [Nat.le_refl, true_and]
-      omega
+      change lo ≤ lo ∧ lo < lo + 2 ^ (depth + 1) ∧ lo + 2 ^ (depth + 1) ≤ lo + 2 ^ (depth + 1)
+      exact ⟨Nat.le_refl _, by omega, Nat.le_refl _⟩
     · rcases List.mem_append.mp member with left | right
       · obtain ⟨h1, h2, h3⟩ := ih lo true left
         simp only [Nat.pow_succ]
@@ -141,7 +141,8 @@ theorem member_hit_positive (price : Nat) (xs : List Range)
   | cons t ts ih =>
     rcases List.mem_cons.mp member with eq | mem
     · subst t
-      simp [hits, hit]
+      rw [hits, if_pos hit]
+      omega
     · have hp := ih mem
       simp only [hits]
       omega
@@ -153,7 +154,9 @@ theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs =
   | nil => simp at hr
   | cons t ts ih =>
     by_cases ht : Covers t price
-    · have hz : hits price ts = 0 := by simp [hits, ht] at one; omega
+    · have hz : hits price ts = 0 := by
+        rw [hits, if_pos ht] at one
+        omega
       have er : r = t := by
         rcases List.mem_cons.mp hr with eq | mem
         · exact eq
@@ -178,6 +181,34 @@ theorem hit_member_unique (price : Nat) (xs : List Range) (one : hits price xs =
         · exact mem
       exact ih hone hrt hst
 
+theorem range_payout_bounded (f : Nat → Nat) (total tol depth lo : Nat)
+    (bounded : ∀ p, f p ≤ total) (allow : Bool)
+    (r : Range) (member : r ∈ ranges f tol depth lo allow) :
+    r.payout ≤ total := by
+  induction depth generalizing lo allow with
+  | zero =>
+    simp [ranges] at member
+    subst r
+    exact bounded lo
+  | succ depth ih =>
+    simp only [ranges] at member
+    split at member
+    · have h := List.mem_singleton.mp member
+      subst r
+      change representative f lo (lo + 2 ^ (depth + 1)) ≤ total
+      unfold representative midpoint
+      have hl := bounded lo
+      have hh := bounded (lo + 2 ^ (depth + 1) - 1)
+      omega
+    · rcases List.mem_append.mp member with left | right
+      · exact ih lo true left
+      · exact ih (lo + 2 ^ depth) true right
+
+theorem complementary_error (total a b : Nat)
+    (ha : a ≤ total) (hb : b ≤ total) :
+    ((total - a) - (total - b)) + ((total - b) - (total - a)) =
+      (a - b) + (b - a) := by omega
+
 /-- Every in-domain integer oracle price has exactly one matching range by
 occurrence count, and the representative payout error is bounded. -/
 theorem inverse_cet_correct (q entry total longMargin tol depth price : Nat)
@@ -194,5 +225,27 @@ theorem inverse_cet_correct (q entry total longMargin tol depth price : Nat)
   exact ⟨hc, r, hm, hp, ranges_error f
     (fun x y h => longPayoff_mono q entry total longMargin x y entryPos h)
     tol depth 0 price false r hm hp⟩
+
+/-- The same tolerance holds for the complementary short payout, and the
+representative long and short payouts conserve the total collateral. -/
+theorem inverse_cet_both_payouts (q entry total longMargin tol depth price : Nat)
+    (entryPos : 0 < entry) (inside : price < 2 ^ depth) :
+    let f := longPayoff q entry total longMargin
+    let rs := ranges f tol depth 0 false
+    hits price rs = 1 ∧
+    ∃ r ∈ rs, Covers r price ∧ r.payout + (total - r.payout) = total ∧
+      (r.payout - f price) + (f price - r.payout) ≤ tol ∧
+      ((total - r.payout) - (total - f price)) +
+        ((total - f price) - (total - r.payout)) ≤ tol := by
+  let f := longPayoff q entry total longMargin
+  let rs := ranges f tol depth 0 false
+  obtain ⟨hc, r, hm, hp, he⟩ :=
+    inverse_cet_correct q entry total longMargin tol depth price entryPos inside
+  have hb : ∀ p, f p ≤ total := fun p => longPayoff_bounded q entry total longMargin p
+  have hr := range_payout_bounded f total tol depth 0 hb false r hm
+  have hf := hb price
+  refine ⟨hc, r, hm, hp, by omega, he, ?_⟩
+  rw [complementary_error total r.payout (f price) hr hf]
+  exact he
 
 end SatsHedgeZero.CetCoverage
