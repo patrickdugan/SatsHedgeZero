@@ -7,6 +7,12 @@ on:
       - 'ui/venue/native-funding.js'
       - 'ui/venue/collateral.js'
       - 'ui/venue/venue.js'
+      - 'ui/venue/external-wallet.js'
+      - 'ui/venue/test/external-wallet.test.mjs'
+      - 'crates/shz-venue/src/wallet.rs'
+      - 'crates/shz-venue/src/http.rs'
+      - 'crates/shz-venue/Cargo.toml'
+      - 'Cargo.lock'
       - 'ui/venue/test/native-funding.test.mjs'
       - 'sdk/vectors/collateral_vectors.json'
       - 'ui/venue/crypto.js'
@@ -20,6 +26,12 @@ on:
       - 'ui/venue/native-funding.js'
       - 'ui/venue/collateral.js'
       - 'ui/venue/venue.js'
+      - 'ui/venue/external-wallet.js'
+      - 'ui/venue/test/external-wallet.test.mjs'
+      - 'crates/shz-venue/src/wallet.rs'
+      - 'crates/shz-venue/src/http.rs'
+      - 'crates/shz-venue/Cargo.toml'
+      - 'Cargo.lock'
       - 'ui/venue/test/native-funding.test.mjs'
       - 'sdk/vectors/collateral_vectors.json'
       - 'ui/venue/crypto.js'
@@ -36,4 +48,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test integrations/chain-abstraction/*.test.mjs ui/venue/test/native-funding.test.mjs ui/venue/test/settle.test.mjs
+      - run: node --test integrations/chain-abstraction/*.test.mjs ui/venue/test/native-funding.test.mjs ui/venue/test/settle.test.mjs ui/venue/test/external-wallet.test.mjs
+  wallet-rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p shz-venue --locked wallet::tests

@@ -8,6 +8,7 @@ import { renderAgents } from './agents.js';
 import * as Opt from './options.js';
 import * as Spot from './spot.js';
 import * as Coll from './collateral.js';
+import { externalProvider, connectExternal } from './external-wallet.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -222,16 +223,18 @@ function setCollateral(c) {
 function renderAll() { renderTop(); renderBook(); renderTrades(); renderBottom(); renderWallet(); renderEst(); renderWalletBtn(); }
 
 // ---------- wallet connect ----------
-const WALLET_NAMES = { nostr: 'Nostr', lnurl: 'Lightning (LNURL-auth)' };
+const WALLET_NAMES = { nostr: 'Nostr', lnurl: 'Lightning (LNURL-auth)', solana: 'Phantom (Solana)', evm: 'MetaMask (EVM)' };
+const walletIdValid = w => !!w && ({nostr: /^[0-9a-f]{64}$/, lnurl: /^[0-9a-f]{66}$/, solana: /^[0-9a-f]{64}$/, evm: /^[0-9a-f]{40}$/}[w.kind]?.test(w.wallet)) && Number.isFinite(w.expires_us);
 const walletExpired = () => !!st.wallet && st.wallet.expires_us / 1000 <= Date.now();
 function renderWalletBtn() {
   const b = $('wbtn'); if (!b) return;
-  b.textContent = st.wallet ? `${st.wallet.kind === 'nostr' ? 'Nostr' : 'LN'} ${short(st.wallet.wallet)}${walletExpired() ? ' (expired)' : ''}` : st.owner ? 'Local key ' + short(st.owner) : 'Connect wallet';
+  b.textContent = st.wallet ? `${WALLET_NAMES[st.wallet.kind]} ${short(st.wallet.wallet)}${walletExpired() ? ' (expired)' : ''}` : st.owner ? 'Local key ' + short(st.owner) : 'Connect wallet';
   b.title = st.wallet ? 'Connected wallet ' + st.wallet.wallet : '';
 }
-let lnurlAbort = null, modalView = 'list';
+let lnurlAbort = null, externalAbort = null, modalView = 'list';
+function cancelExternal() { externalAbort?.abort(); externalAbort=null; }
 function openModal(view = st.wallet && !walletExpired() ? 'connected' : 'list') { $('wmodal').hidden = false; renderModal(view); }
-function closeModal() { if (lnurlAbort) lnurlAbort.abort(); lnurlAbort = null; $('wmodal').hidden = true; }
+function closeModal() { cancelExternal(); if (lnurlAbort) lnurlAbort.abort(); lnurlAbort = null; $('wmodal').hidden = true; }
 function tradeKeyFor(slot) {
   const k = store.get(TRADE_KEY_PREFIX + slot);
   if (k && /^[0-9a-f]{64}$/.test(k)) return unhex(k);
@@ -242,6 +245,7 @@ async function finishConnect(r, tradeSecret) {
   closeModal();
 }
 function renderModal(view) {
+  cancelExternal();
   if (lnurlAbort) { lnurlAbort.abort(); lnurlAbort = null; }
   modalView = view;
   const body = $('wmbody'), set = (h) => { body.innerHTML = h; };
@@ -251,10 +255,13 @@ function renderModal(view) {
   if (view === 'list') {
     const hasNostr = nostrAvailable(window), hasWebln = !!window.webln;
     set(`<div class="mnote">Connecting proves you control a wallet key and authorizes a trading key in this browser. The wallet never sees your orders; the trading key signs them. Testnet only.</div>
+      <button class="wopt" id="msolana"><b>Phantom (Solana)</b><span>Sign a testnet wallet link. Bitcoin funds and the browser owner key remain separate.</span></button>
+      <button class="wopt" id="mevm"><b>MetaMask (EVM)</b><span>Sign a testnet wallet link with an EOA. No payment requested.</span></button>
       <button class="wopt" id="mnostr"><b>Browser extension (Nostr / Alby)</b><span>${hasNostr ? 'NIP-07 signer detected. The extension signs one authorization event.' : 'No NIP-07 extension detected. Install Alby or nos2x, then reload.'}</span></button>
       <button class="wopt" id="mln"><b>Lightning wallet (scan LNURL-auth QR)</b><span>Phoenix, Zeus, Breez, BlueWallet, Blixt, Alby mobile. Scan the QR code with the wallet.</span></button>
       <button class="wopt" id="mlocal"><b>Local testnet key</b><span>${st.owner && !st.wallet ? 'Keep using the key already in this browser.' : 'Generate a throwaway key stored in this browser. Testnet only.'}</span></button>
       ${hasWebln ? '<button class="wopt" id="mwebln"><b>WebLN wallet detected</b><span>Show its name. Identity display only.</span></button>' : ''}<div id="mweblninfo"></div>`);
+    wire('msolana', () => renderModal('solana')); wire('mevm', () => renderModal('evm'));
     wire('mnostr', () => renderModal('nostr')); wire('mln', () => renderModal('lnurl'));
     wire('mlocal', async () => { if (!st.owner || st.wallet) await setKey(randomKey()); closeModal(); });
     wire('mwebln', async () => {
@@ -262,6 +269,19 @@ function renderModal(view) {
       const i = await weblnInfo(window);
       $('mweblninfo').innerHTML = !i ? err('WebLN wallet disappeared') : `<div class="est"><div><span>WebLN wallet</span><span>${esc(i.alias || 'unnamed')}</span></div>${i.pubkey ? `<div><span>Node key</span><span>${esc(short(i.pubkey))}</span></div>` : ''}</div>${i.error ? err(i.error) : ''}<div class="mnote">Identity display only. This venue has no Lightning backend (its channel adapter is simulated), so no invoices or payments are requested, and a WebLN node key proves nothing here. Use the Nostr or QR option to sign in.</div>`;
     });
+  } else if (view === 'solana' || view === 'evm') {
+    set(`<div class="mnote">Authorize a separate testnet browser owner key. This key remains responsible for Bitcoin collateral and recovery; connecting your external wallet does not back it up. Your wallet signs a readable login message only.</div><div id="mstate" class="msg">Waiting for wallet…</div>${back}`);
+    const ctl=new AbortController(); externalAbort=ctl;
+    wire('mback', () => renderModal('list'));
+    (async()=>{
+      try {
+        const provider=externalProvider(view,window);
+        if(!provider)throw Error('Wallet extension absent or ambiguous. Enable the intended wallet and reload.');
+        const r=await connectExternal({api,kind:view,provider,network:st.template?.scope?.network,tradeKeyFor,signal:ctl.signal});
+        if(ctl.signal.aborted)return;
+        await finishConnect(r,r.tradeSecret);
+      } catch(e) { if(!ctl.signal.aborted&&$('mstate'))$('mstate').outerHTML=err(e.message||String(e)); }
+    })();
   } else if (view === 'nostr') {
     set(`<div class="mnote">Your extension will ask you to sign one authorization event for this venue (a Nostr event, never a payment). Approve it to continue.</div><div id="mstate" class="msg">Waiting for the extension…</div>${back}`);
     wire('mback', () => renderModal('list'));
@@ -297,7 +317,7 @@ function renderModal(view) {
     const w = st.wallet;
     set(`<div class="est"><div><span>Wallet</span><span>${esc(WALLET_NAMES[w.kind])}</span></div><div><span>Wallet key</span><span title="${esc(w.wallet)}">${esc(short(w.wallet))}</span></div><div><span>Trading key</span><span title="${esc(st.owner)}">${esc(short(st.owner))}</span></div><div><span>Authorized until</span><span>${esc(new Date(w.expires_us / 1000).toLocaleString('en-GB'))}</span></div></div>
       <button class="btn" id="mrenew">Renew authorization</button><button class="btn" id="mdisc">Disconnect</button>`);
-    wire('mrenew', () => renderModal(w.kind === 'nostr' ? 'nostr' : 'lnurl')); wire('mdisc', () => { disconnectWallet(); closeModal(); });
+    wire('mrenew', () => renderModal(w.kind)); wire('mdisc', () => { disconnectWallet(); closeModal(); });
   }
 }
 function disconnectWallet() {
@@ -412,7 +432,7 @@ async function init() {
   const k = store.get(KEY_STORE);
   if (k && /^[0-9a-f]{64}$/.test(k)) {
     let w = null; try { w = JSON.parse(store.get(WALLET_STORE) || 'null'); } catch { /* corrupt */ }
-    if (w && !(w.kind in WALLET_NAMES && /^[0-9a-f]{64,66}$/.test(w.wallet) && Number.isFinite(w.expires_us))) w = null;
+    if (w && !walletIdValid(w)) w = null;
     try { await setKey(unhex(k), w); } catch { store.del(KEY_STORE); }
   }
   await pollAll(); refreshBatches(); reconnectWs(); renderAll();
