@@ -31,7 +31,7 @@ noncomputable def dualBill (edges : List Nat) (arc : Nat → Arc)
 
 theorem arc_savings_upper (f g cap delta r : Int)
     (bf : 0 ≤ f ∧ f ≤ cap) (bg : 0 ≤ g ∧ g ≤ cap + delta)
-    (nonneg : 0 ≤ delta)
+    (_nonneg : 0 ≤ delta)
     (forward : f < cap → 0 ≤ r) (reverse : 0 < f → r ≤ 0) :
     r * f - r * g ≤ max 0 (-r) * delta := by
   by_cases hr : 0 ≤ r
