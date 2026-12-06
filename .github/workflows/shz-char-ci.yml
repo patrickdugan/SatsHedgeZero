@@ -9,6 +9,7 @@ on:
       - 'crates/shz-venue/**'
       - 'bins/shz-char-router/**'
       - 'research/shz_char_01/**'
+      - 'research/shz_char_02/WindowSafety.lean'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.github/workflows/shz-char-ci.yml'
@@ -37,6 +38,11 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Run Rust, independent canonical encoding, finite models, and Lean
         run: python3 research/shz_char_01/run_checks.py --lean "$(command -v lean)"
+      - name: Audit the certified-window and native skip model
+        run: |
+          python3 research/shz_char_01/formal/check.py --lean "$(command -v lean)" \
+            --source research/shz_char_02/WindowSafety.lean --namespace WindowSafety \
+            --output /tmp/shz-char-02-window-lean.json
       - name: Run separate CLI replicas
         run: |
           cargo build --locked -p shz-char-router --features mock-regtest
@@ -57,6 +63,7 @@ jobs:
             research/shz_char_01/receipts/
             research/shz_char_01/formal/receipt.json
             research/shz_char_01/model/receipt.json
+            /tmp/shz-char-02-window-lean.json
   native-char:
     if: github.event_name == 'workflow_dispatch' && inputs.native_regtest
     runs-on: ubuntu-latest

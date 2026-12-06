@@ -1,0 +1,51 @@
+{
+  "checked_at_utc": "2026-12-06T03:00:39.537074+00:00",
+  "checker_sha256": "2007f2ebb66e9d71b0c0a69f0bf8280d8c9165ed39f82d1d4354624febf0d6c6",
+  "compiler": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "forbidden_tokens": [],
+  "kernel_check": "passed",
+  "schema": "shz-char-lean-receipt/v1",
+  "scope": "Abstract fixed-electorate and state-transition theorems; Rust, signatures, PureSign, storage and native consensus are outside the formal refinement boundary.",
+  "source": "WindowSafety.lean",
+  "source_sha256": "ede4ea3c862c1b0d7c0da77dabfa2e073fc721fdbbc6b909370fd3ff4c3e490f",
+  "theorem_axioms": {
+    "accepted_window_is_exact": [
+      "propext"
+    ],
+    "command_budget": [
+      "Quot.sound",
+      "propext"
+    ],
+    "control_cannot_interleave": [
+      "Quot.sound",
+      "propext"
+    ],
+    "cursor_monotone": [
+      "propext"
+    ],
+    "equivocation_defeats_those_weight_checks": [],
+    "impossible_excludes_decision_without_reuse": [
+      "Quot.sound",
+      "propext"
+    ],
+    "no_future_or_cross_account_cancel": [],
+    "no_reorg_dispatch_or_repeat": [
+      "propext"
+    ],
+    "no_skip": [
+      "propext"
+    ],
+    "prefetched_child_requires_accepted_parent": [],
+    "preserved_nonce": [
+      "propext"
+    ],
+    "reorg_preserves_finalized_cursor_and_blocks_extension": [
+      "propext"
+    ],
+    "termination_fences_further_commits": [
+      "propext"
+    ]
+  },
+  "theorem_count": 13,
+  "toolchain": "leanprover/lean4:v4.19.0"
+}

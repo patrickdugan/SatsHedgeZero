@@ -43,11 +43,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", default=shutil.which("lean"))
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("receipt.json"))
+    parser.add_argument("--source", type=Path, default=Path(__file__).with_name("CharIntegration.lean"))
+    parser.add_argument("--namespace", default="CharIntegration")
     args = parser.parse_args()
     if not args.lean:
         parser.error("Lean is required; install the version in lean-toolchain")
-    here = Path(__file__).resolve().parent
-    source_path = here / "CharIntegration.lean"
+    source_path = args.source.resolve()
+    if not re.fullmatch(r"[A-Za-z0-9_.]+", args.namespace):
+        parser.error("expected a Lean namespace name")
     source = source_path.read_text()
     clean = without_comments(source)
     forbidden = re.findall(r"\b(?:sorry|admit|axiom)\b", clean)
@@ -59,17 +62,18 @@ def main() -> None:
     version = subprocess.run([args.lean, "--version"], check=True, text=True, capture_output=True).stdout.strip()
     if "version 4.19.0," not in version:
         raise SystemExit(f"expected pinned Lean 4.19.0; received {version}")
-    audit_source = source + "\n" + "\n".join(f"#print axioms CharIntegration.{name}" for name in names) + "\n"
+    audit_source = source + "\n" + "\n".join(f"#print axioms {args.namespace}.{name}" for name in names) + "\n"
     with tempfile.TemporaryDirectory(prefix="shz-char-lean-") as directory:
         path = Path(directory) / "Audit.lean"
         path.write_text(audit_source)
-        checked = subprocess.run([args.lean, str(path)], text=True, capture_output=True, cwd=here)
+        checked = subprocess.run([args.lean, str(path)], text=True, capture_output=True, cwd=source_path.parent)
     if checked.returncode:
         raise SystemExit(checked.stdout + checked.stderr)
     permitted = {"propext", "Classical.choice", "Quot.sound"}
     audited: dict[str, list[str]] = {}
     for name in names:
-        pattern = rf"'CharIntegration\.{name}' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)"
+        qualified = re.escape(f"{args.namespace}.{name}")
+        pattern = rf"'{qualified}' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)"
         matched = re.search(pattern, checked.stdout)
         if not matched:
             raise SystemExit(f"missing kernel dependency output for {name}:\n{checked.stdout}")
@@ -82,7 +86,7 @@ def main() -> None:
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
         "toolchain": "leanprover/lean4:v4.19.0",
         "compiler": version,
-        "source": "CharIntegration.lean",
+        "source": source_path.name,
         "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
         "checker_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "kernel_check": "passed",
