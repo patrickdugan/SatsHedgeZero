@@ -8,6 +8,7 @@ on:
       - 'crates/shz-dex/src/routing/**'
       - 'crates/shz-dex/tests/char_ordering.rs'
       - 'bins/shz-char-router/**'
+      - 'research/lightninger_bitvm3_clearing/examples/char_match_lab.rs'
       - '.github/workflows/shz-char-02-ci.yml'
 jobs:
   parity:
@@ -32,6 +33,13 @@ jobs:
             | tee /tmp/shz-char-02-window.log
           sed -n '/^{/p' /tmp/shz-char-02-window.log > /tmp/shz-char-02-window.jsonl
           test -s /tmp/shz-char-02-window.jsonl
+      - name: Retain signed market trace
+        run: |
+          set -o pipefail
+          cargo test --locked -p shz-dex --features char-regtest --test char_ordering signed_market -- --nocapture \
+            | tee /tmp/shz-char-02-market.log
+          sed -n '/^{/p' /tmp/shz-char-02-market.log > /tmp/shz-char-02-market.jsonl
+          test "$(wc -l < /tmp/shz-char-02-market.jsonl)" -eq 5
       - name: Default build
         run: cargo check --locked -p shz-dex --no-default-features
       - uses: actions/upload-artifact@v4
@@ -42,3 +50,22 @@ jobs:
             /tmp/shz-char-02-model.json
             /tmp/shz-char-02-window.log
             /tmp/shz-char-02-window.jsonl
+            /tmp/shz-char-02-market.jsonl
+  bounded-nova-match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check bounded constraints and prove matching arithmetic
+        run: |
+          manifest=research/lightninger_bitvm3_clearing/Cargo.toml
+          cargo test --locked --release --manifest-path "$manifest" --example char_match_lab
+          cargo run --locked --release --manifest-path "$manifest" --example char_match_lab -- /tmp/shz-char-02-proof
+          cargo run --locked --release --manifest-path "$manifest" --example char_match_lab -- --verify /tmp/shz-char-02-proof \
+            > /tmp/shz-char-02-proof/independent-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shz-char-02-bounded-match
+          path: /tmp/shz-char-02-proof/
