@@ -1,0 +1,94 @@
+{
+  "schema": "shz-pq-dlc-13/batch-digests/v1",
+  "parent": "0440dd88ba849c0d37b36070ad15154e7790cde2",
+  "status": "CPU_REFERENCE_PASS_CUDA_BUILD_AND_REGTEST_PENDING",
+  "upstream": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "source_pins": {
+    "research/pqsb_01/nonce_search.cu": "039de0dfa533c80677bf37e445b52509de2dc993",
+    "research/pq_dlc_07/persistent_seeded_nonce.cu": "7ba5d66612d973508c53fb459b1f05331ef8ba5e"
+  },
+  "local_python": "3.13.5",
+  "local_tests_passed": 9,
+  "local_tests_failed": 0,
+  "wall_seconds": 1.304,
+  "padding_cases": 160,
+  "hashoutputs_comparisons": 512,
+  "full_context_comparisons": 1024,
+  "changed_output_bytes_detected": 355,
+  "wire_fixture_batches": 4,
+  "invalid_probe_receipts": 10,
+  "remote_source_replacement_boundaries_verified": 8,
+  "first_run": "Three errors from including the output-count byte in hashOutputs; corrected raw slice from 46 to 47 and replayed all tests.",
+  "local_git_blobs": {
+    "batch_digest.py": "7987a9330f83d223f7cdf143c079183a1ac07242",
+    "batch_probe.py": "64d8c25bc9fb95d2390a47d7b2e6433164a73fe5",
+    "build_worker.py": "ce608bfb204adddc43c27e367ea7bb09b7c8291c",
+    "test_batch_digest.py": "c39f88d96c6892ae9e4bb95b4e9a9bc9a52a56a1",
+    "test_batch_probe.py": "f19565e1fe082004f706ba6eae0a67aa02e2ef6a"
+  },
+  "local_sha256": {
+    "batch_digest.py": "d5377369174f90a8489c85e49e664c2a23cc33666b2d406b3bb9979caf443a08",
+    "batch_probe.py": "d9db38067a78aa4b1c83cc60c30e596b3c54a2c5cf6fb702907234e97c3d3220",
+    "build_worker.py": "db78209ec10278ba6cec11f945ba95748e324995544b9cc82abb7fe5f5aa0439",
+    "test_batch_digest.py": "1afb66ba3364d92df36929222cc5e9bd7ff5b76ecee40f7888fc321563747985",
+    "test_batch_probe.py": "24ca4e16974c79069fd72b720085933de9766aa0e6bffb413622bebc6d30a42a"
+  },
+  "block_model": [
+    {
+      "payouts": 1,
+      "bytes": 86,
+      "precomputed_blocks": 0,
+      "full_first_pass_blocks": 2,
+      "variable_first_pass_blocks": 2
+    },
+    {
+      "payouts": 2,
+      "bytes": 129,
+      "precomputed_blocks": 1,
+      "full_first_pass_blocks": 3,
+      "variable_first_pass_blocks": 2
+    },
+    {
+      "payouts": 3,
+      "bytes": 172,
+      "precomputed_blocks": 2,
+      "full_first_pass_blocks": 3,
+      "variable_first_pass_blocks": 1
+    },
+    {
+      "payouts": 4,
+      "bytes": 215,
+      "precomputed_blocks": 2,
+      "full_first_pass_blocks": 4,
+      "variable_first_pass_blocks": 2
+    },
+    {
+      "payouts": 8,
+      "bytes": 387,
+      "precomputed_blocks": 5,
+      "full_first_pass_blocks": 7,
+      "variable_first_pass_blocks": 2
+    },
+    {
+      "payouts": 16,
+      "bytes": 731,
+      "precomputed_blocks": 10,
+      "full_first_pass_blocks": 12,
+      "variable_first_pass_blocks": 2
+    },
+    {
+      "payouts": 32,
+      "bytes": 1419,
+      "precomputed_blocks": 21,
+      "full_first_pass_blocks": 23,
+      "variable_first_pass_blocks": 2
+    }
+  ],
+  "actual_qsb2_parity": false,
+  "compiled_worker": false,
+  "gpu_jobs": 0,
+  "core_regtest_spends": 0,
+  "lean_tests": 0,
+  "production_enabled": false,
+  "blocker": "Container cannot resolve github.com; nvcc, bitcoind and Lean unavailable. Connector used to publish; local tests use synthetic transaction and predicate fixtures, not the upstream runtime."
+}
