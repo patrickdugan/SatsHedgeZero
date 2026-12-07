@@ -228,6 +228,9 @@ impl Registry {
         for c in commands { outcomes.push(next.apply(c)?); }
         Ok((next,outcomes))
     }
+    pub(crate) fn preview_root(&self, commands: &[Command]) -> Result<Hash> {
+        Ok(self.execute(commands)?.0.state_root())
+    }
     /// Build candidate checkpoint bytes for offline tests or later native adapter.
     /// native_reference is opaque; no native certificate has been verified here.
     pub fn candidate(&self, native_reference: Hash, commands: &[Command]) -> Result<(Vec<u8>,Head,Vec<Outcome>)> {
@@ -244,7 +247,7 @@ impl Registry {
         let head=Head { sequence, digest:tagged_hash(b"SHZ/PQSB/CHECKPOINT/V1",&b) };
         Ok((b,head,outcomes))
     }
-    fn accept_record(&mut self, raw: &[u8]) -> Result<()> {
+    pub(crate) fn accept_record(&mut self, raw: &[u8]) -> Result<()> {
         if raw.len()>MAX_FRAME { return Err(Error::Bounds); }
         let mut r=Reader(raw);
         if r.byte()?!=VERSION { return Err(Error::Encoding); }

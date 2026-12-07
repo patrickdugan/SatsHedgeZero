@@ -2544,7 +2544,7 @@ fn fast_checkpoint_scaled_signed_fixture() {
     use shz_char::signer::{DurableSigner, SignerIdentity};
     let count:usize=std::env::var("SHZ_FAST_FOLD_WINDOWS").ok()
         .map(|s|s.parse().expect("numeric window count")).unwrap_or(4);
-    assert!((2..=32).contains(&count) && count%2==0);
+    assert!((2..=32).contains(&count) && count.is_multiple_of(2));
     let t=Temp::new();
     let path=t.path("scaled.wal");
     let mut g=window_gate(8);
@@ -2565,7 +2565,7 @@ fn fast_checkpoint_scaled_signed_fixture() {
     for i in 0..count {
         let t0=std::time::Instant::now();
         let now=T0+200_000+25_000*i as u64;
-        let (n,action,side)=if i%2==0 {(1,Action::Post,OrderSide::Short)}
+        let (n,action,side)=if i.is_multiple_of(2) {(1,Action::Post,OrderSide::Short)}
                             else {(2,Action::Take,OrderSide::Long)};
         let auth=AuthenticatedCommand::new(RouterEvent::Submit {
             intent:intent(n,(i/2+1) as u64,action,side,1000),entitlement:None,now,
