@@ -44,6 +44,13 @@ Orchestrated under bounded process-tree RAM (`<= 2,048 MiB`/worker, `<= 6,144 Mi
 - `demo-64` (`64` trades, `28.62M` constraints): **warm `379.03 s` (`10.13 rows/min`)** / resume `8.84 s`, `4,927.0 MiB` peak aggregate RSS.
 - **`demo-128` (`128` trades, `57.01M` constraints)**: **warm `714.58 s` (`10.75 rows/min`)** / resume `11.00 s` (`65×`), flat `1,642.7 MiB` peak/worker and **`4,927.6 MiB` peak aggregate RSS (`< 6 GiB`)**.
 
+### Matched 116-Bit WHIR Profile Support (`--whir-profile`, `WHIR-BITVM-TRACE-03`)
+
+`whir_shard_prover prove-shard` accepts `--whir-profile <gc-tuned|r2_f6_4_p24|r6_f7_4_p24|recommended>` (all enforcing identical `116`-bit classical `JohnsonBound` + `116`-bit Merkle security, preserving `--gc-tuned` backward compatibility). Empirical 4-thread CPU benchmarking under a hard `6,144 MiB` process-tree RSS cap (`demo-16`, `shard-000`, `k = 1`, `443,699` constraints):
+- **`r1_f6_4_p16` (`gc-tuned`)**: **`49.04 s` cold / `44.62 s` warm**, **`1,620.9–1,630.4 MiB` peak HWM** (`1,095,482 B` proof) — fits comfortably in `6 GiB` and is verified interactively by `WHIR-BITVM-TRACE-03` with `<= 35.78 MiB` one-time garbled data.
+- **`r2_f6_4_p24` (`2×` blowup, `pow=24`)**: `1,984.8 MiB` peak HWM, timed out at `360.3 s` due to `24`-bit PoW grinding across WHIR rounds on 4 CPU threads.
+- **`r6_f7_4_p24` (`32×` blowup, monolithic `6.299B`-gate minimum)**: `setup_keys` alone consumes `5,081.5 MiB` in `292.15 s`, then `prove` breaches the `6,144 MiB` hard memory cap at **`6,156.0 MiB` (`318.17 s`, killed by watchdog)** — confirming that interactive trace bisection eliminates the need for high-RAM monolithic parameter blowup.
+
 ## License & Verification Boundary
 
 - This crate is **MIT** and contains zero GPL-3.0 code.

@@ -143,6 +143,96 @@ pub fn gc_tuned_spark_config(
     })
 }
 
+/// Named 116-bit classical JohnsonBound SPARK WHIR parameter profiles for matched prover/verifier comparisons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WhirProfile {
+    /// Low-RAM baseline (`r1_f6_4_p16`, `gc-tuned`, `1x` domain blowup).
+    GcTuned,
+    /// Moderate `2x` domain blowup (`r2_f6_4_p24`, `pow_bits = 24`).
+    R2F64P24,
+    /// Monolithic-verifier minimum (`r6_f7_4_p24`, `32x` domain blowup, `6.299B` monolithic gates).
+    R6F74P24,
+    /// Upstream `spartan-whir` recommended defaults.
+    Recommended,
+}
+
+impl WhirProfile {
+    pub fn parse(s: &str) -> Result<Self, String> {
+        match s {
+            "gc-tuned" | "r1_f6_4_p16" | "r1-f6-4-p16" => Ok(Self::GcTuned),
+            "r2_f6_4_p24" | "r2-f6-4-p24" => Ok(Self::R2F64P24),
+            "r6_f7_4_p24" | "r6-f7-4-p24" => Ok(Self::R6F74P24),
+            "recommended" => Ok(Self::Recommended),
+            other => Err(format!(
+                "unknown --whir-profile '{other}' (expected gc-tuned | r2_f6_4_p24 | r6_f7_4_p24 | recommended)"
+            )),
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::GcTuned => "r1_f6_4_p16",
+            Self::R2F64P24 => "r2_f6_4_p24",
+            Self::R6F74P24 => "r6_f7_4_p24",
+            Self::Recommended => "recommended",
+        }
+    }
+
+    pub fn cache_tag_suffix(self) -> &'static str {
+        match self {
+            Self::GcTuned => "gc1",
+            Self::R2F64P24 => "r2_f6_4_p24",
+            Self::R6F74P24 => "r6_f7_4_p24",
+            Self::Recommended => "gc0",
+        }
+    }
+}
+
+/// Build the exact 116-bit classical `JohnsonBound` [`SpartanSnarkConfig`] for a [`WhirProfile`].
+pub fn spark_config_for_profile(
+    shape: &spartan_whir::R1csShape<F>,
+    profile: WhirProfile,
+) -> Result<SpartanSnarkConfig, String> {
+    match profile {
+        WhirProfile::GcTuned => gc_tuned_spark_config(shape),
+        WhirProfile::Recommended => recommended_spark_config(shape),
+        WhirProfile::R2F64P24 => custom_116bit_spark_config(2, 6, 4, 2, 4, 24),
+        WhirProfile::R6F74P24 => custom_116bit_spark_config(6, 7, 4, 4, 4, 24),
+    }
+}
+
+fn custom_116bit_spark_config(
+    large_rate: usize,
+    large_first: usize,
+    large_rest: usize,
+    witness_rate: usize,
+    witness_fold: usize,
+    pow_bits: u32,
+) -> Result<SpartanSnarkConfig, String> {
+    let make = |rate: usize, first: usize, rest: usize| WhirParams {
+        pow_bits,
+        folding_factor: first,
+        starting_log_inv_rate: rate,
+        rs_domain_initial_reduction_factor: first,
+        folding_schedule: Some(WhirFoldingSchedule::ConstantFromSecondRound { first, rest }),
+        round_log_inv_rates: vec![],
+    };
+    Ok(SpartanSnarkConfig {
+        matrix_closing: MatrixClosingMode::Spark,
+        security: SecurityConfig {
+            security_level_bits: 116,
+            merkle_security_bits: 116,
+            soundness_assumption: SoundnessAssumption::JohnsonBound,
+        },
+        whir_params: make(witness_rate, witness_fold, witness_fold),
+        spark_whir_params: Some(SparkWhirParams {
+            fixed_value: make(large_rate, large_first, large_rest),
+            fixed_audit: make(large_rate, witness_fold, witness_fold),
+            read: make(large_rate, large_first, large_rest),
+        }),
+    })
+}
+
 /// Concrete inputs extracted from a verified `shz-nova-bitvm` batch ready for R1CS synthesis.
 pub struct BatchProofInputs {
     pub label: String,

@@ -16,11 +16,11 @@ use std::{
 use serde::Deserialize;
 use serde_json::json;
 use shz_whir_batch_settlement::{
-    build_three_party_clearing_inputs,
+    WhirProfile, build_three_party_clearing_inputs,
     shard::{
         PreparedBatchFile, WarmProverState, WarmVerifierState, cold_verify_artifact,
         current_rss_bytes, peak_rss_bytes, prepare_batch_file, prepare_demo_batch_file,
-        prove_journal_anchor, prove_row_shard,
+        prove_journal_anchor, prove_row_shard_with_profile,
     },
 };
 
@@ -269,17 +269,27 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                 .map_err(|_| "invalid --end")?;
             let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
             let gc_tuned = has_flag(&args, "--gc-tuned");
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => {
+                    if gc_tuned {
+                        WhirProfile::GcTuned
+                    } else {
+                        WhirProfile::Recommended
+                    }
+                }
+            };
             let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
             let batch: PreparedBatchFile = serde_json::from_slice(
                 &fs::read(&batch_path).map_err(|e| format!("read batch: {e}"))?,
             )
             .map_err(|e| format!("parse batch: {e}"))?;
-            Ok(Some(prove_row_shard(
+            Ok(Some(prove_row_shard_with_profile(
                 &batch,
                 start,
                 end,
                 &out_dir,
-                gc_tuned,
+                profile,
                 key_cache.as_deref(),
             )?))
         }

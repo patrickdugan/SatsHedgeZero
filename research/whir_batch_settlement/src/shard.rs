@@ -18,8 +18,8 @@ use spartan_whir::{
 };
 
 use crate::{
-    BatchProofInputs, WhirProtocol, build_demo_batch_inputs, gc_tuned_spark_config, r1cs,
-    recommended_spark_config,
+    BatchProofInputs, WhirProfile, WhirProtocol, build_demo_batch_inputs, gc_tuned_spark_config,
+    r1cs, recommended_spark_config, spark_config_for_profile,
 };
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -489,6 +489,7 @@ pub fn prove_journal_anchor(
         "nonzero_matrix_entries": nnz,
         "public_field_elements": public.len(),
         "gc_tuned": gc_tuned,
+        "whir_profile": if gc_tuned { "r1_f6_4_p16" } else { "recommended" },
         "key_cache_hit": cache_hit,
         "proof_bytes": proof_bytes.len(),
         "proof_sha256": sha256_hex(&proof_bytes),
@@ -528,9 +529,27 @@ pub fn prove_row_shard(
     gc_tuned: bool,
     key_cache_dir: Option<&Path>,
 ) -> Result<Value, String> {
+    let profile = if gc_tuned {
+        WhirProfile::GcTuned
+    } else {
+        WhirProfile::Recommended
+    };
+    prove_row_shard_with_profile(batch, start_row, end_row, out_dir, profile, key_cache_dir)
+}
+
+/// Prove one contiguous `k`-row shard `[start_row..end_row)` using an explicit 116-bit [`WhirProfile`].
+pub fn prove_row_shard_with_profile(
+    batch: &PreparedBatchFile,
+    start_row: usize,
+    end_row: usize,
+    out_dir: &Path,
+    profile: WhirProfile,
+    key_cache_dir: Option<&Path>,
+) -> Result<Value, String> {
     if start_row >= end_row || end_row > batch.rows {
         return Err(format!("invalid shard range [{start_row}..{end_row}) for {} rows", batch.rows));
     }
+    let gc_tuned = matches!(profile, WhirProfile::GcTuned);
     let t_total = Instant::now();
     let slice = &batch.row_boundaries[start_row..end_row];
     let k = slice.len();
@@ -547,6 +566,7 @@ pub fn prove_row_shard(
     let start_totals = slice[0].totals_before;
     let end_totals = slice[k - 1].totals_after;
 
+    eprintln!("[phase] r1cs_synthesis profile={} k={k}", profile.as_str());
     let t_synth = Instant::now();
     let (shape, witness, public, chain_wires) = r1cs::nova_shard_rows(
         &transcripts,
@@ -571,22 +591,34 @@ pub fn prove_row_shard(
     let num_cons = shape.num_cons;
     let num_vars = shape.num_vars;
     let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
-    let cfg = if gc_tuned {
-        gc_tuned_spark_config(&shape)?
-    } else {
-        recommended_spark_config(&shape)?
-    };
-    let tag = format!("shard_k{k}_gc{}", gc_tuned as u8);
+    let cfg = spark_config_for_profile(&shape, profile)?;
+    let tag = format!("shard_k{k}_{}", profile.cache_tag_suffix());
+    eprintln!(
+        "[phase] setup_keys profile={} tag={tag} rss_mib={:.1}",
+        profile.as_str(),
+        current_rss_bytes() as f64 / (1024.0 * 1024.0)
+    );
     let (pk, vk, setup_s, cache_hit, vk_cache_path) =
         load_or_setup_keys(&shape, &cfg, &tag, key_cache_dir)?;
     drop(shape);
 
+    eprintln!(
+        "[phase] prove profile={} setup_s={setup_s:.2} rss_mib={:.1} peak_rss_mib={:.1}",
+        profile.as_str(),
+        current_rss_bytes() as f64 / (1024.0 * 1024.0),
+        peak_rss_bytes() as f64 / (1024.0 * 1024.0)
+    );
     let t_prove = Instant::now();
     let proof = pk
         .prove(witness, public.clone())
         .map_err(|e| format!("shard SPARK prove failed: {e:?}"))?;
     let prove_s = t_prove.elapsed().as_secs_f64();
     drop(pk);
+    eprintln!(
+        "[phase] native_verify profile={} prove_s={prove_s:.2} peak_rss_mib={:.1}",
+        profile.as_str(),
+        peak_rss_bytes() as f64 / (1024.0 * 1024.0)
+    );
 
     let t_ver = Instant::now();
     vk.verify(&public, &proof)
@@ -642,6 +674,7 @@ pub fn prove_row_shard(
         "nonzero_matrix_entries": nnz,
         "public_field_elements": public.len(),
         "gc_tuned": gc_tuned,
+        "whir_profile": profile.as_str(),
         "key_cache_hit": cache_hit,
         "proof_bytes": proof_bytes.len(),
         "proof_sha256": sha256_hex(&proof_bytes),
