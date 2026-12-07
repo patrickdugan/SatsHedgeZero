@@ -5,6 +5,8 @@ on:
       - 'crates/shz-char/src/pqsb*.rs'
       - 'crates/shz-char/examples/pqsb_native_probe.rs'
       - 'research/pqsb_06k/**'
+      - 'research/pqsb_06l/**'
+      - 'crates/shz-char/examples/pqsb_verify_extension.rs'
       - 'research/shz_char_01/upstream/qualify_native.py'
       - '.github/workflows/pqsb-06k-ci.yml'
   workflow_dispatch:
@@ -18,6 +20,8 @@ jobs:
       - run: cargo test --locked -p shz-char pqsb_
       - run: cargo build --locked -p shz-char --example pqsb_native_probe
       - run: python3 research/pqsb_06k/exposure_pin.py
+      - run: cargo build --locked -p shz-char --example pqsb_verify_extension
+      - run: python3 research/pqsb_06l/verified_pin.py
   native-regtest:
     runs-on: ubuntu-latest
     timeout-minutes: 40

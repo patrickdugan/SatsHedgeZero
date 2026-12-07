@@ -146,7 +146,7 @@ impl Replay {
         Ok(())
     }
 }
-fn replay_bytes(p: &Policy, raw: &[u8], expected: Head) -> Result<Replay> {
+fn decode_history(p: &Policy, raw: &[u8]) -> Result<Replay> {
     if raw.len() > MAX_JOURNAL || !raw.starts_with(&p.header()) { return Err(Error::History); }
     let mut r = Replay::new(p)?;
     let mut rest = &raw[p.header().len()..];
@@ -158,8 +158,42 @@ fn replay_bytes(p: &Policy, raw: &[u8], expected: Head) -> Result<Replay> {
         r.consume(p, serde_json::from_slice(&rest[..n])?)?;
         rest = &rest[n..];
     }
+    Ok(r)
+}
+fn replay_bytes(p: &Policy, raw: &[u8], expected: Head) -> Result<Replay> {
+    let r = decode_history(p, raw)?;
     if r.registry.head() != expected { return Err(Error::History); }
     Ok(r)
+}
+/// Independent authority entry point. Derive the head from one exact extension
+/// of authority-owned bytes, then verify the entire native history against its
+/// own pinned node. Never authorize egress or discard an old pin on failure.
+pub fn verify_native_extension(
+    p: &Policy,
+    backend: &mut NativeCharBackend<CookieRpcTransport>,
+    old: &[u8],
+    candidate: &[u8],
+    expected_old: Head,
+) -> Result<Head> {
+    if candidate.len() > MAX_JOURNAL || candidate.len() <= old.len() || !candidate.starts_with(old) {
+        return Err(Error::History);
+    }
+    replay_bytes(p, old, expected_old)?;
+    let next = decode_history(p, candidate)?;
+    let head = next.registry.head();
+    if expected_old.sequence.checked_add(1) != Some(head.sequence) {
+        return Err(Error::History);
+    }
+    if backend.domain().hash != p.electorate.domain() { return Err(Error::Policy); }
+    let anchor = p.electorate.anchor();
+    backend.check_anchors(&[anchor])?;
+    backend.verify_electorate(&p.electorate)?;
+    for (proposal, decision) in &next.history {
+        let observed = backend.observe_decision(proposal, p.min_confirmations)?.ok_or(Error::Unresolved)?;
+        if observed.decision != *decision { return Err(Error::History); }
+    }
+    backend.check_anchors(&[anchor])?;
+    Ok(head)
 }
 fn sync_dir(path: &Path) -> Result<()> {
     let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."));
