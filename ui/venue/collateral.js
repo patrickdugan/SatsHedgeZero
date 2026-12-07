@@ -5,10 +5,27 @@
 import { hex, unhex, bip340Sign } from './crypto.js';
 import { reviewEntry, signEntry, signWithdrawal } from './settle.js';
 import { qrSvg } from './qr.js';
+import { prepareNativeFunding, fundingMatches } from './native-funding.js';
 
 let C = null; // { api, esc, fmt, short, st, rerender, store }
 const view = { coll: null, pkg: null, review: null, reviewErr: null, busy: false, msg: '', err: false };
 const WKEY = (o) => 'shz.venue.withdraw.' + o;
+let refreshSeq = 0, proofTimer;
+function clearFunding() { view.funding = null; clearTimeout(proofTimer); }
+function currentFunding() { return view.collOwner === C.st.owner && fundingMatches(view.funding, view.coll, C.st.owner) && C.st.collateral?.network === view.funding.network && C.st.collateral?.batcher_key === view.funding.batcherKey; }
+
+// Verification is a display preflight, never a payment or balance operation.
+export async function verifyFunding({network,batcherKey}) {
+  clearFunding();
+  const owner=C.st.owner, expectedAddress=view.collOwner===owner ? view.coll?.deposit?.address : null;
+  if (!owner || !expectedAddress || view.coll?.seen || C.st.account) throw Error('no unfunded collateral address');
+  const proof=await prepareNativeFunding(C.api,{owner,network,batcherKey,expectedAddress});
+  if(C.st.owner!==owner || view.collOwner!==owner || !fundingMatches(proof,view.coll,owner) || C.st.collateral?.network!==network || C.st.collateral?.batcher_key!==batcherKey) throw Error('account or chain view changed; refresh and verify again');
+  view.funding=proof;
+  proofTimer=setTimeout(()=>{clearFunding();C.rerender();},Math.max(0,proof.validUntil-Date.now()));
+  proofTimer?.unref?.(); // Node fixture only; browsers return a numeric timer.
+  return proof;
+}
 
 export function init(ctx) { C = ctx; }
 export const on = () => !!C?.st.collateral;
@@ -17,16 +34,25 @@ export const state = () => view;
 /** Refresh the owner's collateral view and, when a package awaits its signature, review it. */
 export async function refresh() {
   const { st, api } = C;
-  if (!on() || !st.owner) { view.coll = null; return; }
-  try { view.coll = await api('/api/collateral/' + st.owner); } catch { return; }
+  const seq=++refreshSeq, owner=st.owner;
+  if (!on() || !owner) { view.coll = null; view.collOwner=null; view.pkg=null; view.review=null; clearFunding(); return; }
+  if(view.collOwner!==owner) { view.coll=null; view.pkg=null; view.review=null; view.reviewErr=null; clearFunding(); }
+  let coll;
+  try { coll=await api('/api/collateral/' + owner); }
+  catch { if(seq===refreshSeq && st.owner===owner){view.coll=null;view.collOwner=null;clearFunding();} return; }
+  if(seq!==refreshSeq || st.owner!==owner || !on()) return;
+  view.coll=coll;view.collOwner=owner;
+  if (!currentFunding()) clearFunding();
   const open = (view.coll.packages || []).find((p) => !p.signed);
   if (open) {
     if (!view.pkg || view.pkg.epoch !== open.epoch || view.pkg.segment !== open.segment) {
       try {
-        view.pkg = await api('/api/settlement/package?owner=' + st.owner);
-        view.review = await reviewEntry(view.pkg, st.owner, expectation());
-        view.reviewErr = null;
-      } catch (e) { view.review = null; view.reviewErr = e.message; }
+        const pkg = await api('/api/settlement/package?owner=' + owner);
+        if(seq!==refreshSeq || st.owner!==owner) return;
+        const review = await reviewEntry(pkg, owner, expectation());
+        if(seq!==refreshSeq || st.owner!==owner) return;
+        view.pkg=pkg;view.review=review;view.reviewErr=null;
+      } catch (e) { if(seq===refreshSeq && st.owner===owner){view.pkg=null;view.review=null;view.reviewErr=e.message;} }
     }
   } else { view.pkg = null; view.review = null; view.reviewErr = null; }
 }
@@ -43,7 +69,7 @@ const signed = (n) => (Number(n) > 0 ? '+' : '') + C.fmt(n);
 /** Wallet-panel block: replaces demo credit registration under --collateral-chain. */
 export function walletHtml() {
   const { esc, short, st } = C, c = view.coll, a = st.account;
-  if (!c) return '<div class="muted">Loading collateral…</div>';
+  if (!c || view.collOwner!==st.owner) return '<div class="muted">Loading collateral…</div>';
   const net = esc(c.network);
   let h = '';
   if (!a) {
@@ -52,9 +78,14 @@ export function walletHtml() {
       h += `<div class="muted">This venue trades against real ${net} collateral. Your deposit address is a Taproot output that your key and the batcher spend together at each settlement, with a refund path to your key alone after a block height.</div>
         <button class="btn" id="cdepaddr">Get my ${net} deposit address</button>`;
     } else {
-      h += `<label class="f">Deposit address (${net})<div class="addr" id="cdep">${esc(d.address)}</div></label>
-        <div class="qr">${qrSvg(d.address, { px: 3 })}</div>
-        <div class="est"><div><span>Refund to your key alone after</span><span>block ${C.fmt(d.refund_height)}</span></div>
+      if (!seen && currentFunding()) {
+        h += `<label class="f">Locally verified deposit address (${net})<div class="addr" id="cdep">${esc(view.funding.address)}</div></label>
+        <div class="qr">${qrSvg(view.funding.address, { px: 3 })}</div>
+        <div class="warn-box">TESTNET ONLY. Check your sending wallet is on ${net}, including testnet4 rather than testnet3. Send one payment only. Phantom mainnet BTC cannot fund this pilot. Keep your separate Lightninger owner key backed up. The watcher may miss an unconfirmed payment; check your wallet before retrying.</div>`;
+      } else if (!seen) {
+        h += '<div class="muted">Verify the collateral address against the independently obtained deployment network and batcher key before revealing a payable QR. The address is hidden when verification expires or the chain view changes.</div><button class="btn" id="cverify">Verify native BTC deposit</button>';
+      }
+      h += `<div class="est"><div><span>Refund to your key alone after</span><span>block ${C.fmt(d.refund_height)}</span></div>
         <div><span>Deposit before</span><span>block ${C.fmt(d.credit_by_height)}</span></div>
         <div><span>Chain tip</span><span>${C.fmt(c.tip_height)}</span></div><div><span>Confirmations needed</span><span>${c.min_conf}</span></div></div>`;
       if (!seen) h += '<div class="muted">Watching the chain for a deposit to this address…</div>';
@@ -110,7 +141,14 @@ function reviewHtml() {
 export function bind() {
   const $ = (id) => document.getElementById(id);
   const click = (id, fn) => { const e = $(id); if (e) e.onclick = fn; };
-  click('cdepaddr', () => act(async () => { await C.api('/api/collateral/address', { owner: C.st.owner }); return 'Deposit address issued.'; }));
+  click('cdepaddr', () => act(async () => { clearFunding(); await C.api('/api/collateral/address', { owner: C.st.owner }); return 'Deposit address issued. Verify before sending.'; }));
+  click('cverify', () => {
+    const network=window.prompt('Enter the expected deployment network from your independent receipt (regtest or testnet4).');
+    if(network===null) return;
+    const batcherKey=window.prompt('Paste the independently obtained batcher x-only public key (64 lowercase hex). Do not copy it from this venue response.');
+    if(batcherKey===null) return;
+    return act(async()=>{await verifyFunding({network:network.trim(),batcherKey:batcherKey.trim()});return 'Deposit script checked locally. Address visible for up to 60 seconds.';});
+  });
   click('cactivate', () => act(async () => {
     const d = await C.api('/api/register/draft', { owner: C.st.owner, kind: 'collateral' });
     const sig = await bip340Sign(unhex(d.allocation_digest), C.st.key);
@@ -142,7 +180,7 @@ async function act(fn) {
 /** Bottom "Collateral" tab: chain record of the account. */
 export function bottomHtml(bottomTable) {
   const { esc, short } = C, c = view.coll;
-  if (!c) return '<div class="empty">Collateral view unavailable</div>';
+  if (!c || view.collOwner!==C.st.owner) return '<div class="empty">Collateral view unavailable</div>';
   const a = c.account;
   const rows = [];
   if (a) {
