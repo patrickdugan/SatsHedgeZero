@@ -1,0 +1,94 @@
+{
+  "schema": "pq-dlc-08/cpu-integration/v1",
+  "base": "9d8bcefaa16ee1b429e33e273f79c60a22c0ad59",
+  "python": "3.13.5",
+  "tests": {
+    "total": 41,
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0,
+    "prior_model": 10,
+    "real_store_synthetic_witness": 22,
+    "rpc_and_bridge_doubles": 6,
+    "actual_SIGKILL": 3,
+    "command": "python -W ignore::ResourceWarning -m unittest discover -s research/pq_dlc_08 -p 'test_*.py' -v"
+  },
+  "pinned_custody_blob": "e8436b6c67eb6bf4074a2fe7992bf7cf527c44f7",
+  "source_files": [
+    {
+      "path": "research/pq_dlc_08/benchmark_cpu.py",
+      "sha256": "1fc45c076b32c3a983b4a8bbbc8d390658b1ea16115c25ff882b0dd6f70874ee",
+      "git_blob": "37a51a6267e75bb6e115403cccde1b8e3159e52b"
+    },
+    {
+      "path": "research/pq_dlc_08/core_bridge.py",
+      "sha256": "d46dee9bc650c8c5c0c64b0d2d9f29e6758333a2009eafa9f1bd36ccd004c7dd",
+      "git_blob": "e7ca332b37b8c3ba12c6db19f104021d87825670"
+    },
+    {
+      "path": "research/pq_dlc_08/preparation_model.py",
+      "sha256": "91442ba1162934ae96fdb0f4e9c5057dda3d71e69521c3252168863b8344856a",
+      "git_blob": "aa848cbc2711639c1d5d227829ca991a110362cb"
+    },
+    {
+      "path": "research/pq_dlc_08/prepared_custody.py",
+      "sha256": "8ba79a5eca5bf2d8a416f366af1af634b91822c17b814e226d55d25bd6ae457f",
+      "git_blob": "78a1c1b458e912032cd8c0d0f3e1263dcddadf63"
+    },
+    {
+      "path": "research/pq_dlc_08/test_core_bridge.py",
+      "sha256": "917d11d75486562dc87b801205c02ca80a145e8f0b5bc0d16a3b91874ebcca09",
+      "git_blob": "138d6888cf0d91f9ce3bb8e765d2b96225f901a0"
+    },
+    {
+      "path": "research/pq_dlc_08/test_preparation_model.py",
+      "sha256": "c7e1ac1e8b47a07ecc04d3a94cb99e8053ddd6be27ddb0b70493768297002b95",
+      "git_blob": "225d4db7eecffc3fa5d62c1746a98d30263210d6"
+    },
+    {
+      "path": "research/pq_dlc_08/test_prepared_custody.py",
+      "sha256": "252259ea113f3d9fa11aa14dd1e1ea6189b2470492337010d2d8082d03a763ee",
+      "git_blob": "11750d6b4c6263376987b184ac0202cf84facfbb"
+    },
+    {
+      "path": "research/pq_dlc_08/test_process_crash.py",
+      "sha256": "b91319549987d8bade153b170dee67b70609829712bb9e0fac1ef31cea52ab49",
+      "git_blob": "bbd2ab343c2595ffb8b82f7e8974f50a5bc21be8"
+    },
+    {
+      "path": "research/pqsb_01/custody.py",
+      "sha256": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692",
+      "git_blob": "e8436b6c67eb6bf4074a2fe7992bf7cf527c44f7"
+    }
+  ],
+  "warning": {
+    "kind": "ResourceWarning",
+    "cause": "inherited custody._transaction connection context manager does not explicitly close; observed before suppressing warnings for clean test log",
+    "timing_run_count": 1150
+  },
+  "scope": {
+    "real_sqlite": true,
+    "actual_process_kills": 3,
+    "core_rpc_double": true,
+    "cryptographic_signature_generated": false,
+    "core_consensus_checked": false,
+    "gpu_runs": 0,
+    "lean_checked": false,
+    "cloud_spend_usd": 0,
+    "production_enabled": false
+  },
+  "network": {
+    "git_clone_failed": "DNS/network unavailable in CPU container",
+    "bitcoind": "not installed",
+    "lean": "not installed",
+    "nvcc": "not installed"
+  },
+  "optional_patch": {
+    "path": "research/pq_dlc_08/patches/sqlite-explicit-close.patch",
+    "applied_to_pinned_source_in_bundle": false,
+    "separate_scratch_run_tests_passed": 41,
+    "separate_scratch_run_test_warnings": 0,
+    "separate_scratch_run_benchmark_warnings": 0,
+    "patched_custody_sha256": "57228e88aa75e89d821336a6d8f795c06ce8f02ac2b74a6083e1e360b52a53da"
+  }
+}

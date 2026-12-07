@@ -1,0 +1,9 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'PqDlc08.prepare_both_does_not_claim_or_expose' does not depend on any axioms
+'PqDlc08.claim_precedes_witness_assembly' depends on axioms: [propext]
+'PqDlc08.frozen_template_binds_plan' depends on axioms: [propext]
+'PqDlc08.owner_shared_fence_excludes_other_branch' depends on axioms: [propext]
+'PqDlc08.crash_before_claim_preserves_refund_liveness' depends on axioms: [propext]
+'PqDlc08.crash_after_claim_before_cache_burns_closed' depends on axioms: [propext]
+'PqDlc08.crash_after_cache_before_seal_resumes_identical_replay' depends on axioms: [propext]
+'PqDlc08.policy_rejection_preserves_exact_cached_retry' depends on axioms: [propext, Quot.sound]

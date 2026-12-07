@@ -1,0 +1,254 @@
+{
+  "all_track_a_live_regtest_passed": true,
+  "bitcoin_core": {
+    "bitcoind_sha256": "986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08",
+    "connections": 0,
+    "libbitcoinconsensus_sha256": "e4b169403f1e347267666602111cdffa078fde5d49adc4ef95eac2a5a9c042d5",
+    "networkactive": false,
+    "subversion": "/Satoshi:31.1.0/"
+  },
+  "captured_utc": "2026-12-07T05:14:11.085406+00:00",
+  "custody_invariants": {
+    "claim_before_witness_assembly_enforced": true,
+    "independent_libbitcoinconsensus_before_seal": true,
+    "local_testmempoolaccept_gates_release": true,
+    "one_disclosure_per_pool": true,
+    "production_custody_enabled": false,
+    "sighash": "SIGHASH_ALL"
+  },
+  "results": {
+    "a1_beneficiary_settlement": {
+      "compressed_direct_63_9_4": {
+        "assemble_calls_total": 1,
+        "finalized_at_height": 113,
+        "mined": {
+          "block": "00025603eca96748f79b6adffc12b95a80e0a572b931647ac4888efed6647019",
+          "confirm_seconds": 0.028536,
+          "raw_bytes": 5141,
+          "txid": "f38eed3d0a3f47dd192fe1f4bf75688c44663ecf89c04a0b22591e2c30453e6c",
+          "vsize": 1388,
+          "weight": 5552,
+          "wtxid": "29bdfd813164650b596306660b4bfbb9b75d3a98b51c5e88594d422a0aeec1c6"
+        },
+        "negative_preclaim_checks_unclaimed": [
+          "wrong_secret",
+          "pre_maturity",
+          "corrupt_template"
+        ],
+        "post_attest_finalize_seconds": 0.086571,
+        "post_attest_release_seconds": 0.053472,
+        "post_attest_total_seconds": 0.140043,
+        "prep": {
+          "oracle_secret_used_during_prep": false,
+          "prep_batches": 1,
+          "prep_check_candidate_seconds": 0.00443,
+          "prep_kernel_seconds": 0.005886,
+          "prep_trials_searched": 65536,
+          "prep_wall_seconds": 0.392333,
+          "witness_built_during_prep": false
+        },
+        "reorg_exact_byte_replay_ok": true,
+        "reorg_in_mempool_gettxout_caught": true,
+        "reorg_remined_block": "16047f15e8cbc808e0d39b91cc89714834b75e190c2641b86892883abeb416d5",
+        "smoke_parameters_only_not_production_security": true
+      },
+      "compressed_direct_maturity_59_9_4": {
+        "assemble_calls_total": 1,
+        "finalized_at_height": 119,
+        "mined": {
+          "block": "7739e1573d28915a2e24687fc4c242773f868909382c9f6e151cf23d76874f91",
+          "confirm_seconds": 0.041595,
+          "raw_bytes": 4977,
+          "txid": "e682f903d6d114e2146ce9a4a2417bacd0b3b863fe752dd529d95b92de4bcd39",
+          "vsize": 1347,
+          "weight": 5388,
+          "wtxid": "fc991c5087effa69bc5f1c232a101cc73483164e93985013d549e5c638538e66"
+        },
+        "negative_preclaim_checks_unclaimed": [
+          "wrong_secret",
+          "pre_maturity",
+          "corrupt_template"
+        ],
+        "post_attest_finalize_seconds": 0.075468,
+        "post_attest_release_seconds": 0.039618,
+        "post_attest_total_seconds": 0.115086,
+        "prep": {
+          "oracle_secret_used_during_prep": false,
+          "prep_batches": 1,
+          "prep_check_candidate_seconds": 0.004492,
+          "prep_kernel_seconds": 0.006054,
+          "prep_trials_searched": 65536,
+          "prep_wall_seconds": 0.335937,
+          "witness_built_during_prep": false
+        },
+        "reorg_exact_byte_replay_ok": true,
+        "reorg_in_mempool_gettxout_caught": true,
+        "reorg_remined_block": "6b1d085cd4a363972e4e777cc8d6547f5a63bcb853056323dc2e7525cb0aee89",
+        "smoke_parameters_only_not_production_security": true
+      }
+    },
+    "a2_immediate_owner_recovery": {
+      "compressed_imm_rec_6a_53_9_4": {
+        "assemble_calls_total": 1,
+        "both_owner_candidates_prepared_unclaimed": true,
+        "expiry_height": 132,
+        "fee_policy_reject_retry_zero_resign_ok": true,
+        "finalized_at_height": 125,
+        "mined": {
+          "block": "26661421cc5a6c870f623f8ee717bcf4007ecb3d206da45217d3a0437710ac05",
+          "confirm_seconds": 0.044357,
+          "raw_bytes": 4758,
+          "txid": "3f62c30ecea57aa8c00a94b01d6e42446e0e081908fded3a95ad7b384df2ed28",
+          "vsize": 1293,
+          "weight": 5169,
+          "wtxid": "171ebe03dd50cd37de2803492bfbd8aa1e6b639a39b8a9eeadc511da100c6cae"
+        },
+        "mined_before_expiry": true,
+        "post_attest_finalize_seconds": 0.081853,
+        "post_attest_release_seconds": 0.141521,
+        "post_attest_total_seconds": 0.223375,
+        "prep_immediate_recovery": {
+          "oracle_secret_used_during_prep": false,
+          "prep_batches": 1,
+          "prep_check_candidate_seconds": 0.004216,
+          "prep_kernel_seconds": 0.00507,
+          "prep_trials_searched": 65536,
+          "prep_wall_seconds": 0.349991,
+          "witness_built_during_prep": false
+        },
+        "prep_refund": {
+          "oracle_secret_used_during_prep": false,
+          "prep_batches": 1,
+          "prep_check_candidate_seconds": 0.004131,
+          "prep_kernel_seconds": 0.003772,
+          "prep_trials_searched": 65536,
+          "prep_wall_seconds": 0.296164,
+          "witness_built_during_prep": false
+        },
+        "refund_blocked_on_same_owner_fence": true,
+        "smoke_parameters_only_not_production_security": true
+      },
+      "compressed_imm_rec_6a_maturity_75_7_6": {
+        "assemble_calls_total": 1,
+        "both_owner_candidates_prepared_unclaimed": true,
+        "expiry_height": 143,
+        "fee_policy_reject_retry_zero_resign_ok": true,
+        "finalized_at_height": 136,
+        "mined": {
+          "block": "78f40c784f793414ebfcbebb81ecc5cb204e25523a3b1e204003f32669c17468",
+          "confirm_seconds": 0.051458,
+          "raw_bytes": 5360,
+          "txid": "a7268bc45ffac62d50a1683c6dba55a2c3dead728849b66b68ce18d3a47cb7ea",
+          "vsize": 1443,
+          "weight": 5771,
+          "wtxid": "e1458fddfe6867a159e72b234449e431d9afdc0beb3a0282c94205bad9957d60"
+        },
+        "mined_before_expiry": true,
+        "post_attest_finalize_seconds": 0.198743,
+        "post_attest_release_seconds": 0.157152,
+        "post_attest_total_seconds": 0.355894,
+        "prep_immediate_recovery": {
+          "oracle_secret_used_during_prep": false,
+          "prep_batches": 1,
+          "prep_check_candidate_seconds": 0.003404,
+          "prep_kernel_seconds": 0.004423,
+          "prep_trials_searched": 65536,
+          "prep_wall_seconds": 0.34484,
+          "witness_built_during_prep": false
+        },
+        "prep_refund": {
+          "oracle_secret_used_during_prep": false,
+          "prep_batches": 1,
+          "prep_check_candidate_seconds": 0.004258,
+          "prep_kernel_seconds": 0.0029,
+          "prep_trials_searched": 65536,
+          "prep_wall_seconds": 0.330979,
+          "witness_built_during_prep": false
+        },
+        "refund_blocked_on_same_owner_fence": true,
+        "smoke_parameters_only_not_production_security": true
+      }
+    },
+    "a3_timeout_refund_oracle_outage": {
+      "assemble_calls_total": 1,
+      "mined": {
+        "block": "28d710200b36ca445ff94a89d011c7800b5d5acb00c2d865ad85e90e34645a46",
+        "confirm_seconds": 0.830041,
+        "raw_bytes": 4723,
+        "txid": "a078dad1ebaa78afa4aecedd3f15fe02c58533c5c32217381ec908f3fbba4e76",
+        "vsize": 1284,
+        "weight": 5134,
+        "wtxid": "f50c9982a48bb66ce22ef52b8616c58982fcb4fef68de03933b2fd91a4fdc5cb"
+      },
+      "post_expiry_finalize_seconds": 0.391057,
+      "post_expiry_new_gated_claim_blocked": true,
+      "post_expiry_release_seconds": 0.195521,
+      "pre_expiry_refund_rejected_unclaimed": true,
+      "prep_immediate_recovery": {
+        "oracle_secret_used_during_prep": false,
+        "prep_batches": 1,
+        "prep_check_candidate_seconds": 0.004983,
+        "prep_kernel_seconds": 0.004981,
+        "prep_trials_searched": 65536,
+        "prep_wall_seconds": 0.39165,
+        "witness_built_during_prep": false
+      },
+      "prep_refund": {
+        "oracle_secret_used_during_prep": false,
+        "prep_batches": 1,
+        "prep_check_candidate_seconds": 0.004434,
+        "prep_kernel_seconds": 0.00282,
+        "prep_trials_searched": 65536,
+        "prep_wall_seconds": 0.321689,
+        "witness_built_during_prep": false
+      }
+    },
+    "a4_live_sigkill_crash_restart": {
+      "crash_1_sigkill_before_claim": {
+        "fence_claimed_after_crash": false,
+        "post_restart_refund_mined_txid": "f60c812251e26e6cce2a0f063134b39192345090a564e3da04b1aaac020a823e",
+        "post_restart_refund_vsize": 1284,
+        "signal": "SIGKILL"
+      },
+      "crash_2_sigkill_after_claim_before_cache": {
+        "artifact_sha256_after_crash": null,
+        "fence_claimed_after_crash": true,
+        "post_restart_refund_burned_closed": true,
+        "post_restart_release_blocked": true,
+        "signal": "SIGKILL"
+      },
+      "crash_3_sigkill_after_cache_before_seal": {
+        "artifact_sha256_after_resume_seal": "d75b562381a7c55085bb30d6163f9e6a1741dfc4e7997655768df6b657363e1c",
+        "artifact_sha256_before_restart": null,
+        "fence_claimed_after_crash": true,
+        "mined": {
+          "block": "5ec842dcd8cec25da395d4ab907144368a8d983d11f2ff478c79f71cd9e1bab4",
+          "confirm_seconds": 0.010772,
+          "raw_bytes": 4756,
+          "txid": "d825082b3fdd076ca68686eca843a21734d85476bb5e4b84307435b5e96010fd",
+          "vsize": 1292,
+          "weight": 5167,
+          "wtxid": "e8f2fff2a60a806b7b33403a30e5070e9cc2dc9f54db37450f0371e53a22b051"
+        },
+        "post_restart_assemble_calls": 0,
+        "post_restart_resume_and_release_seconds": 0.411404,
+        "signal": "SIGKILL"
+      }
+    },
+    "a5_concurrent_fence_race": {
+      "assemble_calls": 1,
+      "blocked_count": 1,
+      "mined_txid": "9dfdee7d5b40adf5df5f71cab9f8f08374ca2ca5a6f059e45f056b9256e73c3b",
+      "ok_count": 1
+    }
+  },
+  "schema": "shz-pq-dlc-08/track-a-live-regtest/v1",
+  "smoke_parameters_only_not_production_security": true,
+  "source_pins": {
+    "core_bridge_py_sha256": "d46dee9bc650c8c5c0c64b0d2d9f29e6758333a2009eafa9f1bd36ccd004c7dd",
+    "custody_py_sha256": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692",
+    "prepared_custody_py_sha256": "8ba79a5eca5bf2d8a416f366af1af634b91822c17b814e226d55d25bd6ae457f",
+    "seeded_gpu_bin_sha256": "9fa781d157ebc0f180cff2aa94cdbf05a63f09352edc7c8637fcbf876374db26"
+  },
+  "total_wall_seconds": 36.202
+}

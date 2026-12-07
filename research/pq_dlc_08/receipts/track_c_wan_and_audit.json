@@ -1,0 +1,495 @@
+{
+  "schema_version": "shz-pq-dlc-08/track-c-wan-and-audit/v1",
+  "generated_at_utc": "2026-12-07T06:43:52.582559+00:00",
+  "environment": {
+    "mp_spdz_release": "v0.4.4",
+    "malicious_ccd_binary_sha256": "8d421a13514c03f8e4a8b5d1eb906dbacca4c768a5c135b8fc983ca5b33ed95a",
+    "pq_mtls_proxy_wan_c_sha256": "cb61b21920a25ad1c85215475762e86dcccfb13745ca41d118f5cfdad4f47fb2",
+    "pq_mtls_proxy_wan_bin_sha256": "5b5d5eb7be090b6cc69ebce47b6474ff654f7bfc8babeb34da4a39c960983d53",
+    "openssl_version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)"
+  },
+  "wan_latency_runs": [
+    {
+      "ok": true,
+      "program": "test_sha_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 0.0,
+      "oneway_delay_us": 0,
+      "wall_seconds": 4.2934,
+      "mp_spdz_prep_seconds": 0.364536,
+      "mp_spdz_online_seconds": 2.74933,
+      "mp_spdz_total_seconds": 3.15209,
+      "mp_spdz_prep_rounds": 143,
+      "mp_spdz_online_rounds": 1610,
+      "mp_spdz_total_rounds": 1753,
+      "mp_spdz_global_data_sent_mb": 9.55941,
+      "mp_spdz_bit_triples_used": 22573,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 11545695,
+      "pq_mtls_plaintext_bytes_total": 10530437,
+      "pq_mtls_delayed_bursts_all_proxies": 0
+    },
+    {
+      "ok": true,
+      "program": "test_sha_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 5.0,
+      "oneway_delay_us": 2500,
+      "wall_seconds": 8.3027,
+      "mp_spdz_prep_seconds": 0.689673,
+      "mp_spdz_online_seconds": 6.8558,
+      "mp_spdz_total_seconds": 7.57766,
+      "mp_spdz_prep_rounds": 143,
+      "mp_spdz_online_rounds": 1610,
+      "mp_spdz_total_rounds": 1753,
+      "mp_spdz_global_data_sent_mb": 9.55941,
+      "mp_spdz_bit_triples_used": 22573,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 11548533,
+      "pq_mtls_plaintext_bytes_total": 10530437,
+      "pq_mtls_delayed_bursts_all_proxies": 18193
+    },
+    {
+      "ok": true,
+      "program": "test_sha_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 10.0,
+      "oneway_delay_us": 5000,
+      "wall_seconds": 12.0234,
+      "mp_spdz_prep_seconds": 0.943305,
+      "mp_spdz_online_seconds": 10.219,
+      "mp_spdz_total_seconds": 11.2121,
+      "mp_spdz_prep_rounds": 143,
+      "mp_spdz_online_rounds": 1610,
+      "mp_spdz_total_rounds": 1753,
+      "mp_spdz_global_data_sent_mb": 9.55941,
+      "mp_spdz_bit_triples_used": 22573,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 11553593,
+      "pq_mtls_plaintext_bytes_total": 10530437,
+      "pq_mtls_delayed_bursts_all_proxies": 18423
+    },
+    {
+      "ok": true,
+      "program": "test_sha_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 20.0,
+      "oneway_delay_us": 10000,
+      "wall_seconds": 21.0501,
+      "mp_spdz_prep_seconds": 1.61624,
+      "mp_spdz_online_seconds": 18.2846,
+      "mp_spdz_total_seconds": 19.9865,
+      "mp_spdz_prep_rounds": 143,
+      "mp_spdz_online_rounds": 1610,
+      "mp_spdz_total_rounds": 1753,
+      "mp_spdz_global_data_sent_mb": 9.55941,
+      "mp_spdz_bit_triples_used": 22573,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 11570071,
+      "pq_mtls_plaintext_bytes_total": 10530437,
+      "pq_mtls_delayed_bursts_all_proxies": 19172
+    },
+    {
+      "ok": true,
+      "program": "oracle_setup_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 0.0,
+      "oneway_delay_us": 0,
+      "wall_seconds": 28.6004,
+      "mp_spdz_prep_seconds": 2.98733,
+      "mp_spdz_online_seconds": 24.7107,
+      "mp_spdz_total_seconds": 27.7162,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_total_rounds": 15700,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_bit_triples_used": 203157,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 97468460,
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_delayed_bursts_all_proxies": 0
+    },
+    {
+      "ok": true,
+      "program": "oracle_setup_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 1.0,
+      "oneway_delay_us": 500,
+      "wall_seconds": 33.8429,
+      "mp_spdz_prep_seconds": 3.18528,
+      "mp_spdz_online_seconds": 29.9791,
+      "mp_spdz_total_seconds": 33.1833,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_total_rounds": 15700,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_bit_triples_used": 203157,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 97411568,
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_delayed_bursts_all_proxies": 165271
+    },
+    {
+      "ok": true,
+      "program": "oracle_setup_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 2.0,
+      "oneway_delay_us": 1000,
+      "wall_seconds": 39.6413,
+      "mp_spdz_prep_seconds": 3.57853,
+      "mp_spdz_online_seconds": 35.3857,
+      "mp_spdz_total_seconds": 38.9858,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_total_rounds": 15700,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_bit_triples_used": 203157,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 97367216,
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_delayed_bursts_all_proxies": 163255
+    }
+  ],
+  "security_parameter_runs": [
+    {
+      "ok": true,
+      "program": "oracle_setup_ccd",
+      "security_param": 40,
+      "emulated_rtt_ms": 0.0,
+      "oneway_delay_us": 0,
+      "wall_seconds": 28.6004,
+      "mp_spdz_prep_seconds": 2.98733,
+      "mp_spdz_online_seconds": 24.7107,
+      "mp_spdz_total_seconds": 27.7162,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_total_rounds": 15700,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_bit_triples_used": 203157,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 97468460,
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_delayed_bursts_all_proxies": 0
+    },
+    {
+      "ok": true,
+      "program": "oracle_setup_ccd",
+      "security_param": 64,
+      "emulated_rtt_ms": 0.0,
+      "oneway_delay_us": 0,
+      "wall_seconds": 23.903,
+      "mp_spdz_prep_seconds": 2.38592,
+      "mp_spdz_online_seconds": 20.8925,
+      "mp_spdz_total_seconds": 23.2948,
+      "mp_spdz_prep_rounds": 1229,
+      "mp_spdz_online_rounds": 14471,
+      "mp_spdz_total_rounds": 15700,
+      "mp_spdz_global_data_sent_mb": 85.1599,
+      "mp_spdz_bit_triples_used": 203157,
+      "pq_mtls_tls_versions": [
+        "TLSv1.3"
+      ],
+      "pq_mtls_ciphers": [
+        "TLS_AES_256_GCM_SHA384"
+      ],
+      "pq_mtls_kem_groups": [
+        "MLKEM768"
+      ],
+      "pq_mtls_client_connections": 30,
+      "pq_mtls_wire_bytes_total": 97414670,
+      "pq_mtls_plaintext_bytes_total": 93157756,
+      "pq_mtls_delayed_bursts_all_proxies": 0
+    },
+    {
+      "ok": false,
+      "program": "oracle_setup_ccd",
+      "security_param": 80,
+      "emulated_rtt_ms": 0.0,
+      "oneway_delay_us": 0,
+      "wall_seconds": 0.5077,
+      "errors": [
+        "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80",
+        "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80",
+        "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80",
+        "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80"
+      ]
+    }
+  ],
+  "sqlite_patch_disposable_verification": {
+    "patch_file": "research/pq_dlc_08/patches/sqlite-explicit-close.patch",
+    "patch_sha256": "ff71c13d130b34376481e5bcfda2b6b8f125d69091306a5eeb4c8cb84c289f7b",
+    "repo_custody_py_untouched": true,
+    "repo_custody_py_sha256": "c0891d0f658ea3ea1fbeeee1982994d41bf32a4eceea2d5130413d8cac0a4692",
+    "disposable_patched_custody_py_sha256": "57228e88aa75e89d821336a6d8f795c06ce8f02ac2b74a6083e1e360b52a53da",
+    "patch_apply_returncode": 0,
+    "tests_ran_with_error_on_resource_warning": 41,
+    "tests_elapsed_seconds": 1.966,
+    "tests_returncode": 0,
+    "zero_resource_warnings_verified": true
+  },
+  "security_audit": {
+    "wan_scaling_analysis": {
+      "test_sha_ccd_rounds": 1753,
+      "measured_rtt_multiplier_per_round_test_sha_ccd": 0.4802,
+      "oracle_setup_ccd_rounds": 15700,
+      "measured_oracle_setup_slope_s_per_ms_rtt": 5.635,
+      "implied_effective_rtt_factor_per_round": 0.3589,
+      "wan_extrapolation_warning": "Emulated WAN RTTs use full-duplex user-space delay queues inside OpenSSL 3.6.3 PQ-mTLS 1.3; real internet links also experience jitter, packet loss, and TCP congestion control. Because oracle setup runs BEFORE funding and BEFORE contract execution, even a 50-100 ms continental/transatlantic WAN setup (~15-30 min for 2 outcomes) stays completely off the post-attestation critical path, though round-reduced SHA-256 circuits or batched preprocessing are strongly recommended before multi-region production deployment.",
+      "wan_projections_two_outcome_dlc": [
+        {
+          "rtt_ms": 0.5,
+          "projected_one_outcome_seconds": 30.53,
+          "projected_two_outcome_dlc_setup_seconds": 61.07,
+          "projected_two_outcome_dlc_setup_minutes": 1.02
+        },
+        {
+          "rtt_ms": 2.0,
+          "projected_one_outcome_seconds": 38.99,
+          "projected_two_outcome_dlc_setup_seconds": 77.97,
+          "projected_two_outcome_dlc_setup_minutes": 1.3
+        },
+        {
+          "rtt_ms": 10.0,
+          "projected_one_outcome_seconds": 84.06,
+          "projected_two_outcome_dlc_setup_seconds": 168.13,
+          "projected_two_outcome_dlc_setup_minutes": 2.8
+        },
+        {
+          "rtt_ms": 30.0,
+          "projected_one_outcome_seconds": 196.76,
+          "projected_two_outcome_dlc_setup_seconds": 393.52,
+          "projected_two_outcome_dlc_setup_minutes": 6.56
+        },
+        {
+          "rtt_ms": 50.0,
+          "projected_one_outcome_seconds": 309.46,
+          "projected_two_outcome_dlc_setup_seconds": 618.91,
+          "projected_two_outcome_dlc_setup_minutes": 10.32
+        },
+        {
+          "rtt_ms": 100.0,
+          "projected_one_outcome_seconds": 591.2,
+          "projected_two_outcome_dlc_setup_seconds": 1182.39,
+          "projected_two_outcome_dlc_setup_minutes": 19.71
+        }
+      ]
+    },
+    "statistical_security_audit": {
+      "mp_spdz_machine_source": "Machines/malicious-ccd-party.cpp:24 (gf2n_short::init_minimum(opts.security_parameter))",
+      "gf2n_short_max_bits": 64,
+      "triples_per_outcome_setup": 203157,
+      "sacrifice_batches_default_1000": 204,
+      "soundness_table": [
+        {
+          "S_bits": 40,
+          "stock_malicious_ccd_status": "supported_default_gf2n_short",
+          "per_check_cheat_prob": "2^-40 (9.095e-13)",
+          "union_bound_over_204_batches_log2": -32.33,
+          "union_bound_over_204_batches": "1.855e-10",
+          "note": "Single-execution statistical cheating bound over GF(2^S); raising -S 40 -> -S 64 lowers the batch union bound from ~2^-32.3 to ~2^-56.3 without changing bytecode or circuit depth, using stock malicious-ccd-party.x."
+        },
+        {
+          "S_bits": 64,
+          "stock_malicious_ccd_status": "supported_max_gf2n_short_verified_live",
+          "per_check_cheat_prob": "2^-64 (5.421e-20)",
+          "union_bound_over_204_batches_log2": -56.33,
+          "union_bound_over_204_batches": "1.106e-17",
+          "note": "Single-execution statistical cheating bound over GF(2^S); raising -S 40 -> -S 64 lowers the batch union bound from ~2^-32.3 to ~2^-56.3 without changing bytecode or circuit depth, using stock malicious-ccd-party.x."
+        },
+        {
+          "S_bits": 80,
+          "stock_malicious_ccd_status": "unsupported_by_gf2n_short_max_64_requires_gf2n_long_rebuild",
+          "per_check_cheat_prob": "2^-80 (8.272e-25)",
+          "union_bound_over_204_batches_log2": -72.33,
+          "union_bound_over_204_batches": "1.687e-22",
+          "note": "Single-execution statistical cheating bound over GF(2^S); raising -S 40 -> -S 64 lowers the batch union bound from ~2^-32.3 to ~2^-56.3 without changing bytecode or circuit depth, using stock malicious-ccd-party.x."
+        },
+        {
+          "S_bits": 128,
+          "stock_malicious_ccd_status": "requires_gf2n_long_128bit_rebuild",
+          "per_check_cheat_prob": "2^-128 (2.939e-39)",
+          "union_bound_over_204_batches_log2": -120.33,
+          "union_bound_over_204_batches": "5.995e-37",
+          "note": "Single-execution statistical cheating bound over GF(2^S); raising -S 40 -> -S 64 lowers the batch union bound from ~2^-32.3 to ~2^-56.3 without changing bytecode or circuit depth, using stock malicious-ccd-party.x."
+        }
+      ],
+      "measured_runs": [
+        {
+          "ok": true,
+          "program": "oracle_setup_ccd",
+          "security_param": 40,
+          "emulated_rtt_ms": 0.0,
+          "oneway_delay_us": 0,
+          "wall_seconds": 28.6004,
+          "mp_spdz_prep_seconds": 2.98733,
+          "mp_spdz_online_seconds": 24.7107,
+          "mp_spdz_total_seconds": 27.7162,
+          "mp_spdz_prep_rounds": 1229,
+          "mp_spdz_online_rounds": 14471,
+          "mp_spdz_total_rounds": 15700,
+          "mp_spdz_global_data_sent_mb": 85.1599,
+          "mp_spdz_bit_triples_used": 203157,
+          "pq_mtls_tls_versions": [
+            "TLSv1.3"
+          ],
+          "pq_mtls_ciphers": [
+            "TLS_AES_256_GCM_SHA384"
+          ],
+          "pq_mtls_kem_groups": [
+            "MLKEM768"
+          ],
+          "pq_mtls_client_connections": 30,
+          "pq_mtls_wire_bytes_total": 97468460,
+          "pq_mtls_plaintext_bytes_total": 93157756,
+          "pq_mtls_delayed_bursts_all_proxies": 0
+        },
+        {
+          "ok": true,
+          "program": "oracle_setup_ccd",
+          "security_param": 64,
+          "emulated_rtt_ms": 0.0,
+          "oneway_delay_us": 0,
+          "wall_seconds": 23.903,
+          "mp_spdz_prep_seconds": 2.38592,
+          "mp_spdz_online_seconds": 20.8925,
+          "mp_spdz_total_seconds": 23.2948,
+          "mp_spdz_prep_rounds": 1229,
+          "mp_spdz_online_rounds": 14471,
+          "mp_spdz_total_rounds": 15700,
+          "mp_spdz_global_data_sent_mb": 85.1599,
+          "mp_spdz_bit_triples_used": 203157,
+          "pq_mtls_tls_versions": [
+            "TLSv1.3"
+          ],
+          "pq_mtls_ciphers": [
+            "TLS_AES_256_GCM_SHA384"
+          ],
+          "pq_mtls_kem_groups": [
+            "MLKEM768"
+          ],
+          "pq_mtls_client_connections": 30,
+          "pq_mtls_wire_bytes_total": 97414670,
+          "pq_mtls_plaintext_bytes_total": 93157756,
+          "pq_mtls_delayed_bursts_all_proxies": 0
+        },
+        {
+          "ok": false,
+          "program": "oracle_setup_ccd",
+          "security_param": 80,
+          "emulated_rtt_ms": 0.0,
+          "oneway_delay_us": 0,
+          "wall_seconds": 0.5077,
+          "errors": [
+            "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80",
+            "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80",
+            "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80",
+            "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no suitable field for minimum degree 80"
+          ]
+        }
+      ]
+    },
+    "selected_nonce_confidentiality": {
+      "requirement": "Prepared nonces (nSequence, op_return_salt, candidate sighash) MUST remain strictly private to the preparing party prior to authorized witness release.",
+      "why_private": [
+        "1. Witness assembly is strictly deferred until after durable `claim()`, so pre-event storage holds zero PQSB one-time commitment disclosures.",
+        "2. However, leaking a prepared (nSequence, salt) and unsigned template before oracle release reveals the exact future transaction structure, fee rate, destination scriptPubKey, and sighash to observers, enabling targeted censorship, mempool pinning/fee-sniping, or traffic-analysis linkage between contract funding and future settlement.",
+        "3. Under an active oracle compromise where the oracle secret is prematurely leaked, knowing the unsigned template alone still cannot forge the beneficiary's PQSB witness (which requires the beneficiary's secret commitment preimages), preserving cryptographic custody separation."
+      ],
+      "enforcement_in_pq_dlc_08": "PreparedCandidate is persisted ONLY in the local SQLite database inside the preparing party's VaultStore (mode 0600 recommended), and `finalize()` rejects any attempt to assemble a witness without an active claim and validated authorization."
+    },
+    "fee_drift_and_cpfp_constraints": {
+      "root_cause": "Pre-event candidate preparation freezes the exact transaction template (inputs, outputs, fee, nLockTime, nSequence, OP_RETURN salt) because changing ANY serialized field alters the BIP-143 SIGHASH_ALL digest and invalidates the GPU-searched Espresso candidate.",
+      "operational_impact": [
+        "1. If on-chain feerates spike between contract funding (preparation time) and oracle attestation (finalization time), the frozen prepared transaction may sit below dynamic mempool minfee or confirm slowly.",
+        "2. The preparing party CANNOT mutate the fee or outputs post-attestation without abandoning the prepared candidate and running a fresh multi-minute GPU search \u2014 AND if the fence was already claimed, the owner's one-disclosure fence forbids signing a second conflicting witness!",
+        "3. Notice Track A2 verified that policy rejection (e.g., mempool minfee or non-final height) BEFORE external broadcast still preserves exact-byte retry without re-signing, but cannot raise the transaction's own fee."
+      ],
+      "mitigations": [
+        "A. CPFP (Child-Pays-For-Parent): The recipient of the settlement/recovery/refund output (who controls their own output scriptPubKey) can immediately spend their unconfirmed output with a high-fee child transaction under Bitcoin Core v31.1 package relay / CPFP \u2014 preserving 100% immutability of the prepared PQSB parent transaction!",
+        "B. Ephemeral Anchor / P2A output (future work): Adding a standard 0-sat Pay-to-Anchor (P2A) output under Core v31.1 TRUC/1p1c package relay allows third-party fee bumping even if the recipient wallet is offline, at the cost of +1 output (+11 vB) committed in the frozen template.",
+        "C. Pre-preparing a small fee-tier ladder (e.g., normal/high/urgent fee templates) is SAFE before `claim()` because all candidates remain private and unclaimed, and `claim()` selects at most ONE template permanently (at linear preparation compute cost)."
+      ]
+    },
+    "hash_preimage_vs_dlp_oracle_composition": {
+      "finding": "PQ-DLC-08 uses pure SHA-256 hash-preimage commitments (`OP_SHA256 <32-byte H_out> OP_EQUALVERIFY`) verified on-chain, generated via dealer-free 4-party malicious-secure binary MPC (`malicious-ccd-party.x`) over PQ-mTLS 1.3 (`MLKEM768` + `ML-DSA-65`) and authenticated with FIPS 205 `SLH-DSA-SHA2-128s`. Zero elliptic-curve discrete-log (secp256k1/Schnorr/adaptor-signature) assumptions appear anywhere in the oracle authorization or spending script.",
+      "contrast_with_dlp_dlc": "Classical DLCs using Schnorr adaptor signatures or ECDSA oracle points lose both oracle unforgeability and contract privacy against a CRQC running Shor's algorithm. Replacing DLP oracle points with a single 32-byte SHA-256 commitment keeps end-to-end post-quantum soundness reduced strictly to SHA-256 (128-bit quantum preimage via Grover, matching Espresso PQSB's hash-based design).",
+      "caveat_shared_target_and_multi_target": "Because each contract outcome derives a fresh random 256-bit secret `R = sum_i a_{i,0}` inside MPC bound to `(event_id, epoch, outcome, maturity, expiry, oracle_ids)`, `H_out = SHA256(R)` is unique per contract-outcome. Multi-target preimage advantage across `Q` contracts scales as `Q / 2^256` classically (negligible) and `sqrt(Q) / 2^128` quantumly; Espresso PQSB's own classical bit-security (80-bit here) remains the binding bottleneck by ~48+ bits."
+    },
+    "real_bitcoin_core_31_1_findings": {
+      "reorg_mempool_reinsertion_in_observe_core": "Observed live on stock Bitcoin Core v31.1.0 during Track A and Track B: when `invalidateblock` disconnects a confirmed block containing a settled PQSB transaction, Core v31.1.0 automatically restores that transaction to the local mempool. Consequently, `core_bridge.observe_core()` (which calls `gettxout(txid, vout, include_mempool=True)`) receives `None` and raises `CustodyError('funding output missing or mempool spent')` when `finalizer.release()` is re-invoked while the tx is already back in mempool. Exact-byte replay via `VaultStore.release()` still succeeds with 0 extra witness assemblies and mines the identical `txid`/`wtxid` once a new block is found. Recommendation for future `core_bridge.py` revision: if `gettxout(..., True)` returns `None` on a SEALED artifact, cross-check `getmempoolentry(artifact_txid)` before treating the outpoint as conflict-spent.",
+      "sqlite_resource_warning_patch_verified": "Verified `research/pq_dlc_08/patches/sqlite-explicit-close.patch` in a disposable /tmp copy without modifying repo `research/pqsb_01/custody.py`: all 41 CPU tests pass with `-W error::ResourceWarning` and ZERO warnings."
+    }
+  }
+}

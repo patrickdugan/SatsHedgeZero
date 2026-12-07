@@ -1,0 +1,187 @@
+{
+  "schema_version": "shz-pq-dlc-08/bundle-manifest/v1",
+  "generated_at_utc": "2026-12-07T06:46:44.819616+00:00",
+  "bundle_archive": "research/pq_dlc_08/bundles/pq-dlc-08-bundle.tar.gz",
+  "bundle_bytes": 99279,
+  "bundle_sha256": "b5766a89e8342cd6e569ba709928038f45df41cdd6c832438a6169670ac15c96",
+  "inherited_cpu_bundle": "research/pq_dlc_08/bundles/pq_dlc_08_cpu_integration.tar.gz",
+  "inherited_cpu_bundle_sha256": "1ffeb26c6db0ed656a22794b33d09b220516fd17bf50427b2c2b53cc0348a5ba",
+  "file_count": 35,
+  "files": [
+    {
+      "path": "research/pq_dlc_08/CPU_HANDOFF_SHA256SUMS",
+      "bytes": 1838,
+      "sha256": "dd8691658ec3dde1669596a1e10454b7ac014db5379de31ecade9716578a554b"
+    },
+    {
+      "path": "research/pq_dlc_08/CPU_INTEGRATION_DELIVERY.md",
+      "bytes": 1173,
+      "sha256": "1e469e65401b625521c128639ae9123113ed40598fe22814f3b29c2f85744acd"
+    },
+    {
+      "path": "research/pq_dlc_08/EXECUTION_BUNDLE.md",
+      "bytes": 9279,
+      "sha256": "0c7779f41a7f53aabd45812c7c54688bf3055e89ce70dfc169f68c31433a11b6"
+    },
+    {
+      "path": "research/pq_dlc_08/NEON_HANDOFF.md",
+      "bytes": 5774,
+      "sha256": "a9dd662b1313b49a058eeedeb281c8c9e03896e940e85222aa3f5fd215b2f5e2"
+    },
+    {
+      "path": "research/pq_dlc_08/README.md",
+      "bytes": 3151,
+      "sha256": "271733c4e84f3607bc8f7bbcda39b52ec79daea7c766e1f99f2c0ba10452fc23"
+    },
+    {
+      "path": "research/pq_dlc_08/benchmark_cpu.py",
+      "bytes": 1659,
+      "sha256": "1fc45c076b32c3a983b4a8bbbc8d390658b1ea16115c25ff882b0dd6f70874ee"
+    },
+    {
+      "path": "research/pq_dlc_08/core_bridge.py",
+      "bytes": 4450,
+      "sha256": "d46dee9bc650c8c5c0c64b0d2d9f29e6758333a2009eafa9f1bd36ccd004c7dd"
+    },
+    {
+      "path": "research/pq_dlc_08/formal/PreparedSettlement.lean",
+      "bytes": 8969,
+      "sha256": "f6cea7a7876e4278c589eeca85d66710044373c321a5e0fb9f3ad0a153620add"
+    },
+    {
+      "path": "research/pq_dlc_08/formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea"
+    },
+    {
+      "path": "research/pq_dlc_08/package_pq_dlc_08.py",
+      "bytes": 7950,
+      "sha256": "de8614a2e3377dc60689e12359f7229a144e2d95a5806a1b1fc3e372b7136664"
+    },
+    {
+      "path": "research/pq_dlc_08/patches/sqlite-explicit-close.patch",
+      "bytes": 881,
+      "sha256": "ff71c13d130b34376481e5bcfda2b6b8f125d69091306a5eeb4c8cb84c289f7b"
+    },
+    {
+      "path": "research/pq_dlc_08/pq_mtls_proxy_wan.c",
+      "bytes": 17747,
+      "sha256": "cb61b21920a25ad1c85215475762e86dcccfb13745ca41d118f5cfdad4f47fb2"
+    },
+    {
+      "path": "research/pq_dlc_08/preflight.json",
+      "bytes": 4040,
+      "sha256": "27baa8eee8434583681db092101b49232071dd24bdaed59ab54658d949910aac"
+    },
+    {
+      "path": "research/pq_dlc_08/preparation_model.py",
+      "bytes": 4559,
+      "sha256": "91442ba1162934ae96fdb0f4e9c5057dda3d71e69521c3252168863b8344856a"
+    },
+    {
+      "path": "research/pq_dlc_08/prepared_custody.py",
+      "bytes": 12452,
+      "sha256": "8ba79a5eca5bf2d8a416f366af1af634b91822c17b814e226d55d25bd6ae457f"
+    },
+    {
+      "path": "research/pq_dlc_08/receipt.json",
+      "bytes": 5885,
+      "sha256": "f576c3eb96973e8b9f2619d1c30b7d796398ddb567630aacc3f28db6725a5be2"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/cpu_integration.json",
+      "bytes": 3548,
+      "sha256": "df04354a1262d41281edf13b21c2330899c0d20b1eff13f16e5f0e840fed198f"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/cpu_orchestration.json",
+      "bytes": 6795,
+      "sha256": "c7e3c968d31e790e760d02981c1037d0d35f75b92ab8f8451f1f39b4c348c19a"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/cpu_orchestration_explicit_close.json",
+      "bytes": 6791,
+      "sha256": "07600be0c455fd9b86822e7ded8e06e101766596a1395083e90c33d4dfa8c860"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/cpu_tests.log",
+      "bytes": 4019,
+      "sha256": "2f1e9e0e1e42b31135cbb09635eff7f3f1f68aae1a356e37cd5fab1f2f49e82a"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/cpu_tests_explicit_close.log",
+      "bytes": 4019,
+      "sha256": "9f30c1a4cf40ef3a16494e22166d93e8cce8456d5e72eacf8b0b2d96434ee94b"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/lean_proof_check.txt",
+      "bytes": 731,
+      "sha256": "4306f406f30fe9952e7a181de2ddb8fe4a5f79daf7d45ceb76e640b53a465fa6"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/track_a_live_regtest.json",
+      "bytes": 10395,
+      "sha256": "cad3cd7535b97b75520ca785bd3160e1f76d1ccfe1e137b08b9bfde95d701c7e"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/track_b_gpu_prepared.json",
+      "bytes": 49504,
+      "sha256": "ff9bc07734e9fd6875d55e83aeda37a9df6224774944b7ed016df1a57031cc08"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/track_b_jobs.jsonl",
+      "bytes": 28917,
+      "sha256": "37773c595e72db96b0e6cda9ad4699ba57ab265c29cc54ea63d9f42fc3ed32a8"
+    },
+    {
+      "path": "research/pq_dlc_08/receipts/track_c_wan_and_audit.json",
+      "bytes": 23347,
+      "sha256": "057d3fc238e5cb5d5aa586cc66f6ca134346f74503a559138a378c3cf03bf02a"
+    },
+    {
+      "path": "research/pq_dlc_08/report.md",
+      "bytes": 17724,
+      "sha256": "cdf597ebc8b283cc3c381a70765f34a6ee84327856de114473efdfe446f95983"
+    },
+    {
+      "path": "research/pq_dlc_08/run_track_a_live_regtest.py",
+      "bytes": 39712,
+      "sha256": "a320c73bb2dc4f098877de8430d93dc2bb47630506053e5a343973c757fb157e"
+    },
+    {
+      "path": "research/pq_dlc_08/run_track_b_gpu_prepared.py",
+      "bytes": 31774,
+      "sha256": "d45e2a28427efb8e1e76e88ffe76fbdd3ebd4bd9bc43bb3df91d1e1f55ab0175"
+    },
+    {
+      "path": "research/pq_dlc_08/run_track_c_wan_and_audit.py",
+      "bytes": 29370,
+      "sha256": "15626d5c4c3b4b4b78929165e86f029a29b6cd5ed60a3f0c2467a23fd07edec4"
+    },
+    {
+      "path": "research/pq_dlc_08/test_core_bridge.py",
+      "bytes": 4982,
+      "sha256": "917d11d75486562dc87b801205c02ca80a145e8f0b5bc0d16a3b91874ebcca09"
+    },
+    {
+      "path": "research/pq_dlc_08/test_pq_dlc_08_integration.py",
+      "bytes": 10503,
+      "sha256": "06b226654a273e0cfc1d51fbe24caded452ae637392b93356e7ab154542c00e7"
+    },
+    {
+      "path": "research/pq_dlc_08/test_preparation_model.py",
+      "bytes": 1840,
+      "sha256": "c7e1ac1e8b47a07ecc04d3a94cb99e8053ddd6be27ddb0b70493768297002b95"
+    },
+    {
+      "path": "research/pq_dlc_08/test_prepared_custody.py",
+      "bytes": 14132,
+      "sha256": "252259ea113f3d9fa11aa14dd1e1ea6189b2470492337010d2d8082d03a763ee"
+    },
+    {
+      "path": "research/pq_dlc_08/test_process_crash.py",
+      "bytes": 2769,
+      "sha256": "b91319549987d8bade153b170dee67b70609829712bb9e0fac1ef31cea52ab49"
+    }
+  ]
+}

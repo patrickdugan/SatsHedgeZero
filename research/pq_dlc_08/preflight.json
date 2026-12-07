@@ -1,0 +1,98 @@
+{
+  "schema": "pq-dlc-08/preflight/v1",
+  "lifecycle": {
+    "states": 74,
+    "edges": 142,
+    "scope": "private preparation abstraction, ideal durable fence and honest oracle; no actual signing or cryptographic proof"
+  },
+  "projections": [
+    {
+      "config": "direct",
+      "bits": 80,
+      "mean_seconds": 87.1,
+      "p99_one_job_seconds": 401.11032319956223,
+      "p99_two_serial_seconds": 578.2004651222604,
+      "p99_three_serial_seconds": 732.1579762865233,
+      "p99_four_serial_seconds": 874.929735541833,
+      "one_job_before_13_blocks": 0.9999999999978174,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "direct",
+      "bits": 88,
+      "mean_seconds": 52920.0,
+      "p99_one_job_seconds": 243705.60624248948,
+      "p99_two_serial_seconds": 351301.59143823216,
+      "p99_three_serial_seconds": 444842.71073573845,
+      "p99_four_serial_seconds": 531587.6188848887,
+      "one_job_before_13_blocks": 0.13632867674422836,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "direct_maturity",
+      "bits": 80,
+      "mean_seconds": 199.54,
+      "p99_one_job_seconds": 918.9156589120626,
+      "p99_two_serial_seconds": 1324.616771647484,
+      "p99_three_serial_seconds": 1677.3226473962443,
+      "p99_four_serial_seconds": 2004.402748909499,
+      "one_job_before_13_blocks": 0.9999999854297489,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "direct_maturity",
+      "bits": 88,
+      "mean_seconds": 102240.0,
+      "p99_one_job_seconds": 470832.59981542185,
+      "p99_two_serial_seconds": 678705.1154316866,
+      "p99_three_serial_seconds": 859424.0125778893,
+      "p99_four_serial_seconds": 1027012.8147163836,
+      "one_job_before_13_blocks": 0.0732469009787187,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "6a",
+      "bits": 80,
+      "mean_seconds": 631.93,
+      "p99_one_job_seconds": 2910.145195631451,
+      "p99_two_serial_seconds": 4194.973822327325,
+      "p99_three_serial_seconds": 5311.970033923567,
+      "p99_four_serial_seconds": 6347.811111147537,
+      "one_job_before_13_blocks": 0.9998297534785442,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "6a",
+      "bits": 88,
+      "mean_seconds": 330840.0,
+      "p99_one_job_seconds": 1523574.5043322982,
+      "p99_two_serial_seconds": 2196232.3981750705,
+      "p99_three_serial_seconds": 2781023.477320705,
+      "p99_four_serial_seconds": 3323326.678606889,
+      "one_job_before_13_blocks": 0.023279744752941086,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "6a_maturity",
+      "bits": 80,
+      "mean_seconds": 1128.27,
+      "p99_one_job_seconds": 5195.875365744777,
+      "p99_two_serial_seconds": 7489.853487755371,
+      "p99_three_serial_seconds": 9484.177725657815,
+      "p99_four_serial_seconds": 11333.604738459058,
+      "one_job_before_13_blocks": 0.996087819886269,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    },
+    {
+      "config": "6a_maturity",
+      "bits": 88,
+      "mean_seconds": 649080.0,
+      "p99_one_job_seconds": 2989123.8643211466,
+      "p99_two_serial_seconds": 4308821.560293419,
+      "p99_three_serial_seconds": 5456132.023513854,
+      "p99_four_serial_seconds": 6520084.8765269,
+      "one_job_before_13_blocks": 0.011939608336306966,
+      "scope": "conditional IID exponential search, excludes oracle/network/confirmation, 88 projected from bounded probes"
+    }
+  ]
+}

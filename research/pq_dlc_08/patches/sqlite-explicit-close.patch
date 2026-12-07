@@ -1,0 +1,22 @@
+--- a/research/pqsb_01/custody.py
++++ b/research/pqsb_01/custody.py
+@@ -7,7 +7,7 @@
+ """
+ from __future__ import annotations
+ 
+-from contextlib import contextmanager
++from contextlib import closing, contextmanager
+ from dataclasses import asdict, dataclass
+ import hashlib
+ import json
+@@ -57,8 +57,8 @@
+ def _transaction(path: Path) -> Iterator[sqlite3.Connection]:
+     # Opening a missing store must never create a fresh, unused key record.
+     try:
+-        with sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True,
+-                             isolation_level=None, timeout=15) as db:
++        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True,
++                                     isolation_level=None, timeout=15)) as db:
+             db.execute("PRAGMA synchronous=FULL")
+             db.execute("BEGIN IMMEDIATE")
+             try:

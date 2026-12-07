@@ -1,0 +1,46 @@
+test_bridge_orchestration_with_doubles (test_core_bridge.Tests.test_bridge_orchestration_with_doubles) ... ok
+test_consistent_snapshot (test_core_bridge.Tests.test_consistent_snapshot) ... ok
+test_invalid_funding (test_core_bridge.Tests.test_invalid_funding) ... ok
+test_policy_no_remote_witness (test_core_bridge.Tests.test_policy_no_remote_witness) ... ok
+test_policy_verdict (test_core_bridge.Tests.test_policy_verdict) ... ok
+test_tip_drift (test_core_bridge.Tests.test_tip_drift) ... ok
+test_crash_burn (test_preparation_model.Tests.test_crash_burn) ... ok
+test_exhaustive (test_preparation_model.Tests.test_exhaustive) ... ok
+test_one_job_quantile (test_preparation_model.Tests.test_one_job_quantile) ... ok
+test_outage_refund (test_preparation_model.Tests.test_outage_refund) ... ok
+test_preparation_no_claim (test_preparation_model.Tests.test_preparation_no_claim) ... ok
+test_random_blocks (test_preparation_model.Tests.test_random_blocks) ... ok
+test_recovery_excludes_refund (test_preparation_model.Tests.test_recovery_excludes_refund) ... ok
+test_reorg (test_preparation_model.Tests.test_reorg) ... ok
+test_serial_cost (test_preparation_model.Tests.test_serial_cost) ... ok
+test_two_job_quantile (test_preparation_model.Tests.test_two_job_quantile) ... ok
+test_assembler_changes_unsigned (test_prepared_custody.Integration.test_assembler_changes_unsigned) ... ok
+test_assembler_wrong_flag (test_prepared_custody.Integration.test_assembler_wrong_flag) ... ok
+test_cache_to_seal_gap (test_prepared_custody.Integration.test_cache_to_seal_gap) ... ok
+test_claim_before_assembly_crash (test_prepared_custody.Integration.test_claim_before_assembly_crash) ... ok
+test_concurrent_recovery_refund (test_prepared_custody.Integration.test_concurrent_recovery_refund) ... ok
+test_crash_after_assembly_before_cache (test_prepared_custody.Integration.test_crash_after_assembly_before_cache) ... ok
+test_direct_and_beneficiary_shapes (test_prepared_custody.Integration.test_direct_and_beneficiary_shapes) ... ok
+test_height_windows (test_prepared_custody.Integration.test_height_windows) ... ok
+test_independent_consensus_false_burns (test_prepared_custody.Integration.test_independent_consensus_false_burns) ... ok
+test_late_cached_replay (test_prepared_custody.Integration.test_late_cached_replay) ... ok
+test_malformed_witness_encoding (test_prepared_custody.Integration.test_malformed_witness_encoding) ... ok
+test_policy_and_consensus_exact_bool (test_prepared_custody.Integration.test_policy_and_consensus_exact_bool) ... ok
+test_prepare_both_private (test_prepared_custody.Integration.test_prepare_both_private) ... ok
+test_reobserve_after_claim (test_prepared_custody.Integration.test_reobserve_after_claim) ... ok
+test_reorg_below_maturity_defers_release (test_prepared_custody.Integration.test_reorg_below_maturity_defers_release) ... ok
+test_reorg_restart_and_rollback (test_prepared_custody.Integration.test_reorg_restart_and_rollback) ... ok
+test_seal_before_release_and_retry_fee (test_prepared_custody.Integration.test_seal_before_release_and_retry_fee) ... ok
+test_stale_and_wrong_chain (test_prepared_custody.Integration.test_stale_and_wrong_chain) ... ok
+test_template_corruption (test_prepared_custody.Integration.test_template_corruption) ... ok
+test_wrong_enrollment (test_prepared_custody.Integration.test_wrong_enrollment) ... ok
+test_wrong_secret_and_candidate_preclaim (test_prepared_custody.Integration.test_wrong_secret_and_candidate_preclaim) ... ok
+test_wrong_witness_secret_and_selector (test_prepared_custody.Integration.test_wrong_witness_secret_and_selector) ... ok
+test_kill_after_cache_before_seal (test_process_crash.Tests.test_kill_after_cache_before_seal) ... ok
+test_kill_before_claim_leaves_refund (test_process_crash.Tests.test_kill_before_claim_leaves_refund) ... ok
+test_kill_inside_claimed_assembly_burns (test_process_crash.Tests.test_kill_inside_claimed_assembly_burns) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.618s
+
+OK
