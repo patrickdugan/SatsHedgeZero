@@ -27,6 +27,19 @@ multi-trade DLC collation and atomic batch settlement test cases in `shz-nova-bi
 > [!NOTE]
 > Both profiles enforce the exact same `SecurityConfig` (`116`-bit classical `JohnsonBound`, `116`-bit Merkle security). The BitVM3 GC-tuned folding schedule (`rest = 4`, `pow_bits = 16`) cuts proving time by `7.3×`, shrinks proof bytes by `41.6%`, and halves downstream BitVM3 garbled-circuit non-free gates.
 
+## Sharded Multi-Trade Proving (`whir_shard_prover`)
+
+Large batches exceed a single `6 GiB` worker RSS cap monolithically (live calibration kills `k = 4` at `6,160 MiB`). `src/r1cs.rs` + `src/shard.rs` + `src/bin/whir_shard_prover.rs` split any `N`-row settlement batch into:
+
+1. **Journal Anchor** (`nova_journal_anchor`, `220,052` constraints, `~811 MiB` peak RSS): binds the `276B` `LNMJNL01` journal to `journal_sha256`, `initial_chain`, `total_rows`, and `56`-bit bounded final `[collateral, payout, fee]` totals.
+2. **Uniform `k`-Row Shards** (`nova_shard_rows`, `k × ~442.7k` constraints, `~1.62 GiB` peak RSS at `k = 1`, `~3.24 GiB` at `k = 2`): enforces validated `600B` transcripts, SHA-256 chain transitions (`start_chain -> end_chain`), `51`-bit per-row conservation, `56`-bit running totals (`start_totals -> end_totals`), and public `transcript_shas[k]`. All equal-`k` shards share identical R1CS shape and SPARK PK/VK.
+3. **Authenticated Cold Verification** (`cold-verify`): independently loads `spark_proof.bin`, `public_inputs.bin`, and `spark_vk.bin`, runs `vk.authenticate()` + `vk.verify()`, and decodes public boundary state directly from verified field elements.
+
+Orchestrated under bounded RAM/concurrency with content-addressed disk memoization and cryptographic continuity verification via `whir_proving_shards.py` in `patrickdugan/zk-rusto-no-bitcoino` (`integrations/bitvm3-nova/whir-bitvm/scripts/whir_proving_shards.py`):
+- `three-party` (`3` trades, `1.55M` constraints, `k = 1`, `parallel = 3`, `<= 6 GiB` total): `1,620.7 MiB` peak/worker, `56.58 s` fresh / `6.79 s` memo resume.
+- `demo-8` (`8` trades, `3.77M` constraints, `k = 2`, `parallel = 2`): `3,235.8 MiB` peak/worker, `141.98 s`.
+- `demo-16` (`16` trades, `7.32M` constraints, `k = 1`, `parallel = 3`, `<= 6 GiB` total): `1,633.4 MiB` peak/worker, `151.53 s`.
+
 ## License & Verification Boundary
 
 - This crate is **MIT** and contains zero GPL-3.0 code.
@@ -37,8 +50,11 @@ multi-trade DLC collation and atomic batch settlement test cases in `shz-nova-bi
 ## Reproducible Commands
 
 ```sh
-# Fast R1CS satisfaction & adversarial mutation checks (3-party 3-trade + 2-trade demo)
+# Fast R1CS satisfaction & adversarial mutation checks (monolithic + sharded 3-party and 8-trade continuity)
 cargo test --manifest-path research/whir_batch_settlement/Cargo.toml --release
+
+# Build the bounded shard prover CLI (`prepare-batch`, `prove-anchor`, `prove-shard`, `cold-verify`)
+cargo build --manifest-path research/whir_batch_settlement/Cargo.toml --release --bin whir_shard_prover
 
 # Generate & natively verify the BitVM3 GC-tuned 3-party, 3-trade Spartan-WHIR SPARK proof
 cargo run --manifest-path research/whir_batch_settlement/Cargo.toml --release --bin prove_shz_clearing -- three-party research/whir_batch_settlement/artifacts/three_party_3trades_gc --gc-tuned

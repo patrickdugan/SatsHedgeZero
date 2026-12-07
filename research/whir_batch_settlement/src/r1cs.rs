@@ -463,6 +463,147 @@ pub fn nova_initial_batch(
     (shape, witness, public, chain_wires)
 }
 
+fn nova_tag(label: &str) -> Vec<Byte> {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(format!(
+        "UTXORef/LNMarkets/bitcoin-regtest/lnmarkets/v1/{label}"
+    ));
+    let mut prefix = Builder::constant_bytes(&digest);
+    prefix.extend(Builder::constant_bytes(&digest));
+    prefix
+}
+
+/// Pure journal-anchor R1CS (`~220k` constraints <= `2^18`): binds the `276B` `LNMJNL01` journal
+/// to its SHA-256 digest, initial transcript chain digest, row count, and 56-bit-bounded totals.
+///
+/// Public inputs (`368` field elements):
+/// `[journal(276), journal_sha(32), initial_chain(32), total_rows_le(4), totals_le(24)]`.
+pub fn nova_journal_anchor(
+    journal: &[u8; 276],
+    journal_sha: &[u8; 32],
+    initial_chain: &[u8; 32],
+    total_rows: u32,
+    expected_totals: [u64; 3],
+) -> (R1csShape<F>, R1csWitness<F>, Vec<F>) {
+    let mut builder = Builder::default();
+    let journal_bits = builder.input_bytes(journal);
+    builder.bind_public_bytes(&journal_bits, journal);
+    builder.constant_equal(&journal_bits[..8], b"LNMJNL01");
+
+    let journal_digest = builder.sha256(&journal_bits);
+    builder.bind_public_bytes(&journal_digest, journal_sha);
+
+    let mut init_preimage = nova_tag("nova-v2-transcript-chain-init");
+    init_preimage.extend_from_slice(&journal_digest);
+    init_preimage.extend_from_slice(&journal_bits[40..48]);
+    let init_digest = builder.sha256(&init_preimage);
+    builder.bind_public_bytes(&init_digest, initial_chain);
+
+    let total_rows_bytes = total_rows.to_le_bytes();
+    builder.bind_public_bytes(&journal_bits[88..92], &total_rows_bytes);
+
+    for (expected, offset) in expected_totals.iter().zip([252usize, 260, 268]) {
+        let field_bytes = &journal_bits[offset..offset + 8];
+        let bits = le_bits(field_bytes);
+        constrain_bound(&mut builder, &bits, 56);
+        builder.bind_public_bytes(field_bytes, &expected.to_le_bytes());
+    }
+    builder.finish()
+}
+
+/// Uniform `k`-row shard R1CS (`k * ~442.7k` constraints): verifies `k` validated 600B transcripts,
+/// advances the SHA-256 transcript chain `start_chain -> end_chain`, checks 51-bit per-row
+/// conservation, and advances 56-bit-bounded cumulative `(collateral, payout, fee)` totals
+/// `start_totals -> end_totals`.
+///
+/// Every shard with the same `k = transcripts.len()` shares the EXACT same R1CS shape and SPARK VK.
+/// Public inputs (`112 + 32*k` field elements):
+/// `[start_chain(32), end_chain(32), start_totals_le(24), end_totals_le(24), transcript_shas(32*k)]`.
+pub fn nova_shard_rows(
+    transcripts: &[[u8; 600]],
+    start_chain: &[u8; 32],
+    end_chain: &[u8; 32],
+    start_totals: [u64; 3],
+    end_totals: [u64; 3],
+    transcript_shas: &[[u8; 32]],
+) -> (R1csShape<F>, R1csWitness<F>, Vec<F>, Vec<usize>) {
+    assert!(!transcripts.is_empty());
+    assert_eq!(transcripts.len(), transcript_shas.len());
+
+    let mut builder = Builder::default();
+    let start_chain_bytes = builder.input_bytes(start_chain);
+    builder.bind_public_bytes(&start_chain_bytes, start_chain);
+
+    let rows: Vec<_> = transcripts
+        .iter()
+        .map(|row| builder.input_bytes(row))
+        .collect();
+    for row in &rows {
+        builder.constant_equal(
+            &row[..46],
+            b"UTXORef/LNMarkets/Nova/validated-signed-row/v1",
+        );
+    }
+    let row_digests: Vec<_> = rows.iter().map(|row| builder.sha256(row)).collect();
+
+    let mut chain = start_chain_bytes;
+    let mut chain_wires = Vec::with_capacity(rows.len());
+    for (row, row_digest) in rows.iter().zip(&row_digests) {
+        let mut step_preimage = nova_tag("nova-v2-transcript-chain-step");
+        step_preimage.extend_from_slice(&chain);
+        step_preimage.extend_from_slice(row_digest);
+        step_preimage.extend_from_slice(&row[564..596]);
+        step_preimage.extend_from_slice(&row[596..600]);
+        step_preimage.extend_from_slice(&row[496..500]);
+        step_preimage.extend_from_slice(&row[532..564]);
+        chain = builder.sha256(&step_preimage);
+        chain_wires.push(chain[0][0].wire.expect("SHA-256 output is constrained"));
+    }
+    builder.bind_public_bytes(&chain, end_chain);
+
+    let mut totals: [Vec<Bit>; 3] = std::array::from_fn(|i| {
+        let b = builder.input_bytes(&start_totals[i].to_le_bytes());
+        builder.bind_public_bytes(&b, &start_totals[i].to_le_bytes());
+        let bits = le_bits(&b);
+        constrain_bound(&mut builder, &bits, 56);
+        bits
+    });
+
+    for row in &rows {
+        let amounts: Vec<_> = [532, 540, 548, 556]
+            .into_iter()
+            .map(|offset| le_bits(&row[offset..offset + 8]))
+            .collect();
+        for amount in &amounts {
+            constrain_bound(&mut builder, amount, 51);
+        }
+        let payout = builder.add(&amounts[..3]);
+        constrain_bound(&mut builder, &payout, 51);
+        let collateral = builder.add(&[payout.clone(), amounts[3].clone()]);
+        constrain_bound(&mut builder, &collateral, 51);
+        let row_totals = [collateral, payout, amounts[3].clone()];
+        for (total, amount) in totals.iter_mut().zip(row_totals) {
+            *total = builder.add(&[total.clone(), amount]);
+            constrain_bound(&mut builder, total, 56);
+        }
+    }
+
+    for (computed, expected) in totals.iter().zip(end_totals.iter()) {
+        let exp_bytes = builder.input_bytes(&expected.to_le_bytes());
+        builder.bind_public_bytes(&exp_bytes, &expected.to_le_bytes());
+        let exp_bits = le_bits(&exp_bytes);
+        constrain_bound(&mut builder, &exp_bits, 56);
+        bind_equal_bits(&mut builder, computed, &exp_bits);
+    }
+
+    for (row_digest, expected) in row_digests.iter().zip(transcript_shas) {
+        builder.bind_public_bytes(row_digest, expected);
+    }
+
+    let (shape, witness, public) = builder.finish();
+    (shape, witness, public, chain_wires)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

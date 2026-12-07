@@ -16,6 +16,7 @@
 //!   by `shz-nova-bitvm` and recorded in every receipt.
 
 pub mod r1cs;
+pub mod shard;
 
 use std::{fs, path::Path, time::Instant};
 

@@ -63,3 +63,75 @@ fn prove_and_verify_three_party_three_trade_clearing_spark() {
     assert_eq!(meta["capabilities"]["native_verification"], true);
     assert_eq!(meta["capabilities"]["circuit_verification"], false);
 }
+
+
+#[test]
+fn sharded_eight_trade_and_three_party_r1cs_continuity_and_mutations() {
+    use shz_whir_batch_settlement::{r1cs, shard::prepare_batch_file};
+
+    let unhex = |s: &str| -> Vec<u8> { hex::decode(s).unwrap() };
+    for (inputs, shard_ranges) in [
+        (build_three_party_clearing_inputs().unwrap().1, vec![(0, 2), (2, 3)]),
+        (build_demo_batch_inputs(8).unwrap(), vec![(0, 4), (4, 8)]),
+    ] {
+        let prepared = prepare_batch_file(&inputs).expect("prepare_batch_file");
+        let journal: [u8; 276] = unhex(&prepared.journal_276b_hex).try_into().unwrap();
+        let j_sha: [u8; 32] = unhex(&prepared.journal_sha256_hex).try_into().unwrap();
+        let init_c: [u8; 32] = unhex(&prepared.initial_chain_hex).try_into().unwrap();
+
+        let (a_shape, a_w, mut a_pub) = r1cs::nova_journal_anchor(
+            &journal,
+            &j_sha,
+            &init_c,
+            prepared.rows as u32,
+            prepared.final_totals,
+        );
+        validate_satisfaction(&a_shape, &a_w, &a_pub).expect("anchor R1CS");
+        a_pub[276] += F::ONE;
+        assert!(validate_satisfaction(&a_shape, &a_w, &a_pub).is_err());
+
+        let mut prev_chain = prepared.initial_chain_hex.clone();
+        let mut prev_totals = [0u64; 3];
+        let mut prev_shape_dims: Option<(usize, usize, usize)> = None;
+        for &(s, e) in &shard_ranges {
+            let slice = &prepared.row_boundaries[s..e];
+            assert_eq!(slice[0].chain_before_hex, prev_chain);
+            assert_eq!(slice[0].totals_before, prev_totals);
+            let ts: Vec<[u8; 600]> = slice
+                .iter()
+                .map(|b| unhex(&b.transcript_hex).try_into().unwrap())
+                .collect();
+            let shas: Vec<[u8; 32]> = slice
+                .iter()
+                .map(|b| unhex(&b.transcript_sha256_hex).try_into().unwrap())
+                .collect();
+            let sc: [u8; 32] = unhex(&slice[0].chain_before_hex).try_into().unwrap();
+            let ec: [u8; 32] = unhex(&slice[slice.len() - 1].chain_after_hex)
+                .try_into()
+                .unwrap();
+            let st = slice[0].totals_before;
+            let et = slice[slice.len() - 1].totals_after;
+            let (sh, w, mut pub_in, cw) = r1cs::nova_shard_rows(&ts, &sc, &ec, st, et, &shas);
+            validate_satisfaction(&sh, &w, &pub_in).expect("shard R1CS");
+            // Same k -> identical R1CS shape dimensions (enables shared PK/VK reuse!)
+            if shard_ranges.iter().all(|&(a, b)| b - a == e - s) {
+                let dims = (sh.num_cons, sh.num_vars, sh.num_io);
+                if let Some(prev) = prev_shape_dims {
+                    assert_eq!(prev, dims, "equal-k shards must have identical R1CS shape");
+                }
+                prev_shape_dims = Some(dims);
+            }
+            // Negative checks: flip chain wire & tamper end_totals public byte
+            let mut bad_w = w.clone();
+            bad_w.w[*cw.last().unwrap()] += F::ONE;
+            assert!(validate_satisfaction(&sh, &bad_w, &pub_in).is_err());
+            pub_in[88] += F::ONE; // inside end_totals[24]
+            assert!(validate_satisfaction(&sh, &w, &pub_in).is_err());
+
+            prev_chain = slice[slice.len() - 1].chain_after_hex.clone();
+            prev_totals = et;
+        }
+        assert_eq!(prev_chain, prepared.final_chain_hex);
+        assert_eq!(prev_totals, prepared.final_totals);
+    }
+}
