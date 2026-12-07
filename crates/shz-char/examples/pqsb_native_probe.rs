@@ -77,6 +77,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if verify_native_extension(&policy,&mut verifier,&saved,&saved,head).is_ok() {return Err("non-extension accepted".into());}
     let mut mutated=saved.clone();mutated[0]^=1;
     if verify_native_extension(&policy,&mut verifier,&genesis,&mutated,Head::GENESIS).is_ok() {return Err("changed prefix accepted".into());}
+    // The hosted workflow supplies both absolute paths. Keep all RPC config
+    // and journal inputs in the qualifier's temporary private datadir.
+    let pipeline=match (env::var_os("PQSB06M_PIPELINE"),env::var_os("PQSB06M_VERIFIER")) {
+        (None,None)=>None,
+        (Some(p),Some(v))=>Some((p,v)),
+        _=>return Err("incomplete pipeline configuration".into()),
+    };
+    let mut pipeline_receipts=Vec::new();
+    let config_path=path.with_file_name("pqsb06m-verifier.json");
+    let genesis_path=path.with_file_name("pqsb06m-genesis.journal");
+    let candidate_path=path.with_file_name("pqsb06m-candidate.journal");
+    let db_path=path.with_file_name("pqsb06m-pin.db");
+    if pipeline.is_some() {
+        fs::write(&config_path,serde_json::to_vec(&json!({
+            "electorate":&electorate,"first_ballot":ballot,"min_confirmations":1,
+            "config":[9u8;32],"execution_policy":[10u8;32],"tariff":[11u8;32],
+            "rpc":address,"cookie":&args[2],"domain_preimage_hex":&args[3]
+        }))?)?;
+        fs::write(&genesis_path,&genesis)?;
+        fs::write(&candidate_path,&saved)?;
+    }
+    let run_pipeline=|phase:&str| -> Result<Option<serde_json::Value>,Box<dyn std::error::Error>> {
+        let Some((p,v))=&pipeline else {return Ok(None);};
+        let result=std::process::Command::new("python3").arg(p)
+            .args(["--phase",phase]).arg("--genesis").arg(&genesis_path)
+            .arg("--candidate").arg(&candidate_path).arg("--verifier").arg(v)
+            .arg("--config").arg(&config_path).arg("--db").arg(&db_path)
+            .arg("--sequence").arg(head.sequence.to_string())
+            .arg("--digest").arg(hex::encode(head.digest)).output()?;
+        if !result.status.success() {
+            return Err(format!("pipeline phase {phase} failed: {}",String::from_utf8_lossy(&result.stderr)).into());
+        }
+        Ok(Some(serde_json::from_slice(&result.stdout)?))
+    };
+    if let Some(receipt)=run_pipeline("before-reorg")? {pipeline_receipts.push(receipt);}
     let (next,next_batch)=journal.candidate(&[Command::Reserve{pool,witness:[42;32]}],(200,300),210)?;
     let next_cert=sign(&next)?;
     // The qualifier owns a throwaway regtest chain. Invalidate the pinned tip
@@ -88,6 +123,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         journal.reservation(&pool)!=Some((Some(witness),false)) || fs::read(&path)?!=saved {
         return Err("reorg did not preserve exposure history".into());
     }
+    if let Some(receipt)=run_pipeline("after-reorg")? {pipeline_receipts.push(receipt);}
     println!("{}",serde_json::to_string_pretty(&json!({
         "qualified":true,"scope":"one isolated private-regtest node, five local anchors, no funds or witness egress",
         "electorate":electorate,"proposal":proposal,"commands":batch,"certificate":certificate,
@@ -96,7 +132,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "checks":{"preview_isolated":true,"native_append":true,"nonempty_replay":true,
                   "stale_pin_refused":true,"reorg_frozen":true,"reorg_journal_unchanged":true,
                   "independent_extension_verified":true,"prefix_mutation_refused":true,"orphan_extension_refused":true},
-        "publish_to_decision_ms":decision_ms,"publish_to_append_ms":append_ms
+        "publish_to_decision_ms":decision_ms,"publish_to_append_ms":append_ms,
+        "verified_pin_pipeline":pipeline_receipts
     }))?);
     Ok(())
 }

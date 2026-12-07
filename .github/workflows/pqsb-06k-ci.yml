@@ -6,6 +6,7 @@ on:
       - 'crates/shz-char/examples/pqsb_native_probe.rs'
       - 'research/pqsb_06k/**'
       - 'research/pqsb_06l/**'
+      - 'research/pqsb_06m/**'
       - 'crates/shz-char/examples/pqsb_verify_extension.rs'
       - 'research/shz_char_01/upstream/qualify_native.py'
       - '.github/workflows/pqsb-06k-ci.yml'
@@ -22,6 +23,7 @@ jobs:
       - run: python3 research/pqsb_06k/exposure_pin.py
       - run: cargo build --locked -p shz-char --example pqsb_verify_extension
       - run: python3 research/pqsb_06l/verified_pin.py
+      - run: python3 research/pqsb_06m/quorum_pin.py
   native-regtest:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -37,8 +39,11 @@ jobs:
           cmake -S /tmp/pqsb-char -B /tmp/pqsb-char/build -G Ninja -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DBUILD_BENCH=OFF -DENABLE_IPC=OFF -DWITH_ZMQ=OFF -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/pqsb-char/build --target bitcoind bitcoin-cli --parallel 2
       - name: Native registry qualification
+        env:
+          PQSB06M_PIPELINE: ${{ github.workspace }}/research/pqsb_06m/native_pipeline.py
+          PQSB06M_VERIFIER: ${{ github.workspace }}/target/debug/examples/pqsb_verify_extension
         run: |
-          cargo build --locked -p shz-char --example pqsb_native_probe
+          cargo build --locked -p shz-char --example pqsb_native_probe --example pqsb_verify_extension
           python3 research/shz_char_01/upstream/qualify_native.py \
             --char-source /tmp/pqsb-char \
             --bitcoind /tmp/pqsb-char/build/bin/bitcoind \
