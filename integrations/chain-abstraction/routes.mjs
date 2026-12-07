@@ -12,6 +12,9 @@ export function planRoutes({chain, destination, network}) {
     return [{provider:'ln-to-btc',mode:'planned',requires:'separate confirmed collateral output'}];
   if (SMART.has(chain)) {
     if (destination === 'lightning') return [{provider:'atomiq',mode:'planned',requires:'fixed invoice and LN backend; no DLC credit'}];
+    if(network==='testnet4'&&chain==='sol') return [
+      {provider:'atomiq',mode:'testnet-sdk-pilot',requires:'Solana devnet native SOL, verified P2TR output, explicit approval and persistent journal'},
+      {provider:'near-1click',mode:'disabled',reason:'mainnet-only quote path'}];
     return ['near-1click','atomiq'].map(provider=>({provider,mode:network === 'mainnet' ? 'dry-quote-only' : 'disabled',requires:'confirmed BTC output; provider chain and asset support'}));
   }
   return [{provider:'unsupported',mode:'disabled'}];
@@ -50,7 +53,10 @@ export async function nearDryQuote(input,fetcher=fetch) {
   const echo=response?.quoteRequest, q=response?.quote;
   if(!echo||Object.keys(request).some(k=>echo[k]!==request[k])) throw Error('quote request mismatch');
   if(!positive(q?.amountIn)||!positive(q?.amountOut)||BigInt(q.amountOut)!==BigInt(request.amount)) throw Error('invalid quote amounts');
+  // EXACT_OUTPUT amountIn already includes input slippage; minAmountIn is the API's lower bound.
+  if(q.minAmountIn!==undefined && (!positive(q.minAmountIn)||BigInt(q.minAmountIn)>BigInt(q.amountIn))) throw Error('invalid min input');
+  if(q.minAmountOut!==undefined && (!positive(q.minAmountOut)||BigInt(q.minAmountOut)!==BigInt(request.amount))) throw Error('invalid exact output floor');
   if(q.maxAmountIn!==undefined && (!positive(q.maxAmountIn)||BigInt(q.maxAmountIn)<BigInt(q.amountIn))) throw Error('invalid max input');
   // Do not propagate payable deposit addresses, opaque provider data, or an execution instruction.
-  return {mode:'dry-quote-only',amountIn:q.amountIn,amountOut:q.amountOut,maxAmountIn:q.maxAmountIn??null,deadline:request.deadline};
+  return {mode:'dry-quote-only',amountIn:q.amountIn,amountOut:q.amountOut,maxAmountIn:q.maxAmountIn??q.amountIn,minAmountIn:q.minAmountIn??null,deadline:request.deadline};
 }

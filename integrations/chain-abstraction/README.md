@@ -1,6 +1,6 @@
 # LN-INTENTS-01: wallet-native funding pilot
 
-Status: testnet-only native funding UI preflight + read-only quote plumbing. No funds sent or credited by this bundle.
+Status: testnet native funding UI and wallet authentication, isolated Atomiq SDK execution pilot, mainnet NEAR dry quote plumbing. No funds sent or credited by this bundle.
 
 ## Preferred path
 
@@ -17,12 +17,12 @@ Phantom has native SegWit and Taproot BTC send/receive, but its current help pag
 | Source | Destination | Plan |
 | --- | --- | --- |
 | Native BTC | Verified BTC collateral output | Direct send, no intermediary |
-| SOL/SPL or ETH/ERC20 | BTC collateral output | NEAR Intents 1Click exact output; Atomiq on-chain alternative; disabled for real execution until mainnet and end-to-end review |
+| SOL/SPL or ETH/ERC20 | BTC collateral output | NEAR Intents 1Click dry quote; Atomiq SOL devnet to BTC testnet4 isolated SDK pilot |
 | SOL/SPL or ETH/ERC20 | LN invoice | Atomiq exact output to fixed BOLT11 invoice, or future NEAR HTLC adapter |
 | LN invoice receipt | DLC collateral output | Separate, explicitly verified funding operation; no credit from preimage |
 | Any | TAP asset | Disabled pending exact asset/bridge/obligation validation |
 
-`routes.mjs` plans these paths and implements a NEAR 1Click read-only token discovery / dry-quote client. Resolve exact source and destination asset IDs and decimals from the published token registry and pin an allowlist; do not match by ticker alone. The quote builder only permits mainnet planning against BTC destinations. The pilot deliberately has no execution endpoint, invoice generation, signing, provider credentials or automatic fallback. Never display a dry quote as a payable address. The API token, if needed in future, belongs on the backend.
+`routes.mjs` plans these paths and implements a NEAR 1Click read-only token discovery / dry-quote client. Resolve exact source and destination asset IDs and decimals from the published token registry and pin an allowlist; do not match by ticker alone. The quote builder only permits mainnet planning against BTC destinations. The venue deliberately has no live swap execution endpoint, invoice generation, provider credentials or automatic fallback. The isolated Atomiq pilot has explicitly gated SDK execution and refund methods. Never display a dry quote as a payable address. The API token, if needed in future, belongs on the backend.
 
 ## Agent follow-up / acceptance gates
 
@@ -53,3 +53,22 @@ The UI uses a conservative minimum of 12 blocks between credit cutoff and refund
 ## External wallet link stage
 
 The venue exposes POST `/api/wallet/external/challenge` and `/api/wallet/external/link`. The canonical identity is lowercase 32-byte Solana public key hex or 20-byte EVM EOA address hex. The challenge authenticates venue network, wallet kind, wallet identity, owner key, random nonce and expiries; the human-readable message and the BIP340 owner signature commit to the same link hash. The server verifies Ed25519 strictly or recovers a low-S EIP-191 signature, consumes an unexpired challenge once under the venue lock and persists the link. Replay capacity fails closed. Existing wallet expiry and owner-key semantics remain in force. No chain transaction is requested. No SIWE/EIP-1271, domain-bound SIWS, persistent revocation endpoint, mobile WalletConnect, production owner-key storage, or provider live test is included. Browser checks the provider account during linking; later wallet changes do not revoke the server-side owner authorization. Disconnect is local only. This is testnet-only. The existing agent grants, not wallet-link authorization, provide the trading-only scope. A lost owner key cannot be recovered from the external wallet.
+
+## LN-INTENTS-01 provider stage
+
+Atomiq documents SOL devnet / BTC testnet4 support, native tokens on testnets and direct smart-chain to BTC delivery using a proof-timelocked contract. Start with native SOL only. Atomiq is isolated from the venue UI and backend, with no provider key or funding command in CI. SDK target: `@atomiqlabs/sdk@8.9.6`, `@atomiqlabs/chain-solana@13.5.19`; see [SDK version](https://www.npmjs.com/package/@atomiqlabs/sdk) and [chain connector](https://www.jsdelivr.com/package/npm/@atomiqlabs/chain-solana). Install in a separate reviewed environment, lock transitive dependencies and configure persistent SDK storage before calling the initializer. The SDK imports/configuration and live LP are not verified by fixtures. Do not use a mainnet-funded signer. The adapter takes a linked Solana public key (hex) and signer source address, revalidates the devnet RPC genesis, pins the BTC account script and exact recipient, requests integer-satoshi exact output, checks token identity, input and estimated source fees, expiry, and fresh collateral state. Caps selected for the pilot: 100,000 sats, 1 devnet SOL including estimated source fees, 144 blocks remaining before credit cutoff and a refund expiry no more than 24 hours. These are guardrails, not hard on-chain gas caps or delivery guarantees. Source wallet must inspect transactions; no raw SDK transaction allowlist or independent source-chain transaction simulation is implemented.
+
+The Node POSIX file journal reserves a single attempt per testnet owner before executing. The directory must be durable, private and shared by all pilot processes. No retry or cross-provider fallback after reservation; a crash, RPC error or uncertain result needs SDK storage/on-chain reconciliation. Persist the SDK swap itself and receipt before signing. Restore it through SDK storage for status/refund inspection. Refund requires distinct explicit user authorization, a refundable SDK state, the original signer and an estimated fee cap. Source chain fee and refund state must be checked by the user. A result from either provider only indicates a candidate delivery; the existing Bitcoin watcher and owner registration decide collateral eligibility. Do not resubmit an old funding address if the venue changes its credit cutoff. No output is credited by the adapter. The venue watcher still needs a dedicated pending-output reservation and reorg/late-payment tests for deployment.
+
+`near-funding.mjs` wraps the existing mainnet-only NEAR dry quote request with an independently pinned source/BTC asset pair, mainnet P2TR script check and input cap. Per 1Click API, EXACT_OUTPUT `amountIn` includes slippage; `minAmountIn` is the lower input bound. No payable address is returned. The current venue has no mainnet collateral, so this is a pricing prototype only; no NEAR execution or same-network live provider comparison.
+
+### References
+
+- https://docs.atomiq.exchange/sdk-guide/quick-start/
+- https://docs.atomiq.exchange/sdk-guide/swaps/smart-chain-to-btc
+- https://docs.atomiq.exchange/sdk-guide/quick-start/creating-quotes
+- https://docs.atomiq.exchange/sdk-reference/api/atomiq-sdk/src/classes/ToBTCSwap
+- https://docs.atomiq.exchange/sdk-guide/swap-management/refunds
+- https://docs.agentsonintents.com/api-reference/oneclick/request-a-swap-quote
+
+Run the offline tests with `node --test integrations/chain-abstraction/*.test.mjs`. Next gate: lock and import the actual SDK, dry quote from a faucet-funded Solana devnet wallet to a testnet4 venue, demonstrate recovery after a restarted process, then explicitly authorize a small testnet transaction. No deployment or funds movement in this PR stage.
