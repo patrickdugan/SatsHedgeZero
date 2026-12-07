@@ -78,6 +78,7 @@ def main():
     parser.add_argument("--bitcoind", type=Path, required=True)
     parser.add_argument("--probe", type=Path, required=True)
     parser.add_argument("--router-binary", type=Path)
+    parser.add_argument("--domain-preimage-hex", default=b"SHZ-CHAR-01/native/qualification/v1".hex())
     parser.add_argument("--receipts", type=Path, required=True)
     args = parser.parse_args()
     args.receipts.mkdir(parents=True, exist_ok=True)
@@ -157,7 +158,7 @@ def main():
                 raise RuntimeError("an enrolled anchor is inactive or ignored")
             anchors_file = datadir / "anchors.json"
             save(anchors_file, anchors)
-            domain = b"SHZ-CHAR-01/native/qualification/v1".hex()
+            domain = args.domain_preimage_hex
             result = subprocess.run([str(probe_binary), f"127.0.0.1:{port}", str(rpc.cookie), domain, str(anchors_file)],
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180, text=True)
             if result.returncode:
