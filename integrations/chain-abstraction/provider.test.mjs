@@ -5,7 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {accountScript} from '../../ui/venue/settle.js';
 import {hex,bech32mEncode} from '../../ui/venue/crypto.js';
-import {quoteAtomiq,executeAtomiq,inspectAtomiq,refundAtomiq,assertDevnetRpc,DEVNET_GENESIS} from './atomiq.mjs';
+import {quoteAtomiq,executeAtomiq,inspectAtomiq,refundAtomiq,refundApprovalId,assertDevnetRpc,DEVNET_GENESIS} from './atomiq.mjs';
+import {initDevnetRuntime} from './atomiq-devnet.mjs';
 import {createFileJournal} from './swap-journal.mjs';
 import {cappedNearFundingQuote} from './near-funding.mjs';
 import {planRoutes} from './routes.mjs';
@@ -29,7 +30,7 @@ async function fixture(){
     getOutputTxId:()=>success?'ab'.repeat(32):null,isSuccessful:()=>success,isRefundable:()=>refund,isFailed:()=>false,
     execute:async()=>{execs++;success=true;return true;},getRefundNetworkFee:async()=>({token:sourceToken,rawAmount:30n}),refund:async()=>{refunds++;refund=false;return 'fixture-refund';}};
   const runtime={swapper:{swap:async(...args)=>{assert.deepEqual(args,[sourceToken,btcToken,20000n,7,sourceAddress,address]);return swap;}},
-    sourceToken,btcToken,exactOut:7,bitcoinNetwork:'testnet4',solanaNetwork:'devnet',assertDevnet:async()=>{}};
+    sourceToken,btcToken,exactOut:7,bitcoinNetwork:'testnet4',solanaNetwork:'devnet',assertDevnet:async()=>{},restoreSwap:async id=>id===swap.getId()?swap:null};
   return {runtime,signer,api,pin,sourceAddress,walletHex,amountSats:20000n,maxLamports:2000n,now,swap,execs:()=>execs,refunds:()=>refunds,allowRefund:()=>{success=false;refund=true;},mutate:v=>{view={...view,...v}}};
 }
 test('devnet/testnet4 route, exact-output SDK quote, approval and durable one-attempt journal',async()=>{
@@ -63,11 +64,13 @@ test('ambiguous execution is reserved; explicit refundable swap only, no automat
   f.swap.execute=async()=>{throw Error('RPC disconnected after possible submission');};
   await assert.rejects(executeAtomiq(arg),/RPC disconnected/);
   await assert.rejects(executeAtomiq(arg),/EEXIST/);
-  await assert.rejects(refundAtomiq({...arg,maxRefundLamports:100n}),/not refundable/);
+  const refundArg={...arg,maxRefundLamports:100n,approvedRefundId:refundApprovalId(q.receipt,100n)};
+  await assert.rejects(refundAtomiq({...arg,maxRefundLamports:100n,approvedRefundId:q.receipt.approvalId}),/approval required/);
+  await assert.rejects(refundAtomiq(refundArg),/not refundable/);
   f.allowRefund();
   assert.equal(inspectAtomiq(arg).state,'refund-available');
-  await assert.rejects(refundAtomiq({...arg,maxRefundLamports:29n}),/fee/);
-  assert.equal((await refundAtomiq({...arg,maxRefundLamports:100n})).collateralCredit,false);
+  await assert.rejects(refundAtomiq({...refundArg,maxRefundLamports:29n,approvedRefundId:refundApprovalId(q.receipt,29n)}),/fee/);
+  assert.equal((await refundAtomiq(refundArg)).collateralCredit,false);
   assert.equal(f.refunds(),1);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
@@ -94,4 +97,31 @@ test('NEAR exact output uses amountIn with slippage baked in; checksum, pin and 
  await assert.rejects(cappedNearFundingQuote({...request,maxInput:'1049'},fetcher),/cap/);
  await assert.rejects(cappedNearFundingQuote({...request,recipient:recipient.slice(0,-1)+'x'},fetcher),/checksum|mismatch/);
  await assert.rejects(cappedNearFundingQuote({...request,allowedSource:btc},fetcher),/allowlisted/);
+});
+
+test('actual SDK configuration shape: persistent hooks, testnet4 and pre-init storage',async()=>{
+  let options,initCalls=0;
+  const source={chainId:'SOLANA',ticker:'SOL',address:'native-fixture',decimals:9};
+  const btc={chainId:'BITCOIN',ticker:'BTC',address:'',decimals:8};
+  const swapper={init:async()=>{initCalls++;},getTypedSwapById:async(...args)=>args};
+  class Factory {
+    constructor(chains){assert.deepEqual(chains,['SolanaInitializer']);this.Tokens={SOLANA:{SOL:source},BITCOIN:{BTC:btc}};}
+    newSwapper(o){options=o;return swapper;}
+  }
+  const sdk={SwapperFactory:Factory,BitcoinNetwork:{TESTNET4:4},SwapAmountType:{EXACT_OUT:7},SwapType:{TO_BTC:8}};
+  const solana={SolanaInitializer:'SolanaInitializer'},fetcher=async()=>({ok:true,json:async()=>({result:DEVNET_GENESIS})});
+  await assert.rejects(initDevnetRuntime({sdk,solana,storageOptions:{storage:{}},fetcher}),/both persistent/);
+  const swapStorage=()=>({}),chainStorageCtor=()=>({});
+  const rt=await initDevnetRuntime({sdk,solana,storageOptions:{swapStorage,chainStorageCtor,bitcoinNetwork:0},fetcher});
+  assert.equal(initCalls,1);assert.equal(options.bitcoinNetwork,4);assert.equal(options.saveUninitializedSwaps,true);assert.equal(options.noSwapCache,true);
+  assert.equal(options.swapStorage,swapStorage);assert.equal(options.chainStorageCtor,chainStorageCtor);
+  assert.deepEqual(await rt.restoreSwap('id'),['id','SOLANA',8]);
+});
+test('refuse to sign a quote missing from SDK persistent store',async()=>{
+ const f=await fixture(),q=await quoteAtomiq(f),dir=await mkdtemp(join(tmpdir(),'shz-swap-'));
+ try{
+  const journal=await createFileJournal(dir);
+  await assert.rejects(executeAtomiq({...f,...q,runtime:{...f.runtime,restoreSwap:async()=>null},journal,approvedId:q.receipt.approvalId,enableTestnetExecution:true}),/stored quote missing/);
+  assert.equal(f.execs(),0);
+ }finally{await rm(dir,{recursive:true,force:true});}
 });

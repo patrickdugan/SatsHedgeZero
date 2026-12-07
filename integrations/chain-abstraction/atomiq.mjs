@@ -88,17 +88,21 @@ export async function executeAtomiq({runtime,signer,api,pin,walletHex,swap,recei
   const fields=await quoteFields(swap,runtime,receipt.sourceAddress,p,amountSats,maxLamports,now);
   req(hash(fields)===approvalId,'quote changed; review a new quote');
   req(typeof journal?.reserve==='function'&&typeof journal?.record==='function','persistent journal required');
+  // Require a recoverable pre-init swap in the SDK store before the irreversible step.
+  req(typeof runtime.restoreSwap==='function','SDK recovery storage required');
+  const stored=await runtime.restoreSwap(receipt.swapId);
+  req(stored&&hash(await quoteFields(stored,runtime,receipt.sourceAddress,p,amountSats,maxLamports,now))===approvalId,'SDK stored quote missing or changed');
   await journal.reserve(receipt);
   try {
     // Re-check source account, quote and funding cutoff after reservation. A failed check
     // retains the reservation for manual reconciliation.
     await checkRuntime(runtime,signer,receipt.sourceAddress,walletHex);
     const fresh=await deposit(api,pin,now);
-    req(hash(await quoteFields(swap,runtime,receipt.sourceAddress,fresh,amountSats,maxLamports,now))===approvalId,'quote or collateral changed after reservation');
+    req(hash(await quoteFields(stored,runtime,receipt.sourceAddress,fresh,amountSats,maxLamports,now))===approvalId,'quote or collateral changed after reservation');
     await journal.record(receipt,'execution-started',{});
-    const result=await swap.execute(signer);
+    const result=await stored.execute(signer);
     const state=result===true?'await-bitcoin-confirmation':result===false?'inspect-refund':'execution-unknown';
-    const outputTxid=txid(swap.getOutputTxId());
+    const outputTxid=txid(stored.getOutputTxId());
     await journal.record(receipt,state,{outputTxid});
     return {state,outputTxid,collateralCredit:false};
   } catch(e) {
@@ -119,8 +123,12 @@ export function inspectAtomiq({runtime,swap,receipt}) {
 }
 /** Separate explicit refund approval. One attempt per journal reservation; if ambiguous,
  * reconcile on-chain before manual recovery. A refund never changes the venue balance. */
-export async function refundAtomiq({runtime,signer,walletHex,swap,receipt,journal,approvedId,maxRefundLamports,enableTestnetExecution=false}) {
-  req(enableTestnetExecution===true&&approvedId===receipt.approvalId,'explicit testnet refund approval required');
+export function refundApprovalId(receipt,maxRefundLamports) {
+  req(key(receipt?.approvalId)&&uint(maxRefundLamports)&&maxRefundLamports<=POLICY.maxLamports,'invalid refund approval');
+  return hash({action:'testnet-refund',quoteApprovalId:receipt.approvalId,swapId:receipt.swapId,maxRefundLamports:String(maxRefundLamports)});
+}
+export async function refundAtomiq({runtime,signer,walletHex,swap,receipt,journal,approvedRefundId,maxRefundLamports,enableTestnetExecution=false}) {
+  req(enableTestnetExecution===true&&approvedRefundId===refundApprovalId(receipt,maxRefundLamports),'explicit testnet refund approval required');
   const {approvalId,...fields}=receipt;
   req(hash(fields)===approvalId,'receipt integrity mismatch');
   req(uint(maxRefundLamports)&&maxRefundLamports<=POLICY.maxLamports,'invalid refund fee cap');
