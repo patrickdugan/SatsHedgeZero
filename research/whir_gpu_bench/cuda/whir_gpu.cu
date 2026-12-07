@@ -1,7 +1,8 @@
-// Bit-exact NVIDIA Blackwell (sm_120) CUDA WHIR Prover Kernels
-// Field: KoalaBear P = 2^31 - 2^24 + 1 = 0x7f000001
+// Bit-exact NVIDIA Blackwell (sm_120) CUDA WHIR Prover Kernels (WHIR-GPU-01)
+// Field: KoalaBear P = 2^31 - 2^24 + 1 = 0x7f000001 (Montgomery form R = 2^32 mod P)
+// Ext:   QuinticTrinomial X^5 + X^2 - 1 (degree 5 over KoalaBear)
 // Hash:  Plonky3 Poseidon2KoalaBear<24> (leaf sponge rate=16, out=8)
-//        and Poseidon2KoalaBear<16> (2-to-1 Merkle compress & PoW challenger)
+//        and Poseidon2KoalaBear<16> (2-to-1 Merkle compress & deterministic PoW grinder)
 // License: MIT
 
 #include <cuda_runtime.h>
@@ -11,8 +12,9 @@
 
 static constexpr uint32_t KB_P = 0x7f000001u;         // 2130706433 = 2^31 - 2^24 + 1
 static constexpr uint32_t KB_P_INV_NEG = 0x7effffffu; // -P^{-1} mod 2^32
-static constexpr uint32_t KB_R = 0x01fffffeu;         // 2^32 mod P
+static constexpr uint32_t KB_R = 0x01fffffeu;         // 2^32 mod P (1 in Montgomery form)
 static constexpr uint32_t KB_R2 = 0x17f7efe4u;        // 2^64 mod P
+static constexpr size_t DEFAULT_VRAM_CAP_BYTES = (size_t)12u * 1024u * 1024u * 1024u; // 12 GiB
 
 // Canonical Plonky3 458ef546 Poseidon2KoalaBear<16> and <24> round constants & diagonals
 __constant__ uint32_t d_RC16_EXT_INIT[64] = {
@@ -85,7 +87,7 @@ __constant__ uint32_t d_DIAG24[24] = {
 };
 
 // ---------------------------------------------------------------------------
-// KoalaBear Montgomery Device Arithmetic
+// KoalaBear & QuinticTrinomial (X^5 + X^2 - 1) Montgomery Device Arithmetic
 // ---------------------------------------------------------------------------
 
 __device__ __forceinline__ uint32_t kb_add(uint32_t a, uint32_t b) {
@@ -127,6 +129,53 @@ __device__ __forceinline__ uint32_t kb_pow_monty(uint32_t base_m, uint32_t exp) 
         exp >>= 1;
     }
     return res;
+}
+
+struct Q5 {
+    uint32_t c[5];
+};
+
+__device__ __forceinline__ Q5 q5_add(const Q5& a, const Q5& b) {
+    Q5 out;
+#pragma unroll
+    for (int i = 0; i < 5; ++i) out.c[i] = kb_add(a.c[i], b.c[i]);
+    return out;
+}
+
+__device__ __forceinline__ Q5 q5_sub(const Q5& a, const Q5& b) {
+    Q5 out;
+#pragma unroll
+    for (int i = 0; i < 5; ++i) out.c[i] = kb_sub(a.c[i], b.c[i]);
+    return out;
+}
+
+__device__ __forceinline__ Q5 q5_mul_base(const Q5& a, uint32_t s_m) {
+    Q5 out;
+#pragma unroll
+    for (int i = 0; i < 5; ++i) out.c[i] = kb_monty_mul(a.c[i], s_m);
+    return out;
+}
+
+// QuinticTrinomial multiplication modulo X^5 + X^2 - 1 (X^5 = 1 - X^2)
+__device__ __forceinline__ Q5 q5_mul(const Q5& a, const Q5& b) {
+    uint32_t p[9];
+#pragma unroll
+    for (int i = 0; i < 9; ++i) p[i] = 0u;
+#pragma unroll
+    for (int i = 0; i < 5; ++i) {
+#pragma unroll
+        for (int j = 0; j < 5; ++j) {
+            p[i + j] = kb_add(p[i + j], kb_monty_mul(a.c[i], b.c[j]));
+        }
+    }
+    // X^5 = 1 - X^2, X^6 = X - X^3, X^7 = X^2 - X^4, X^8 = X^3 + X^2 - 1
+    Q5 out;
+    out.c[0] = kb_sub(kb_add(p[0], p[5]), p[8]);
+    out.c[1] = kb_add(p[1], p[6]);
+    out.c[2] = kb_add(kb_sub(kb_add(p[2], p[7]), p[5]), p[8]);
+    out.c[3] = kb_add(kb_sub(p[3], p[6]), p[8]);
+    out.c[4] = kb_sub(p[4], p[7]);
+    return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -241,7 +290,7 @@ __device__ __forceinline__ void poseidon2_permute_24_monty(uint32_t s[24]) {
 }
 
 // ---------------------------------------------------------------------------
-// Kernel 1: Batch KoalaBear Radix-2 DIT NTT (coalesced across row-major columns W)
+// Kernel 1: Batch KoalaBear Radix-2 DIT NTT (canonical OR direct Montgomery)
 // ---------------------------------------------------------------------------
 
 __global__ void compute_twiddles_kernel(uint32_t* d_twiddles, uint32_t half_H, uint32_t omega_m) {
@@ -251,20 +300,22 @@ __global__ void compute_twiddles_kernel(uint32_t* d_twiddles, uint32_t half_H, u
     }
 }
 
-__global__ void bitrev_to_monty_kernel(
+__global__ void bitrev_copy_kernel(
     const uint32_t* __restrict__ d_in,
     uint32_t* __restrict__ d_out,
     uint32_t H,
     uint32_t W,
-    uint32_t log_H
+    uint32_t log_H,
+    int convert_to_monty
 ) {
     uint64_t tid = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x;
     uint64_t total = (uint64_t)H * (uint64_t)W;
     if (tid >= total) return;
     uint32_t row = (uint32_t)(tid / W);
     uint32_t col = (uint32_t)(tid % W);
-    uint32_t rev_row = __brev(row) >> (32u - log_H);
-    d_out[(uint64_t)rev_row * W + col] = kb_to_monty(d_in[tid]);
+    uint32_t rev_row = (log_H == 0u) ? 0u : (__brev(row) >> (32u - log_H));
+    uint32_t v = d_in[tid];
+    d_out[(uint64_t)rev_row * W + col] = convert_to_monty ? kb_to_monty(v) : v;
 }
 
 __global__ void ntt_stage_kernel(
@@ -336,7 +387,7 @@ __global__ void poseidon2_leaf_kernel(
     uint32_t* dst = d_layer0 + (uint64_t)row * 8u;
 #pragma unroll
     for (int i = 0; i < 8; ++i) {
-        dst[i] = s[i]; // keep in Montgomery form for internal tree compression!
+        dst[i] = s[i]; // stays in Montgomery form!
     }
 }
 
@@ -364,7 +415,7 @@ __global__ void poseidon2_compress_kernel(
 }
 
 // ---------------------------------------------------------------------------
-// Kernel 3: Plonky3 DuplexChallenger Poseidon2-16 PoW Grinder
+// Kernel 3: Deterministic `atomicMin` Poseidon2-16 PoW Grinder
 // ---------------------------------------------------------------------------
 
 __global__ void poseidon2_grind_kernel(
@@ -374,18 +425,18 @@ __global__ void poseidon2_grind_kernel(
     uint64_t start_witness,
     uint64_t num_candidates,
     uint32_t* __restrict__ d_found_flag,
-    uint32_t* __restrict__ d_found_witness
+    uint32_t* __restrict__ d_min_witness
 ) {
     uint64_t tid = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= num_candidates) return;
-    if (*d_found_flag != 0u) return;
 
     uint32_t cand = (uint32_t)(start_witness + tid);
+    // Early exit if a strictly smaller witness was already recorded
+    if (*d_min_witness < cand) return;
+
     uint32_t s[16];
 #pragma unroll
     for (int i = 0; i < 16; ++i) s[i] = kb_to_monty(d_base_state[i]);
-    // Exact Plonky3 DuplexChallenger::observe(cand) + duplexing():
-    // overwrite s[input_pos] = cand, zero s[input_pos+1..8], add (input_pos+1) to s[8].
     s[input_pos] = kb_to_monty(cand);
     for (uint32_t i = input_pos + 1u; i < 8u; ++i) s[i] = 0u;
     s[8] = kb_add(s[8], kb_to_monty(input_pos + 1u));
@@ -394,14 +445,83 @@ __global__ void poseidon2_grind_kernel(
     uint32_t out_word = kb_from_monty(s[7]);
     uint32_t mask = (pow_bits == 0u) ? 0u : ((1u << pow_bits) - 1u);
     if ((out_word & mask) == 0u) {
-        if (atomicCAS(d_found_flag, 0u, 1u) == 0u) {
-            *d_found_witness = cand;
-        }
+        atomicMin(d_min_witness, cand);
+        atomicExch(d_found_flag, 1u);
     }
 }
 
 // ---------------------------------------------------------------------------
-// Persistent VRAM Scratch Pool (avoids repeated cudaMalloc/cudaFree overhead)
+// Kernel 4: Batched Base-Field MLE Split-Eq Evaluation over QuinticExtension
+// Evaluates sum_{hi, lo} poly_monty[(hi << lo_bits) | lo] * eq_hi[hi] * eq_lo[lo]
+// ---------------------------------------------------------------------------
+
+__global__ void eval_base_mle_split_eq_kernel(
+    const uint32_t* __restrict__ d_poly_monty,
+    const Q5* __restrict__ d_eq_hi,
+    const Q5* __restrict__ d_eq_lo,
+    uint32_t hi_len,
+    uint32_t lo_len,
+    Q5* __restrict__ d_block_out
+) {
+    __shared__ uint32_t sh[256][5];
+    uint32_t tid = threadIdx.x;
+    uint32_t row = blockIdx.x; // each block processes one or strided `hi` rows
+    Q5 acc = {{0u, 0u, 0u, 0u, 0u}};
+
+    for (uint32_t h = row; h < hi_len; h += gridDim.x) {
+        const uint32_t* row_poly = d_poly_monty + (uint64_t)h * (uint64_t)lo_len;
+        Q5 inner = {{0u, 0u, 0u, 0u, 0u}};
+        for (uint32_t l = tid; l < lo_len; l += blockDim.x) {
+            uint32_t pv = row_poly[l];
+            if (pv != 0u) {
+                Q5 term = q5_mul_base(d_eq_lo[l], pv);
+                inner = q5_add(inner, term);
+            }
+        }
+        acc = q5_add(acc, q5_mul(inner, d_eq_hi[h]));
+    }
+
+#pragma unroll
+    for (int k = 0; k < 5; ++k) sh[tid][k] = acc.c[k];
+    __syncthreads();
+
+    for (uint32_t stride = blockDim.x >> 1; stride > 0u; stride >>= 1) {
+        if (tid < stride) {
+#pragma unroll
+            for (int k = 0; k < 5; ++k) {
+                sh[tid][k] = kb_add(sh[tid][k], sh[tid + stride][k]);
+            }
+        }
+        __syncthreads();
+    }
+    if (tid == 0u) {
+        Q5 res;
+#pragma unroll
+        for (int k = 0; k < 5; ++k) res.c[k] = sh[0][k];
+        d_block_out[blockIdx.x] = res;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Kernel 5: Quintic Extension Poly Fold (out[i] = lo[i] + r * (hi[i] - lo[i]))
+// ---------------------------------------------------------------------------
+
+__global__ void fold_quintic_kernel(
+    const Q5* __restrict__ d_in,
+    Q5* __restrict__ d_out,
+    uint32_t half_len,
+    Q5 r
+) {
+    uint32_t i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= half_len) return;
+    Q5 lo = d_in[i];
+    Q5 hi = d_in[i + half_len];
+    Q5 diff = q5_sub(hi, lo);
+    d_out[i] = q5_add(lo, q5_mul(r, diff));
+}
+
+// ---------------------------------------------------------------------------
+// Persistent VRAM Scratch Pool with Hard 12 GiB Cap & Device-Resident Bridge
 // ---------------------------------------------------------------------------
 
 struct ScratchPool {
@@ -413,33 +533,64 @@ struct ScratchPool {
     size_t cap_tw = 0;
     uint32_t* d_tree = nullptr;
     size_t cap_tree = 0;
+    uint32_t* d_aux = nullptr;
+    size_t cap_aux = 0;
+    uint32_t* d_grind = nullptr; // 18 u32s: state[16], flag, min_witness
+    size_t cap_grind = 0;
+
+    size_t vram_cap_bytes = DEFAULT_VRAM_CAP_BYTES;
     size_t peak_vram_bytes = 0;
+    uint32_t resident_h = 0;
+    uint32_t resident_w = 0;
+    int resident_valid = 0;
+
+    size_t current_bytes() const {
+        return cap_a + cap_b + cap_tw + cap_tree + cap_aux + cap_grind;
+    }
 
     void track() {
-        size_t cur = cap_a + cap_b + cap_tw + cap_tree;
+        size_t cur = current_bytes();
         if (cur > peak_vram_bytes) peak_vram_bytes = cur;
     }
-    uint32_t* ensure(uint32_t*& ptr, size_t& cap, size_t bytes) {
-        if (bytes > cap) {
-            if (ptr) cudaFree(ptr);
-            cudaError_t err = cudaMalloc(&ptr, bytes);
-            if (err != cudaSuccess) {
-                ptr = nullptr;
-                cap = 0;
-                return nullptr;
-            }
-            cap = bytes;
-            track();
+
+    // Returns nullptr if hard VRAM cap would be exceeded OR cudaMalloc fails.
+    uint32_t* ensure(uint32_t*& ptr, size_t& cap, size_t bytes, int* out_err_code) {
+        if (bytes <= cap && ptr != nullptr) {
+            return ptr;
         }
+        size_t cur_without = current_bytes() - cap;
+        if (cur_without + bytes > vram_cap_bytes) {
+            if (out_err_code) *out_err_code = -10; // VRAM_CAP_EXCEEDED
+            return nullptr;
+        }
+        if (ptr) {
+            cudaFree(ptr);
+            ptr = nullptr;
+            cap = 0;
+        }
+        cudaError_t err = cudaMalloc(&ptr, bytes);
+        if (err != cudaSuccess) {
+            ptr = nullptr;
+            cap = 0;
+            if (out_err_code) *out_err_code = -2;
+            return nullptr;
+        }
+        cap = bytes;
+        track();
         return ptr;
     }
+
     void release_all() {
         if (d_buf_a) cudaFree(d_buf_a);
         if (d_buf_b) cudaFree(d_buf_b);
         if (d_twiddles) cudaFree(d_twiddles);
         if (d_tree) cudaFree(d_tree);
-        d_buf_a = d_buf_b = d_twiddles = d_tree = nullptr;
-        cap_a = cap_b = cap_tw = cap_tree = 0;
+        if (d_aux) cudaFree(d_aux);
+        if (d_grind) cudaFree(d_grind);
+        d_buf_a = d_buf_b = d_twiddles = d_tree = d_aux = d_grind = nullptr;
+        cap_a = cap_b = cap_tw = cap_tree = cap_aux = cap_grind = 0;
+        resident_valid = 0;
+        resident_h = resident_w = 0;
     }
 };
 
@@ -451,6 +602,8 @@ struct WhirGpuTimings {
     double h2d_ms;
     double kernel_ms;
     double d2h_ms;
+    size_t h2d_bytes;
+    size_t d2h_bytes;
     size_t peak_vram_bytes;
 };
 
@@ -474,16 +627,42 @@ int whir_gpu_device_info(
     return 0;
 }
 
+void whir_gpu_set_vram_cap(size_t cap_bytes) {
+    g_pool.vram_cap_bytes = cap_bytes;
+}
+
+void whir_gpu_reset_peak_vram() {
+    g_pool.peak_vram_bytes = g_pool.current_bytes();
+}
+
+int whir_gpu_query_vram_stats(
+    size_t* cur_pool_bytes,
+    size_t* peak_pool_bytes,
+    size_t* cap_bytes,
+    size_t* free_dev_bytes,
+    size_t* total_dev_bytes
+) {
+    if (cur_pool_bytes) *cur_pool_bytes = g_pool.current_bytes();
+    if (peak_pool_bytes) *peak_pool_bytes = g_pool.peak_vram_bytes;
+    if (cap_bytes) *cap_bytes = g_pool.vram_cap_bytes;
+    if (free_dev_bytes && total_dev_bytes) {
+        if (cudaMemGetInfo(free_dev_bytes, total_dev_bytes) != cudaSuccess) return -2;
+    }
+    return 0;
+}
+
 void whir_gpu_free_scratch() {
     g_pool.release_all();
 }
 
-int whir_gpu_dft_batch(
+static int run_dft_internal(
     const uint32_t* h_in,
     uint32_t* h_out,
     uint32_t H,
     uint32_t W,
     uint32_t omega_canon,
+    int io_is_monty,
+    int keep_resident_in_b,
     WhirGpuTimings* timings
 ) {
     if (H == 0 || (H & (H - 1u)) != 0u || W == 0) return -1;
@@ -494,10 +673,15 @@ int whir_gpu_dft_batch(
     size_t bytes = (size_t)(total * sizeof(uint32_t));
     size_t tw_bytes = (size_t)((H >> 1) * sizeof(uint32_t));
 
-    uint32_t* d_in = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, bytes);
-    uint32_t* d_work = g_pool.ensure(g_pool.d_buf_b, g_pool.cap_b, bytes);
-    uint32_t* d_tw = g_pool.ensure(g_pool.d_twiddles, g_pool.cap_tw, tw_bytes ? tw_bytes : 4);
-    if (!d_in || !d_work || !d_tw) return -2;
+    int err_code = -2;
+    uint32_t* d_in = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, bytes, &err_code);
+    if (!d_in) return err_code;
+    uint32_t* d_work = g_pool.ensure(g_pool.d_buf_b, g_pool.cap_b, bytes, &err_code);
+    if (!d_work) return err_code;
+    uint32_t* d_tw = g_pool.ensure(g_pool.d_twiddles, g_pool.cap_tw, tw_bytes ? tw_bytes : 4, &err_code);
+    if (!d_tw) return err_code;
+
+    g_pool.resident_valid = 0;
 
     cudaEvent_t e0, e1, e2, e3;
     cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
@@ -508,26 +692,37 @@ int whir_gpu_dft_batch(
 
     uint32_t threads = 256;
     if (H > 1) {
-        // Compute omega in Montgomery form on host quickly
         uint32_t omega_m = (uint32_t)(((uint64_t)omega_canon * KB_R) % KB_P);
         uint32_t tw_blocks = ((H >> 1) + threads - 1u) / threads;
         compute_twiddles_kernel<<<tw_blocks, threads>>>(d_tw, H >> 1, omega_m);
     }
 
     uint32_t full_blocks = (uint32_t)((total + threads - 1u) / threads);
-    bitrev_to_monty_kernel<<<full_blocks, threads>>>(d_in, d_work, H, W, log_H);
+    bitrev_copy_kernel<<<full_blocks, threads>>>(d_in, d_work, H, W, log_H, io_is_monty ? 0 : 1);
 
     uint64_t half_total = (uint64_t)(H >> 1) * (uint64_t)W;
     uint32_t half_blocks = (uint32_t)((half_total + threads - 1u) / threads);
     for (uint32_t s = 0; s < log_H; ++s) {
         ntt_stage_kernel<<<half_blocks, threads>>>(d_work, d_tw, H, W, s);
     }
-    from_monty_kernel<<<full_blocks, threads>>>(d_work, total);
+    if (!io_is_monty) {
+        from_monty_kernel<<<full_blocks, threads>>>(d_work, total);
+    }
     cudaEventRecord(e2);
 
-    if (cudaMemcpy(h_out, d_work, bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
+    size_t d2h_bytes = 0;
+    if (h_out) {
+        if (cudaMemcpy(h_out, d_work, bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
+        d2h_bytes = bytes;
+    }
     cudaEventRecord(e3);
     cudaEventSynchronize(e3);
+
+    if (keep_resident_in_b && io_is_monty) {
+        g_pool.resident_valid = 1;
+        g_pool.resident_h = H;
+        g_pool.resident_w = W;
+    }
 
     if (timings) {
         float h2d = 0, kern = 0, d2h = 0;
@@ -537,6 +732,8 @@ int whir_gpu_dft_batch(
         timings->h2d_ms = (double)h2d;
         timings->kernel_ms = (double)kern;
         timings->d2h_ms = (double)d2h;
+        timings->h2d_bytes = bytes;
+        timings->d2h_bytes = d2h_bytes;
         timings->peak_vram_bytes = g_pool.peak_vram_bytes;
     }
 
@@ -544,11 +741,36 @@ int whir_gpu_dft_batch(
     return (cudaGetLastError() == cudaSuccess) ? 0 : -5;
 }
 
-int whir_gpu_poseidon2_merkle(
-    const uint32_t* h_mat,
+int whir_gpu_dft_batch(
+    const uint32_t* h_in,
+    uint32_t* h_out,
     uint32_t H,
     uint32_t W,
-    uint32_t* h_layers_out, // flat buffer of (2*H - 1) * 8 u32s: layer0[H*8], layer1[(H/2)*8], ..., root[8]
+    uint32_t omega_canon,
+    WhirGpuTimings* timings
+) {
+    return run_dft_internal(h_in, h_out, H, W, omega_canon, 0, 0, timings);
+}
+
+int whir_gpu_dft_batch_monty(
+    const uint32_t* h_in_monty,
+    uint32_t* h_out_monty,
+    uint32_t H,
+    uint32_t W,
+    uint32_t omega_canon,
+    int keep_resident,
+    WhirGpuTimings* timings
+) {
+    return run_dft_internal(h_in_monty, h_out_monty, H, W, omega_canon, 1, keep_resident, timings);
+}
+
+static int run_merkle_internal(
+    const uint32_t* h_mat, // nullptr iff use_resident_b != 0
+    uint32_t H,
+    uint32_t W,
+    uint32_t* h_layers_out,
+    int io_is_monty,
+    int use_resident_b,
     WhirGpuTimings* timings
 ) {
     if (H == 0 || (H & (H - 1u)) != 0u || W == 0) return -1;
@@ -557,20 +779,34 @@ int whir_gpu_poseidon2_merkle(
     uint64_t tree_elems = (uint64_t)(2u * H - 1u) * 8u;
     size_t tree_bytes = (size_t)(tree_elems * sizeof(uint32_t));
 
-    uint32_t* d_mat = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, mat_bytes);
-    uint32_t* d_tree = g_pool.ensure(g_pool.d_tree, g_pool.cap_tree, tree_bytes);
-    if (!d_mat || !d_tree) return -2;
+    int err_code = -2;
+    uint32_t* d_mat = nullptr;
+    if (use_resident_b) {
+        if (!g_pool.resident_valid || g_pool.resident_h != H || g_pool.resident_w != W || !g_pool.d_buf_b) {
+            return -6; // resident codeword mismatch
+        }
+        d_mat = g_pool.d_buf_b;
+    } else {
+        d_mat = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, mat_bytes, &err_code);
+        if (!d_mat) return err_code;
+    }
+    uint32_t* d_tree = g_pool.ensure(g_pool.d_tree, g_pool.cap_tree, tree_bytes, &err_code);
+    if (!d_tree) return err_code;
 
     cudaEvent_t e0, e1, e2, e3;
     cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
 
+    size_t h2d_bytes = 0;
     cudaEventRecord(e0);
-    if (cudaMemcpy(d_mat, h_mat, mat_bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+    if (!use_resident_b) {
+        if (cudaMemcpy(d_mat, h_mat, mat_bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+        h2d_bytes = mat_bytes;
+    }
     cudaEventRecord(e1);
 
     uint32_t threads = 256;
     uint32_t leaf_blocks = (H + threads - 1u) / threads;
-    poseidon2_leaf_kernel<<<leaf_blocks, threads>>>(d_mat, d_tree, H, W, 0);
+    poseidon2_leaf_kernel<<<leaf_blocks, threads>>>(d_mat, d_tree, H, W, (io_is_monty || use_resident_b) ? 1 : 0);
 
     uint64_t prev_off = 0;
     uint32_t cur_len = H;
@@ -583,11 +819,149 @@ int whir_gpu_poseidon2_merkle(
         cur_len = next_len;
     }
 
-    uint32_t tree_blocks = (uint32_t)((tree_elems + threads - 1u) / threads);
-    from_monty_kernel<<<tree_blocks, threads>>>(d_tree, tree_elems);
+    if (!io_is_monty) {
+        uint32_t tree_blocks = (uint32_t)((tree_elems + threads - 1u) / threads);
+        from_monty_kernel<<<tree_blocks, threads>>>(d_tree, tree_elems);
+    }
     cudaEventRecord(e2);
 
     if (cudaMemcpy(h_layers_out, d_tree, tree_bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
+    cudaEventRecord(e3);
+    cudaEventSynchronize(e3);
+
+    // Consume resident flag after commit
+    if (use_resident_b) {
+        g_pool.resident_valid = 0;
+    }
+
+    if (timings) {
+        float h2d = 0, kern = 0, d2h = 0;
+        cudaEventElapsedTime(&h2d, e0, e1);
+        cudaEventElapsedTime(&kern, e1, e2);
+        cudaEventElapsedTime(&d2h, e2, e3);
+        timings->h2d_ms = (double)h2d;
+        timings->kernel_ms = (double)kern;
+        timings->d2h_ms = (double)d2h;
+        timings->h2d_bytes = h2d_bytes;
+        timings->d2h_bytes = tree_bytes;
+        timings->peak_vram_bytes = g_pool.peak_vram_bytes;
+    }
+
+    cudaEventDestroy(e0); cudaEventDestroy(e1); cudaEventDestroy(e2); cudaEventDestroy(e3);
+    return (cudaGetLastError() == cudaSuccess) ? 0 : -5;
+}
+
+int whir_gpu_poseidon2_merkle(
+    const uint32_t* h_mat,
+    uint32_t H,
+    uint32_t W,
+    uint32_t* h_layers_out,
+    WhirGpuTimings* timings
+) {
+    return run_merkle_internal(h_mat, H, W, h_layers_out, 0, 0, timings);
+}
+
+int whir_gpu_poseidon2_merkle_monty(
+    const uint32_t* h_mat_monty,
+    uint32_t H,
+    uint32_t W,
+    uint32_t* h_layers_out_monty,
+    WhirGpuTimings* timings
+) {
+    return run_merkle_internal(h_mat_monty, H, W, h_layers_out_monty, 1, 0, timings);
+}
+
+int whir_gpu_poseidon2_merkle_from_resident(
+    uint32_t H,
+    uint32_t W,
+    uint32_t* h_layers_out_monty,
+    WhirGpuTimings* timings
+) {
+    return run_merkle_internal(nullptr, H, W, h_layers_out_monty, 1, 1, timings);
+}
+
+int whir_gpu_fused_dft_and_merkle_ex(
+    const uint32_t* h_in,
+    uint32_t* h_dft_out,
+    uint32_t* h_layers_out,
+    uint32_t H,
+    uint32_t W,
+    uint32_t omega_canon,
+    int io_is_monty,
+    WhirGpuTimings* timings
+) {
+    if (H == 0 || (H & (H - 1u)) != 0u || W == 0) return -1;
+    uint32_t log_H = 0;
+    while ((1u << log_H) < H) ++log_H;
+
+    uint64_t total = (uint64_t)H * (uint64_t)W;
+    size_t bytes = (size_t)(total * sizeof(uint32_t));
+    size_t tw_bytes = (size_t)((H >> 1) * sizeof(uint32_t));
+    uint64_t tree_elems = (uint64_t)(2u * H - 1u) * 8u;
+    size_t tree_bytes = (size_t)(tree_elems * sizeof(uint32_t));
+
+    int err_code = -2;
+    uint32_t* d_in = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, bytes, &err_code);
+    if (!d_in) return err_code;
+    uint32_t* d_work = g_pool.ensure(g_pool.d_buf_b, g_pool.cap_b, bytes, &err_code);
+    if (!d_work) return err_code;
+    uint32_t* d_tw = g_pool.ensure(g_pool.d_twiddles, g_pool.cap_tw, tw_bytes ? tw_bytes : 4, &err_code);
+    if (!d_tw) return err_code;
+    uint32_t* d_tree = g_pool.ensure(g_pool.d_tree, g_pool.cap_tree, tree_bytes, &err_code);
+    if (!d_tree) return err_code;
+
+    g_pool.resident_valid = 0;
+
+    cudaEvent_t e0, e1, e2, e3;
+    cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
+
+    cudaEventRecord(e0);
+    if (cudaMemcpy(d_in, h_in, bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+    cudaEventRecord(e1);
+
+    uint32_t threads = 256;
+    if (H > 1) {
+        uint32_t omega_m = (uint32_t)(((uint64_t)omega_canon * KB_R) % KB_P);
+        compute_twiddles_kernel<<<((H >> 1) + threads - 1u) / threads, threads>>>(d_tw, H >> 1, omega_m);
+    }
+    uint32_t full_blocks = (uint32_t)((total + threads - 1u) / threads);
+    bitrev_copy_kernel<<<full_blocks, threads>>>(d_in, d_work, H, W, log_H, io_is_monty ? 0 : 1);
+
+    uint64_t half_total = (uint64_t)(H >> 1) * (uint64_t)W;
+    uint32_t half_blocks = (uint32_t)((half_total + threads - 1u) / threads);
+    for (uint32_t s = 0; s < log_H; ++s) {
+        ntt_stage_kernel<<<half_blocks, threads>>>(d_work, d_tw, H, W, s);
+    }
+
+    uint32_t leaf_blocks = (H + threads - 1u) / threads;
+    poseidon2_leaf_kernel<<<leaf_blocks, threads>>>(d_work, d_tree, H, W, 1);
+
+    uint64_t prev_off = 0;
+    uint32_t cur_len = H;
+    while (cur_len > 1u) {
+        uint32_t next_len = cur_len >> 1;
+        uint64_t next_off = prev_off + (uint64_t)cur_len * 8u;
+        poseidon2_compress_kernel<<<(next_len + threads - 1u) / threads, threads>>>(
+            d_tree + prev_off, d_tree + next_off, next_len
+        );
+        prev_off = next_off;
+        cur_len = next_len;
+    }
+
+    if (!io_is_monty) {
+        from_monty_kernel<<<(uint32_t)((tree_elems + threads - 1u) / threads), threads>>>(d_tree, tree_elems);
+        if (h_dft_out) {
+            from_monty_kernel<<<full_blocks, threads>>>(d_work, total);
+        }
+    }
+    cudaEventRecord(e2);
+
+    size_t d2h_bytes = tree_bytes;
+    if (cudaMemcpy(h_layers_out, d_tree, tree_bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
+    if (h_dft_out) {
+        if (cudaMemcpy(h_dft_out, d_work, bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
+        d2h_bytes += bytes;
+    }
     cudaEventRecord(e3);
     cudaEventSynchronize(e3);
 
@@ -599,6 +973,8 @@ int whir_gpu_poseidon2_merkle(
         timings->h2d_ms = (double)h2d;
         timings->kernel_ms = (double)kern;
         timings->d2h_ms = (double)d2h;
+        timings->h2d_bytes = bytes;
+        timings->d2h_bytes = d2h_bytes;
         timings->peak_vram_bytes = g_pool.peak_vram_bytes;
     }
 
@@ -615,85 +991,7 @@ int whir_gpu_fused_dft_and_merkle(
     uint32_t omega_canon,
     WhirGpuTimings* timings
 ) {
-    if (H == 0 || (H & (H - 1u)) != 0u || W == 0) return -1;
-    uint32_t log_H = 0;
-    while ((1u << log_H) < H) ++log_H;
-
-    uint64_t total = (uint64_t)H * (uint64_t)W;
-    size_t bytes = (size_t)(total * sizeof(uint32_t));
-    size_t tw_bytes = (size_t)((H >> 1) * sizeof(uint32_t));
-    uint64_t tree_elems = (uint64_t)(2u * H - 1u) * 8u;
-    size_t tree_bytes = (size_t)(tree_elems * sizeof(uint32_t));
-
-    uint32_t* d_in = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, bytes);
-    uint32_t* d_work = g_pool.ensure(g_pool.d_buf_b, g_pool.cap_b, bytes);
-    uint32_t* d_tw = g_pool.ensure(g_pool.d_twiddles, g_pool.cap_tw, tw_bytes ? tw_bytes : 4);
-    uint32_t* d_tree = g_pool.ensure(g_pool.d_tree, g_pool.cap_tree, tree_bytes);
-    if (!d_in || !d_work || !d_tw || !d_tree) return -2;
-
-    cudaEvent_t e0, e1, e2, e3;
-    cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
-
-    cudaEventRecord(e0);
-    if (cudaMemcpy(d_in, h_in, bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
-    cudaEventRecord(e1);
-
-    uint32_t threads = 256;
-    if (H > 1) {
-        uint32_t omega_m = (uint32_t)(((uint64_t)omega_canon * KB_R) % KB_P);
-        compute_twiddles_kernel<<<((H >> 1) + threads - 1u) / threads, threads>>>(d_tw, H >> 1, omega_m);
-    }
-    uint32_t full_blocks = (uint32_t)((total + threads - 1u) / threads);
-    bitrev_to_monty_kernel<<<full_blocks, threads>>>(d_in, d_work, H, W, log_H);
-
-    uint64_t half_total = (uint64_t)(H >> 1) * (uint64_t)W;
-    uint32_t half_blocks = (uint32_t)((half_total + threads - 1u) / threads);
-    for (uint32_t s = 0; s < log_H; ++s) {
-        ntt_stage_kernel<<<half_blocks, threads>>>(d_work, d_tw, H, W, s);
-    }
-
-    // Directly hash leaves from d_work ALREADY in Montgomery form in VRAM! Zero PCIe round-trip!
-    uint32_t leaf_blocks = (H + threads - 1u) / threads;
-    poseidon2_leaf_kernel<<<leaf_blocks, threads>>>(d_work, d_tree, H, W, 1);
-
-    uint64_t prev_off = 0;
-    uint32_t cur_len = H;
-    while (cur_len > 1u) {
-        uint32_t next_len = cur_len >> 1;
-        uint64_t next_off = prev_off + (uint64_t)cur_len * 8u;
-        poseidon2_compress_kernel<<<(next_len + threads - 1u) / threads, threads>>>(
-            d_tree + prev_off, d_tree + next_off, next_len
-        );
-        prev_off = next_off;
-        cur_len = next_len;
-    }
-
-    from_monty_kernel<<<(uint32_t)((tree_elems + threads - 1u) / threads), threads>>>(d_tree, tree_elems);
-    if (h_dft_out) {
-        from_monty_kernel<<<full_blocks, threads>>>(d_work, total);
-    }
-    cudaEventRecord(e2);
-
-    if (cudaMemcpy(h_layers_out, d_tree, tree_bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
-    if (h_dft_out) {
-        if (cudaMemcpy(h_dft_out, d_work, bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
-    }
-    cudaEventRecord(e3);
-    cudaEventSynchronize(e3);
-
-    if (timings) {
-        float h2d = 0, kern = 0, d2h = 0;
-        cudaEventElapsedTime(&h2d, e0, e1);
-        cudaEventElapsedTime(&kern, e1, e2);
-        cudaEventElapsedTime(&d2h, e2, e3);
-        timings->h2d_ms = (double)h2d;
-        timings->kernel_ms = (double)kern;
-        timings->d2h_ms = (double)d2h;
-        timings->peak_vram_bytes = g_pool.peak_vram_bytes;
-    }
-
-    cudaEventDestroy(e0); cudaEventDestroy(e1); cudaEventDestroy(e2); cudaEventDestroy(e3);
-    return (cudaGetLastError() == cudaSuccess) ? 0 : -5;
+    return whir_gpu_fused_dft_and_merkle_ex(h_in, h_dft_out, h_layers_out, H, W, omega_canon, 0, timings);
 }
 
 int whir_gpu_poseidon2_grind(
@@ -706,37 +1004,39 @@ int whir_gpu_poseidon2_grind(
     int* out_found,
     WhirGpuTimings* timings
 ) {
-    uint32_t* d_state = nullptr;
-    uint32_t* d_flag = nullptr;
-    uint32_t* d_wit = nullptr;
-    if (cudaMalloc(&d_state, 16 * sizeof(uint32_t)) != cudaSuccess) return -1;
-    if (cudaMalloc(&d_flag, sizeof(uint32_t)) != cudaSuccess) { cudaFree(d_state); return -1; }
-    if (cudaMalloc(&d_wit, sizeof(uint32_t)) != cudaSuccess) { cudaFree(d_state); cudaFree(d_flag); return -1; }
+    int err_code = -2;
+    uint32_t* d_grind = g_pool.ensure(g_pool.d_grind, g_pool.cap_grind, 18 * sizeof(uint32_t), &err_code);
+    if (!d_grind) return err_code;
+    uint32_t* d_state = d_grind;
+    uint32_t* d_flag = d_grind + 16;
+    uint32_t* d_min_wit = d_grind + 17;
 
     cudaEvent_t e0, e1, e2, e3;
     cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
 
-    uint32_t zero = 0u;
+    uint32_t init_buf[18];
+    memcpy(init_buf, h_base_state16, 16 * sizeof(uint32_t));
+    init_buf[16] = 0u;
+    init_buf[17] = 0xFFFFFFFFu;
+
     cudaEventRecord(e0);
-    cudaMemcpy(d_state, h_base_state16, 16 * sizeof(uint32_t), cudaMemcpyHostToDevice);
-    cudaMemcpy(d_flag, &zero, sizeof(uint32_t), cudaMemcpyHostToDevice);
+    if (cudaMemcpy(d_grind, init_buf, 18 * sizeof(uint32_t), cudaMemcpyHostToDevice) != cudaSuccess) return -3;
     cudaEventRecord(e1);
 
     uint32_t threads = 256;
     uint32_t blocks = (uint32_t)((num_candidates + threads - 1u) / threads);
     poseidon2_grind_kernel<<<blocks, threads>>>(
-        d_state, input_pos, pow_bits, start_witness, num_candidates, d_flag, d_wit
+        d_state, input_pos, pow_bits, start_witness, num_candidates, d_flag, d_min_wit
     );
     cudaEventRecord(e2);
 
-    uint32_t found = 0u, wit = 0u;
-    cudaMemcpy(&found, d_flag, sizeof(uint32_t), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&wit, d_wit, sizeof(uint32_t), cudaMemcpyDeviceToHost);
+    uint32_t res_buf[2] = {0u, 0xFFFFFFFFu};
+    if (cudaMemcpy(res_buf, d_flag, 2 * sizeof(uint32_t), cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
     cudaEventRecord(e3);
     cudaEventSynchronize(e3);
 
-    *out_found = (int)found;
-    *out_witness = wit;
+    *out_found = (int)res_buf[0];
+    *out_witness = res_buf[1];
 
     if (timings) {
         float h2d = 0, kern = 0, d2h = 0;
@@ -746,11 +1046,155 @@ int whir_gpu_poseidon2_grind(
         timings->h2d_ms = (double)h2d;
         timings->kernel_ms = (double)kern;
         timings->d2h_ms = (double)d2h;
+        timings->h2d_bytes = 18 * sizeof(uint32_t);
+        timings->d2h_bytes = 2 * sizeof(uint32_t);
         timings->peak_vram_bytes = g_pool.peak_vram_bytes;
     }
 
     cudaEventDestroy(e0); cudaEventDestroy(e1); cudaEventDestroy(e2); cudaEventDestroy(e3);
-    cudaFree(d_state); cudaFree(d_flag); cudaFree(d_wit);
+    return (cudaGetLastError() == cudaSuccess) ? 0 : -5;
+}
+
+// Kernel 4 host entry: evaluate `num_claims` split-eq claims over one uploaded base-field polynomial (Montgomery form)
+int whir_gpu_eval_base_mle_batched(
+    const uint32_t* h_poly_monty,
+    uint32_t hi_len,
+    uint32_t lo_len,
+    uint32_t num_claims,
+    const uint32_t* h_eq_hi_monty, // num_claims * hi_len * 5 u32s
+    const uint32_t* h_eq_lo_monty, // num_claims * lo_len * 5 u32s
+    uint32_t* h_out_evals_monty,   // num_claims * 5 u32s
+    WhirGpuTimings* timings
+) {
+    if (hi_len == 0 || lo_len == 0 || num_claims == 0) return -1;
+    size_t poly_bytes = (size_t)((uint64_t)hi_len * (uint64_t)lo_len * sizeof(uint32_t));
+    size_t eq_hi_bytes = (size_t)((uint64_t)num_claims * (uint64_t)hi_len * sizeof(Q5));
+    size_t eq_lo_bytes = (size_t)((uint64_t)num_claims * (uint64_t)lo_len * sizeof(Q5));
+    uint32_t grid_blocks = (hi_len < 256u) ? hi_len : 256u;
+    size_t out_bytes = (size_t)((uint64_t)num_claims * (uint64_t)grid_blocks * sizeof(Q5));
+    size_t aux_bytes = eq_hi_bytes + eq_lo_bytes + out_bytes;
+
+    int err_code = -2;
+    uint32_t* d_poly = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, poly_bytes, &err_code);
+    if (!d_poly) return err_code;
+    uint32_t* d_aux = g_pool.ensure(g_pool.d_aux, g_pool.cap_aux, aux_bytes, &err_code);
+    if (!d_aux) return err_code;
+
+    Q5* d_eq_hi = (Q5*)d_aux;
+    Q5* d_eq_lo = (Q5*)((uint8_t*)d_aux + eq_hi_bytes);
+    Q5* d_block_out = (Q5*)((uint8_t*)d_aux + eq_hi_bytes + eq_lo_bytes);
+
+    cudaEvent_t e0, e1, e2, e3;
+    cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
+
+    cudaEventRecord(e0);
+    if (cudaMemcpy(d_poly, h_poly_monty, poly_bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+    if (cudaMemcpy(d_eq_hi, h_eq_hi_monty, eq_hi_bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+    if (cudaMemcpy(d_eq_lo, h_eq_lo_monty, eq_lo_bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+    cudaEventRecord(e1);
+
+    for (uint32_t c = 0; c < num_claims; ++c) {
+        eval_base_mle_split_eq_kernel<<<grid_blocks, 256>>>(
+            d_poly,
+            d_eq_hi + (uint64_t)c * hi_len,
+            d_eq_lo + (uint64_t)c * lo_len,
+            hi_len,
+            lo_len,
+            d_block_out + (uint64_t)c * grid_blocks
+        );
+    }
+    cudaEventRecord(e2);
+
+    Q5* h_blocks = new Q5[(size_t)num_claims * grid_blocks];
+    if (cudaMemcpy(h_blocks, d_block_out, out_bytes, cudaMemcpyDeviceToHost) != cudaSuccess) {
+        delete[] h_blocks;
+        return -4;
+    }
+    cudaEventRecord(e3);
+    cudaEventSynchronize(e3);
+
+    for (uint32_t c = 0; c < num_claims; ++c) {
+        uint32_t sum[5] = {0u, 0u, 0u, 0u, 0u};
+        for (uint32_t b = 0; b < grid_blocks; ++b) {
+            const Q5& blk = h_blocks[(size_t)c * grid_blocks + b];
+            for (int k = 0; k < 5; ++k) {
+                uint32_t s = sum[k] + blk.c[k];
+                sum[k] = (s >= KB_P) ? (s - KB_P) : s;
+            }
+        }
+        memcpy(h_out_evals_monty + (size_t)c * 5u, sum, 5 * sizeof(uint32_t));
+    }
+    delete[] h_blocks;
+
+    if (timings) {
+        float h2d = 0, kern = 0, d2h = 0;
+        cudaEventElapsedTime(&h2d, e0, e1);
+        cudaEventElapsedTime(&kern, e1, e2);
+        cudaEventElapsedTime(&d2h, e2, e3);
+        timings->h2d_ms = (double)h2d;
+        timings->kernel_ms = (double)kern;
+        timings->d2h_ms = (double)d2h;
+        timings->h2d_bytes = poly_bytes + eq_hi_bytes + eq_lo_bytes;
+        timings->d2h_bytes = out_bytes;
+        timings->peak_vram_bytes = g_pool.peak_vram_bytes;
+    }
+
+    cudaEventDestroy(e0); cudaEventDestroy(e1); cudaEventDestroy(e2); cudaEventDestroy(e3);
+    return (cudaGetLastError() == cudaSuccess) ? 0 : -5;
+}
+
+// Kernel 5 host entry: single-pass QuinticExtension fold across PCIe (benchmarks PCIe bandwidth wall)
+int whir_gpu_fold_quintic(
+    const uint32_t* h_in_monty,  // 2 * half_len * 5 u32s
+    uint32_t* h_out_monty,       // half_len * 5 u32s
+    uint32_t half_len,
+    const uint32_t* h_r_monty,   // 5 u32s
+    WhirGpuTimings* timings
+) {
+    if (half_len == 0) return -1;
+    size_t in_bytes = (size_t)((uint64_t)half_len * 2u * sizeof(Q5));
+    size_t out_bytes = (size_t)((uint64_t)half_len * sizeof(Q5));
+
+    int err_code = -2;
+    uint32_t* d_in = g_pool.ensure(g_pool.d_buf_a, g_pool.cap_a, in_bytes, &err_code);
+    if (!d_in) return err_code;
+    uint32_t* d_out = g_pool.ensure(g_pool.d_buf_b, g_pool.cap_b, out_bytes, &err_code);
+    if (!d_out) return err_code;
+    g_pool.resident_valid = 0;
+
+    Q5 r;
+    memcpy(r.c, h_r_monty, sizeof(Q5));
+
+    cudaEvent_t e0, e1, e2, e3;
+    cudaEventCreate(&e0); cudaEventCreate(&e1); cudaEventCreate(&e2); cudaEventCreate(&e3);
+
+    cudaEventRecord(e0);
+    if (cudaMemcpy(d_in, h_in_monty, in_bytes, cudaMemcpyHostToDevice) != cudaSuccess) return -3;
+    cudaEventRecord(e1);
+
+    uint32_t threads = 256;
+    uint32_t blocks = (half_len + threads - 1u) / threads;
+    fold_quintic_kernel<<<blocks, threads>>>((const Q5*)d_in, (Q5*)d_out, half_len, r);
+    cudaEventRecord(e2);
+
+    if (cudaMemcpy(h_out_monty, d_out, out_bytes, cudaMemcpyDeviceToHost) != cudaSuccess) return -4;
+    cudaEventRecord(e3);
+    cudaEventSynchronize(e3);
+
+    if (timings) {
+        float h2d = 0, kern = 0, d2h = 0;
+        cudaEventElapsedTime(&h2d, e0, e1);
+        cudaEventElapsedTime(&kern, e1, e2);
+        cudaEventElapsedTime(&d2h, e2, e3);
+        timings->h2d_ms = (double)h2d;
+        timings->kernel_ms = (double)kern;
+        timings->d2h_ms = (double)d2h;
+        timings->h2d_bytes = in_bytes;
+        timings->d2h_bytes = out_bytes;
+        timings->peak_vram_bytes = g_pool.peak_vram_bytes;
+    }
+
+    cudaEventDestroy(e0); cudaEventDestroy(e1); cudaEventDestroy(e2); cudaEventDestroy(e3);
     return (cudaGetLastError() == cudaSuccess) ? 0 : -5;
 }
 

@@ -706,6 +706,7 @@ dependencies = [
  "p3-matrix",
  "p3-maybe-rayon",
  "p3-merkle-tree",
+ "p3-multilinear-util",
  "p3-sumcheck",
  "p3-symmetric",
  "p3-util",
@@ -713,6 +714,7 @@ dependencies = [
  "rand",
  "serde",
  "serde_json",
+ "sha2",
  "spartan-whir",
 ]
 

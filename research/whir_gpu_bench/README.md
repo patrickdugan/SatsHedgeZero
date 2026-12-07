@@ -58,5 +58,13 @@ Pure GPU NTT + Poseidon2 Merkle runs **`60×–116×`** faster than 4-thread CPU
 ## Reproducible Command (Linux / WSL2 with CUDA Toolkit)
 
 ```bash
-RAYON_NUM_THREADS=4 cargo run --release --bin whir_gpu_bench -- --out receipts/rtx5080_whir_benchmark.json
+RAYON_NUM_THREADS=4 cargo run --release --bin whir_gpu_bench -- --out receipts/whir_gpu01_kernels.json
 ```
+
+## WHIR-GPU-01: Zero-Fork GPU SPARK Prover & Settlement Integration
+
+`src/gpu_spark.rs` adds an experimental zero-fork `GpuSparkProvingKey` accelerating all 5 `spartan-whir@14d6da42` SPARK WHIR commitments/openings and batched Split-Eq MLE evaluations on RTX 5080 (`sm_120`) under a hard 12 GiB VRAM cap (`whir_gpu_set_vram_cap`), wired into `research/whir_batch_settlement` behind optional `--features gpu` (`--backend gpu --vram-cap-mib 12288`) while keeping the default CPU build pure safe Rust with zero CUDA dependencies and keeping verification strictly CPU-only.
+
+- Receipts: [`receipts/whir_gpu01_kernels.json`](receipts/whir_gpu01_kernels.json), [`receipts/whir_gpu01_settlement_1_8_32_128.json`](receipts/whir_gpu01_settlement_1_8_32_128.json), [`receipts/whir_gpu01_pcs_boundary_and_failures.json`](receipts/whir_gpu01_pcs_boundary_and_failures.json), [`receipts/WHIR_GPU01_STATUS.json`](receipts/WHIR_GPU01_STATUS.json).
+- Status: **Experimental only (`production_ready: false`)** — all 202/202 generated GPU proofs across 1, 8, 32, and 128-row settlement workloads were independently verified by the unmodified pure-CPU verifier with identical `vk_sha256` (`718d6ab0...` anchor, `2c63be2e...` `k=1` shard).
+

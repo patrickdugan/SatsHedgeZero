@@ -22,6 +22,92 @@ use crate::{
     r1cs, recommended_spark_config, spark_config_for_profile,
 };
 
+pub const DEFAULT_VRAM_CAP_MIB: u64 = 12 * 1024; // 12 GiB hard VRAM cap for WHIR-GPU-01
+
+/// Prover execution backend (`cpu` pinned Plonky3/spartan-whir or optional `gpu` CUDA backend).
+///
+/// Verification is ALWAYS strictly CPU-only regardless of prover backend.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProverBackend {
+    Cpu,
+    Gpu { vram_cap_mib: u64 },
+}
+
+impl ProverBackend {
+    pub fn parse(name: &str, vram_cap_mib: u64) -> Result<Self, String> {
+        match name {
+            "cpu" => Ok(Self::Cpu),
+            "gpu" => {
+                if vram_cap_mib == 0 {
+                    return Err("positive --vram-cap-mib required for gpu backend".to_owned());
+                }
+                #[cfg(feature = "gpu")]
+                {
+                    Ok(Self::Gpu { vram_cap_mib })
+                }
+                #[cfg(not(feature = "gpu"))]
+                {
+                    let _ = vram_cap_mib;
+                    Err("GPU backend requested, but whir_shard_prover was compiled without `--features gpu`".to_owned())
+                }
+            }
+            other => Err(format!("unknown --backend '{other}', expected 'cpu' or 'gpu'")),
+        }
+    }
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Cpu => "cpu",
+            Self::Gpu { .. } => "gpu",
+        }
+    }
+
+    pub fn vram_cap_mib(&self) -> Option<u64> {
+        match self {
+            Self::Cpu => None,
+            Self::Gpu { vram_cap_mib } => Some(*vram_cap_mib),
+        }
+    }
+
+    pub fn apply_vram_cap(&self) -> Result<(), String> {
+        #[cfg(feature = "gpu")]
+        if let Self::Gpu { vram_cap_mib } = self {
+            shz_whir_gpu_bench::set_vram_cap_bytes((*vram_cap_mib as usize) * 1024 * 1024);
+        }
+        Ok(())
+    }
+}
+
+enum ActiveProvingKey {
+    Cpu(PoseidonProvingKey<EF>),
+    #[cfg(feature = "gpu")]
+    Gpu(Box<shz_whir_gpu_bench::gpu_spark::GpuSparkProvingKey>),
+}
+
+impl ActiveProvingKey {
+    fn prove(
+        &self,
+        witness: spartan_whir::R1csWitness<F>,
+        public: Vec<F>,
+    ) -> Result<(PoseidonProof<EF>, Option<Value>), String> {
+        match self {
+            Self::Cpu(pk) => {
+                let proof = pk
+                    .prove(witness, public)
+                    .map_err(|e| format!("CPU SPARK prove failed: {e:?}"))?;
+                Ok((proof, None))
+            }
+            #[cfg(feature = "gpu")]
+            Self::Gpu(gpu_pk) => {
+                let (proof, tel) = gpu_pk.prove(witness, public)?;
+                let tel_json = serde_json::to_value(&tel)
+                    .map_err(|e| format!("serialize gpu telemetry: {e}"))?;
+                Ok((proof, Some(tel_json)))
+            }
+        }
+    }
+}
+
 fn sha256_hex(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
 }
@@ -368,6 +454,71 @@ fn load_or_setup_keys(
     Ok((pk, vk, t0.elapsed().as_secs_f64(), false, None))
 }
 
+fn load_or_setup_active_keys(
+    shape: &spartan_whir::R1csShape<F>,
+    cfg: &spartan_whir::SpartanSnarkConfig,
+    cache_tag: &str,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<(ActiveProvingKey, PoseidonVerifyingKey<EF>, f64, bool, Option<PathBuf>, Option<Value>), String> {
+    backend.apply_vram_cap()?;
+    match backend {
+        ProverBackend::Cpu => {
+            let (pk, vk, setup_s, hit, vk_path) =
+                load_or_setup_keys(shape, cfg, cache_tag, key_cache_dir)?;
+            Ok((ActiveProvingKey::Cpu(pk), vk, setup_s, hit, vk_path, None))
+        }
+        ProverBackend::Gpu { .. } => {
+            #[cfg(feature = "gpu")]
+            {
+                let t0 = Instant::now();
+                let mut vk_cache_path = None;
+                let mut disk_hit = false;
+                let vk = if let Some(dir) = key_cache_dir {
+                    fs::create_dir_all(dir).map_err(|e| format!("mkdir key_cache: {e}"))?;
+                    let vk_path = dir.join(format!("{cache_tag}.vk.bin"));
+                    if vk_path.is_file() {
+                        let mut vk: PoseidonVerifyingKey<EF> = bincode::deserialize_from(
+                            BufReader::new(File::open(&vk_path).map_err(|e| format!("open vk: {e}"))?),
+                        )
+                        .map_err(|e| format!("deserialize vk: {e}"))?;
+                        vk.authenticate()
+                            .map_err(|e| format!("authenticate cached vk: {e:?}"))?;
+                        vk_cache_path = Some(vk_path);
+                        disk_hit = true;
+                        vk
+                    } else {
+                        let (_pk, vk, _setup_s, _hit, vp) =
+                            load_or_setup_keys(shape, cfg, cache_tag, Some(dir))?;
+                        vk_cache_path = vp;
+                        vk
+                    }
+                } else {
+                    let (_pk, vk) = WhirProtocol::setup_with_config(shape, cfg)
+                        .map_err(|e| format!("SPARK setup failed: {e:?}"))?;
+                    vk
+                };
+                let (gpu_pk, hyd_tel) =
+                    shz_whir_gpu_bench::gpu_spark::GpuSparkProvingKey::from_authenticated_vk(&vk)?;
+                let hyd_json = serde_json::to_value(&hyd_tel)
+                    .map_err(|e| format!("serialize gpu hydration telemetry: {e}"))?;
+                Ok((
+                    ActiveProvingKey::Gpu(Box::new(gpu_pk)),
+                    vk,
+                    t0.elapsed().as_secs_f64(),
+                    disk_hit,
+                    vk_cache_path,
+                    Some(hyd_json),
+                ))
+            }
+            #[cfg(not(feature = "gpu"))]
+            {
+                Err("GPU backend requested without `--features gpu`".to_owned())
+            }
+        }
+    }
+}
+
 fn export_compact_vk(vk: &PoseidonVerifyingKey<EF>, vk_sha: &str, vk_len: usize) -> Result<Value, String> {
     let fixed_commits = vk
         .spark_fixed_commitments()
@@ -409,6 +560,17 @@ pub fn prove_journal_anchor(
     gc_tuned: bool,
     key_cache_dir: Option<&Path>,
 ) -> Result<Value, String> {
+    prove_journal_anchor_with_backend(batch, out_dir, gc_tuned, key_cache_dir, ProverBackend::Cpu)
+}
+
+/// Prove the `276B` `LNMJNL01` journal anchor using an explicit [`ProverBackend`].
+pub fn prove_journal_anchor_with_backend(
+    batch: &PreparedBatchFile,
+    out_dir: &Path,
+    gc_tuned: bool,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<Value, String> {
     let t_total = Instant::now();
     let journal = unhex_exact::<276>(&batch.journal_276b_hex)?;
     let journal_sha = unhex_exact::<32>(&batch.journal_sha256_hex)?;
@@ -435,14 +597,12 @@ pub fn prove_journal_anchor(
         recommended_spark_config(&shape)?
     };
     let tag = format!("anchor_gc{}", gc_tuned as u8);
-    let (pk, vk, setup_s, cache_hit, vk_cache_path) =
-        load_or_setup_keys(&shape, &cfg, &tag, key_cache_dir)?;
+    let (pk, vk, setup_s, cache_hit, vk_cache_path, gpu_hydration) =
+        load_or_setup_active_keys(&shape, &cfg, &tag, key_cache_dir, backend)?;
     drop(shape);
 
     let t_prove = Instant::now();
-    let proof = pk
-        .prove(witness, public.clone())
-        .map_err(|e| format!("anchor SPARK prove failed: {e:?}"))?;
+    let (proof, gpu_telemetry) = pk.prove(witness, public.clone())?;
     let prove_s = t_prove.elapsed().as_secs_f64();
     drop(pk);
 
@@ -479,6 +639,8 @@ pub fn prove_journal_anchor(
         "schema": "shz-whir-anchor-receipt/v1",
         "ok": true,
         "kind": "journal_anchor",
+        "backend": backend.as_str(),
+        "vram_cap_mib": backend.vram_cap_mib(),
         "label": batch.label,
         "total_rows": batch.rows,
         "journal_sha256_hex": batch.journal_sha256_hex,
@@ -498,6 +660,8 @@ pub fn prove_journal_anchor(
         "vk_bytes": vk_len,
         "vk_bin_path": vk_file.to_string_lossy(),
         "peak_rss_bytes": peak_rss_bytes(),
+        "gpu_hydration": gpu_hydration,
+        "gpu_telemetry": gpu_telemetry,
         "timing_seconds": {
             "synthesis": synth_s,
             "setup": setup_s,
@@ -510,6 +674,8 @@ pub fn prove_journal_anchor(
             "circuit_verification": false,
             "garbled_verification": false,
             "bitcoin_enforcement": false,
+            "experimental_gpu_backend": matches!(backend, ProverBackend::Gpu { .. }),
+            "production_ready": false,
         }
     });
     fs::write(
@@ -546,6 +712,27 @@ pub fn prove_row_shard_with_profile(
     profile: WhirProfile,
     key_cache_dir: Option<&Path>,
 ) -> Result<Value, String> {
+    prove_row_shard_with_backend(
+        batch,
+        start_row,
+        end_row,
+        out_dir,
+        profile,
+        key_cache_dir,
+        ProverBackend::Cpu,
+    )
+}
+
+/// Prove one contiguous `k`-row shard `[start_row..end_row)` using explicit [`WhirProfile`] & [`ProverBackend`].
+pub fn prove_row_shard_with_backend(
+    batch: &PreparedBatchFile,
+    start_row: usize,
+    end_row: usize,
+    out_dir: &Path,
+    profile: WhirProfile,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<Value, String> {
     if start_row >= end_row || end_row > batch.rows {
         return Err(format!("invalid shard range [{start_row}..{end_row}) for {} rows", batch.rows));
     }
@@ -566,7 +753,11 @@ pub fn prove_row_shard_with_profile(
     let start_totals = slice[0].totals_before;
     let end_totals = slice[k - 1].totals_after;
 
-    eprintln!("[phase] r1cs_synthesis profile={} k={k}", profile.as_str());
+    eprintln!(
+        "[phase] r1cs_synthesis backend={} profile={} k={k}",
+        backend.as_str(),
+        profile.as_str()
+    );
     let t_synth = Instant::now();
     let (shape, witness, public, chain_wires) = r1cs::nova_shard_rows(
         &transcripts,
@@ -594,28 +785,29 @@ pub fn prove_row_shard_with_profile(
     let cfg = spark_config_for_profile(&shape, profile)?;
     let tag = format!("shard_k{k}_{}", profile.cache_tag_suffix());
     eprintln!(
-        "[phase] setup_keys profile={} tag={tag} rss_mib={:.1}",
+        "[phase] setup_keys backend={} profile={} tag={tag} rss_mib={:.1}",
+        backend.as_str(),
         profile.as_str(),
         current_rss_bytes() as f64 / (1024.0 * 1024.0)
     );
-    let (pk, vk, setup_s, cache_hit, vk_cache_path) =
-        load_or_setup_keys(&shape, &cfg, &tag, key_cache_dir)?;
+    let (pk, vk, setup_s, cache_hit, vk_cache_path, gpu_hydration) =
+        load_or_setup_active_keys(&shape, &cfg, &tag, key_cache_dir, backend)?;
     drop(shape);
 
     eprintln!(
-        "[phase] prove profile={} setup_s={setup_s:.2} rss_mib={:.1} peak_rss_mib={:.1}",
+        "[phase] prove backend={} profile={} setup_s={setup_s:.2} rss_mib={:.1} peak_rss_mib={:.1}",
+        backend.as_str(),
         profile.as_str(),
         current_rss_bytes() as f64 / (1024.0 * 1024.0),
         peak_rss_bytes() as f64 / (1024.0 * 1024.0)
     );
     let t_prove = Instant::now();
-    let proof = pk
-        .prove(witness, public.clone())
-        .map_err(|e| format!("shard SPARK prove failed: {e:?}"))?;
+    let (proof, gpu_telemetry) = pk.prove(witness, public.clone())?;
     let prove_s = t_prove.elapsed().as_secs_f64();
     drop(pk);
     eprintln!(
-        "[phase] native_verify profile={} prove_s={prove_s:.2} peak_rss_mib={:.1}",
+        "[phase] native_verify backend={} profile={} prove_s={prove_s:.2} peak_rss_mib={:.1}",
+        backend.as_str(),
         profile.as_str(),
         peak_rss_bytes() as f64 / (1024.0 * 1024.0)
     );
@@ -660,6 +852,8 @@ pub fn prove_row_shard_with_profile(
         "schema": "shz-whir-shard-receipt/v1",
         "ok": true,
         "kind": "row_shard",
+        "backend": backend.as_str(),
+        "vram_cap_mib": backend.vram_cap_mib(),
         "label": batch.label,
         "start_row": start_row,
         "end_row": end_row,
@@ -683,6 +877,8 @@ pub fn prove_row_shard_with_profile(
         "vk_bytes": vk_len,
         "vk_bin_path": vk_file.to_string_lossy(),
         "peak_rss_bytes": peak_rss_bytes(),
+        "gpu_hydration": gpu_hydration,
+        "gpu_telemetry": gpu_telemetry,
         "timing_seconds": {
             "synthesis": synth_s,
             "setup": setup_s,
@@ -695,6 +891,8 @@ pub fn prove_row_shard_with_profile(
             "circuit_verification": false,
             "garbled_verification": false,
             "bitcoin_enforcement": false,
+            "experimental_gpu_backend": matches!(backend, ProverBackend::Gpu { .. }),
+            "production_ready": false,
         }
     });
     fs::write(
@@ -871,18 +1069,20 @@ fn decode_public_state_from_field(public: &[F], kind: &str) -> Result<Value, Str
 
 struct CachedProverEntry {
     tag: String,
-    pk: PoseidonProvingKey<EF>,
+    pk: ActiveProvingKey,
     vk: PoseidonVerifyingKey<EF>,
     vk_sha256: String,
     vk_bytes_len: usize,
     vk_bin_path: Option<PathBuf>,
     compact_vk_json: String,
+    gpu_hydration: Option<Value>,
 }
 
-/// Persistent warm prover retaining ONE hydrated `PoseidonProvingKey` + authenticated
-/// `PoseidonVerifyingKey` at a time (evicting any different tag before allocating to cap RSS)
-/// plus a parsed `PreparedBatchFile` cache across consecutive shards.
+/// Persistent warm prover retaining ONE hydrated proving key (`Cpu` or optional `Gpu`) +
+/// authenticated `PoseidonVerifyingKey` at a time (evicting any different tag before allocating
+/// to cap RSS/VRAM) plus a parsed `PreparedBatchFile` cache across consecutive shards.
 pub struct WarmProverState {
+    backend: ProverBackend,
     active_key: Option<CachedProverEntry>,
     cached_batch: Option<(PathBuf, PreparedBatchFile)>,
     pub tasks_served: u64,
@@ -897,10 +1097,25 @@ impl Default for WarmProverState {
 impl WarmProverState {
     pub fn new() -> Self {
         Self {
+            backend: ProverBackend::Cpu,
             active_key: None,
             cached_batch: None,
             tasks_served: 0,
         }
+    }
+
+    pub fn with_backend(backend: ProverBackend) -> Result<Self, String> {
+        backend.apply_vram_cap()?;
+        Ok(Self {
+            backend,
+            active_key: None,
+            cached_batch: None,
+            tasks_served: 0,
+        })
+    }
+
+    pub fn backend(&self) -> ProverBackend {
+        self.backend
     }
 
     pub fn active_key_tag(&self) -> Option<&str> {
@@ -942,8 +1157,8 @@ impl WarmProverState {
         } else {
             recommended_spark_config(shape)?
         };
-        let (pk, vk, setup_s, disk_hit, vk_cache_path) =
-            load_or_setup_keys(shape, &cfg, tag, key_cache_dir)?;
+        let (pk, vk, setup_s, disk_hit, vk_cache_path, gpu_hydration) =
+            load_or_setup_active_keys(shape, &cfg, tag, key_cache_dir, self.backend)?;
         let (vk_sha256, vk_bytes_len) = if let Some(ref p) = vk_cache_path {
             let raw = fs::read(p).map_err(|e| format!("read cached vk: {e}"))?;
             (sha256_hex(&raw), raw.len())
@@ -961,6 +1176,7 @@ impl WarmProverState {
             vk_bytes_len,
             vk_bin_path: vk_cache_path,
             compact_vk_json,
+            gpu_hydration,
         });
         Ok((setup_s, disk_hit, false))
     }
@@ -999,10 +1215,7 @@ impl WarmProverState {
 
         let entry = self.active_key.as_ref().unwrap();
         let t_prove = Instant::now();
-        let proof = entry
-            .pk
-            .prove(witness, public.clone())
-            .map_err(|e| format!("anchor SPARK prove failed: {e:?}"))?;
+        let (proof, gpu_telemetry) = entry.pk.prove(witness, public.clone())?;
         let prove_s = t_prove.elapsed().as_secs_f64();
 
         let t_ver = Instant::now();
@@ -1030,12 +1243,20 @@ impl WarmProverState {
             p
         };
 
+        let gpu_hydration = if !mem_hit {
+            entry.gpu_hydration.clone()
+        } else {
+            None
+        };
+        let backend = self.backend;
         self.tasks_served += 1;
         let receipt = json!({
             "schema": "shz-whir-anchor-receipt/v1",
             "ok": true,
             "kind": "journal_anchor",
             "worker_mode": "warm",
+            "backend": backend.as_str(),
+            "vram_cap_mib": backend.vram_cap_mib(),
             "label": batch.label,
             "total_rows": batch.rows,
             "journal_sha256_hex": batch.journal_sha256_hex,
@@ -1056,6 +1277,8 @@ impl WarmProverState {
             "vk_bin_path": vk_file.to_string_lossy(),
             "current_rss_bytes": current_rss_bytes(),
             "peak_rss_bytes": peak_rss_bytes(),
+            "gpu_hydration": gpu_hydration,
+            "gpu_telemetry": gpu_telemetry,
             "timing_seconds": {
                 "synthesis": synth_s,
                 "setup": setup_s,
@@ -1068,6 +1291,8 @@ impl WarmProverState {
                 "circuit_verification": false,
                 "garbled_verification": false,
                 "bitcoin_enforcement": false,
+                "experimental_gpu_backend": matches!(backend, ProverBackend::Gpu { .. }),
+                "production_ready": false,
             }
         });
         fs::write(
@@ -1137,10 +1362,7 @@ impl WarmProverState {
 
         let entry = self.active_key.as_ref().unwrap();
         let t_prove = Instant::now();
-        let proof = entry
-            .pk
-            .prove(witness, public.clone())
-            .map_err(|e| format!("shard SPARK prove failed: {e:?}"))?;
+        let (proof, gpu_telemetry) = entry.pk.prove(witness, public.clone())?;
         let prove_s = t_prove.elapsed().as_secs_f64();
 
         let t_ver = Instant::now();
@@ -1175,12 +1397,20 @@ impl WarmProverState {
             p
         };
 
+        let gpu_hydration = if !mem_hit {
+            entry.gpu_hydration.clone()
+        } else {
+            None
+        };
+        let backend = self.backend;
         self.tasks_served += 1;
         let receipt = json!({
             "schema": "shz-whir-shard-receipt/v1",
             "ok": true,
             "kind": "row_shard",
             "worker_mode": "warm",
+            "backend": backend.as_str(),
+            "vram_cap_mib": backend.vram_cap_mib(),
             "label": batch.label,
             "start_row": start_row,
             "end_row": end_row,
@@ -1205,6 +1435,8 @@ impl WarmProverState {
             "vk_bin_path": vk_file.to_string_lossy(),
             "current_rss_bytes": current_rss_bytes(),
             "peak_rss_bytes": peak_rss_bytes(),
+            "gpu_hydration": gpu_hydration,
+            "gpu_telemetry": gpu_telemetry,
             "timing_seconds": {
                 "synthesis": synth_s,
                 "setup": setup_s,
@@ -1217,6 +1449,8 @@ impl WarmProverState {
                 "circuit_verification": false,
                 "garbled_verification": false,
                 "bitcoin_enforcement": false,
+                "experimental_gpu_backend": matches!(backend, ProverBackend::Gpu { .. }),
+                "production_ready": false,
             }
         });
         fs::write(
@@ -1311,5 +1545,74 @@ impl WarmVerifierState {
             "peak_rss_bytes": peak_rss_bytes(),
             "decoded_public_state": decoded,
         }))
+    }
+}
+
+#[cfg(all(test, feature = "gpu"))]
+mod gpu_settlement_tests {
+    use super::*;
+
+    #[test]
+    fn gpu_proves_real_shz_anchor_and_k1_shard_verified_by_cpu_cold_verifier() {
+        let batch = prepare_demo_batch_file(1).expect("prepare demo-1");
+        let base = std::env::temp_dir().join(format!(
+            "shz_gpu_settlement_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&base);
+        let cache = base.join("key_cache");
+        let gpu_backend = ProverBackend::Gpu {
+            vram_cap_mib: DEFAULT_VRAM_CAP_MIB,
+        };
+
+        // 1. Prove journal anchor (220,052 cons) on RTX 5080 and independently CPU cold-verify
+        let anchor_dir = base.join("anchor_gpu");
+        let anchor_rec = prove_journal_anchor_with_backend(
+            &batch,
+            &anchor_dir,
+            true,
+            Some(&cache),
+            gpu_backend,
+        )
+        .expect("GPU journal anchor must succeed");
+        assert_eq!(anchor_rec["backend"], "gpu");
+        assert_eq!(anchor_rec["capabilities"]["production_ready"], false);
+        let anchor_vk = PathBuf::from(anchor_rec["vk_bin_path"].as_str().unwrap());
+        let anchor_cold = cold_verify_artifact(&anchor_dir, &anchor_vk, "journal_anchor")
+            .expect("CPU cold verifier MUST accept GPU anchor proof");
+        assert_eq!(anchor_cold["verified"], true);
+        assert_eq!(anchor_cold["vk_sha256"], anchor_rec["vk_sha256"]);
+
+        // 2. Prove k=1 trade shard (443,699 cons) on RTX 5080 and independently CPU cold-verify
+        let shard_dir = base.join("shard_0_gpu");
+        let shard_rec = prove_row_shard_with_backend(
+            &batch,
+            0,
+            1,
+            &shard_dir,
+            WhirProfile::GcTuned,
+            Some(&cache),
+            gpu_backend,
+        )
+        .expect("GPU k=1 shard must succeed");
+        assert_eq!(shard_rec["backend"], "gpu");
+        let shard_vk = PathBuf::from(shard_rec["vk_bin_path"].as_str().unwrap());
+        let shard_cold = cold_verify_artifact(&shard_dir, &shard_vk, "row_shard")
+            .expect("CPU cold verifier MUST accept GPU k=1 shard proof");
+        assert_eq!(shard_cold["verified"], true);
+        assert_eq!(shard_cold["vk_sha256"], shard_rec["vk_sha256"]);
+        assert_eq!(
+            shard_cold["decoded_public_state"]["start_chain_hex"],
+            anchor_cold["decoded_public_state"]["initial_chain_hex"]
+        );
+
+        eprintln!(
+            "SHZ GPU settlement test PASSED: anchor_prove={:.2}s (vk={}) | k1_prove={:.2}s (vk={})",
+            anchor_rec["timing_seconds"]["prove"].as_f64().unwrap(),
+            anchor_rec["vk_sha256"].as_str().unwrap(),
+            shard_rec["timing_seconds"]["prove"].as_f64().unwrap(),
+            shard_rec["vk_sha256"].as_str().unwrap(),
+        );
+        let _ = fs::remove_dir_all(&base);
     }
 }

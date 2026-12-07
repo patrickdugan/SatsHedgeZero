@@ -1,0 +1,129 @@
+﻿{
+  "failed_and_negative_experiments": [
+    {
+      "hypothesis": "Offloading single-pass QuinticExtension polynomial folding to RTX 5080 across PCIe beats 4T CPU.",
+      "id": "F1-pcie-wall-single-pass-quintic-fold",
+      "measurements": [],
+      "outcome": "FAILED_SLOWER_THAN_CPU",
+      "root_cause": "Although CUDA kernel execution is 4x-38x faster (0.20-2.62 ms), copying 5*4=20 bytes/elem H2D and 10 bytes/elem D2H over WSL2 PCIe takes 2.5-35 ms, yielding 0.20x-0.40x net wall speedup. Sumcheck folding must remain VRAM-resident across rounds to outperform CPU."
+    },
+    {
+      "hypothesis": "Offloading 16-bit WHIR PoW grinding (r1_f6_4_p16 profile) to RTX 5080 beats 4T CPU.",
+      "id": "F2-pow16-gpu-launch-overhead",
+      "outcome": "FAILED_SLOWER_THAN_CPU_AT_16_BITS",
+      "pow16_measurement": {
+        "cpu_grind_ms": 1.07,
+        "gpu_grind_wall_ms": 1.62,
+        "gpu_kernel_ms": 0.22,
+        "gpu_sweep_candidates": 1048576,
+        "gpu_sweep_mhash_per_s": 4685.8,
+        "gpu_witness": 708,
+        "plonky3_check_witness_passed": true,
+        "pow_bits": 16,
+        "recommended_use_gpu": false,
+        "speedup_x": 0.66
+      },
+      "pow20_comparison": {
+        "cpu_grind_ms": 218.07,
+        "gpu_grind_wall_ms": 2.81,
+        "gpu_kernel_ms": 2.18,
+        "gpu_sweep_candidates": 8388608,
+        "gpu_sweep_mhash_per_s": 3842.9,
+        "gpu_witness": 1863541,
+        "plonky3_check_witness_passed": true,
+        "pow_bits": 20,
+        "recommended_use_gpu": true,
+        "speedup_x": 77.73
+      },
+      "root_cause": "At pow_bits=16 (~65k candidates), 4T CPU finishes in ~1.1 ms whereas GPU kernel launch + host synchronization takes ~1.6 ms (0.66x). GPU PoW only wins at pow_bits >= 20 (77.7x speedup at 20-bit, 14.7x-19.0x at 22-24 bits). Kept pow_bits <= 16 on CPU."
+    },
+    {
+      "command_flags": "prove-shard --start 0 --end 1 --gc-tuned --backend gpu --vram-cap-mib 64",
+      "exit_code": 101,
+      "expected": "Fail closed with CUDA VRAM cap exceeded (rc=-10)",
+      "id": "F3-hard-vram-cap-enforcement-rejection",
+      "rejected_cleanly": true,
+      "stderr_excerpt": "tup_keys backend=gpu profile=r1_f6_4_p16 tag=shard_k1_gc1 rss_mib=63.7\n\nthread 'main' (35986) panicked at research/whir_gpu_bench/src/lib.rs:631:9:\nassertion `left == right` failed: whir_gpu_dft_batch_monty failed with rc=-10\n  left: -10\n right: 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    },
+    {
+      "command_flags": "warm-worker --role verifier --backend gpu",
+      "exit_code": 1,
+      "expected": "Fail closed refusing GPU verification",
+      "id": "F4-strict-cpu-only-verifier-prohibition",
+      "rejected_cleanly": true,
+      "stderr_excerpt": "whir_shard_prover error: verifier worker is strictly CPU-only; GPU verification is forbidden"
+    },
+    {
+      "elapsed_seconds": 30.645,
+      "finding": "k=4 completed within 6 GiB host RAM cap (record peak RSS directly).",
+      "host_memory_cap_mib": 6144,
+      "id": "F5-host-6gib-ram-wall-even-with-12gib-vram",
+      "peak_host_rss_mib": 5956.3,
+      "process_tree_stats": {
+        "baseline_gpu_vram_used_mib": 0,
+        "breach_reason": null,
+        "enforcer": "linux-proc-tree-aggregate-watchdog",
+        "gpu_vram_cap_mib": 12288,
+        "gpu_vram_samples": 112,
+        "max_concurrent_tree_pids": 1,
+        "peak_aggregate_tree_rss_mib": 5956.3,
+        "peak_gpu_vram_delta_mib": 1288,
+        "peak_gpu_vram_used_mib": 1288,
+        "peak_worker_tree_hwm_mib": 5956.3,
+        "peak_worker_tree_rss_mib": 5956.3,
+        "samples": 379,
+        "total_memory_limit_mib": 6144
+      },
+      "stderr_excerpt": "[phase] r1cs_synthesis backend=gpu profile=r1_f6_4_p16 k=4\n[phase] setup_keys backend=gpu profile=r1_f6_4_p16 tag=shard_k4_gc1 rss_mib=273.7\n[phase] prove backend=gpu profile=r1_f6_4_p16 setup_s=15.19 rss_mib=1700.3 peak_rss_mib=2369.7\n[phase] native_verify backend=gpu profile=r1_f6_4_p16 prove_s=10.25 peak_rss_mib=5955.0",
+      "succeeded": true,
+      "termination_reason": "completed",
+      "vram_cap_mib": 12288,
+      "workload": "k=4 SHZ trade shard (~1.77M constraints, r1_f6_4_p16) on GPU"
+    },
+    {
+      "elapsed_seconds": 39.485,
+      "finding": "Killed by 6 GiB host process-tree RSS watchdog even with 12 GiB VRAM available: r6_f7_4_p24 initial CPU key setup / host-side Reed-Solomon leaf storage exceeds 6 GiB host RAM before GPU proving can finish, matching TRACE-03's CPU memory wall.",
+      "host_memory_cap_mib": 6144,
+      "id": "F5b-r6_f7_4_p24-k1-host-6gib-oom-even-on-gpu",
+      "peak_host_rss_mib": 6109.2,
+      "process_tree_stats": {
+        "baseline_gpu_vram_used_mib": 0,
+        "breach_reason": "aggregate process-tree RSS (6230 MiB) exceeded total_memory_mib (6144 MiB)",
+        "enforcer": "linux-proc-tree-aggregate-watchdog",
+        "gpu_vram_cap_mib": 12288,
+        "gpu_vram_samples": 147,
+        "max_concurrent_tree_pids": 1,
+        "peak_aggregate_tree_rss_mib": 6230.3,
+        "peak_gpu_vram_delta_mib": 8916,
+        "peak_gpu_vram_used_mib": 8916,
+        "peak_worker_tree_hwm_mib": 6230.3,
+        "peak_worker_tree_rss_mib": 6230.3,
+        "samples": 459,
+        "total_memory_limit_mib": 6144
+      },
+      "stderr_excerpt": "[phase] r1cs_synthesis backend=gpu profile=r6_f7_4_p24 k=1\n[phase] setup_keys backend=gpu profile=r6_f7_4_p24 tag=shard_k1_r6_f7_4_p24 rss_mib=65.3\n[phase] prove backend=gpu profile=r6_f7_4_p24 setup_s=37.82 rss_mib=5055.9 peak_rss_mib=5685.9",
+      "succeeded": false,
+      "termination_reason": "memory_limit",
+      "vram_cap_mib": 12288,
+      "workload": "k=1 SHZ trade shard (443,699 constraints) at r6_f7_4_p24 (32x blowup) on GPU"
+    }
+  ],
+  "hardware": null,
+  "pcs_integration_boundary": {
+    "blockers_for_trait_level_injection": [
+      "src/pcs.rs: `NoZkPcs` supertrait requires private `sealed::SealedNoZkPcs`, blocking external custom PCS impls from instantiating `SpartanProtocol<PoseidonEngine<EF>, CustomGpuPcs>`.",
+      "src/plonky3_whir_pcs.rs: `Plonky3WhirPcs` hardcodes `Radix2DFTSmallBatch<F>` (CPU NTT), `PoseidonMmcs = RcMmcs<MerkleTreeMmcs<...>>` (CPU Poseidon2 Merkle), and `PoseidonChallenger` (CPU PoW).",
+      "p3-whir commit_extension (`ExtensionMmcs` -> `FlatMatrixView`): round-1+ extension-field WHIR commits construct `FlatMatrixView` over reconstituted `Vec<EF>`, preventing raw pointer matching on round-1+ unless `ExtensionMmcs` itself carries a device handle (round-0 base-field commits hit `DeviceCodewordBridge` with 0 H2D bytes; round-1+ currently bounce over PCIe)."
+    ],
+    "id": "F6-spartan-whir-pcs-integration-boundary",
+    "plonky3_pin": "Client-Side-Proving/Plonky3@458ef546a251ab4d9d73c453d24a414334786ca0",
+    "remaining_cpu_bound_stages": [
+      "R1CS sparse matrix multiply + outer/inner sumchecks (`r1cs_outer_inner`)",
+      "SPARK read table construction (`read_tables_compute`) and batched grand-product sumchecks (`spark_products`)",
+      "WHIR initial SVO sumcheck & folding rounds inside `p3-whir::WhirProver::prove` (only NTT + Merkle are offloaded via Plonky3 `TwoAdicSubgroupDft` & `Mmcs` traits)"
+    ],
+    "upstream_crate": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "zero_fork_solution_implemented": "External `shz-whir-gpu-bench::gpu_spark::GpuSparkProvingKey` orchestrates the exact public `spartan-whir` R1CS, outer/inner sumcheck, SPARK table preprocessing, and batched memory product APIs while executing all 5 SPARK WHIR commitments & openings (`witness`, `fixed_value`, `fixed_audit`, `read_group_0`, `read_group_1`) plus batched Split-Eq MLE evaluations on RTX 5080 CUDA (`CudaKoalaDft` + `CudaPoseidon2Mmcs`). Proofs serialize via `bincode` into unmodified `spartan_whir::PoseidonProof<QuinticExtension>`, produce identical `vk_sha256`, and pass unmodified pinned CPU `PoseidonVerifyingKey::verify()`."
+  },
+  "schema": "whir-gpu01-pcs-boundary-and-failures/v1"
+}
