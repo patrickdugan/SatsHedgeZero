@@ -34,11 +34,15 @@ Large batches exceed a single `6 GiB` worker RSS cap monolithically (live calibr
 1. **Journal Anchor** (`nova_journal_anchor`, `220,052` constraints, `~811 MiB` peak RSS): binds the `276B` `LNMJNL01` journal to `journal_sha256`, `initial_chain`, `total_rows`, and `56`-bit bounded final `[collateral, payout, fee]` totals.
 2. **Uniform `k`-Row Shards** (`nova_shard_rows`, `k × ~442.7k` constraints, `~1.62 GiB` peak RSS at `k = 1`, `~3.24 GiB` at `k = 2`): enforces validated `600B` transcripts, SHA-256 chain transitions (`start_chain -> end_chain`), `51`-bit per-row conservation, `56`-bit running totals (`start_totals -> end_totals`), and public `transcript_shas[k]`. All equal-`k` shards share identical R1CS shape and SPARK PK/VK.
 3. **Authenticated Cold Verification** (`cold-verify`): independently loads `spark_proof.bin`, `public_inputs.bin`, and `spark_vk.bin`, runs `vk.authenticate()` + `vk.verify()`, and decodes public boundary state directly from verified field elements.
+4. **Persistent Warm Worker Mode (`warm-worker --role <prover|verifier>`) & Extended `64/128`-Row Batches (`WHIR-SHARD-02`)**:
+   - `WarmProverState` retains one active hydrated `PoseidonProvingKey<EF>` + authenticated `PoseidonVerifyingKey<EF>` across shards (evicting prior key tags before allocating new ones to prevent RSS drift) and supports `prepare-batch` up to `4,096` rows (`demo-64`, `demo-128` deterministically expanded from native `demo_batch(32)` transcripts with recomputed `LNMJNL01` journals).
+   - `WarmVerifierState` runs in a strictly isolated verifier-only worker process retaining authenticated VKs while reading `spark_proof.bin` and `public_inputs.bin` fresh from disk.
 
-Orchestrated under bounded RAM/concurrency with content-addressed disk memoization and cryptographic continuity verification via `whir_proving_shards.py` in `patrickdugan/zk-rusto-no-bitcoino` (`integrations/bitvm3-nova/whir-bitvm/scripts/whir_proving_shards.py`):
-- `three-party` (`3` trades, `1.55M` constraints, `k = 1`, `parallel = 3`, `<= 6 GiB` total): `1,620.7 MiB` peak/worker, `56.58 s` fresh / `6.79 s` memo resume.
-- `demo-8` (`8` trades, `3.77M` constraints, `k = 2`, `parallel = 2`): `3,235.8 MiB` peak/worker, `141.98 s`.
-- `demo-16` (`16` trades, `7.32M` constraints, `k = 1`, `parallel = 3`, `<= 6 GiB` total): `1,633.4 MiB` peak/worker, `151.53 s`.
+Orchestrated under bounded process-tree RAM (`<= 2,048 MiB`/worker, `<= 6,144 MiB` aggregate across all process trees) with content-addressed disk memoization and versioned ordered batch commitments (`whir-bitvm-batch-commitment/v1`) via `whir_proving_shards.py` in `patrickdugan/zk-rusto-no-bitcoino` (`integrations/bitvm3-nova/whir-bitvm/scripts/whir_proving_shards.py`):
+- `demo-16` (`16` trades, `7.32M` constraints, `k = 1`, `parallel = 3`): cold `219.67 s` -> **warm `131.27 s` (`1.67×` faster, `13/16` in-memory PK/VK hits)** -> **memo resume `9.24 s` (`23.8×`)**, `4,899.1 MiB` peak aggregate RSS.
+- `demo-32` (`32` trades, `14.42M` constraints): **warm `210.09 s` (`9.14 rows/min`)** / resume `9.84 s`, `4,910.0 MiB` peak aggregate RSS.
+- `demo-64` (`64` trades, `28.62M` constraints): **warm `379.03 s` (`10.13 rows/min`)** / resume `8.84 s`, `4,927.0 MiB` peak aggregate RSS.
+- **`demo-128` (`128` trades, `57.01M` constraints)**: **warm `714.58 s` (`10.75 rows/min`)** / resume `11.00 s` (`65×`), flat `1,642.7 MiB` peak/worker and **`4,927.6 MiB` peak aggregate RSS (`< 6 GiB`)**.
 
 ## License & Verification Boundary
 

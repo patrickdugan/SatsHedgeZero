@@ -135,3 +135,51 @@ fn sharded_eight_trade_and_three_party_r1cs_continuity_and_mutations() {
         assert_eq!(prev_totals, prepared.final_totals);
     }
 }
+
+#[test]
+fn extended_128_row_prepared_batch_anchor_and_boundary_shards_satisfy_r1cs() {
+    use p3_field::PrimeCharacteristicRing;
+    use shz_whir_batch_settlement::{r1cs, shard::prepare_demo_batch_file};
+    use spartan_whir::{engine::F, validate_satisfaction};
+
+    let unhex = |s: &str| -> Vec<u8> { hex::decode(s).unwrap() };
+    for rows in [64usize, 128usize] {
+        let prepared = prepare_demo_batch_file(rows).expect("extended batch");
+        assert_eq!(prepared.rows, rows);
+        assert_eq!(prepared.row_boundaries.len(), rows);
+        // Verify journal anchor R1CS
+        let j: [u8; 276] = unhex(&prepared.journal_276b_hex).try_into().unwrap();
+        let j_sha: [u8; 32] = unhex(&prepared.journal_sha256_hex).try_into().unwrap();
+        let init_c: [u8; 32] = unhex(&prepared.initial_chain_hex).try_into().unwrap();
+        let (a_shape, a_w, mut a_pub) =
+            r1cs::nova_journal_anchor(&j, &j_sha, &init_c, rows as u32, prepared.final_totals);
+        validate_satisfaction(&a_shape, &a_w, &a_pub).expect("extended anchor R1CS");
+        a_pub[340] += F::ONE; // tamper total_rows
+        assert!(validate_satisfaction(&a_shape, &a_w, &a_pub).is_err());
+
+        // Verify exact chain/totals continuity across all rows & R1CS on first, middle, and last row
+        let mut prev_c = prepared.initial_chain_hex.clone();
+        let mut prev_t = [0u64; 3];
+        let mut seen_shas = std::collections::HashSet::new();
+        for b in &prepared.row_boundaries {
+            assert_eq!(b.chain_before_hex, prev_c);
+            assert_eq!(b.totals_before, prev_t);
+            assert!(seen_shas.insert(b.transcript_sha256_hex.clone()), "distinct row digests");
+            prev_c = b.chain_after_hex.clone();
+            prev_t = b.totals_after;
+        }
+        assert_eq!(prev_c, prepared.final_chain_hex);
+        assert_eq!(prev_t, prepared.final_totals);
+
+        for idx in [0usize, rows / 2, rows - 1] {
+            let b = &prepared.row_boundaries[idx];
+            let ts: [u8; 600] = unhex(&b.transcript_hex).try_into().unwrap();
+            let sha: [u8; 32] = unhex(&b.transcript_sha256_hex).try_into().unwrap();
+            let sc: [u8; 32] = unhex(&b.chain_before_hex).try_into().unwrap();
+            let ec: [u8; 32] = unhex(&b.chain_after_hex).try_into().unwrap();
+            let (sh, w, pub_in, _) =
+                r1cs::nova_shard_rows(&[ts], &sc, &ec, b.totals_before, b.totals_after, &[sha]);
+            validate_satisfaction(&sh, &w, &pub_in).expect("extended k=1 shard R1CS");
+        }
+    }
+}

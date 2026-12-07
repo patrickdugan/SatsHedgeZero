@@ -1,17 +1,26 @@
-//! Bounded single-shard CLI worker for the WHIR sharded proving coordinator.
+//! Bounded single-shard and persistent warm-worker CLI for the WHIR sharded proving coordinator.
 //!
 //! Subcommands:
 //!   prepare-batch --scenario <three-party|demo-N> --out <batch.json>
 //!   prove-anchor  --batch <batch.json> --out-dir <dir> [--gc-tuned] [--key-cache <dir>]
 //!   prove-shard   --batch <batch.json> --start <i0> --end <i1> --out-dir <dir> [--gc-tuned] [--key-cache <dir>]
 //!   cold-verify   --kind <journal_anchor|row_shard> --artifact-dir <dir> --vk-bin <vk.bin>
-use std::{fs, path::PathBuf, process::ExitCode};
+//!   warm-worker   --role <prover|verifier>  (NDJSON RPC on stdin/stdout; retains hydrated PK/VK)
+use std::{
+    fs,
+    io::{self, BufRead, Write},
+    path::PathBuf,
+    process::ExitCode,
+};
 
+use serde::Deserialize;
+use serde_json::json;
 use shz_whir_batch_settlement::{
-    build_demo_batch_inputs, build_three_party_clearing_inputs,
+    build_three_party_clearing_inputs,
     shard::{
-        PreparedBatchFile, cold_verify_artifact, prepare_batch_file, prove_journal_anchor,
-        prove_row_shard,
+        PreparedBatchFile, WarmProverState, WarmVerifierState, cold_verify_artifact,
+        current_rss_bytes, peak_rss_bytes, prepare_batch_file, prepare_demo_batch_file,
+        prove_journal_anchor, prove_row_shard,
     },
 };
 
@@ -34,32 +43,196 @@ fn has_flag(args: &[String], name: &str) -> bool {
     args.iter().any(|a| a == name)
 }
 
-fn run() -> Result<serde_json::Value, String> {
+#[derive(Debug, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+enum WorkerRequest {
+    ProveAnchor {
+        batch: PathBuf,
+        out_dir: PathBuf,
+        #[serde(default = "default_true")]
+        gc_tuned: bool,
+        key_cache: Option<PathBuf>,
+    },
+    ProveShard {
+        batch: PathBuf,
+        start: usize,
+        end: usize,
+        out_dir: PathBuf,
+        #[serde(default = "default_true")]
+        gc_tuned: bool,
+        key_cache: Option<PathBuf>,
+    },
+    ColdVerify {
+        kind: String,
+        artifact_dir: PathBuf,
+        vk_bin: PathBuf,
+    },
+    Status,
+    Shutdown,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn run_warm_worker(role: &str) -> Result<(), String> {
+    if role != "prover" && role != "verifier" {
+        return Err(format!("invalid --role '{role}', expected 'prover' or 'verifier'"));
+    }
+    let mut prover = WarmProverState::new();
+    let mut verifier = WarmVerifierState::new();
+    let stdin = io::stdin();
+    let mut stdout = io::stdout();
+
+    for line_res in stdin.lock().lines() {
+        let line = line_res.map_err(|e| format!("stdin read: {e}"))?;
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let req: WorkerRequest = match serde_json::from_str(trimmed) {
+            Ok(r) => r,
+            Err(e) => {
+                let err_resp = json!({"ok": false, "error": format!("invalid request JSON: {e}")});
+                writeln!(stdout, "{}", serde_json::to_string(&err_resp).unwrap())
+                    .map_err(|we| format!("stdout write: {we}"))?;
+                stdout.flush().map_err(|we| format!("stdout flush: {we}"))?;
+                continue;
+            }
+        };
+
+        let (resp, should_exit) = match req {
+            WorkerRequest::Shutdown => (
+                Ok(json!({
+                    "ok": true,
+                    "shutdown": true,
+                    "role": role,
+                    "tasks_served": if role == "prover" { prover.tasks_served } else { verifier.tasks_served },
+                    "current_rss_bytes": current_rss_bytes(),
+                    "peak_rss_bytes": peak_rss_bytes(),
+                })),
+                true,
+            ),
+            WorkerRequest::Status => (
+                Ok(json!({
+                    "ok": true,
+                    "role": role,
+                    "active_key_tag": prover.active_key_tag(),
+                    "cached_vk_count": verifier.cached_vk_count(),
+                    "tasks_served": if role == "prover" { prover.tasks_served } else { verifier.tasks_served },
+                    "current_rss_bytes": current_rss_bytes(),
+                    "peak_rss_bytes": peak_rss_bytes(),
+                })),
+                false,
+            ),
+            WorkerRequest::ProveAnchor {
+                batch,
+                out_dir,
+                gc_tuned,
+                key_cache,
+            } => {
+                if role != "prover" {
+                    (Err("verifier worker refuses prove_anchor".to_owned()), false)
+                } else {
+                    (
+                        prover.prove_anchor_from_path(
+                            &batch,
+                            &out_dir,
+                            gc_tuned,
+                            key_cache.as_deref(),
+                        ),
+                        false,
+                    )
+                }
+            }
+            WorkerRequest::ProveShard {
+                batch,
+                start,
+                end,
+                out_dir,
+                gc_tuned,
+                key_cache,
+            } => {
+                if role != "prover" {
+                    (Err("verifier worker refuses prove_shard".to_owned()), false)
+                } else {
+                    (
+                        prover.prove_shard_from_path(
+                            &batch,
+                            start,
+                            end,
+                            &out_dir,
+                            gc_tuned,
+                            key_cache.as_deref(),
+                        ),
+                        false,
+                    )
+                }
+            }
+            WorkerRequest::ColdVerify {
+                kind,
+                artifact_dir,
+                vk_bin,
+            } => {
+                if role != "verifier" {
+                    (Err("prover worker refuses isolated cold_verify".to_owned()), false)
+                } else {
+                    (verifier.verify_artifact(&artifact_dir, &vk_bin, &kind), false)
+                }
+            }
+        };
+
+        let out_val = match resp {
+            Ok(v) => v,
+            Err(e) => json!({
+                "ok": false,
+                "verified": false,
+                "error": e,
+                "current_rss_bytes": current_rss_bytes(),
+                "peak_rss_bytes": peak_rss_bytes(),
+            }),
+        };
+        writeln!(stdout, "{}", serde_json::to_string(&out_val).unwrap())
+            .map_err(|e| format!("stdout write: {e}"))?;
+        stdout.flush().map_err(|e| format!("stdout flush: {e}"))?;
+        if should_exit {
+            break;
+        }
+    }
+    Ok(())
+}
+
+fn run() -> Result<Option<serde_json::Value>, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let sub = args
-        .first()
-        .ok_or("expected subcommand: prepare-batch | prove-anchor | prove-shard | cold-verify")?;
+    let sub = args.first().ok_or(
+        "expected subcommand: prepare-batch | prove-anchor | prove-shard | cold-verify | warm-worker",
+    )?;
     match sub.as_str() {
+        "warm-worker" => {
+            let role = flag_opt(&args, "--role").unwrap_or_else(|| "prover".to_owned());
+            run_warm_worker(&role)?;
+            Ok(None)
+        }
         "prepare-batch" => {
             let scenario = flag_val(&args, "--scenario")?;
             let out = PathBuf::from(flag_val(&args, "--out")?);
-            let inputs = if scenario == "three-party" || scenario == "3party" {
-                build_three_party_clearing_inputs()?.1
+            let prepared = if scenario == "three-party" || scenario == "3party" {
+                let inputs = build_three_party_clearing_inputs()?.1;
+                prepare_batch_file(&inputs)?
             } else if let Some(n_str) = scenario.strip_prefix("demo-") {
                 let n: usize = n_str
                     .parse()
                     .map_err(|_| format!("invalid demo row count '{n_str}'"))?;
-                build_demo_batch_inputs(n)?
+                prepare_demo_batch_file(n)?
             } else {
                 return Err(format!("unknown scenario '{scenario}'"));
             };
-            let prepared = prepare_batch_file(&inputs)?;
             if let Some(p) = out.parent() {
                 fs::create_dir_all(p).map_err(|e| format!("mkdir: {e}"))?;
             }
             let bytes = serde_json::to_vec_pretty(&prepared).map_err(|e| format!("ser: {e}"))?;
             fs::write(&out, &bytes).map_err(|e| format!("write: {e}"))?;
-            Ok(serde_json::json!({
+            Ok(Some(json!({
                 "ok": true,
                 "label": prepared.label,
                 "rows": prepared.rows,
@@ -68,7 +241,7 @@ fn run() -> Result<serde_json::Value, String> {
                 "final_chain_hex": prepared.final_chain_hex,
                 "final_totals": prepared.final_totals,
                 "out_path": out.to_string_lossy(),
-            }))
+            })))
         }
         "prove-anchor" => {
             let batch_path = PathBuf::from(flag_val(&args, "--batch")?);
@@ -79,7 +252,12 @@ fn run() -> Result<serde_json::Value, String> {
                 &fs::read(&batch_path).map_err(|e| format!("read batch: {e}"))?,
             )
             .map_err(|e| format!("parse batch: {e}"))?;
-            prove_journal_anchor(&batch, &out_dir, gc_tuned, key_cache.as_deref())
+            Ok(Some(prove_journal_anchor(
+                &batch,
+                &out_dir,
+                gc_tuned,
+                key_cache.as_deref(),
+            )?))
         }
         "prove-shard" => {
             let batch_path = PathBuf::from(flag_val(&args, "--batch")?);
@@ -96,13 +274,20 @@ fn run() -> Result<serde_json::Value, String> {
                 &fs::read(&batch_path).map_err(|e| format!("read batch: {e}"))?,
             )
             .map_err(|e| format!("parse batch: {e}"))?;
-            prove_row_shard(&batch, start, end, &out_dir, gc_tuned, key_cache.as_deref())
+            Ok(Some(prove_row_shard(
+                &batch,
+                start,
+                end,
+                &out_dir,
+                gc_tuned,
+                key_cache.as_deref(),
+            )?))
         }
         "cold-verify" => {
             let kind = flag_val(&args, "--kind")?;
             let artifact_dir = PathBuf::from(flag_val(&args, "--artifact-dir")?);
             let vk_bin = PathBuf::from(flag_val(&args, "--vk-bin")?);
-            cold_verify_artifact(&artifact_dir, &vk_bin, &kind)
+            Ok(Some(cold_verify_artifact(&artifact_dir, &vk_bin, &kind)?))
         }
         other => Err(format!("unknown subcommand '{other}'")),
     }
@@ -110,10 +295,11 @@ fn run() -> Result<serde_json::Value, String> {
 
 fn main() -> ExitCode {
     match run() {
-        Ok(val) => {
+        Ok(Some(val)) => {
             println!("{}", serde_json::to_string(&val).unwrap());
             ExitCode::SUCCESS
         }
+        Ok(None) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("whir_shard_prover error: {e}");
             ExitCode::FAILURE

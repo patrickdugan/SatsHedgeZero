@@ -1,6 +1,7 @@
 //! Sharded Spartan-WHIR SPARK proving, disk PK/VK caching, cold verification, and
 //! process RSS telemetry for arbitrarily large SatsHedgeZero trade batches.
 use std::{
+    collections::HashMap,
     fs::{self, File},
     io::{BufReader, BufWriter},
     path::{Path, PathBuf},
@@ -17,7 +18,8 @@ use spartan_whir::{
 };
 
 use crate::{
-    BatchProofInputs, WhirProtocol, gc_tuned_spark_config, r1cs, recommended_spark_config,
+    BatchProofInputs, WhirProtocol, build_demo_batch_inputs, gc_tuned_spark_config, r1cs,
+    recommended_spark_config,
 };
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -32,17 +34,25 @@ fn unhex_exact<const N: usize>(s: &str) -> Result<[u8; N], String> {
 
 /// Measure peak process RSS in bytes (`VmHWM` on Linux; `0` if unavailable).
 pub fn peak_rss_bytes() -> u64 {
+    read_proc_status_kb("VmHWM:").saturating_mul(1024)
+}
+
+/// Measure current live process RSS in bytes (`VmRSS` on Linux; `0` if unavailable).
+pub fn current_rss_bytes() -> u64 {
+    read_proc_status_kb("VmRSS:").saturating_mul(1024)
+}
+
+fn read_proc_status_kb(prefix: &str) -> u64 {
     #[cfg(target_os = "linux")]
     {
         if let Ok(status) = fs::read_to_string("/proc/self/status") {
             for line in status.lines() {
-                if let Some(rest) = line.strip_prefix("VmHWM:") {
-                    let kb: u64 = rest
+                if let Some(rest) = line.strip_prefix(prefix) {
+                    return rest
                         .split_whitespace()
                         .next()
                         .and_then(|s| s.parse().ok())
                         .unwrap_or(0);
-                    return kb.saturating_mul(1024);
                 }
             }
         }
@@ -50,6 +60,7 @@ pub fn peak_rss_bytes() -> u64 {
     }
     #[cfg(not(target_os = "linux"))]
     {
+        let _ = prefix;
         0
     }
 }
@@ -109,6 +120,137 @@ fn row_amounts_totals(row: &[u8; 600]) -> Result<[u64; 3], String> {
         .ok_or("payout overflow")?;
     let collateral = payout.checked_add(fee).ok_or("collateral overflow")?;
     Ok([collateral, payout, fee])
+}
+
+fn nova_chain_init_native(journal_sha: &[u8; 32], epoch_bytes: &[u8; 8]) -> [u8; 32] {
+    let tag = Sha256::digest(b"UTXORef/LNMarkets/bitcoin-regtest/lnmarkets/v1/nova-v2-transcript-chain-init");
+    let mut h = Sha256::new();
+    h.update(tag);
+    h.update(tag);
+    h.update(journal_sha);
+    h.update(epoch_bytes);
+    h.finalize().into()
+}
+
+/// Build a canonical [`PreparedBatchFile`] for `rows` trades (`1..=4096`).
+///
+/// For `rows <= shz_nova_bitvm::MAX_ROWS` (`32`), constructs the full signed `shz-nova-bitvm`
+/// fixture batch. For larger sharding benchmark workloads (`rows > 32`, e.g., `64` or `128`),
+/// deterministically expands real `demo_batch(32)` rows into `rows` distinct canonical 600B
+/// `lnmarkets/sha256-transcript-accounting/v2` transcripts and recomputes the exact 276B
+/// `LNMJNL01` journal header, SHA-256 chain, and 56-bit cumulative totals.
+pub fn prepare_demo_batch_file(rows: usize) -> Result<PreparedBatchFile, String> {
+    if rows == 0 || rows > 4096 {
+        return Err(format!("demo batch row count {rows} out of supported range 1..=4096"));
+    }
+    if rows <= shz_nova_bitvm::MAX_ROWS {
+        let inputs = build_demo_batch_inputs(rows)?;
+        return prepare_batch_file(&inputs);
+    }
+
+    let base_inputs = build_demo_batch_inputs(shz_nova_bitvm::MAX_ROWS)?;
+    let mut transcripts: Vec<[u8; 600]> = Vec::with_capacity(rows);
+    let mut total_coll = 0u64;
+    let mut total_pay = 0u64;
+    let mut total_fee = 0u64;
+
+    for idx in 0..rows {
+        let mut row = base_inputs.transcripts[idx % base_inputs.transcripts.len()];
+        let cycle = (idx / base_inputs.transcripts.len()) as u32;
+        if cycle > 0 {
+            // Deterministically derive distinct per-row summary/consent digests & funding outpoint
+            let mut h_sum = Sha256::new();
+            h_sum.update(b"WHIR-SHARD-02/extended-row-summary/v1");
+            h_sum.update((idx as u32).to_le_bytes());
+            h_sum.update(&row[46..78]);
+            row[46..78].copy_from_slice(&h_sum.finalize());
+
+            let mut h_con = Sha256::new();
+            h_con.update(b"WHIR-SHARD-02/extended-row-consent/v1");
+            h_con.update((idx as u32).to_le_bytes());
+            h_con.update(&row[78..110]);
+            row[78..110].copy_from_slice(&h_con.finalize());
+
+            let mut h_tx = Sha256::new();
+            h_tx.update(b"WHIR-SHARD-02/extended-row-funding-txid/v1");
+            h_tx.update((idx as u32).to_le_bytes());
+            h_tx.update(&row[564..596]);
+            row[564..596].copy_from_slice(&h_tx.finalize());
+            row[596..600].copy_from_slice(&(idx as u32).to_le_bytes());
+        }
+        let rt = row_amounts_totals(&row)?;
+        total_coll = total_coll.checked_add(rt[0]).ok_or("collateral overflow")?;
+        total_pay = total_pay.checked_add(rt[1]).ok_or("payout overflow")?;
+        total_fee = total_fee.checked_add(rt[2]).ok_or("fee overflow")?;
+        transcripts.push(row);
+    }
+
+    let mut journal = base_inputs.journal;
+    // Update row_count (88..92) and cumulative totals (252..276) in the 276B LNMJNL01 journal
+    journal[88..92].copy_from_slice(&(rows as u32).to_le_bytes());
+    journal[252..260].copy_from_slice(&total_coll.to_le_bytes());
+    journal[260..268].copy_from_slice(&total_pay.to_le_bytes());
+    journal[268..276].copy_from_slice(&total_fee.to_le_bytes());
+    // Distinct batch_txid (offset 8..40) committing to extended row count
+    let mut h_btx = Sha256::new();
+    h_btx.update(b"WHIR-SHARD-02/extended-batch-txid/v1");
+    h_btx.update((rows as u32).to_le_bytes());
+    h_btx.update(&base_inputs.journal[8..40]);
+    journal[8..40].copy_from_slice(&h_btx.finalize());
+
+    let journal_sha: [u8; 32] = Sha256::digest(journal).into();
+    let epoch_bytes: [u8; 8] = journal[40..48].try_into().unwrap();
+    let initial_chain = nova_chain_init_native(&journal_sha, &epoch_bytes);
+
+    let mut cur_chain = initial_chain;
+    let mut cur_totals = [0u64; 3];
+    let mut boundaries = Vec::with_capacity(rows);
+    for (idx, row) in transcripts.iter().enumerate() {
+        let row_sha: [u8; 32] = Sha256::digest(row).into();
+        let next_chain = nova_chain_step_native(&cur_chain, row, &row_sha);
+        let rt = row_amounts_totals(row)?;
+        let next_totals = [
+            cur_totals[0] + rt[0],
+            cur_totals[1] + rt[1],
+            cur_totals[2] + rt[2],
+        ];
+        boundaries.push(RowBoundary {
+            row_index: idx,
+            transcript_hex: hex::encode(row),
+            transcript_sha256_hex: hex::encode(row_sha),
+            chain_before_hex: hex::encode(cur_chain),
+            chain_after_hex: hex::encode(next_chain),
+            totals_before: cur_totals,
+            totals_after: next_totals,
+        });
+        cur_chain = next_chain;
+        cur_totals = next_totals;
+    }
+
+    if cur_totals != [total_coll, total_pay, total_fee] {
+        return Err("extended batch totals mismatch".to_owned());
+    }
+
+    Ok(PreparedBatchFile {
+        schema: "shz-whir-prepared-batch/v1".to_owned(),
+        label: format!("shz-demo-batch-{rows}rows"),
+        rows,
+        journal_276b_hex: hex::encode(journal),
+        journal_sha256_hex: hex::encode(journal_sha),
+        initial_chain_hex: hex::encode(initial_chain),
+        final_chain_hex: hex::encode(cur_chain),
+        final_totals: cur_totals,
+        clearing_summary: json!({
+            "scenario": format!("SatsHedgeZero extended_demo_batch({rows})"),
+            "row_count": rows,
+            "extended_beyond_nova_max_rows_32": true,
+            "batch_txid_hex": hex::encode(&journal[8..40]),
+            "total_collateral_sats": total_coll,
+            "total_payout_sats": total_pay,
+            "total_fee_sats": total_fee,
+        }),
+        row_boundaries: boundaries,
+    })
 }
 
 /// Build a canonical [`PreparedBatchFile`] from verified [`BatchProofInputs`].
@@ -629,4 +771,512 @@ pub fn cold_verify_artifact(artifact_dir: &Path, vk_bin: &Path, kind: &str) -> R
         "peak_rss_bytes": peak_rss_bytes(),
         "decoded_public_state": decoded,
     }))
+}
+
+fn decode_public_state_from_field(public: &[F], kind: &str) -> Result<Value, String> {
+    let pub_u8: Vec<u8> = public
+        .iter()
+        .map(|x| {
+            let v = x.as_canonical_u32();
+            if v > 255 {
+                Err(format!("non-byte public input {v}"))
+            } else {
+                Ok(v as u8)
+            }
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+
+    match kind {
+        "journal_anchor" => {
+            if pub_u8.len() != 368 {
+                return Err(format!("expected 368 anchor public bytes, got {}", pub_u8.len()));
+            }
+            let total_rows = u32::from_le_bytes(pub_u8[340..344].try_into().unwrap());
+            let totals = [
+                u64::from_le_bytes(pub_u8[344..352].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[352..360].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[360..368].try_into().unwrap()),
+            ];
+            Ok(json!({
+                "journal_sha256_hex": hex::encode(&pub_u8[276..308]),
+                "initial_chain_hex": hex::encode(&pub_u8[308..340]),
+                "total_rows": total_rows,
+                "final_totals": totals,
+            }))
+        }
+        "row_shard" => {
+            if pub_u8.len() < 144 || (pub_u8.len() - 112) % 32 != 0 {
+                return Err(format!("invalid shard public byte length {}", pub_u8.len()));
+            }
+            let k = (pub_u8.len() - 112) / 32;
+            let start_totals = [
+                u64::from_le_bytes(pub_u8[64..72].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[72..80].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[80..88].try_into().unwrap()),
+            ];
+            let end_totals = [
+                u64::from_le_bytes(pub_u8[88..96].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[96..104].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[104..112].try_into().unwrap()),
+            ];
+            let mut shas = Vec::with_capacity(k);
+            for i in 0..k {
+                shas.push(hex::encode(&pub_u8[112 + i * 32..112 + (i + 1) * 32]));
+            }
+            Ok(json!({
+                "k": k,
+                "start_chain_hex": hex::encode(&pub_u8[0..32]),
+                "end_chain_hex": hex::encode(&pub_u8[32..64]),
+                "start_totals": start_totals,
+                "end_totals": end_totals,
+                "transcript_shas_hex": shas,
+            }))
+        }
+        other => Err(format!("unknown artifact kind '{other}'")),
+    }
+}
+
+struct CachedProverEntry {
+    tag: String,
+    pk: PoseidonProvingKey<EF>,
+    vk: PoseidonVerifyingKey<EF>,
+    vk_sha256: String,
+    vk_bytes_len: usize,
+    vk_bin_path: Option<PathBuf>,
+    compact_vk_json: String,
+}
+
+/// Persistent warm prover retaining ONE hydrated `PoseidonProvingKey` + authenticated
+/// `PoseidonVerifyingKey` at a time (evicting any different tag before allocating to cap RSS)
+/// plus a parsed `PreparedBatchFile` cache across consecutive shards.
+pub struct WarmProverState {
+    active_key: Option<CachedProverEntry>,
+    cached_batch: Option<(PathBuf, PreparedBatchFile)>,
+    pub tasks_served: u64,
+}
+
+impl Default for WarmProverState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl WarmProverState {
+    pub fn new() -> Self {
+        Self {
+            active_key: None,
+            cached_batch: None,
+            tasks_served: 0,
+        }
+    }
+
+    pub fn active_key_tag(&self) -> Option<&str> {
+        self.active_key.as_ref().map(|e| e.tag.as_str())
+    }
+
+    fn load_batch(&mut self, batch_path: &Path) -> Result<PreparedBatchFile, String> {
+        if let Some((ref p, ref b)) = self.cached_batch {
+            if p == batch_path {
+                return Ok(b.clone());
+            }
+        }
+        let batch: PreparedBatchFile = serde_json::from_slice(
+            &fs::read(batch_path).map_err(|e| format!("read batch: {e}"))?,
+        )
+        .map_err(|e| format!("parse batch: {e}"))?;
+        self.cached_batch = Some((batch_path.to_path_buf(), batch.clone()));
+        Ok(batch)
+    }
+
+    /// Ensure the active in-memory hydrated PK/VK matches `tag`.
+    /// Returns `(setup_or_load_seconds, disk_cache_hit, in_memory_hit)`.
+    fn ensure_key(
+        &mut self,
+        tag: &str,
+        shape: &spartan_whir::R1csShape<F>,
+        gc_tuned: bool,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<(f64, bool, bool), String> {
+        if let Some(ref cur) = self.active_key {
+            if cur.tag == tag {
+                return Ok((0.0, true, true));
+            }
+        }
+        // Strictly drop prior hydrated PK/VK before allocating a different shape's key!
+        self.active_key = None;
+        let cfg = if gc_tuned {
+            gc_tuned_spark_config(shape)?
+        } else {
+            recommended_spark_config(shape)?
+        };
+        let (pk, vk, setup_s, disk_hit, vk_cache_path) =
+            load_or_setup_keys(shape, &cfg, tag, key_cache_dir)?;
+        let (vk_sha256, vk_bytes_len) = if let Some(ref p) = vk_cache_path {
+            let raw = fs::read(p).map_err(|e| format!("read cached vk: {e}"))?;
+            (sha256_hex(&raw), raw.len())
+        } else {
+            let raw = bincode::serialize(&vk).map_err(|e| format!("ser vk: {e}"))?;
+            (sha256_hex(&raw), raw.len())
+        };
+        let compact_vk = export_compact_vk(&vk, &vk_sha256, vk_bytes_len)?;
+        let compact_vk_json = serde_json::to_string_pretty(&compact_vk).unwrap();
+        self.active_key = Some(CachedProverEntry {
+            tag: tag.to_owned(),
+            pk,
+            vk,
+            vk_sha256,
+            vk_bytes_len,
+            vk_bin_path: vk_cache_path,
+            compact_vk_json,
+        });
+        Ok((setup_s, disk_hit, false))
+    }
+
+    pub fn prove_anchor_from_path(
+        &mut self,
+        batch_path: &Path,
+        out_dir: &Path,
+        gc_tuned: bool,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<Value, String> {
+        let batch = self.load_batch(batch_path)?;
+        let t_total = Instant::now();
+        let journal = unhex_exact::<276>(&batch.journal_276b_hex)?;
+        let journal_sha = unhex_exact::<32>(&batch.journal_sha256_hex)?;
+        let initial_chain = unhex_exact::<32>(&batch.initial_chain_hex)?;
+
+        let t_synth = Instant::now();
+        let (shape, witness, public) = r1cs::nova_journal_anchor(
+            &journal,
+            &journal_sha,
+            &initial_chain,
+            batch.rows as u32,
+            batch.final_totals,
+        );
+        validate_satisfaction(&shape, &witness, &public)
+            .map_err(|e| format!("anchor R1CS failed: {e:?}"))?;
+        let synth_s = t_synth.elapsed().as_secs_f64();
+
+        let num_cons = shape.num_cons;
+        let num_vars = shape.num_vars;
+        let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
+        let tag = format!("anchor_gc{}", gc_tuned as u8);
+        let (setup_s, disk_hit, mem_hit) = self.ensure_key(&tag, &shape, gc_tuned, key_cache_dir)?;
+        drop(shape);
+
+        let entry = self.active_key.as_ref().unwrap();
+        let t_prove = Instant::now();
+        let proof = entry
+            .pk
+            .prove(witness, public.clone())
+            .map_err(|e| format!("anchor SPARK prove failed: {e:?}"))?;
+        let prove_s = t_prove.elapsed().as_secs_f64();
+
+        let t_ver = Instant::now();
+        entry
+            .vk
+            .verify(&public, &proof)
+            .map_err(|e| format!("anchor native verify failed: {e:?}"))?;
+        let verify_s = t_ver.elapsed().as_secs_f64();
+
+        let proof_bytes = bincode::serialize(&proof).map_err(|e| format!("ser proof: {e}"))?;
+        let pub_bytes = bincode::serialize(&public).map_err(|e| format!("ser pub: {e}"))?;
+        fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+        fs::write(out_dir.join("spark_proof.bin"), &proof_bytes)
+            .map_err(|e| format!("write proof: {e}"))?;
+        fs::write(out_dir.join("public_inputs.bin"), &pub_bytes)
+            .map_err(|e| format!("write pub: {e}"))?;
+        fs::write(out_dir.join("spark_vk_compact.json"), &entry.compact_vk_json)
+            .map_err(|e| format!("write compact vk: {e}"))?;
+        let vk_file = if let Some(ref p) = entry.vk_bin_path {
+            p.clone()
+        } else {
+            let p = out_dir.join("spark_vk.bin");
+            let mut w = BufWriter::new(File::create(&p).map_err(|e| format!("create vk: {e}"))?);
+            bincode::serialize_into(&mut w, &entry.vk).map_err(|e| format!("ser vk: {e}"))?;
+            p
+        };
+
+        self.tasks_served += 1;
+        let receipt = json!({
+            "schema": "shz-whir-anchor-receipt/v1",
+            "ok": true,
+            "kind": "journal_anchor",
+            "worker_mode": "warm",
+            "label": batch.label,
+            "total_rows": batch.rows,
+            "journal_sha256_hex": batch.journal_sha256_hex,
+            "initial_chain_hex": batch.initial_chain_hex,
+            "final_totals": batch.final_totals,
+            "constraints": num_cons,
+            "witness_variables": num_vars,
+            "nonzero_matrix_entries": nnz,
+            "public_field_elements": public.len(),
+            "gc_tuned": gc_tuned,
+            "key_cache_hit": disk_hit,
+            "key_in_memory_hit": mem_hit,
+            "proof_bytes": proof_bytes.len(),
+            "proof_sha256": sha256_hex(&proof_bytes),
+            "public_inputs_sha256": sha256_hex(&pub_bytes),
+            "vk_sha256": entry.vk_sha256,
+            "vk_bytes": entry.vk_bytes_len,
+            "vk_bin_path": vk_file.to_string_lossy(),
+            "current_rss_bytes": current_rss_bytes(),
+            "peak_rss_bytes": peak_rss_bytes(),
+            "timing_seconds": {
+                "synthesis": synth_s,
+                "setup": setup_s,
+                "prove": prove_s,
+                "native_verify": verify_s,
+                "total": t_total.elapsed().as_secs_f64(),
+            },
+            "capabilities": {
+                "native_verification": true,
+                "circuit_verification": false,
+                "garbled_verification": false,
+                "bitcoin_enforcement": false,
+            }
+        });
+        fs::write(
+            out_dir.join("receipt.json"),
+            serde_json::to_string_pretty(&receipt).unwrap(),
+        )
+        .map_err(|e| format!("write receipt: {e}"))?;
+        Ok(receipt)
+    }
+
+    pub fn prove_shard_from_path(
+        &mut self,
+        batch_path: &Path,
+        start_row: usize,
+        end_row: usize,
+        out_dir: &Path,
+        gc_tuned: bool,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<Value, String> {
+        let batch = self.load_batch(batch_path)?;
+        if start_row >= end_row || end_row > batch.rows {
+            return Err(format!("invalid shard range [{start_row}..{end_row}) for {} rows", batch.rows));
+        }
+        let t_total = Instant::now();
+        let slice = &batch.row_boundaries[start_row..end_row];
+        let k = slice.len();
+        let transcripts: Vec<[u8; 600]> = slice
+            .iter()
+            .map(|b| unhex_exact::<600>(&b.transcript_hex))
+            .collect::<Result<Vec<_>, _>>()?;
+        let transcript_shas: Vec<[u8; 32]> = slice
+            .iter()
+            .map(|b| unhex_exact::<32>(&b.transcript_sha256_hex))
+            .collect::<Result<Vec<_>, _>>()?;
+        let start_chain = unhex_exact::<32>(&slice[0].chain_before_hex)?;
+        let end_chain = unhex_exact::<32>(&slice[k - 1].chain_after_hex)?;
+        let start_totals = slice[0].totals_before;
+        let end_totals = slice[k - 1].totals_after;
+
+        let t_synth = Instant::now();
+        let (shape, witness, public, chain_wires) = r1cs::nova_shard_rows(
+            &transcripts,
+            &start_chain,
+            &end_chain,
+            start_totals,
+            end_totals,
+            &transcript_shas,
+        );
+        validate_satisfaction(&shape, &witness, &public)
+            .map_err(|e| format!("shard [{start_row}..{end_row}) R1CS failed: {e:?}"))?;
+        let synth_s = t_synth.elapsed().as_secs_f64();
+
+        // Negative witness mutation check
+        let mut bad_w = witness.clone();
+        bad_w.w[*chain_wires.last().unwrap()] += F::ONE;
+        if validate_satisfaction(&shape, &bad_w, &public).is_ok() {
+            return Err("mutated shard chain witness unexpectedly satisfied R1CS".to_owned());
+        }
+        drop(bad_w);
+
+        let num_cons = shape.num_cons;
+        let num_vars = shape.num_vars;
+        let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
+        let tag = format!("shard_k{k}_gc{}", gc_tuned as u8);
+        let (setup_s, disk_hit, mem_hit) = self.ensure_key(&tag, &shape, gc_tuned, key_cache_dir)?;
+        drop(shape);
+
+        let entry = self.active_key.as_ref().unwrap();
+        let t_prove = Instant::now();
+        let proof = entry
+            .pk
+            .prove(witness, public.clone())
+            .map_err(|e| format!("shard SPARK prove failed: {e:?}"))?;
+        let prove_s = t_prove.elapsed().as_secs_f64();
+
+        let t_ver = Instant::now();
+        entry
+            .vk
+            .verify(&public, &proof)
+            .map_err(|e| format!("shard native verify failed: {e:?}"))?;
+        let verify_s = t_ver.elapsed().as_secs_f64();
+
+        // Negative public-input mutation check
+        let mut bad_pub = public.clone();
+        bad_pub[32] += F::ONE;
+        if entry.vk.verify(&bad_pub, &proof).is_ok() {
+            return Err("mutated shard end_chain unexpectedly passed verify".to_owned());
+        }
+
+        let proof_bytes = bincode::serialize(&proof).map_err(|e| format!("ser proof: {e}"))?;
+        let pub_bytes = bincode::serialize(&public).map_err(|e| format!("ser pub: {e}"))?;
+        fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+        fs::write(out_dir.join("spark_proof.bin"), &proof_bytes)
+            .map_err(|e| format!("write proof: {e}"))?;
+        fs::write(out_dir.join("public_inputs.bin"), &pub_bytes)
+            .map_err(|e| format!("write pub: {e}"))?;
+        fs::write(out_dir.join("spark_vk_compact.json"), &entry.compact_vk_json)
+            .map_err(|e| format!("write compact vk: {e}"))?;
+        let vk_file = if let Some(ref p) = entry.vk_bin_path {
+            p.clone()
+        } else {
+            let p = out_dir.join("spark_vk.bin");
+            let mut w = BufWriter::new(File::create(&p).map_err(|e| format!("create vk: {e}"))?);
+            bincode::serialize_into(&mut w, &entry.vk).map_err(|e| format!("ser vk: {e}"))?;
+            p
+        };
+
+        self.tasks_served += 1;
+        let receipt = json!({
+            "schema": "shz-whir-shard-receipt/v1",
+            "ok": true,
+            "kind": "row_shard",
+            "worker_mode": "warm",
+            "label": batch.label,
+            "start_row": start_row,
+            "end_row": end_row,
+            "k": k,
+            "start_chain_hex": slice[0].chain_before_hex,
+            "end_chain_hex": slice[k - 1].chain_after_hex,
+            "start_totals": start_totals,
+            "end_totals": end_totals,
+            "transcript_shas_hex": slice.iter().map(|b| b.transcript_sha256_hex.clone()).collect::<Vec<_>>(),
+            "constraints": num_cons,
+            "witness_variables": num_vars,
+            "nonzero_matrix_entries": nnz,
+            "public_field_elements": public.len(),
+            "gc_tuned": gc_tuned,
+            "key_cache_hit": disk_hit,
+            "key_in_memory_hit": mem_hit,
+            "proof_bytes": proof_bytes.len(),
+            "proof_sha256": sha256_hex(&proof_bytes),
+            "public_inputs_sha256": sha256_hex(&pub_bytes),
+            "vk_sha256": entry.vk_sha256,
+            "vk_bytes": entry.vk_bytes_len,
+            "vk_bin_path": vk_file.to_string_lossy(),
+            "current_rss_bytes": current_rss_bytes(),
+            "peak_rss_bytes": peak_rss_bytes(),
+            "timing_seconds": {
+                "synthesis": synth_s,
+                "setup": setup_s,
+                "prove": prove_s,
+                "native_verify": verify_s,
+                "total": t_total.elapsed().as_secs_f64(),
+            },
+            "capabilities": {
+                "native_verification": true,
+                "circuit_verification": false,
+                "garbled_verification": false,
+                "bitcoin_enforcement": false,
+            }
+        });
+        fs::write(
+            out_dir.join("receipt.json"),
+            serde_json::to_string_pretty(&receipt).unwrap(),
+        )
+        .map_err(|e| format!("write receipt: {e}"))?;
+        Ok(receipt)
+    }
+}
+
+/// Strictly isolated persistent verifier retaining ONLY authenticated `PoseidonVerifyingKey`s
+/// (never touches `PoseidonProvingKey` or prover memory), reading `spark_proof.bin` and
+/// `public_inputs.bin` independently from disk for every verification request.
+pub struct WarmVerifierState {
+    vks: HashMap<PathBuf, (PoseidonVerifyingKey<EF>, String)>,
+    pub tasks_served: u64,
+}
+
+impl Default for WarmVerifierState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl WarmVerifierState {
+    pub fn new() -> Self {
+        Self {
+            vks: HashMap::new(),
+            tasks_served: 0,
+        }
+    }
+
+    pub fn cached_vk_count(&self) -> usize {
+        self.vks.len()
+    }
+
+    pub fn verify_artifact(
+        &mut self,
+        artifact_dir: &Path,
+        vk_bin: &Path,
+        kind: &str,
+    ) -> Result<Value, String> {
+        let t0 = Instant::now();
+        let vk_path = vk_bin.to_path_buf();
+        let vk_in_memory_hit = self.vks.contains_key(&vk_path);
+        if !vk_in_memory_hit {
+            // Keep at most 2 authenticated VKs resident (e.g., anchor + shard_k1)
+            if self.vks.len() >= 2 {
+                self.vks.clear();
+            }
+            let vk_bytes = fs::read(&vk_path).map_err(|e| format!("read vk: {e}"))?;
+            let vk_sha = sha256_hex(&vk_bytes);
+            let mut vk: PoseidonVerifyingKey<EF> =
+                bincode::deserialize(&vk_bytes).map_err(|e| format!("deser vk: {e}"))?;
+            vk.authenticate()
+                .map_err(|e| format!("warm verifier authenticate vk FAILED: {e:?}"))?;
+            self.vks.insert(vk_path.clone(), (vk, vk_sha));
+        }
+
+        let (vk, vk_sha) = self.vks.get(&vk_path).unwrap();
+        let proof_bytes = fs::read(artifact_dir.join("spark_proof.bin"))
+            .map_err(|e| format!("read proof: {e}"))?;
+        let pub_bytes = fs::read(artifact_dir.join("public_inputs.bin"))
+            .map_err(|e| format!("read pub: {e}"))?;
+
+        let proof: PoseidonProof<EF> =
+            bincode::deserialize(&proof_bytes).map_err(|e| format!("deser proof: {e}"))?;
+        let public: Vec<F> =
+            bincode::deserialize(&pub_bytes).map_err(|e| format!("deser pub: {e}"))?;
+
+        let t_ver = Instant::now();
+        vk.verify(&public, &proof)
+            .map_err(|e| format!("warm isolated SPARK verify FAILED: {e:?}"))?;
+        let verify_s = t_ver.elapsed().as_secs_f64();
+
+        let decoded = decode_public_state_from_field(&public, kind)?;
+        self.tasks_served += 1;
+        Ok(json!({
+            "schema": "shz-whir-cold-verify/v1",
+            "verified": true,
+            "verifier_mode": "isolated-warm-vk",
+            "vk_in_memory_hit": vk_in_memory_hit,
+            "kind": kind,
+            "vk_sha256": vk_sha,
+            "proof_sha256": sha256_hex(&proof_bytes),
+            "public_inputs_sha256": sha256_hex(&pub_bytes),
+            "proof_bytes": proof_bytes.len(),
+            "verify_seconds": verify_s,
+            "total_seconds": t0.elapsed().as_secs_f64(),
+            "current_rss_bytes": current_rss_bytes(),
+            "peak_rss_bytes": peak_rss_bytes(),
+            "decoded_public_state": decoded,
+        }))
+    }
 }
