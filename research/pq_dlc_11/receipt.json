@@ -1,0 +1,1264 @@
+{
+  "schema": "shz-pq-dlc-11/pool-compression/v1",
+  "source_commit": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "parent": "b61ec757468e62b8a633581759e7559dd04ca953",
+  "status": "REJECT_OPENING_CHAIN_INHERITED_PROOF__BATCHING_MODEL_ONLY",
+  "scope": "Synthetic combinatorics only. Opening chain assumes full valid openings derivable forward; no attack, actual opening, new signer, script, GPU, Core or Lean execution. Uniform subset analytic model and fixed pool-order retained-assignment Monte Carlo are separate. Batching assumes one input, same output type, same fixed nonce output and no output-count CompactSize boundary; conditional size arithmetic only.",
+  "exposure": [
+    {
+      "uniform_subset": {
+        "n": 79,
+        "h": 9,
+        "sample_space": "205811513765",
+        "expected_recoverable": 72,
+        "expected_extra": 63,
+        "p_no_extra": 4.858814658648405e-12,
+        "p_at_least_90_percent": 0.6381452226961614,
+        "counts": [
+          [
+            9,
+            "1"
+          ],
+          [
+            10,
+            "9"
+          ],
+          [
+            11,
+            "45"
+          ],
+          [
+            12,
+            "165"
+          ],
+          [
+            13,
+            "495"
+          ],
+          [
+            14,
+            "1287"
+          ],
+          [
+            15,
+            "3003"
+          ],
+          [
+            16,
+            "6435"
+          ],
+          [
+            17,
+            "12870"
+          ],
+          [
+            18,
+            "24310"
+          ],
+          [
+            19,
+            "43758"
+          ],
+          [
+            20,
+            "75582"
+          ],
+          [
+            21,
+            "125970"
+          ],
+          [
+            22,
+            "203490"
+          ],
+          [
+            23,
+            "319770"
+          ],
+          [
+            24,
+            "490314"
+          ],
+          [
+            25,
+            "735471"
+          ],
+          [
+            26,
+            "1081575"
+          ],
+          [
+            27,
+            "1562275"
+          ],
+          [
+            28,
+            "2220075"
+          ],
+          [
+            29,
+            "3108105"
+          ],
+          [
+            30,
+            "4292145"
+          ],
+          [
+            31,
+            "5852925"
+          ],
+          [
+            32,
+            "7888725"
+          ],
+          [
+            33,
+            "10518300"
+          ],
+          [
+            34,
+            "13884156"
+          ],
+          [
+            35,
+            "18156204"
+          ],
+          [
+            36,
+            "23535820"
+          ],
+          [
+            37,
+            "30260340"
+          ],
+          [
+            38,
+            "38608020"
+          ],
+          [
+            39,
+            "48903492"
+          ],
+          [
+            40,
+            "61523748"
+          ],
+          [
+            41,
+            "76904685"
+          ],
+          [
+            42,
+            "95548245"
+          ],
+          [
+            43,
+            "118030185"
+          ],
+          [
+            44,
+            "145008513"
+          ],
+          [
+            45,
+            "177232627"
+          ],
+          [
+            46,
+            "215553195"
+          ],
+          [
+            47,
+            "260932815"
+          ],
+          [
+            48,
+            "314457495"
+          ],
+          [
+            49,
+            "377348994"
+          ],
+          [
+            50,
+            "450978066"
+          ],
+          [
+            51,
+            "536878650"
+          ],
+          [
+            52,
+            "636763050"
+          ],
+          [
+            53,
+            "752538150"
+          ],
+          [
+            54,
+            "886322710"
+          ],
+          [
+            55,
+            "1040465790"
+          ],
+          [
+            56,
+            "1217566350"
+          ],
+          [
+            57,
+            "1420494075"
+          ],
+          [
+            58,
+            "1652411475"
+          ],
+          [
+            59,
+            "1916797311"
+          ],
+          [
+            60,
+            "2217471399"
+          ],
+          [
+            61,
+            "2558620845"
+          ],
+          [
+            62,
+            "2944827765"
+          ],
+          [
+            63,
+            "3381098545"
+          ],
+          [
+            64,
+            "3872894697"
+          ],
+          [
+            65,
+            "4426165368"
+          ],
+          [
+            66,
+            "5047381560"
+          ],
+          [
+            67,
+            "5743572120"
+          ],
+          [
+            68,
+            "6522361560"
+          ],
+          [
+            69,
+            "7392009768"
+          ],
+          [
+            70,
+            "8361453672"
+          ],
+          [
+            71,
+            "9440350920"
+          ],
+          [
+            72,
+            "10639125640"
+          ],
+          [
+            73,
+            "11969016345"
+          ],
+          [
+            74,
+            "13442126049"
+          ],
+          [
+            75,
+            "15071474661"
+          ],
+          [
+            76,
+            "16871053725"
+          ],
+          [
+            77,
+            "18855883575"
+          ],
+          [
+            78,
+            "21042072975"
+          ],
+          [
+            79,
+            "23446881315"
+          ]
+        ]
+      },
+      "pinned_same_order": {
+        "n": 79,
+        "h": 9,
+        "c": 4,
+        "seed": 20261208,
+        "draws": 3394,
+        "valid": 2097,
+        "accepted": 2000,
+        "cutoff": 120,
+        "retention": 0.9537434430138293,
+        "forward": {
+          "mean_recoverable": 72.355,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        },
+        "reverse": {
+          "mean_recoverable": 71.3765,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        }
+      }
+    },
+    {
+      "uniform_subset": {
+        "n": 42,
+        "h": 9,
+        "sample_space": "445891810",
+        "expected_recoverable": 38.7,
+        "expected_extra": 29.700000000000003,
+        "p_no_extra": 2.242696496264419e-9,
+        "p_at_least_90_percent": 0.7210004373033898,
+        "counts": [
+          [
+            9,
+            "1"
+          ],
+          [
+            10,
+            "9"
+          ],
+          [
+            11,
+            "45"
+          ],
+          [
+            12,
+            "165"
+          ],
+          [
+            13,
+            "495"
+          ],
+          [
+            14,
+            "1287"
+          ],
+          [
+            15,
+            "3003"
+          ],
+          [
+            16,
+            "6435"
+          ],
+          [
+            17,
+            "12870"
+          ],
+          [
+            18,
+            "24310"
+          ],
+          [
+            19,
+            "43758"
+          ],
+          [
+            20,
+            "75582"
+          ],
+          [
+            21,
+            "125970"
+          ],
+          [
+            22,
+            "203490"
+          ],
+          [
+            23,
+            "319770"
+          ],
+          [
+            24,
+            "490314"
+          ],
+          [
+            25,
+            "735471"
+          ],
+          [
+            26,
+            "1081575"
+          ],
+          [
+            27,
+            "1562275"
+          ],
+          [
+            28,
+            "2220075"
+          ],
+          [
+            29,
+            "3108105"
+          ],
+          [
+            30,
+            "4292145"
+          ],
+          [
+            31,
+            "5852925"
+          ],
+          [
+            32,
+            "7888725"
+          ],
+          [
+            33,
+            "10518300"
+          ],
+          [
+            34,
+            "13884156"
+          ],
+          [
+            35,
+            "18156204"
+          ],
+          [
+            36,
+            "23535820"
+          ],
+          [
+            37,
+            "30260340"
+          ],
+          [
+            38,
+            "38608020"
+          ],
+          [
+            39,
+            "48903492"
+          ],
+          [
+            40,
+            "61523748"
+          ],
+          [
+            41,
+            "76904685"
+          ],
+          [
+            42,
+            "95548245"
+          ]
+        ]
+      },
+      "pinned_same_order": {
+        "n": 42,
+        "h": 9,
+        "c": 4,
+        "seed": 20261209,
+        "draws": 6857,
+        "valid": 2437,
+        "accepted": 2000,
+        "cutoff": 120,
+        "retention": 0.8206811653672548,
+        "forward": {
+          "mean_recoverable": 39.1915,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        },
+        "reverse": {
+          "mean_recoverable": 38.335,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        }
+      }
+    },
+    {
+      "uniform_subset": {
+        "n": 40,
+        "h": 7,
+        "sample_space": "18643560",
+        "expected_recoverable": 35.875,
+        "expected_extra": 28.875,
+        "p_no_extra": 5.363782453565735e-8,
+        "p_at_least_90_percent": 0.6393113761534814,
+        "counts": [
+          [
+            7,
+            "1"
+          ],
+          [
+            8,
+            "7"
+          ],
+          [
+            9,
+            "28"
+          ],
+          [
+            10,
+            "84"
+          ],
+          [
+            11,
+            "210"
+          ],
+          [
+            12,
+            "462"
+          ],
+          [
+            13,
+            "924"
+          ],
+          [
+            14,
+            "1716"
+          ],
+          [
+            15,
+            "3003"
+          ],
+          [
+            16,
+            "5005"
+          ],
+          [
+            17,
+            "8008"
+          ],
+          [
+            18,
+            "12376"
+          ],
+          [
+            19,
+            "18564"
+          ],
+          [
+            20,
+            "27132"
+          ],
+          [
+            21,
+            "38760"
+          ],
+          [
+            22,
+            "54264"
+          ],
+          [
+            23,
+            "74613"
+          ],
+          [
+            24,
+            "100947"
+          ],
+          [
+            25,
+            "134596"
+          ],
+          [
+            26,
+            "177100"
+          ],
+          [
+            27,
+            "230230"
+          ],
+          [
+            28,
+            "296010"
+          ],
+          [
+            29,
+            "376740"
+          ],
+          [
+            30,
+            "475020"
+          ],
+          [
+            31,
+            "593775"
+          ],
+          [
+            32,
+            "736281"
+          ],
+          [
+            33,
+            "906192"
+          ],
+          [
+            34,
+            "1107568"
+          ],
+          [
+            35,
+            "1344904"
+          ],
+          [
+            36,
+            "1623160"
+          ],
+          [
+            37,
+            "1947792"
+          ],
+          [
+            38,
+            "2324784"
+          ],
+          [
+            39,
+            "2760681"
+          ],
+          [
+            40,
+            "3262623"
+          ]
+        ]
+      },
+      "pinned_same_order": {
+        "n": 40,
+        "h": 7,
+        "c": 6,
+        "seed": 20261210,
+        "draws": 9538,
+        "valid": 2521,
+        "accepted": 2000,
+        "cutoff": 1,
+        "retention": 0.7933359777865926,
+        "forward": {
+          "mean_recoverable": 37.0535,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        },
+        "reverse": {
+          "mean_recoverable": 33.9895,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        }
+      }
+    },
+    {
+      "uniform_subset": {
+        "n": 31,
+        "h": 9,
+        "sample_space": "20160075",
+        "expected_recoverable": 28.8,
+        "expected_extra": 19.8,
+        "p_no_extra": 4.9602990068241316e-8,
+        "p_at_least_90_percent": 0.7675194660734149,
+        "counts": [
+          [
+            9,
+            "1"
+          ],
+          [
+            10,
+            "9"
+          ],
+          [
+            11,
+            "45"
+          ],
+          [
+            12,
+            "165"
+          ],
+          [
+            13,
+            "495"
+          ],
+          [
+            14,
+            "1287"
+          ],
+          [
+            15,
+            "3003"
+          ],
+          [
+            16,
+            "6435"
+          ],
+          [
+            17,
+            "12870"
+          ],
+          [
+            18,
+            "24310"
+          ],
+          [
+            19,
+            "43758"
+          ],
+          [
+            20,
+            "75582"
+          ],
+          [
+            21,
+            "125970"
+          ],
+          [
+            22,
+            "203490"
+          ],
+          [
+            23,
+            "319770"
+          ],
+          [
+            24,
+            "490314"
+          ],
+          [
+            25,
+            "735471"
+          ],
+          [
+            26,
+            "1081575"
+          ],
+          [
+            27,
+            "1562275"
+          ],
+          [
+            28,
+            "2220075"
+          ],
+          [
+            29,
+            "3108105"
+          ],
+          [
+            30,
+            "4292145"
+          ],
+          [
+            31,
+            "5852925"
+          ]
+        ]
+      },
+      "pinned_same_order": {
+        "n": 31,
+        "h": 9,
+        "c": 4,
+        "seed": 20261211,
+        "draws": 13210,
+        "valid": 3074,
+        "accepted": 2000,
+        "cutoff": 120,
+        "retention": 0.6506180871828237,
+        "forward": {
+          "mean_recoverable": 29.338,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        },
+        "reverse": {
+          "mean_recoverable": 28.491,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        }
+      }
+    },
+    {
+      "uniform_subset": {
+        "n": 51,
+        "h": 9,
+        "sample_space": "3042312350",
+        "expected_recoverable": 46.8,
+        "expected_extra": 37.8,
+        "p_no_extra": 3.2869734759483195e-10,
+        "p_at_least_90_percent": 0.7087205279891791,
+        "counts": [
+          [
+            9,
+            "1"
+          ],
+          [
+            10,
+            "9"
+          ],
+          [
+            11,
+            "45"
+          ],
+          [
+            12,
+            "165"
+          ],
+          [
+            13,
+            "495"
+          ],
+          [
+            14,
+            "1287"
+          ],
+          [
+            15,
+            "3003"
+          ],
+          [
+            16,
+            "6435"
+          ],
+          [
+            17,
+            "12870"
+          ],
+          [
+            18,
+            "24310"
+          ],
+          [
+            19,
+            "43758"
+          ],
+          [
+            20,
+            "75582"
+          ],
+          [
+            21,
+            "125970"
+          ],
+          [
+            22,
+            "203490"
+          ],
+          [
+            23,
+            "319770"
+          ],
+          [
+            24,
+            "490314"
+          ],
+          [
+            25,
+            "735471"
+          ],
+          [
+            26,
+            "1081575"
+          ],
+          [
+            27,
+            "1562275"
+          ],
+          [
+            28,
+            "2220075"
+          ],
+          [
+            29,
+            "3108105"
+          ],
+          [
+            30,
+            "4292145"
+          ],
+          [
+            31,
+            "5852925"
+          ],
+          [
+            32,
+            "7888725"
+          ],
+          [
+            33,
+            "10518300"
+          ],
+          [
+            34,
+            "13884156"
+          ],
+          [
+            35,
+            "18156204"
+          ],
+          [
+            36,
+            "23535820"
+          ],
+          [
+            37,
+            "30260340"
+          ],
+          [
+            38,
+            "38608020"
+          ],
+          [
+            39,
+            "48903492"
+          ],
+          [
+            40,
+            "61523748"
+          ],
+          [
+            41,
+            "76904685"
+          ],
+          [
+            42,
+            "95548245"
+          ],
+          [
+            43,
+            "118030185"
+          ],
+          [
+            44,
+            "145008513"
+          ],
+          [
+            45,
+            "177232627"
+          ],
+          [
+            46,
+            "215553195"
+          ],
+          [
+            47,
+            "260932815"
+          ],
+          [
+            48,
+            "314457495"
+          ],
+          [
+            49,
+            "377348994"
+          ],
+          [
+            50,
+            "450978066"
+          ],
+          [
+            51,
+            "536878650"
+          ]
+        ]
+      },
+      "pinned_same_order": {
+        "n": 51,
+        "h": 9,
+        "c": 4,
+        "seed": 20261212,
+        "draws": 5243,
+        "valid": 2288,
+        "accepted": 2000,
+        "cutoff": 120,
+        "retention": 0.8741258741258742,
+        "forward": {
+          "mean_recoverable": 47.4345,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        },
+        "reverse": {
+          "mean_recoverable": 46.2275,
+          "extra_exposure_count": 2000,
+          "zero_extra_count": 0
+        }
+      }
+    }
+  ],
+  "entropy_examples": [
+    {
+      "n": 40,
+      "full_pool_bits": 6400,
+      "uniform_lossless_fixed_length_16B_per_entry_log2_success_upper": -1280
+    },
+    {
+      "n": 42,
+      "full_pool_bits": 6720,
+      "uniform_lossless_fixed_length_16B_per_entry_log2_success_upper": -1344
+    },
+    {
+      "n": 79,
+      "full_pool_bits": 12640,
+      "uniform_lossless_fixed_length_16B_per_entry_log2_success_upper": -2528
+    }
+  ],
+  "batches": [
+    {
+      "layout": "standalone",
+      "bits": 80,
+      "hypothetical_rate_multiplier": 1,
+      "base_upper_vbytes": 905,
+      "extra_output_bytes": 31,
+      "rows": [
+        {
+          "payouts": 1,
+          "upper_vbytes": 905,
+          "upper_vbytes_per_payout": 905
+        },
+        {
+          "payouts": 2,
+          "upper_vbytes": 936,
+          "upper_vbytes_per_payout": 468
+        },
+        {
+          "payouts": 3,
+          "upper_vbytes": 967,
+          "upper_vbytes_per_payout": 322.3333333333333
+        },
+        {
+          "payouts": 4,
+          "upper_vbytes": 998,
+          "upper_vbytes_per_payout": 249.5
+        },
+        {
+          "payouts": 8,
+          "upper_vbytes": 1122,
+          "upper_vbytes_per_payout": 140.25
+        },
+        {
+          "payouts": 16,
+          "upper_vbytes": 1370,
+          "upper_vbytes_per_payout": 85.625
+        },
+        {
+          "payouts": 32,
+          "upper_vbytes": 1866,
+          "upper_vbytes_per_payout": 58.3125
+        }
+      ],
+      "first_under_500": {
+        "payouts": 2,
+        "upper_vbytes": 936,
+        "upper_vbytes_per_payout": 468
+      }
+    },
+    {
+      "layout": "standalone",
+      "bits": 80,
+      "hypothetical_rate_multiplier": 28,
+      "base_upper_vbytes": 808,
+      "extra_output_bytes": 31,
+      "rows": [
+        {
+          "payouts": 1,
+          "upper_vbytes": 808,
+          "upper_vbytes_per_payout": 808
+        },
+        {
+          "payouts": 2,
+          "upper_vbytes": 839,
+          "upper_vbytes_per_payout": 419.5
+        },
+        {
+          "payouts": 3,
+          "upper_vbytes": 870,
+          "upper_vbytes_per_payout": 290
+        },
+        {
+          "payouts": 4,
+          "upper_vbytes": 901,
+          "upper_vbytes_per_payout": 225.25
+        },
+        {
+          "payouts": 8,
+          "upper_vbytes": 1025,
+          "upper_vbytes_per_payout": 128.125
+        },
+        {
+          "payouts": 16,
+          "upper_vbytes": 1273,
+          "upper_vbytes_per_payout": 79.5625
+        },
+        {
+          "payouts": 32,
+          "upper_vbytes": 1769,
+          "upper_vbytes_per_payout": 55.28125
+        }
+      ],
+      "first_under_500": {
+        "payouts": 2,
+        "upper_vbytes": 839,
+        "upper_vbytes_per_payout": 419.5
+      }
+    },
+    {
+      "layout": "direct",
+      "bits": 80,
+      "hypothetical_rate_multiplier": 1,
+      "base_upper_vbytes": 1166,
+      "extra_output_bytes": 43,
+      "rows": [
+        {
+          "payouts": 1,
+          "upper_vbytes": 1166,
+          "upper_vbytes_per_payout": 1166
+        },
+        {
+          "payouts": 2,
+          "upper_vbytes": 1209,
+          "upper_vbytes_per_payout": 604.5
+        },
+        {
+          "payouts": 3,
+          "upper_vbytes": 1252,
+          "upper_vbytes_per_payout": 417.3333333333333
+        },
+        {
+          "payouts": 4,
+          "upper_vbytes": 1295,
+          "upper_vbytes_per_payout": 323.75
+        },
+        {
+          "payouts": 8,
+          "upper_vbytes": 1467,
+          "upper_vbytes_per_payout": 183.375
+        },
+        {
+          "payouts": 16,
+          "upper_vbytes": 1811,
+          "upper_vbytes_per_payout": 113.1875
+        },
+        {
+          "payouts": 32,
+          "upper_vbytes": 2499,
+          "upper_vbytes_per_payout": 78.09375
+        }
+      ],
+      "first_under_500": {
+        "payouts": 3,
+        "upper_vbytes": 1252,
+        "upper_vbytes_per_payout": 417.3333333333333
+      }
+    },
+    {
+      "layout": "direct",
+      "bits": 80,
+      "hypothetical_rate_multiplier": 28,
+      "base_upper_vbytes": 1049,
+      "extra_output_bytes": 43,
+      "rows": [
+        {
+          "payouts": 1,
+          "upper_vbytes": 1049,
+          "upper_vbytes_per_payout": 1049
+        },
+        {
+          "payouts": 2,
+          "upper_vbytes": 1092,
+          "upper_vbytes_per_payout": 546
+        },
+        {
+          "payouts": 3,
+          "upper_vbytes": 1135,
+          "upper_vbytes_per_payout": 378.3333333333333
+        },
+        {
+          "payouts": 4,
+          "upper_vbytes": 1178,
+          "upper_vbytes_per_payout": 294.5
+        },
+        {
+          "payouts": 8,
+          "upper_vbytes": 1350,
+          "upper_vbytes_per_payout": 168.75
+        },
+        {
+          "payouts": 16,
+          "upper_vbytes": 1694,
+          "upper_vbytes_per_payout": 105.875
+        },
+        {
+          "payouts": 32,
+          "upper_vbytes": 2382,
+          "upper_vbytes_per_payout": 74.4375
+        }
+      ],
+      "first_under_500": {
+        "payouts": 3,
+        "upper_vbytes": 1135,
+        "upper_vbytes_per_payout": 378.3333333333333
+      }
+    },
+    {
+      "layout": "direct",
+      "bits": 88,
+      "hypothetical_rate_multiplier": 28,
+      "base_upper_vbytes": 1261,
+      "extra_output_bytes": 43,
+      "rows": [
+        {
+          "payouts": 1,
+          "upper_vbytes": 1261,
+          "upper_vbytes_per_payout": 1261
+        },
+        {
+          "payouts": 2,
+          "upper_vbytes": 1304,
+          "upper_vbytes_per_payout": 652
+        },
+        {
+          "payouts": 3,
+          "upper_vbytes": 1347,
+          "upper_vbytes_per_payout": 449
+        },
+        {
+          "payouts": 4,
+          "upper_vbytes": 1390,
+          "upper_vbytes_per_payout": 347.5
+        },
+        {
+          "payouts": 8,
+          "upper_vbytes": 1562,
+          "upper_vbytes_per_payout": 195.25
+        },
+        {
+          "payouts": 16,
+          "upper_vbytes": 1906,
+          "upper_vbytes_per_payout": 119.125
+        },
+        {
+          "payouts": 32,
+          "upper_vbytes": 2594,
+          "upper_vbytes_per_payout": 81.0625
+        }
+      ],
+      "first_under_500": {
+        "payouts": 3,
+        "upper_vbytes": 1347,
+        "upper_vbytes_per_payout": 449
+      }
+    }
+  ],
+  "checks_passed": 10261
+}
