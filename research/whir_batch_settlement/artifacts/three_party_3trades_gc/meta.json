@@ -1,0 +1,194 @@
+{
+  "capabilities": {
+    "bitcoin_enforcement": false,
+    "circuit_verification": false,
+    "garbled_verification": false,
+    "native_verification": true,
+    "note": "Native Spartan-WHIR SPARK proof generated and verified; circuit_verification and bitcoin_enforcement are recorded separately by zk-rusto-no-bitcoino/integrations/bitvm3-nova/whir-bitvm."
+  },
+  "clearing_summary": {
+    "atomic_clearing_outputs_sats": [
+      90000000,
+      990,
+      82500000,
+      71500000
+    ],
+    "atomic_clearing_txid_hex": "c07337239b5d13ac7c3741d8b812173bfbc019a077043cbbc0a4ae167a39bb68",
+    "bitvm3_testnet4_statement": {
+      "assertion_txid_hex": "1971180494df91e53ee7531381fea944cbb02bb3d99626fbb93683de058e7f28",
+      "assertion_vout": 0,
+      "chain_genesis_hash_hex": "00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043",
+      "commitment_hash_hex": "c5151b7ac37db0c11cf6133b2153e39bc2ee34d0af7cd48c810383741877801c",
+      "contract_id_hex": "a0d9bb4669462ab31e21b008efd9c8b149074e69e2cd3495290420781d4ec789",
+      "encoded_len": 304,
+      "epoch_id": 162899,
+      "honesty": {
+        "bitvm3_onchain_verified": false,
+        "native_statement_verified": true,
+        "nova_snark_verified": false,
+        "production_ready": false
+      },
+      "magic": "UTXOREF_L2_SETTLEMENT_GROTH16_V0\\0",
+      "network_code": "Testnet4",
+      "policy_hash_hex": "7a2b49cb25f84b0e9fe0ccffea770f6ffbe63ed3d89d68605b57f4c947031d63",
+      "program_hash_hex": "7e4f3f5f73a6d5e86e955d985fc43787355414160992fb1dabcf99d96e8132d7",
+      "public_input_limbs_be_dec": [
+        "107883020047789682380223131777318352010",
+        "290410824026654188553422270643174311946"
+      ],
+      "public_input_limbs_be_hex": [
+        "5129838da5613c0528411605b0d9748a",
+        "da7b1718713d56b98f92d1b097ff080a"
+      ],
+      "settlement_txid_hex": "c07337239b5d13ac7c3741d8b812173bfbc019a077043cbbc0a4ae167a39bb68",
+      "statement_304b_hex": "5554584f5245465f4c325f534554544c454d454e545f47524f544831365f56300000000100000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043a0d9bb4669462ab31e21b008efd9c8b149074e69e2cd3495290420781d4ec789c5151b7ac37db0c11cf6133b2153e39bc2ee34d0af7cd48c810383741877801c1971180494df91e53ee7531381fea944cbb02bb3d99626fbb93683de058e7f28c07337239b5d13ac7c3741d8b812173bfbc019a077043cbbc0a4ae167a39bb687e4f3f5f73a6d5e86e955d985fc43787355414160992fb1dabcf99d96e8132d74eafbd223936cc3c1e9b16e750f1946a57cd5413f86578f6f1d37d9abb53e38b7a2b49cb25f84b0e9fe0ccffea770f6ffbe63ed3d89d68605b57f4c947031d63537c02000000000000000000",
+      "statement_sha256_hex": "5129838da5613c0528411605b0d9748ada7b1718713d56b98f92d1b097ff080a",
+      "verifying_key_hash_hex": "4eafbd223936cc3c1e9b16e750f1946a57cd5413f86578f6f1d37d9abb53e38b"
+    },
+    "journal": {
+      "accepted_contracts_root_hex": "1497a0c433792611d569fb225b6e1d08ab94b137fe580fdbad744dfbb118e4db",
+      "batch_id_hex": "d2c3d16b48cc193cc1c037a5625f3420ac3e3878ce094066e0e1d6be07492bbf",
+      "batch_tx_digest_hex": "bf3a587d5cafb68bcf7017cbecc989276fb9e3995e7a15ad5791073fb2c086d8",
+      "batch_txid_hex": "c07337239b5d13ac7c3741d8b812173bfbc019a077043cbbc0a4ae167a39bb68",
+      "domain_hex": "0100a2e3e51cff5c0f3508db3ac37c7abc6ff197a60619eac57d0fccd79854c7",
+      "epoch": 162899,
+      "evaluation_height": 120,
+      "journal_276b_hex": "4c4e4d4a4e4c30310100a2e3e51cff5c0f3508db3ac37c7abc6ff197a60619eac57d0fccd79854c7537c020000000000d2c3d16b48cc193cc1c037a5625f3420ac3e3878ce094066e0e1d6be07492bbf78000000c8000000030000001497a0c433792611d569fb225b6e1d08ab94b137fe580fdbad744dfbb118e4dbfb9b9574129f8a7293bc6eaed63b9acbe67de7980493e83307c1bc16b2ea87ccd00dc96d77b7a32936652feefeac87aa705a98eb9f0d8ba71f688e7b0aa3c505bf3a587d5cafb68bcf7017cbecc989276fb9e3995e7a15ad5791073fb2c086d8c07337239b5d13ac7c3741d8b812173bfbc019a077043cbbc0a4ae167a39bb6896348b0e00000000de288b0e00000000b80b000000000000",
+      "journal_sha256_hex": "c5151b7ac37db0c11cf6133b2153e39bc2ee34d0af7cd48c810383741877801c",
+      "new_nullifier_root_hex": "d00dc96d77b7a32936652feefeac87aa705a98eb9f0d8ba71f688e7b0aa3c505",
+      "old_nullifier_root_hex": "fb9b9574129f8a7293bc6eaed63b9acbe67de7980493e83307c1bc16b2ea87cc",
+      "row_count": 3,
+      "total_collateral_sats": 244003990,
+      "total_fee_sats": 3000,
+      "total_payout_sats": 244000990,
+      "valid_until_height": 200
+    },
+    "network": "bitcoin-testnet4",
+    "scenario": "SatsHedgeZero 3-Party 3-Trade Multilateral DLC Clearing",
+    "secq_claims_verified_count": 18,
+    "trades": [
+      {
+        "bilateral_long_payout_sats": 44000000,
+        "bilateral_realized_long_pnl_sats": 11000000,
+        "bilateral_short_payout_sats": 55000000,
+        "clearing_mark_price_usd": 60000,
+        "execution_price_usd": 50000,
+        "funding_script_pubkey_hex": "5120d7e2cd2705cf579bf1a80529376108c9698aaba95837780115b0fdf436a6ca0a",
+        "funding_txid_hex": "eb73e6fd29c06c80bb3574c8296c0eaa6109e74ed1a9a9223e734c014a248a7b",
+        "funding_vout": 0,
+        "label": "Trade 1: Alice Long $33k vs Bob 1x Short $33k @ $50,000",
+        "long_margin_sats": 33000000,
+        "long_party": "Alice",
+        "match_id_hex": "64d5630061e30f41eb1c11500d90dec310641b5da9ef1d40d6584f64e6b9c39c",
+        "protocol_fee_sats": 0,
+        "short_margin_sats": 66000000,
+        "short_party": "Bob",
+        "total_utxo_sats": 99001330,
+        "trade_no": 1,
+        "usd_notional": 33000
+      },
+      {
+        "bilateral_long_payout_sats": 35000000,
+        "bilateral_realized_long_pnl_sats": 5000000,
+        "bilateral_short_payout_sats": 55000000,
+        "clearing_mark_price_usd": 60000,
+        "execution_price_usd": 55000,
+        "funding_script_pubkey_hex": "5120ebc8999b31455716e96e4a3e6cf053f2e55a44ce7a99f749fc10a81d99fb151b",
+        "funding_txid_hex": "fa6bcefce236605204101cc8e9c1bcd1e6bad7ac8661b0b0d076f8e0c35e7fa6",
+        "funding_vout": 0,
+        "label": "Trade 2: Bob Long $33k vs Carol 1x Short $33k @ $55,000 (Bob Flattens Delta)",
+        "long_margin_sats": 30000000,
+        "long_party": "Bob",
+        "match_id_hex": "50ee78b19b470a69a74e66d87caf81201f2912ff1285cb62a5652d45ed731dc0",
+        "protocol_fee_sats": 0,
+        "short_margin_sats": 60000000,
+        "short_party": "Carol",
+        "total_utxo_sats": 90001330,
+        "trade_no": 2,
+        "usd_notional": 33000
+      },
+      {
+        "bilateral_long_payout_sats": 27500000,
+        "bilateral_realized_long_pnl_sats": 0,
+        "bilateral_short_payout_sats": 27500000,
+        "clearing_mark_price_usd": 60000,
+        "execution_price_usd": 60000,
+        "funding_script_pubkey_hex": "512068423968f3632cca440b61c5776046be0137f002c6b06d92d4af58597cc65498",
+        "funding_txid_hex": "1971180494df91e53ee7531381fea944cbb02bb3d99626fbb93683de058e7f28",
+        "funding_vout": 0,
+        "label": "Trade 3: Carol Long $33k vs Alice Short $33k @ $60,000 (Winner Alice Closes)",
+        "long_margin_sats": 27500000,
+        "long_party": "Carol",
+        "match_id_hex": "a0d9bb4669462ab31e21b008efd9c8b149074e69e2cd3495290420781d4ec789",
+        "protocol_fee_sats": 0,
+        "short_margin_sats": 27500000,
+        "short_party": "Alice",
+        "total_utxo_sats": 55001330,
+        "trade_no": 3,
+        "usd_notional": 33000
+      }
+    ],
+    "utxoref_pnl_clearing": {
+      "alice_total_cleared_payout_sats": 71500000,
+      "bob_freed_collateral_bps": 9375,
+      "bob_freed_collateral_sats": 90000000,
+      "bob_locked_margin_before_clearing_sats": 96000000,
+      "bob_to_alice_routed_pnl_sats": 6000000,
+      "carol_freed_collateral_sats": 82500000,
+      "carol_to_alice_routed_pnl_sats": 5000000,
+      "durable_book_final_head_hash_hex": "5a95c63de1c46e72f02405b678a26211f0ae67e8bce6be166799e5984c7b6207",
+      "durable_book_settled_epoch": 1,
+      "next_accounting_state_root_hex": "8aef355df11b8912198b21cfc95f093f997de451ad3e0929f0cb3f61346b178e",
+      "snapshot_hash_hex": "ef1cce13091ef41c5fd74c4a45fdd3c9d886d37b43526bc44603a1b7830a7fc1",
+      "total_winner_routed_pnl_sats": 11000000
+    }
+  },
+  "constraints": 1548161,
+  "export_sha256": "8fd00fee1b439eaee5206966d8bb4bb788e2aaa46d58342c69c4ee22b2d785a7",
+  "external_checks_not_in_circuit": [
+    "18 BIP-340 / FROST 3-of-5 trade, batch-consent, and oracle signatures (checked natively in shz-nova-bitvm)",
+    "Sparse nullifier tree non-membership and double-spend exclusion",
+    "L1 Bitcoin Taproot funding UTXO custody and settlement broadcast"
+  ],
+  "external_verification_required": true,
+  "full_vk_bytes": 170636277,
+  "full_vk_sha256": "08f2328842f32282482160f452c1ba31cdc25218c6c68c3624c42fb0addbb4ac",
+  "label": "shz-3party-3trade-clearing",
+  "native_mutations_rejected": [
+    "r1cs_flipped_final_chain_witness_bit",
+    "native_verify_mutated_journal_byte_0",
+    "native_verify_mutated_final_chain_byte"
+  ],
+  "native_relation": "lnmarkets/sha256-transcript-accounting/v2",
+  "nonzero_matrix_entries": 8531764,
+  "proof_bytes": 1392472,
+  "proof_sha256": "413e5307633a5a66c6e4371182830383ca120175135dcd7a5e4bf453d956cfbb",
+  "public_field_elements": 468,
+  "public_inputs_bytes": 1880,
+  "public_inputs_sha256": "78943a7eb39e7b950d309425c3c224109d467e6deadfad63ac609cd46ba72f56",
+  "rows": 3,
+  "schema": "whir-bitvm-01/pq05-spark-fixture/v1",
+  "security": {
+    "configured_classical_bits": 116,
+    "matrix_closing": "Spark",
+    "soundness_assumption": "JohnsonBound",
+    "spark_whir_params": "Some(SparkWhirParams { fixed_value: WhirParams { pow_bits: 16, folding_factor: 7, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 7, folding_schedule: Some(ConstantFromSecondRound { first: 7, rest: 4 }), round_log_inv_rates: [] }, fixed_audit: WhirParams { pow_bits: 16, folding_factor: 4, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 4, folding_schedule: Some(ConstantFromSecondRound { first: 4, rest: 4 }), round_log_inv_rates: [] }, read: WhirParams { pow_bits: 16, folding_factor: 7, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 7, folding_schedule: Some(ConstantFromSecondRound { first: 7, rest: 4 }), round_log_inv_rates: [] } })",
+    "witness_whir_params": "WhirParams { pow_bits: 16, folding_factor: 4, starting_log_inv_rate: 2, rs_domain_initial_reduction_factor: 4, folding_schedule: Some(ConstantFromSecondRound { first: 4, rest: 4 }), round_log_inv_rates: [] }",
+    "zero_knowledge_mode": false
+  },
+  "spark_metadata": {
+    "col_memory_size": 4194304,
+    "layout": "SharedUnion",
+    "matrix_nnz_padded": 4194304,
+    "row_memory_size": 2097152,
+    "value_domain_size": 8388608
+  },
+  "timing_seconds": {
+    "native_verify": 0.0433467,
+    "prove": 54.143339133,
+    "setup": 22.632978608,
+    "synthesis": 0.239781606,
+    "total": 81.817513211
+  },
+  "witness_variables": 1515371
+}

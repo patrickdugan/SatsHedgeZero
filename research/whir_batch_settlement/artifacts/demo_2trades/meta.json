@@ -1,0 +1,66 @@
+{
+  "capabilities": {
+    "bitcoin_enforcement": false,
+    "circuit_verification": false,
+    "garbled_verification": false,
+    "native_verification": true,
+    "note": "Native Spartan-WHIR SPARK proof generated and verified; circuit_verification and bitcoin_enforcement are recorded separately by zk-rusto-no-bitcoino/integrations/bitvm3-nova/whir-bitvm."
+  },
+  "clearing_summary": {
+    "batch_txid_hex": "9b2a448c8cb1ea0903efbdf1e2db8fba8e426ae64f40c11a978dd820c953dd76",
+    "epoch": 1,
+    "row_count": 2,
+    "scenario": "SatsHedgeZero demo_batch(2)",
+    "total_collateral_sats": 802660,
+    "total_fee_sats": 2000,
+    "total_payout_sats": 800660
+  },
+  "constraints": 1105454,
+  "export_sha256": "4155a73b6b7964a8a37fd6f5316fb819d66c4fffa8e79e02c1a2faa84fcf45f5",
+  "external_checks_not_in_circuit": [
+    "18 BIP-340 / FROST 3-of-5 trade, batch-consent, and oracle signatures (checked natively in shz-nova-bitvm)",
+    "Sparse nullifier tree non-membership and double-spend exclusion",
+    "L1 Bitcoin Taproot funding UTXO custody and settlement broadcast"
+  ],
+  "external_verification_required": true,
+  "full_vk_bytes": 121846557,
+  "full_vk_sha256": "4185dd58f3ebd0c807c86ff9dae2bea388f248f92772d20ced679063e166a503",
+  "label": "shz-demo-batch-2rows",
+  "native_mutations_rejected": [
+    "r1cs_flipped_final_chain_witness_bit",
+    "native_verify_mutated_journal_byte_0",
+    "native_verify_mutated_final_chain_byte"
+  ],
+  "native_relation": "lnmarkets/sha256-transcript-accounting/v2",
+  "nonzero_matrix_entries": 6092281,
+  "proof_bytes": 2386169,
+  "proof_sha256": "2a0e8e258fe0e684cde985aae6dcc8f6ffb5aba43e16dba5f00befc7387070c7",
+  "public_field_elements": 436,
+  "public_inputs_bytes": 1752,
+  "public_inputs_sha256": "11cd3caa57f2bfb94aaeaed9664fa6e2a3ae94a26944343a206baa468d94bf83",
+  "rows": 2,
+  "schema": "whir-bitvm-01/pq05-spark-fixture/v1",
+  "security": {
+    "configured_classical_bits": 116,
+    "matrix_closing": "Spark",
+    "soundness_assumption": "JohnsonBound",
+    "spark_whir_params": "Some(SparkWhirParams { fixed_value: WhirParams { pow_bits: 26, folding_factor: 8, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 6, folding_schedule: Some(ConstantFromSecondRound { first: 8, rest: 6 }), round_log_inv_rates: [] }, fixed_audit: WhirParams { pow_bits: 23, folding_factor: 8, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 6, folding_schedule: Some(ConstantFromSecondRound { first: 8, rest: 5 }), round_log_inv_rates: [] }, read: WhirParams { pow_bits: 26, folding_factor: 8, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 8, folding_schedule: Some(ConstantFromSecondRound { first: 8, rest: 6 }), round_log_inv_rates: [] } })",
+    "witness_whir_params": "WhirParams { pow_bits: 22, folding_factor: 8, starting_log_inv_rate: 1, rs_domain_initial_reduction_factor: 8, folding_schedule: None, round_log_inv_rates: [] }",
+    "zero_knowledge_mode": false
+  },
+  "spark_metadata": {
+    "col_memory_size": 4194304,
+    "layout": "SharedUnion",
+    "matrix_nnz_padded": 4194304,
+    "row_memory_size": 2097152,
+    "value_domain_size": 8388608
+  },
+  "timing_seconds": {
+    "native_verify": 0.058914206,
+    "prove": 522.674074206,
+    "setup": 19.969649565,
+    "synthesis": 0.186754735,
+    "total": 546.430848837
+  },
+  "witness_variables": 1081922
+}

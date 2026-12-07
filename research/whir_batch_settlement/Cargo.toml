@@ -1,0 +1,25 @@
+[package]
+name = "shz-whir-batch-settlement"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Transparent Spartan-WHIR SPARK prover and native verifier for SatsHedgeZero multi-trade DLC batch settlement (lnmarkets/sha256-transcript-accounting/v2), exporting compact artifacts for zk-rusto-no-bitcoino's BitVM3 garbled circuit verifier."
+
+[workspace]
+
+[dependencies]
+shz-nova-bitvm = { path = "../../crates/shz-nova-bitvm" }
+spartan-whir = { git = "https://github.com/ethereum/spartan-whir", rev = "14d6da4211eda59e65cfd0af5e2dcd89d523edc3" }
+p3-field = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
+bincode = "1.3"
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+
+[profile.test]
+opt-level = 3
