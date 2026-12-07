@@ -1,0 +1,67 @@
+{
+  "schema": "shz-pq-dlc-12/batch-adapter/v1",
+  "parent": "f1531ad22750b2d229e3960bc25ed90b079a5d65",
+  "source_backend": "944bc932151ea61bfd4774b6855a36a2b96b62bb",
+  "status": "SERIALIZER_TESTED_CUSTODY_INTEGRATION_PENDING",
+  "python": "3.13.5",
+  "local_template_tests_passed": 6,
+  "local_template_tests_failed": 0,
+  "wall_seconds": 0.213,
+  "all_payout_counts_roundtrip": 32,
+  "byte_mutations_rejected": 2448,
+  "mutation_batch_sizes": [
+    1,
+    2,
+    3,
+    8,
+    32
+  ],
+  "unsigned_byte_lengths": [
+    {
+      "payouts": 1,
+      "bytes": 137
+    },
+    {
+      "payouts": 2,
+      "bytes": 180
+    },
+    {
+      "payouts": 3,
+      "bytes": 223
+    },
+    {
+      "payouts": 8,
+      "bytes": 438
+    },
+    {
+      "payouts": 16,
+      "bytes": 782
+    },
+    {
+      "payouts": 32,
+      "bytes": 1470
+    }
+  ],
+  "adapter_py_compile": "pass",
+  "integration_test_py_compile": "pass",
+  "custody_integration_tests_written": 8,
+  "custody_integration_tests_executed": 0,
+  "live_core_tests": 0,
+  "gpu_jobs": 0,
+  "lean_tests": 0,
+  "production_enabled": false,
+  "network_broadcasts": 0,
+  "local_git_blob_sha1": {
+    "batch_template.py": "0d403508585a2ad5536f1a51ae00be1edd99bb9d",
+    "test_batch_template.py": "aa72668e3e7181471a314edfed34e2c310f5e722",
+    "batch_custody.py": "5dd535dedc344d9ed37361244d5eb1f3aba575b0",
+    "test_batch_custody.py": "76a5a6a4162be768267f8276ef6580c64c23c49a"
+  },
+  "local_sha256": {
+    "batch_template.py": "23150ae3d0b58a0a26a95b3cf3ef71aa0295604c3987599ab52f2b2759552c51",
+    "test_batch_template.py": "7012306a678d3b2a8a19006204ee59e12cdb2e4e37bbdd8817fa9667b6546bd8",
+    "batch_custody.py": "d58122f8725354d8b777a3c0eaa6e595750c6b0c8777c66e992cc8baa29ebcd9",
+    "test_batch_custody.py": "1606200a52379aa20049267549f386fb837196feca65615a92b3df67097012b6"
+  },
+  "blocker": "Container git ls-remote failed: Could not resolve host: github.com; bitcoind and lean unavailable. Repo read/write via connector only."
+}
