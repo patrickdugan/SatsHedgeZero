@@ -9,6 +9,7 @@
 pub mod ingress;
 pub mod native;
 pub mod protocol;
+pub mod pqsb_registry;
 pub mod quorum;
 pub mod signer;
 
