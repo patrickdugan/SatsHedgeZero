@@ -1,0 +1,48 @@
+name: pqsb-06k-registry
+on:
+  pull_request:
+    paths:
+      - 'crates/shz-char/src/pqsb*.rs'
+      - 'crates/shz-char/examples/pqsb_native_probe.rs'
+      - 'research/pqsb_06k/**'
+      - 'research/shz_char_01/upstream/qualify_native.py'
+      - '.github/workflows/pqsb-06k-ci.yml'
+  workflow_dispatch:
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked -p shz-char pqsb_
+      - run: cargo build --locked -p shz-char --example pqsb_native_probe
+      - run: python3 research/pqsb_06k/exposure_pin.py
+  native-regtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build pinned upstream
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build libevent-dev libsqlite3-dev libboost-dev pkgconf
+          git clone --filter=blob:none https://github.com/judica-org/char.git /tmp/pqsb-char
+          git -C /tmp/pqsb-char checkout --detach 36a0fa8a88cf4373d00f4a7973d19b223bed6952
+          cmake -S /tmp/pqsb-char -B /tmp/pqsb-char/build -G Ninja -DBUILD_GUI=OFF -DBUILD_TESTS=OFF -DBUILD_BENCH=OFF -DENABLE_IPC=OFF -DWITH_ZMQ=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/pqsb-char/build --target bitcoind bitcoin-cli --parallel 2
+      - name: Native registry qualification
+        run: |
+          cargo build --locked -p shz-char --example pqsb_native_probe
+          python3 research/shz_char_01/upstream/qualify_native.py \
+            --char-source /tmp/pqsb-char \
+            --bitcoind /tmp/pqsb-char/build/bin/bitcoind \
+            --probe target/debug/examples/pqsb_native_probe \
+            --domain-preimage-hex 53485a2f505153422d30364b2f707269766174652d726567746573742f7631 \
+            --receipts /tmp/pqsb-06k-receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pqsb-06k-regtest
+          path: /tmp/pqsb-06k-receipts/
