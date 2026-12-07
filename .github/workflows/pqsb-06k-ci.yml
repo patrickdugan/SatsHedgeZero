@@ -7,6 +7,7 @@ on:
       - 'research/pqsb_06k/**'
       - 'research/pqsb_06l/**'
       - 'research/pqsb_06m/**'
+      - 'research/pqsb_06n/**'
       - 'crates/shz-char/examples/pqsb_verify_extension.rs'
       - 'research/shz_char_01/upstream/qualify_native.py'
       - '.github/workflows/pqsb-06k-ci.yml'
@@ -24,6 +25,10 @@ jobs:
       - run: cargo build --locked -p shz-char --example pqsb_verify_extension
       - run: python3 research/pqsb_06l/verified_pin.py
       - run: python3 research/pqsb_06m/quorum_pin.py
+      - run: |
+          openssl version
+          python3 research/pqsb_06n/finalized_pq.py
+          python3 research/pqsb_06n/finalized_pq.py --bench
   native-regtest:
     runs-on: ubuntu-latest
     timeout-minutes: 40

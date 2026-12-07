@@ -90,9 +90,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let candidate_path=path.with_file_name("pqsb06m-candidate.journal");
     let db_path=path.with_file_name("pqsb06m-pin.db");
     if pipeline.is_some() {
+        let config_hash=[9u8;32];
+        let execution_hash=[10u8;32];
+        let tariff_hash=[11u8;32];
         fs::write(&config_path,serde_json::to_vec(&json!({
             "electorate":&electorate,"first_ballot":ballot,"min_confirmations":1,
-            "config":[9u8;32],"execution_policy":[10u8;32],"tariff":[11u8;32],
+            "config":config_hash,"execution_policy":execution_hash,"tariff":tariff_hash,
             "rpc":address,"cookie":&args[2],"domain_preimage_hex":&args[3]
         }))?)?;
         fs::write(&genesis_path,&genesis)?;
