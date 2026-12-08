@@ -18,9 +18,9 @@ use serde_json::json;
 use shz_whir_batch_settlement::{
     WhirProfile, build_three_party_clearing_inputs,
     shard::{
-        PreparedBatchFile, WarmProverState, WarmVerifierState, cold_verify_artifact,
-        current_rss_bytes, peak_rss_bytes, prepare_batch_file, prepare_demo_batch_file,
-        prove_journal_anchor, prove_row_shard_with_profile,
+        DEFAULT_VRAM_CAP_MIB, PreparedBatchFile, ProverBackend, WarmProverState, WarmVerifierState,
+        cold_verify_artifact, current_rss_bytes, peak_rss_bytes, prepare_batch_file,
+        prepare_demo_batch_file, prove_journal_anchor_with_backend, prove_row_shard_with_backend,
     },
 };
 
@@ -75,11 +75,23 @@ fn default_true() -> bool {
     true
 }
 
-fn run_warm_worker(role: &str) -> Result<(), String> {
+fn parse_backend_flags(args: &[String]) -> Result<ProverBackend, String> {
+    let backend_name = flag_opt(args, "--backend").unwrap_or_else(|| "cpu".to_owned());
+    let vram_cap_mib: u64 = match flag_opt(args, "--vram-cap-mib") {
+        Some(v) => v.parse().map_err(|_| format!("invalid --vram-cap-mib '{v}'"))?,
+        None => DEFAULT_VRAM_CAP_MIB,
+    };
+    ProverBackend::parse(&backend_name, vram_cap_mib)
+}
+
+fn run_warm_worker(role: &str, backend: ProverBackend) -> Result<(), String> {
     if role != "prover" && role != "verifier" {
         return Err(format!("invalid --role '{role}', expected 'prover' or 'verifier'"));
     }
-    let mut prover = WarmProverState::new();
+    if role == "verifier" && backend != ProverBackend::Cpu {
+        return Err("verifier worker is strictly CPU-only; GPU verification is forbidden".to_owned());
+    }
+    let mut prover = WarmProverState::with_backend(backend)?;
     let mut verifier = WarmVerifierState::new();
     let stdin = io::stdin();
     let mut stdout = io::stdout();
@@ -117,6 +129,8 @@ fn run_warm_worker(role: &str) -> Result<(), String> {
                 Ok(json!({
                     "ok": true,
                     "role": role,
+                    "backend": backend.as_str(),
+                    "vram_cap_mib": backend.vram_cap_mib(),
                     "active_key_tag": prover.active_key_tag(),
                     "cached_vk_count": verifier.cached_vk_count(),
                     "tasks_served": if role == "prover" { prover.tasks_served } else { verifier.tasks_served },
@@ -210,7 +224,8 @@ fn run() -> Result<Option<serde_json::Value>, String> {
     match sub.as_str() {
         "warm-worker" => {
             let role = flag_opt(&args, "--role").unwrap_or_else(|| "prover".to_owned());
-            run_warm_worker(&role)?;
+            let backend = parse_backend_flags(&args)?;
+            run_warm_worker(&role, backend)?;
             Ok(None)
         }
         "prepare-batch" => {
@@ -248,15 +263,17 @@ fn run() -> Result<Option<serde_json::Value>, String> {
             let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
             let gc_tuned = has_flag(&args, "--gc-tuned");
             let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
             let batch: PreparedBatchFile = serde_json::from_slice(
                 &fs::read(&batch_path).map_err(|e| format!("read batch: {e}"))?,
             )
             .map_err(|e| format!("parse batch: {e}"))?;
-            Ok(Some(prove_journal_anchor(
+            Ok(Some(prove_journal_anchor_with_backend(
                 &batch,
                 &out_dir,
                 gc_tuned,
                 key_cache.as_deref(),
+                backend,
             )?))
         }
         "prove-shard" => {
@@ -269,6 +286,7 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                 .map_err(|_| "invalid --end")?;
             let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
             let gc_tuned = has_flag(&args, "--gc-tuned");
+            let backend = parse_backend_flags(&args)?;
             let profile = match flag_opt(&args, "--whir-profile") {
                 Some(p) => WhirProfile::parse(&p)?,
                 None => {
@@ -284,13 +302,14 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                 &fs::read(&batch_path).map_err(|e| format!("read batch: {e}"))?,
             )
             .map_err(|e| format!("parse batch: {e}"))?;
-            Ok(Some(prove_row_shard_with_profile(
+            Ok(Some(prove_row_shard_with_backend(
                 &batch,
                 start,
                 end,
                 &out_dir,
                 profile,
                 key_cache.as_deref(),
+                backend,
             )?))
         }
         "cold-verify" => {

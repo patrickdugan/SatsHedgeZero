@@ -1,0 +1,101 @@
+{
+  "schema": "whir-gpu01-status/v1",
+  "experiment": "WHIR-GPU-01",
+  "branch": "research/whir-gpu-01",
+  "base_commits": {
+    "zk_rusto_no_bitcoino_trace04_base": "00c8385dc78290e43bc693a99d320e6917ad285d",
+    "satshedgezero_base": "7d86c01b19476ebc270119ee6139a1630f2d9048"
+  },
+  "upstream_pins": {
+    "spartan_whir": "ethereum/spartan-whir@14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "plonky3": "Client-Side-Proving/Plonky3@458ef546a251ab4d9d73c453d24a414334786ca0",
+    "garbled_snark_verifier": "patrickdugan/garbled-snark-verifier@af374b4a5bb5a805ecaea749c61ff446986e8f10"
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16303 MiB, sm_120, 60 SMs)",
+    "driver": "577.05",
+    "cuda_nvcc": "12.8.93",
+    "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "python": "Python 3.12.3",
+    "paid_cloud_resources": false
+  },
+  "resource_caps": {
+    "vram_cap_mib": 12288,
+    "aggregate_host_ram_cap_mib": 6144,
+    "observed_peak_vram_pool_mib": 290.9,
+    "observed_peak_nvidia_smi_delta_mib_p3": 1456,
+    "observed_peak_aggregate_host_rss_mib_gpu_128": 5007.3,
+    "observed_peak_aggregate_host_rss_mib_cpu_128": 5085.8
+  },
+  "security_profile": {
+    "whir_profile": "r1_f6_4_p16",
+    "security_level_bits": 116,
+    "soundness_assumption": "JohnsonBound",
+    "canonical_anchor_vk_sha256": "718d6ab098baf799f4978e296baff501283592cae2b2a9d9fba936eafa8abdce",
+    "canonical_shard_k1_vk_sha256": "2c63be2e270271ccb9383ee405a85de095d2f6d381e964d9c54ab24316703271",
+    "vk_sha256_identical_between_cpu_and_gpu": true,
+    "proof_format_compatible_with_unmodified_cpu_verifier": true
+  },
+  "receipts": {
+    "kernels": "receipts/whir_gpu01_kernels.json",
+    "settlement_1_8_32_128": "receipts/whir_gpu01_settlement_1_8_32_128.json",
+    "pcs_boundary_and_failures": "receipts/whir_gpu01_pcs_boundary_and_failures.json"
+  },
+  "independent_cpu_verification": {
+    "verifier_binary": "pure-CPU whir_shard_prover (zero CUDA deps, CUDA_VISIBLE_DEVICES='')",
+    "gpu_proofs_verified": 202,
+    "cpu_proofs_verified": 184,
+    "total_proofs_verified": 386,
+    "failures": 0
+  },
+  "key_benchmarks": {
+    "fused_monty_commit_nvars24_wall_speedup": 30.82,
+    "fused_monty_commit_nvars24_kernel_speedup": 67.93,
+    "pow_grinding_20bit_speedup": 77.73,
+    "pow_grinding_16bit_speedup_negative": 0.66,
+    "split_eq_mle_nvars24_10claims_wall_speedup": 6.71,
+    "quintic_fold_pcie_wall_2p22_negative": 0.20,
+    "settlement_1_row_warm_wall_s": { "cpu": 17.354, "gpu": 13.663, "speedup": 1.27, "shard_speedup": 1.965 },
+    "settlement_8_rows_cold_wall_s": { "cpu": 56.703, "gpu": 57.554, "speedup": 0.985 },
+    "settlement_8_rows_warm_wall_s": { "cpu": 40.797, "gpu": 30.768, "speedup": 1.326, "shard_speedup": 1.678 },
+    "settlement_32_rows_warm_wall_s": { "cpu": 113.585, "gpu": 75.597, "speedup": 1.503, "shard_speedup": 1.726 },
+    "settlement_128_rows_warm_wall_s": { "cpu": 410.394, "gpu": 259.032, "speedup": 1.584, "shard_speedup": 1.615 }
+  },
+  "failed_and_negative_experiments_preserved": [
+    "F1-pcie-wall-single-pass-quintic-fold (0.20x-0.40x slowdown vs 4T CPU)",
+    "F2-pow16-gpu-launch-overhead (0.66x slower at 16-bit vs 77.73x at 20-bit)",
+    "F3-hard-vram-cap-enforcement-rejection (64 MiB cap rejected rc=-10)",
+    "F4-strict-cpu-only-verifier-prohibition (verifier refuses --backend gpu)",
+    "F5-k4-gpu-near-6gib-host-ceiling (5956.3 MiB peak RSS leaves 0 headroom for p>1)",
+    "F5b-r6_f7_4_p24-k1-host-6gib-oom-even-on-gpu (killed at 6230.3 MiB host RSS despite 8916 MiB <= 12288 MiB VRAM)",
+    "rows8_gpu_cold_p3 (0.985x vs CPU cold due to per-process CUDA context & SparkTables hydration tax)"
+  ],
+  "mandatory_test_results": {
+    "whir_bitvm_trace04_soundness_locked": "4/4 passed (1.42s)",
+    "trace04_indexed_merkle_reference_py": "2080 valid / 8319 rejected",
+    "whir_proving_shards_py_unit_tests": "5/5 passed (0.117s)",
+    "whir_bitvm_lib_and_shard_dispute_locked": "3/3 lib + 2/2 shard_dispute passed (1.38s)",
+    "zk_rusto_root_crate_cargo_test": "19/19 passed (zero unsafe Rust in default crate)",
+    "satshedgezero_whir_gpu_bench_lib": "1/1 passed (gpu_spark_prover_verified_by_unmodified_cpu_verifier, 0.69s)",
+    "satshedgezero_whir_batch_settlement_cpu_lib": "3/3 passed (0.09s)",
+    "satshedgezero_whir_batch_settlement_gpu_lib": "1/1 passed (gpu_proves_real_shz_anchor_and_k1_shard_verified_by_cpu_cold_verifier, 14.30s)"
+  },
+  "trace04b_capability_flags": {
+    "native_proof_verified": true,
+    "experimental_gpu_prover": true,
+    "independent_cpu_verifier_verified_all_gpu_proofs": true,
+    "deterministic_program_bound": false,
+    "native_instruction_refinement": false,
+    "circuit_instruction_refinement": false,
+    "authenticated_dispute": false,
+    "full_bitcoin_bisection_enforced": false,
+    "garbled_transition_verified": false,
+    "formal_model_verified": false,
+    "formal_implementation_refinement": false,
+    "pq_security_qualified": false,
+    "production_ready": false
+  },
+  "policy_note": "Experimental GPU proofs are NOT promoted to production acceptance. All TRACE-04B soundness requirements, lockfile checks, and honest capability flags remain mandatory and unchanged."
+}
