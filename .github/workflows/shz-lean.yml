@@ -1,0 +1,60 @@
+name: shz-lean-verification
+
+on:
+  push:
+    branches: [main, "formal/**"]
+    paths:
+      - "formal/**"
+      - "crates/shz-margin/**"
+      - "crates/shz-utxoref/**"
+      - "crates/shz-ldk/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/shz-lean.yml"
+  pull_request:
+    paths:
+      - "formal/**"
+      - "crates/shz-margin/**"
+      - "crates/shz-utxoref/**"
+      - "crates/shz-ldk/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/shz-lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shz-lean-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  lean-and-runtime-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install the pinned Lean compiler
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Check source correspondence pins, proofs, and axiom rejection
+        run: python3 formal/verify.py --check-audit-rejections
+      - name: Test the accounting and custody implementation
+        shell: bash
+        run: |
+          rustup toolchain install 1.96.1 --profile minimal
+          cargo +1.96.1 test --locked -p shz-utxoref -p shz-margin -p shz-ldk 2>&1 | tee formal/artifacts/rust-debug.log
+          cargo +1.96.1 test --locked --release -p shz-utxoref --lib lean_verification_regressions 2>&1 | tee formal/artifacts/rust-release.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: shz-lean-${{ github.sha }}
+          path: formal/artifacts
+          if-no-files-found: error

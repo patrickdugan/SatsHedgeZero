@@ -21,6 +21,15 @@ npm --prefix ui test
 npm --prefix ui start
 ```
 
+## Lean verification
+
+The [formal verification project](formal/README.md) checks selected accounting,
+reservation-history and Lightning-budget invariants with pinned Lean 4.19.0.
+Run `python3 formal/verify.py --check-audit-rejections` from this directory.
+The first tranche includes checked arithmetic counterexamples and their
+[repair status](formal/FINDINGS.md); source hashes trigger review when modeled
+Rust files change.
+
 ## Workspace Crates & UI
 
 | Component | Responsibility |

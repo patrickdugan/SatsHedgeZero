@@ -1,0 +1,112 @@
+{
+  "schema": "satshedgezero-lean-source-map/v1",
+  "assurance": "Lean kernel checks hand-written mathematical models. Rust correspondence is reviewed and regression-tested; source hashes enforce review on drift. Full Rust-to-Lean refinement, cryptographic security, persistence, and node behavior remain separate obligations.",
+  "models": {
+    "SatsHedgeZero/Margin.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-margin/src/lib.rs",
+          "sha256": "1dda246d1b4cc5c7b6bc05073b570fbd67ec2c24dbade595c8072290285b5e07"
+        },
+        {
+          "path": "crates/shz-margin/src/payoff.rs",
+          "sha256": "a1e8026a17c8322f10c1e96c9e1449538d724bf67c057b1af865dd5f0dc4cd61"
+        }
+      ],
+      "functions": [
+        "InverseContractSpec::validate_v0",
+        "InverseContractSpec::payout_at_price",
+        "InverseContractSpec::unclamped_long_pnl_sats",
+        "InverseContractSpec::long_liquidation_price_usd",
+        "InverseContractSpec::short_liquidation_price_usd",
+        "compress_dyadic_node",
+        "payoff::validate"
+      ],
+      "claims": [
+        "Clamp/split conservation and bounds for supplied integer PnL",
+        "Zero-price and zero-protocol-fee branches",
+        "CET midpoint conservation and conditional endpoint error bound",
+        "Representability of individual products under payoff.rs numeric bounds",
+        "Constructive accepted-input counterexamples for inverse-contract overflow and narrowing"
+      ],
+      "limits": [
+        "Computed PnL is an input to the split model; its rational correctness remains open",
+        "CET error bound assumes payout lies between endpoint payouts; inverse-payoff monotonicity and complete interval coverage remain open",
+        "The inverse-contract arithmetic counterexamples describe open implementation findings"
+      ]
+    },
+    "SatsHedgeZero/PnlAccounting.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "fedf8d1e078df8dc8488680e4a4e768ae85df82a4651599b7fc7a87142a6a69c"
+        }
+      ],
+      "functions": [
+        "solve_and_verify_pnl_batch account payout and post-equity guards"
+      ],
+      "claims": [
+        "Accepted account updates preserve equity plus net PnL after payout",
+        "Successful post-equity values satisfy locked collateral and u64 bounds",
+        "A batch of accepted rows conserves totals conditional on zero-sum deltas",
+        "The former u64 truncation has a concrete counterexample"
+      ],
+      "limits": [
+        "Model uses exact Int arithmetic; upstream net-delta accumulation in i128 needs separate bounds",
+        "Input field bounds, vault flow solving, collateral sufficiency, and serialized commitments need separate correspondence proofs"
+      ]
+    },
+    "SatsHedgeZero/PnlReservation.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-utxoref/src/pnl_batch.rs",
+          "sha256": "fedf8d1e078df8dc8488680e4a4e768ae85df82a4651599b7fc7a87142a6a69c"
+        }
+      ],
+      "functions": [
+        "DurablePnlBatchBook::reserve_before_signing",
+        "DurablePnlBatchBook::record_signed_outcome",
+        "DurablePnlBatchBook::confirm_active_chain",
+        "DurablePnlBatchBook::freeze_on_reorg"
+      ],
+      "claims": [
+        "Successor epoch stays in u64 range",
+        "Reservation rejects stored spent outpoints and consumed obligations",
+        "Confirmation checks the reserved digest and epoch",
+        "History membership grows along modeled traces",
+        "Confirmed identities remain excluded from future reservations under an explicit digest-binding premise"
+      ],
+      "limits": [
+        "Snapshot stored in the Lean phase is ghost data; Rust stores its digest and verified batch",
+        "Reserved-entry claims assume binding for the compared snapshot pair",
+        "Public field mutation, clones, persistence, concurrency, signing correctness, and chain observations lie outside the model",
+        "Model overapproximates successful transitions by omitting additional head, ledger-root, and accounting guards"
+      ]
+    },
+    "SatsHedgeZero/LightningBudget.lean": {
+      "sources": [
+        {
+          "path": "crates/shz-ldk/src/durable_capability.rs",
+          "sha256": "cc0790008c43754158879e26b187c758d32f16b6faa9b786900b5b976003480a"
+        }
+      ],
+      "functions": [
+        "State::active",
+        "State::apply",
+        "DurablePaymentGate::dispatch_once"
+      ],
+      "claims": [
+        "Every reachable unfrozen projected state obeys spent plus held <= grant budget",
+        "Reserve and claim require an active grant",
+        "Ordinary cancellation rejects claimed attempts; unknown outcomes preserve holds",
+        "Observed settlement is recorded, and discrepancies or overruns freeze the gate",
+        "A reachable frozen overspend witness establishes the scope of the budget invariant"
+      ],
+      "limits": [
+        "Selected status, payment-hash match and otherHeld must correspond to the stored attempt map",
+        "Exact Nat arithmetic requires u128 representation bounds for Rust correspondence",
+        "Identifier parsing, uniqueness, journal I/O, checkpoint trust and node authenticity remain external"
+      ]
+    }
+  }
+}
