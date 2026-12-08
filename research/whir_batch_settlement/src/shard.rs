@@ -400,6 +400,81 @@ pub fn prepare_batch_file(inputs: &BatchProofInputs) -> Result<PreparedBatchFile
     })
 }
 
+pub const KEY_CACHE_SCHEMA_VERSION: &str = "shz-whir-keycache/v2";
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+struct KeyCacheMetadata {
+    schema_version: String,
+    cache_tag: String,
+    binding_sha256: String,
+    vk_sha256: String,
+}
+
+fn compute_key_cache_binding_sha256(
+    shape: &spartan_whir::R1csShape<F>,
+    cfg: &spartan_whir::SpartanSnarkConfig,
+    cache_tag: &str,
+) -> String {
+    let mut h = Sha256::new();
+    h.update(KEY_CACHE_SCHEMA_VERSION.as_bytes());
+    h.update(b"\0");
+    h.update(cache_tag.as_bytes());
+    h.update(b"\0");
+    h.update((shape.num_cons as u64).to_le_bytes());
+    h.update((shape.num_vars as u64).to_le_bytes());
+    h.update((shape.num_io as u64).to_le_bytes());
+    h.update((shape.a.entries.len() as u64).to_le_bytes());
+    h.update((shape.b.entries.len() as u64).to_le_bytes());
+    h.update((shape.c.entries.len() as u64).to_le_bytes());
+    h.update(format!("{cfg:?}").as_bytes());
+    hex::encode(h.finalize())
+}
+
+fn verify_key_cache_metadata(
+    meta_path: &Path,
+    vk_path: &Path,
+    expected_tag: &str,
+    expected_binding_sha: &str,
+) -> Result<(), String> {
+    if !meta_path.is_file() {
+        return Err(format!(
+            "key cache binding failure: missing metadata '{}' for tag '{}' (refusing unbound/stale key cache)",
+            meta_path.display(),
+            expected_tag
+        ));
+    }
+    let meta_bytes = fs::read(meta_path).map_err(|e| format!("read key cache meta: {e}"))?;
+    let meta: KeyCacheMetadata =
+        serde_json::from_slice(&meta_bytes).map_err(|e| format!("parse key cache meta: {e}"))?;
+    if meta.schema_version != KEY_CACHE_SCHEMA_VERSION {
+        return Err(format!(
+            "key cache version mismatch: expected '{}', got '{}'",
+            KEY_CACHE_SCHEMA_VERSION, meta.schema_version
+        ));
+    }
+    if meta.cache_tag != expected_tag {
+        return Err(format!(
+            "key cache tag mismatch: expected '{}', got '{}'",
+            expected_tag, meta.cache_tag
+        ));
+    }
+    if meta.binding_sha256 != expected_binding_sha {
+        return Err(format!(
+            "key cache profile/shape binding mismatch for '{}': expected {}, got {}",
+            expected_tag, expected_binding_sha, meta.binding_sha256
+        ));
+    }
+    let vk_bytes = fs::read(vk_path).map_err(|e| format!("read cached vk for binding check: {e}"))?;
+    let actual_vk_sha = sha256_hex(&vk_bytes);
+    if actual_vk_sha != meta.vk_sha256 {
+        return Err(format!(
+            "key cache VK digest mismatch for '{}': expected {}, got {}",
+            expected_tag, meta.vk_sha256, actual_vk_sha
+        ));
+    }
+    Ok(())
+}
+
 fn load_or_setup_keys(
     shape: &spartan_whir::R1csShape<F>,
     cfg: &spartan_whir::SpartanSnarkConfig,
@@ -410,7 +485,10 @@ fn load_or_setup_keys(
         fs::create_dir_all(dir).map_err(|e| format!("mkdir key_cache: {e}"))?;
         let pk_path = dir.join(format!("{cache_tag}.pk.bin"));
         let vk_path = dir.join(format!("{cache_tag}.vk.bin"));
+        let meta_path = dir.join(format!("{cache_tag}.meta.json"));
+        let expected_binding = compute_key_cache_binding_sha256(shape, cfg, cache_tag);
         if pk_path.is_file() && vk_path.is_file() {
+            verify_key_cache_metadata(&meta_path, &vk_path, cache_tag, &expected_binding)?;
             let t0 = Instant::now();
             let mut pk: PoseidonProvingKey<EF> = bincode::deserialize_from(BufReader::new(
                 File::open(&pk_path).map_err(|e| format!("open pk: {e}"))?,
@@ -434,18 +512,29 @@ fn load_or_setup_keys(
         // and we avoid holding a 350+ MiB serialized PK buffer in RAM.
         let pk_tmp = dir.join(format!("{cache_tag}.{}.pk.tmp", std::process::id()));
         let vk_tmp = dir.join(format!("{cache_tag}.{}.vk.tmp", std::process::id()));
+        let meta_tmp = dir.join(format!("{cache_tag}.{}.meta.tmp", std::process::id()));
         {
             let mut w = BufWriter::new(File::create(&pk_tmp).map_err(|e| format!("create pk: {e}"))?);
             bincode::serialize_into(&mut w, &pk).map_err(|e| format!("ser pk: {e}"))?;
         }
-        {
-            let mut w = BufWriter::new(File::create(&vk_tmp).map_err(|e| format!("create vk: {e}"))?);
-            bincode::serialize_into(&mut w, &vk).map_err(|e| format!("ser vk: {e}"))?;
-        }
+        let vk_bytes = bincode::serialize(&vk).map_err(|e| format!("ser vk: {e}"))?;
+        let vk_sha = sha256_hex(&vk_bytes);
+        fs::write(&vk_tmp, &vk_bytes).map_err(|e| format!("write vk tmp: {e}"))?;
+        drop(vk_bytes);
+        let meta = KeyCacheMetadata {
+            schema_version: KEY_CACHE_SCHEMA_VERSION.to_owned(),
+            cache_tag: cache_tag.to_owned(),
+            binding_sha256: expected_binding,
+            vk_sha256: vk_sha,
+        };
+        fs::write(&meta_tmp, serde_json::to_vec_pretty(&meta).unwrap())
+            .map_err(|e| format!("write meta tmp: {e}"))?;
         let _ = fs::rename(&pk_tmp, &pk_path);
         let _ = fs::rename(&vk_tmp, &vk_path);
+        let _ = fs::rename(&meta_tmp, &meta_path);
         let _ = fs::remove_file(&pk_tmp);
         let _ = fs::remove_file(&vk_tmp);
+        let _ = fs::remove_file(&meta_tmp);
         return Ok((pk, vk, setup_s, false, Some(vk_path)));
     }
     let t0 = Instant::now();
@@ -477,7 +566,10 @@ fn load_or_setup_active_keys(
                 let vk = if let Some(dir) = key_cache_dir {
                     fs::create_dir_all(dir).map_err(|e| format!("mkdir key_cache: {e}"))?;
                     let vk_path = dir.join(format!("{cache_tag}.vk.bin"));
+                    let meta_path = dir.join(format!("{cache_tag}.meta.json"));
+                    let expected_binding = compute_key_cache_binding_sha256(shape, cfg, cache_tag);
                     if vk_path.is_file() {
+                        verify_key_cache_metadata(&meta_path, &vk_path, cache_tag, &expected_binding)?;
                         let mut vk: PoseidonVerifyingKey<EF> = bincode::deserialize_from(
                             BufReader::new(File::open(&vk_path).map_err(|e| format!("open vk: {e}"))?),
                         )
@@ -1614,5 +1706,95 @@ mod gpu_settlement_tests {
             shard_rec["vk_sha256"].as_str().unwrap(),
         );
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn gpu_vram_cap_overflow_fails_closed_without_cpu_fallback() {
+        let batch = prepare_demo_batch_file(1).expect("prepare demo-1");
+        let base = std::env::temp_dir().join(format!(
+            "shz_gpu_vram_cap_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&base);
+        let anchor_dir = base.join("anchor_oom");
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            prove_journal_anchor_with_backend(
+                &batch,
+                &anchor_dir,
+                true,
+                None,
+                ProverBackend::Gpu { vram_cap_mib: 64 },
+            )
+        }));
+        let failed_closed = match outcome {
+            Ok(Err(_)) => true,
+            Err(_) => true, // CudaKoalaDft asserts rc == 0 on rc=-10 (ERR_VRAM_CAP_EXCEEDED) -> fails closed!
+            Ok(Ok(_)) => false,
+        };
+        // Restore default cap after negative test
+        shz_whir_gpu_bench::set_vram_cap_bytes((DEFAULT_VRAM_CAP_MIB as usize) * 1024 * 1024);
+        assert!(
+            failed_closed,
+            "64 MiB VRAM cap MUST fail closed (Err or rc=-10 abort) rather than silently falling back to CPU or changing profile"
+        );
+        let _ = fs::remove_dir_all(&base);
+    }
+}
+
+#[cfg(test)]
+mod cache_binding_and_backend_tests {
+    use super::*;
+
+    #[test]
+    fn key_cache_version_profile_and_vk_binding_fails_closed() {
+        let dir = std::env::temp_dir().join(format!(
+            "shz_keycache_bind_test_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let vk_path = dir.join("shard_k1_gc1.vk.bin");
+        let meta_path = dir.join("shard_k1_gc1.meta.json");
+        let dummy_vk = b"dummy-vk-bytes-for-binding-test";
+        fs::write(&vk_path, dummy_vk).unwrap();
+        let vk_sha = sha256_hex(dummy_vk);
+        let expected_bind = sha256_hex(b"r1_f6_4_p16-shape-v2");
+
+        // 1. Missing .meta.json MUST fail closed
+        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+
+        // 2. Valid metadata passes
+        let good = KeyCacheMetadata {
+            schema_version: KEY_CACHE_SCHEMA_VERSION.to_owned(),
+            cache_tag: "shard_k1_gc1".to_owned(),
+            binding_sha256: expected_bind.clone(),
+            vk_sha256: vk_sha.clone(),
+        };
+        fs::write(&meta_path, serde_json::to_vec_pretty(&good).unwrap()).unwrap();
+        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_ok());
+
+        // 3. Version mismatch MUST fail closed
+        let mut bad_ver = good.clone();
+        bad_ver.schema_version = "shz-whir-keycache/v1".to_owned();
+        fs::write(&meta_path, serde_json::to_vec_pretty(&bad_ver).unwrap()).unwrap();
+        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+
+        // 4. Profile/shape binding mismatch MUST fail closed
+        let mut bad_prof = good.clone();
+        bad_prof.binding_sha256 = sha256_hex(b"r6_f7_4_p24-different-profile");
+        fs::write(&meta_path, serde_json::to_vec_pretty(&bad_prof).unwrap()).unwrap();
+        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+
+        // 5. Tampered VK bytes MUST fail closed
+        fs::write(&meta_path, serde_json::to_vec_pretty(&good).unwrap()).unwrap();
+        fs::write(&vk_path, b"tampered-vk-bytes").unwrap();
+        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+
+        // 6. CPU-only build MUST refuse `--backend gpu` (no silent fallback)
+        #[cfg(not(feature = "gpu"))]
+        {
+            assert!(ProverBackend::parse("gpu", DEFAULT_VRAM_CAP_MIB).is_err());
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 }
