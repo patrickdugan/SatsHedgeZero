@@ -555,7 +555,7 @@ struct ScratchPool {
 
     // Returns nullptr if hard VRAM cap would be exceeded OR cudaMalloc fails.
     uint32_t* ensure(uint32_t*& ptr, size_t& cap, size_t bytes, int* out_err_code) {
-        if (bytes <= cap && ptr != nullptr) {
+        if (bytes <= cap && ptr != nullptr && current_bytes() <= vram_cap_bytes) {
             return ptr;
         }
         size_t cur_without = current_bytes() - cap;
@@ -629,6 +629,9 @@ int whir_gpu_device_info(
 
 void whir_gpu_set_vram_cap(size_t cap_bytes) {
     g_pool.vram_cap_bytes = cap_bytes;
+    if (g_pool.current_bytes() > cap_bytes) {
+        g_pool.release_all();
+    }
 }
 
 void whir_gpu_reset_peak_vram() {
