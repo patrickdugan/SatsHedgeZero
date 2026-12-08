@@ -3,7 +3,7 @@
 use std::{
     collections::HashMap,
     fs::{self, File},
-    io::{BufReader, BufWriter},
+    io::{self, BufReader, BufWriter, Read, Write},
     path::{Path, PathBuf},
     time::Instant,
 };
@@ -400,45 +400,196 @@ pub fn prepare_batch_file(inputs: &BatchProofInputs) -> Result<PreparedBatchFile
     })
 }
 
-pub const KEY_CACHE_SCHEMA_VERSION: &str = "shz-whir-keycache/v2";
+pub const KEY_CACHE_SCHEMA_VERSION: &str = "shz-whir-keycache/v3";
+pub const PINNED_ANCHOR_GC1_VK_SHA256: &str =
+    "718d6ab098baf799f4978e296baff501283592cae2b2a9d9fba936eafa8abdce";
+pub const PINNED_SHARD_K1_GC1_VK_SHA256: &str =
+    "2c63be2e270271ccb9383ee405a85de095d2f6d381e964d9c54ab24316703271";
+
+/// Independently pinned canonical VK SHA-256 for audited `r1_f6_4_p16` relations.
+///
+/// NOTE: Hashing a local cache alone cannot authenticate an untrusted cache directory;
+/// trust in cached keys MUST anchor to an independent expected VK pin (or fresh setup).
+pub fn pinned_expected_vk_sha256_for_tag(cache_tag: &str) -> Option<&'static str> {
+    match cache_tag {
+        "anchor_gc1" => Some(PINNED_ANCHOR_GC1_VK_SHA256),
+        "shard_k1_gc1" => Some(PINNED_SHARD_K1_GC1_VK_SHA256),
+        _ => None,
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct KeyCacheMetadata {
     schema_version: String,
     cache_tag: String,
+    relation_sha256: String,
+    config_sha256: String,
     binding_sha256: String,
     vk_sha256: String,
+    vk_bytes: u64,
+    pk_sha256: String,
+    pk_bytes: u64,
+}
+
+/// Canonical full R1CS relation digest covering dimensions, matrix counts, AND EVERY
+/// ordered sparse entry `(row, col, canonical_u32(val))` across `A`, `B`, and `C`.
+pub fn compute_canonical_r1cs_relation_sha256(shape: &spartan_whir::R1csShape<F>) -> String {
+    let mut h = Sha256::new();
+    h.update(b"shz-whir-r1cs-relation/v1\0");
+    h.update((shape.num_cons as u64).to_le_bytes());
+    h.update((shape.num_vars as u64).to_le_bytes());
+    h.update((shape.num_io as u64).to_le_bytes());
+    for (tag, mat) in [(b"A", &shape.a), (b"B", &shape.b), (b"C", &shape.c)] {
+        h.update(tag);
+        h.update((mat.num_rows as u64).to_le_bytes());
+        h.update((mat.num_cols as u64).to_le_bytes());
+        h.update((mat.entries.len() as u64).to_le_bytes());
+        for e in &mat.entries {
+            h.update((e.row as u64).to_le_bytes());
+            h.update((e.col as u64).to_le_bytes());
+            h.update(e.val.as_canonical_u32().to_le_bytes());
+        }
+    }
+    hex::encode(h.finalize())
+}
+
+fn hash_whir_params(h: &mut Sha256, tag: &[u8], p: &spartan_whir::WhirParams) {
+    h.update(tag);
+    h.update((p.pow_bits as u64).to_le_bytes());
+    h.update((p.folding_factor as u64).to_le_bytes());
+    h.update((p.starting_log_inv_rate as u64).to_le_bytes());
+    h.update((p.rs_domain_initial_reduction_factor as u64).to_le_bytes());
+    match &p.folding_schedule {
+        None => h.update([0u8]),
+        Some(spartan_whir::WhirFoldingSchedule::Constant(c)) => {
+            h.update([1u8]);
+            h.update((*c as u64).to_le_bytes());
+        }
+        Some(spartan_whir::WhirFoldingSchedule::ConstantFromSecondRound { first, rest }) => {
+            h.update([2u8]);
+            h.update((*first as u64).to_le_bytes());
+            h.update((*rest as u64).to_le_bytes());
+        }
+        Some(spartan_whir::WhirFoldingSchedule::PerRound(factors)) => {
+            h.update([3u8]);
+            h.update((factors.len() as u64).to_le_bytes());
+            for &f in factors {
+                h.update((f as u64).to_le_bytes());
+            }
+        }
+    }
+    h.update((p.round_log_inv_rates.len() as u64).to_le_bytes());
+    for &r in &p.round_log_inv_rates {
+        h.update((r as u64).to_le_bytes());
+    }
+}
+
+/// Canonical explicit digest over every structured field of `SpartanSnarkConfig`.
+pub fn compute_canonical_config_sha256(cfg: &spartan_whir::SpartanSnarkConfig) -> String {
+    let mut h = Sha256::new();
+    h.update(b"shz-whir-snark-config/v1\0");
+    h.update([match cfg.matrix_closing {
+        spartan_whir::MatrixClosingMode::Spark => 1u8,
+        _ => 0u8,
+    }]);
+    h.update((cfg.security.security_level_bits as u64).to_le_bytes());
+    h.update((cfg.security.merkle_security_bits as u64).to_le_bytes());
+    h.update(format!("{:?}", cfg.security.soundness_assumption).as_bytes());
+    h.update(b"\0");
+    hash_whir_params(&mut h, b"witness", &cfg.whir_params);
+    match &cfg.spark_whir_params {
+        None => h.update([0u8]),
+        Some(sp) => {
+            h.update([1u8]);
+            hash_whir_params(&mut h, b"fixed_value", &sp.fixed_value);
+            hash_whir_params(&mut h, b"fixed_audit", &sp.fixed_audit);
+            hash_whir_params(&mut h, b"read", &sp.read);
+        }
+    }
+    hex::encode(h.finalize())
 }
 
 fn compute_key_cache_binding_sha256(
-    shape: &spartan_whir::R1csShape<F>,
-    cfg: &spartan_whir::SpartanSnarkConfig,
     cache_tag: &str,
+    relation_sha256: &str,
+    config_sha256: &str,
 ) -> String {
     let mut h = Sha256::new();
     h.update(KEY_CACHE_SCHEMA_VERSION.as_bytes());
     h.update(b"\0");
     h.update(cache_tag.as_bytes());
     h.update(b"\0");
-    h.update((shape.num_cons as u64).to_le_bytes());
-    h.update((shape.num_vars as u64).to_le_bytes());
-    h.update((shape.num_io as u64).to_le_bytes());
-    h.update((shape.a.entries.len() as u64).to_le_bytes());
-    h.update((shape.b.entries.len() as u64).to_le_bytes());
-    h.update((shape.c.entries.len() as u64).to_le_bytes());
-    h.update(format!("{cfg:?}").as_bytes());
+    h.update(relation_sha256.as_bytes());
+    h.update(b"\0");
+    h.update(config_sha256.as_bytes());
     hex::encode(h.finalize())
 }
 
-fn verify_key_cache_metadata(
+fn stream_sha256_file(path: &Path) -> Result<(String, u64), String> {
+    let mut f = File::open(path).map_err(|e| format!("open '{}' for streaming hash: {e}", path.display()))?;
+    let mut h = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    let mut total: u64 = 0;
+    loop {
+        let n = f.read(&mut buf).map_err(|e| format!("read '{}': {e}", path.display()))?;
+        if n == 0 {
+            break;
+        }
+        h.update(&buf[..n]);
+        total += n as u64;
+    }
+    Ok((hex::encode(h.finalize()), total))
+}
+
+struct HashingWriter<W: Write> {
+    inner: W,
+    hasher: Sha256,
+    bytes: u64,
+}
+
+impl<W: Write> HashingWriter<W> {
+    fn new(inner: W) -> Self {
+        Self {
+            inner,
+            hasher: Sha256::new(),
+            bytes: 0,
+        }
+    }
+
+    fn finish(mut self) -> io::Result<(W, String, u64)> {
+        self.inner.flush()?;
+        let digest = hex::encode(self.hasher.finalize());
+        Ok((self.inner, digest, self.bytes))
+    }
+}
+
+impl<W: Write> Write for HashingWriter<W> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        let n = self.inner.write(buf)?;
+        self.hasher.update(&buf[..n]);
+        self.bytes += n as u64;
+        Ok(n)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn verify_key_cache_metadata_v3(
     meta_path: &Path,
     vk_path: &Path,
+    pk_path: Option<&Path>,
     expected_tag: &str,
+    expected_relation_sha: &str,
+    expected_config_sha: &str,
     expected_binding_sha: &str,
+    expected_vk_pin: Option<&str>,
 ) -> Result<(), String> {
     if !meta_path.is_file() {
         return Err(format!(
-            "key cache binding failure: missing metadata '{}' for tag '{}' (refusing unbound/stale key cache)",
+            "key cache binding failure: missing atomic commit metadata '{}' for tag '{}' (refusing partial/unbound cache)",
             meta_path.display(),
             expected_tag
         ));
@@ -458,19 +609,47 @@ fn verify_key_cache_metadata(
             expected_tag, meta.cache_tag
         ));
     }
+    if meta.relation_sha256 != expected_relation_sha {
+        return Err(format!(
+            "key cache canonical R1CS relation mismatch for '{}': expected {}, got {}",
+            expected_tag, expected_relation_sha, meta.relation_sha256
+        ));
+    }
+    if meta.config_sha256 != expected_config_sha {
+        return Err(format!(
+            "key cache SNARK config mismatch for '{}': expected {}, got {}",
+            expected_tag, expected_config_sha, meta.config_sha256
+        ));
+    }
     if meta.binding_sha256 != expected_binding_sha {
         return Err(format!(
-            "key cache profile/shape binding mismatch for '{}': expected {}, got {}",
+            "key cache composite binding mismatch for '{}': expected {}, got {}",
             expected_tag, expected_binding_sha, meta.binding_sha256
         ));
     }
-    let vk_bytes = fs::read(vk_path).map_err(|e| format!("read cached vk for binding check: {e}"))?;
-    let actual_vk_sha = sha256_hex(&vk_bytes);
-    if actual_vk_sha != meta.vk_sha256 {
+    let (actual_vk_sha, actual_vk_bytes) = stream_sha256_file(vk_path)?;
+    if actual_vk_sha != meta.vk_sha256 || actual_vk_bytes != meta.vk_bytes {
         return Err(format!(
-            "key cache VK digest mismatch for '{}': expected {}, got {}",
-            expected_tag, meta.vk_sha256, actual_vk_sha
+            "key cache VK digest/length mismatch for '{}': meta=({}, {}), actual=({}, {})",
+            expected_tag, meta.vk_sha256, meta.vk_bytes, actual_vk_sha, actual_vk_bytes
         ));
+    }
+    if let Some(pin) = expected_vk_pin {
+        if actual_vk_sha != pin || meta.vk_sha256 != pin {
+            return Err(format!(
+                "key cache VK violates independent expected pin for '{}': pinned={}, cached={}",
+                expected_tag, pin, actual_vk_sha
+            ));
+        }
+    }
+    if let Some(pk_p) = pk_path {
+        let (actual_pk_sha, actual_pk_bytes) = stream_sha256_file(pk_p)?;
+        if actual_pk_sha != meta.pk_sha256 || actual_pk_bytes != meta.pk_bytes {
+            return Err(format!(
+                "key cache PK streaming digest/length mismatch for '{}': meta=({}, {}), actual=({}, {})",
+                expected_tag, meta.pk_sha256, meta.pk_bytes, actual_pk_sha, actual_pk_bytes
+            ));
+        }
     }
     Ok(())
 }
@@ -486,9 +665,21 @@ fn load_or_setup_keys(
         let pk_path = dir.join(format!("{cache_tag}.pk.bin"));
         let vk_path = dir.join(format!("{cache_tag}.vk.bin"));
         let meta_path = dir.join(format!("{cache_tag}.meta.json"));
-        let expected_binding = compute_key_cache_binding_sha256(shape, cfg, cache_tag);
-        if pk_path.is_file() && vk_path.is_file() {
-            verify_key_cache_metadata(&meta_path, &vk_path, cache_tag, &expected_binding)?;
+        let rel_sha = compute_canonical_r1cs_relation_sha256(shape);
+        let cfg_sha = compute_canonical_config_sha256(cfg);
+        let expected_binding = compute_key_cache_binding_sha256(cache_tag, &rel_sha, &cfg_sha);
+        let expected_pin = pinned_expected_vk_sha256_for_tag(cache_tag);
+        if meta_path.is_file() || pk_path.is_file() || vk_path.is_file() {
+            verify_key_cache_metadata_v3(
+                &meta_path,
+                &vk_path,
+                Some(&pk_path),
+                cache_tag,
+                &rel_sha,
+                &cfg_sha,
+                &expected_binding,
+                expected_pin,
+            )?;
             let t0 = Instant::now();
             let mut pk: PoseidonProvingKey<EF> = bincode::deserialize_from(BufReader::new(
                 File::open(&pk_path).map_err(|e| format!("open pk: {e}"))?,
@@ -508,33 +699,73 @@ fn load_or_setup_keys(
         let (pk, vk) = WhirProtocol::setup_with_config(shape, cfg)
             .map_err(|e| format!("SPARK setup failed: {e:?}"))?;
         let setup_s = t0.elapsed().as_secs_f64();
-        // Stream to temp files + atomic rename so concurrent readers never see partial files
-        // and we avoid holding a 350+ MiB serialized PK buffer in RAM.
-        let pk_tmp = dir.join(format!("{cache_tag}.{}.pk.tmp", std::process::id()));
-        let vk_tmp = dir.join(format!("{cache_tag}.{}.vk.tmp", std::process::id()));
-        let meta_tmp = dir.join(format!("{cache_tag}.{}.meta.tmp", std::process::id()));
-        {
-            let mut w = BufWriter::new(File::create(&pk_tmp).map_err(|e| format!("create pk: {e}"))?);
-            bincode::serialize_into(&mut w, &pk).map_err(|e| format!("ser pk: {e}"))?;
-        }
-        let vk_bytes = bincode::serialize(&vk).map_err(|e| format!("ser vk: {e}"))?;
-        let vk_sha = sha256_hex(&vk_bytes);
-        fs::write(&vk_tmp, &vk_bytes).map_err(|e| format!("write vk tmp: {e}"))?;
-        drop(vk_bytes);
-        let meta = KeyCacheMetadata {
-            schema_version: KEY_CACHE_SCHEMA_VERSION.to_owned(),
-            cache_tag: cache_tag.to_owned(),
-            binding_sha256: expected_binding,
-            vk_sha256: vk_sha,
+        // Failure-atomic publication: stream PK & VK to temp files while computing SHA-256,
+        // fsync all temps, rename PK & VK, then rename meta LAST as the atomic commit marker.
+        let pid = std::process::id();
+        let pk_tmp = dir.join(format!("{cache_tag}.{pid}.pk.tmp"));
+        let vk_tmp = dir.join(format!("{cache_tag}.{pid}.vk.tmp"));
+        let meta_tmp = dir.join(format!("{cache_tag}.{pid}.meta.tmp"));
+        let cleanup_temps = || {
+            let _ = fs::remove_file(&pk_tmp);
+            let _ = fs::remove_file(&vk_tmp);
+            let _ = fs::remove_file(&meta_tmp);
         };
-        fs::write(&meta_tmp, serde_json::to_vec_pretty(&meta).unwrap())
-            .map_err(|e| format!("write meta tmp: {e}"))?;
-        let _ = fs::rename(&pk_tmp, &pk_path);
-        let _ = fs::rename(&vk_tmp, &vk_path);
-        let _ = fs::rename(&meta_tmp, &meta_path);
-        let _ = fs::remove_file(&pk_tmp);
-        let _ = fs::remove_file(&vk_tmp);
-        let _ = fs::remove_file(&meta_tmp);
+        let publish_res: Result<(), String> = (|| {
+            let (pk_sha, pk_bytes) = {
+                let f = File::create(&pk_tmp).map_err(|e| format!("create pk tmp: {e}"))?;
+                let mut hw = HashingWriter::new(BufWriter::new(f));
+                bincode::serialize_into(&mut hw, &pk).map_err(|e| format!("ser pk: {e}"))?;
+                let (bw, digest, len) = hw.finish().map_err(|e| format!("flush pk tmp: {e}"))?;
+                let f_inner = bw.into_inner().map_err(|e| format!("into_inner pk tmp: {e}"))?;
+                f_inner.sync_all().map_err(|e| format!("fsync pk tmp: {e}"))?;
+                (digest, len)
+            };
+            let (vk_sha, vk_bytes) = {
+                let f = File::create(&vk_tmp).map_err(|e| format!("create vk tmp: {e}"))?;
+                let mut hw = HashingWriter::new(BufWriter::new(f));
+                bincode::serialize_into(&mut hw, &vk).map_err(|e| format!("ser vk: {e}"))?;
+                let (bw, digest, len) = hw.finish().map_err(|e| format!("flush vk tmp: {e}"))?;
+                let f_inner = bw.into_inner().map_err(|e| format!("into_inner vk tmp: {e}"))?;
+                f_inner.sync_all().map_err(|e| format!("fsync vk tmp: {e}"))?;
+                (digest, len)
+            };
+            if let Some(pin) = expected_pin {
+                if vk_sha != pin {
+                    return Err(format!(
+                        "freshly generated VK for '{cache_tag}' ({vk_sha}) disagrees with independent expected pin ({pin})"
+                    ));
+                }
+            }
+            let meta = KeyCacheMetadata {
+                schema_version: KEY_CACHE_SCHEMA_VERSION.to_owned(),
+                cache_tag: cache_tag.to_owned(),
+                relation_sha256: rel_sha,
+                config_sha256: cfg_sha,
+                binding_sha256: expected_binding,
+                vk_sha256: vk_sha,
+                vk_bytes,
+                pk_sha256: pk_sha,
+                pk_bytes,
+            };
+            {
+                let mut f = File::create(&meta_tmp).map_err(|e| format!("create meta tmp: {e}"))?;
+                f.write_all(&serde_json::to_vec_pretty(&meta).unwrap())
+                    .map_err(|e| format!("write meta tmp: {e}"))?;
+                f.sync_all().map_err(|e| format!("fsync meta tmp: {e}"))?;
+            }
+            fs::rename(&pk_tmp, &pk_path).map_err(|e| format!("atomic rename pk: {e}"))?;
+            fs::rename(&vk_tmp, &vk_path).map_err(|e| format!("atomic rename vk: {e}"))?;
+            // Commit marker published LAST!
+            fs::rename(&meta_tmp, &meta_path).map_err(|e| format!("atomic rename meta: {e}"))?;
+            if let Ok(d) = File::open(dir) {
+                let _ = d.sync_all();
+            }
+            Ok(())
+        })();
+        if let Err(e) = publish_res {
+            cleanup_temps();
+            return Err(e);
+        }
         return Ok((pk, vk, setup_s, false, Some(vk_path)));
     }
     let t0 = Instant::now();
@@ -565,11 +796,28 @@ fn load_or_setup_active_keys(
                 let mut disk_hit = false;
                 let vk = if let Some(dir) = key_cache_dir {
                     fs::create_dir_all(dir).map_err(|e| format!("mkdir key_cache: {e}"))?;
+                    let pk_path = dir.join(format!("{cache_tag}.pk.bin"));
                     let vk_path = dir.join(format!("{cache_tag}.vk.bin"));
                     let meta_path = dir.join(format!("{cache_tag}.meta.json"));
-                    let expected_binding = compute_key_cache_binding_sha256(shape, cfg, cache_tag);
-                    if vk_path.is_file() {
-                        verify_key_cache_metadata(&meta_path, &vk_path, cache_tag, &expected_binding)?;
+                    let rel_sha = compute_canonical_r1cs_relation_sha256(shape);
+                    let cfg_sha = compute_canonical_config_sha256(cfg);
+                    let expected_binding = compute_key_cache_binding_sha256(cache_tag, &rel_sha, &cfg_sha);
+                    let expected_pin = pinned_expected_vk_sha256_for_tag(cache_tag);
+                    if meta_path.is_file() || vk_path.is_file() || pk_path.is_file() {
+                        verify_key_cache_metadata_v3(
+                            &meta_path,
+                            &vk_path,
+                            if pk_path.is_file() {
+                                Some(pk_path.as_path())
+                            } else {
+                                None
+                            },
+                            cache_tag,
+                            &rel_sha,
+                            &cfg_sha,
+                            &expected_binding,
+                            expected_pin,
+                        )?;
                         let mut vk: PoseidonVerifyingKey<EF> = bincode::deserialize_from(
                             BufReader::new(File::open(&vk_path).map_err(|e| format!("open vk: {e}"))?),
                         )
@@ -1745,52 +1993,231 @@ mod gpu_settlement_tests {
 mod cache_binding_and_backend_tests {
     use super::*;
 
+    fn sample_r1cs_shape() -> spartan_whir::R1csShape<F> {
+        let mut b = r1cs::Builder::default();
+        let x = b.input_bytes(&[0x5a; 32]);
+        let y = b.input_bytes(&[0x3c; 32]);
+        for i in 0..32 {
+            b.equal(x[i][0], y[i][1]);
+            b.equal(x[i][2], y[i][3]);
+        }
+        let (shape, _witness, _public) = b.finish();
+        shape
+    }
+
     #[test]
-    fn key_cache_version_profile_and_vk_binding_fails_closed() {
+    fn canonical_r1cs_relation_hash_detects_same_shape_coeff_and_order_mutations() {
+        let shape = sample_r1cs_shape();
+        let h_orig = compute_canonical_r1cs_relation_sha256(&shape);
+
+        // 1. Same-shape altered coefficient value (dimensions & entry counts IDENTICAL!)
+        let mut altered_val = shape.clone();
+        assert!(!altered_val.a.entries.is_empty());
+        altered_val.a.entries[0].val += F::ONE;
+        assert_eq!(altered_val.num_cons, shape.num_cons);
+        assert_eq!(altered_val.num_vars, shape.num_vars);
+        assert_eq!(altered_val.num_io, shape.num_io);
+        assert_eq!(altered_val.a.entries.len(), shape.a.entries.len());
+        assert_ne!(
+            compute_canonical_r1cs_relation_sha256(&altered_val),
+            h_orig,
+            "same-shape altered coefficient MUST change canonical relation digest"
+        );
+
+        // 2. Same-shape reordered sparse entries (same multiset, dimensions, and counts!)
+        let mut reordered = shape.clone();
+        assert!(reordered.a.entries.len() >= 2);
+        reordered.a.entries.swap(0, 1);
+        assert_ne!(
+            compute_canonical_r1cs_relation_sha256(&reordered),
+            h_orig,
+            "same-shape reordered sparse entries MUST change canonical relation digest"
+        );
+
+        // 3. Same-shape altered (row, col) coordinate
+        let mut altered_col = shape.clone();
+        altered_col.a.entries[0].col ^= 1;
+        assert_ne!(
+            compute_canonical_r1cs_relation_sha256(&altered_col),
+            h_orig,
+            "same-shape altered column coordinate MUST change canonical relation digest"
+        );
+
+        // 4. Structured config digest distinguishes WHIR profiles
+        let cfg_gc = gc_tuned_spark_config(&shape).unwrap();
+        let cfg_rec = recommended_spark_config(&shape).unwrap();
+        assert_ne!(
+            compute_canonical_config_sha256(&cfg_gc),
+            compute_canonical_config_sha256(&cfg_rec),
+            "structured SNARK config digest MUST distinguish r1_f6_4_p16 from r6_f7_4_p24"
+        );
+    }
+
+    #[test]
+    fn key_cache_v3_binding_pin_streaming_pk_and_atomic_publish_fail_closed() {
         let dir = std::env::temp_dir().join(format!(
-            "shz_keycache_bind_test_{}",
+            "shz_keycache_v3_bind_test_{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
+        let pk_path = dir.join("shard_k1_gc1.pk.bin");
         let vk_path = dir.join("shard_k1_gc1.vk.bin");
         let meta_path = dir.join("shard_k1_gc1.meta.json");
-        let dummy_vk = b"dummy-vk-bytes-for-binding-test";
+
+        let shape = sample_r1cs_shape();
+        let cfg = gc_tuned_spark_config(&shape).unwrap();
+        let rel_sha = compute_canonical_r1cs_relation_sha256(&shape);
+        let cfg_sha = compute_canonical_config_sha256(&cfg);
+        let bind_sha = compute_key_cache_binding_sha256("shard_k1_gc1", &rel_sha, &cfg_sha);
+
+        let dummy_pk = b"dummy-pk-bytes-for-streaming-sha256-v3-test";
+        let dummy_vk = b"dummy-vk-bytes-for-v3-binding-test";
+        fs::write(&pk_path, dummy_pk).unwrap();
         fs::write(&vk_path, dummy_vk).unwrap();
+        let pk_sha = sha256_hex(dummy_pk);
         let vk_sha = sha256_hex(dummy_vk);
-        let expected_bind = sha256_hex(b"r1_f6_4_p16-shape-v2");
 
-        // 1. Missing .meta.json MUST fail closed
-        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+        // 1. Missing .meta.json (simulated crash before commit marker rename) MUST fail closed
+        assert!(verify_key_cache_metadata_v3(
+            &meta_path,
+            &vk_path,
+            Some(&pk_path),
+            "shard_k1_gc1",
+            &rel_sha,
+            &cfg_sha,
+            &bind_sha,
+            Some(&vk_sha),
+        )
+        .is_err());
 
-        // 2. Valid metadata passes
+        // 2. Valid v3 metadata with matching pin passes
         let good = KeyCacheMetadata {
             schema_version: KEY_CACHE_SCHEMA_VERSION.to_owned(),
             cache_tag: "shard_k1_gc1".to_owned(),
-            binding_sha256: expected_bind.clone(),
+            relation_sha256: rel_sha.clone(),
+            config_sha256: cfg_sha.clone(),
+            binding_sha256: bind_sha.clone(),
             vk_sha256: vk_sha.clone(),
+            vk_bytes: dummy_vk.len() as u64,
+            pk_sha256: pk_sha.clone(),
+            pk_bytes: dummy_pk.len() as u64,
         };
         fs::write(&meta_path, serde_json::to_vec_pretty(&good).unwrap()).unwrap();
-        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_ok());
+        assert!(verify_key_cache_metadata_v3(
+            &meta_path,
+            &vk_path,
+            Some(&pk_path),
+            "shard_k1_gc1",
+            &rel_sha,
+            &cfg_sha,
+            &bind_sha,
+            Some(&vk_sha),
+        )
+        .is_ok());
 
-        // 3. Version mismatch MUST fail closed
-        let mut bad_ver = good.clone();
-        bad_ver.schema_version = "shz-whir-keycache/v1".to_owned();
-        fs::write(&meta_path, serde_json::to_vec_pretty(&bad_ver).unwrap()).unwrap();
-        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+        // 3. Stale v2 metadata schema MUST fail closed
+        let mut stale_v2 = good.clone();
+        stale_v2.schema_version = "shz-whir-keycache/v2".to_owned();
+        fs::write(&meta_path, serde_json::to_vec_pretty(&stale_v2).unwrap()).unwrap();
+        assert!(verify_key_cache_metadata_v3(
+            &meta_path,
+            &vk_path,
+            Some(&pk_path),
+            "shard_k1_gc1",
+            &rel_sha,
+            &cfg_sha,
+            &bind_sha,
+            Some(&vk_sha),
+        )
+        .is_err());
 
-        // 4. Profile/shape binding mismatch MUST fail closed
-        let mut bad_prof = good.clone();
-        bad_prof.binding_sha256 = sha256_hex(b"r6_f7_4_p24-different-profile");
-        fs::write(&meta_path, serde_json::to_vec_pretty(&bad_prof).unwrap()).unwrap();
-        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
-
-        // 5. Tampered VK bytes MUST fail closed
+        // 4. Same-shape altered R1CS relation digest MUST fail closed
         fs::write(&meta_path, serde_json::to_vec_pretty(&good).unwrap()).unwrap();
-        fs::write(&vk_path, b"tampered-vk-bytes").unwrap();
-        assert!(verify_key_cache_metadata(&meta_path, &vk_path, "shard_k1_gc1", &expected_bind).is_err());
+        let mut altered_shape = shape.clone();
+        altered_shape.a.entries[0].val += F::ONE;
+        let bad_rel = compute_canonical_r1cs_relation_sha256(&altered_shape);
+        let bad_bind = compute_key_cache_binding_sha256("shard_k1_gc1", &bad_rel, &cfg_sha);
+        assert!(verify_key_cache_metadata_v3(
+            &meta_path,
+            &vk_path,
+            Some(&pk_path),
+            "shard_k1_gc1",
+            &bad_rel,
+            &cfg_sha,
+            &bad_bind,
+            Some(&vk_sha),
+        )
+        .is_err());
 
-        // 6. CPU-only build MUST refuse `--backend gpu` (no silent fallback)
+        // 5. Self-consistent substituted local meta.json + vk.bin MUST fail closed against independent expected VK pin!
+        assert!(
+            verify_key_cache_metadata_v3(
+                &meta_path,
+                &vk_path,
+                Some(&pk_path),
+                "shard_k1_gc1",
+                &rel_sha,
+                &cfg_sha,
+                &bind_sha,
+                pinned_expected_vk_sha256_for_tag("shard_k1_gc1"),
+            )
+            .is_err(),
+            "self-consistent local meta+vk substitution MUST be rejected by independent expected VK pin"
+        );
+
+        // 6. Tampered PK bytes MUST fail closed via streaming pk_sha256 check
+        fs::write(&pk_path, b"tampered-pk-bytes-same-or-different-length!").unwrap();
+        assert!(verify_key_cache_metadata_v3(
+            &meta_path,
+            &vk_path,
+            Some(&pk_path),
+            "shard_k1_gc1",
+            &rel_sha,
+            &cfg_sha,
+            &bind_sha,
+            Some(&vk_sha),
+        )
+        .is_err());
+        fs::write(&pk_path, dummy_pk).unwrap();
+
+        // 7. Tampered VK bytes MUST fail closed via streaming vk_sha256 check
+        fs::write(&vk_path, b"tampered-vk-bytes").unwrap();
+        assert!(verify_key_cache_metadata_v3(
+            &meta_path,
+            &vk_path,
+            Some(&pk_path),
+            "shard_k1_gc1",
+            &rel_sha,
+            &cfg_sha,
+            &bind_sha,
+            Some(&vk_sha),
+        )
+        .is_err());
+
+        // 8. Leftover crash temp files without committed files allow clean atomic recovery
+        let crash_dir = dir.join("crash_recovery");
+        fs::create_dir_all(&crash_dir).unwrap();
+        fs::write(crash_dir.join("custom_tag.999.pk.tmp"), b"half-written-pk").unwrap();
+        fs::write(crash_dir.join("custom_tag.999.vk.tmp"), b"half-written-vk").unwrap();
+        let (pk_fresh, vk_fresh, _s, hit_first, _vp) =
+            load_or_setup_keys(&shape, &cfg, "custom_tag", Some(&crash_dir))
+                .expect("leftover tmp files must not block clean atomic publish");
+        assert!(!hit_first);
+        let (_pk_hit, _vk_hit, _s2, hit_second, _vp2) =
+            load_or_setup_keys(&shape, &cfg, "custom_tag", Some(&crash_dir))
+                .expect("published v3 cache must verify and load cleanly");
+        assert!(hit_second);
+        drop((pk_fresh, vk_fresh));
+
+        // 9. Deleting meta.json (partial publish crash after pk/vk rename) MUST fail closed on next load
+        fs::remove_file(crash_dir.join("custom_tag.meta.json")).unwrap();
+        assert!(
+            load_or_setup_keys(&shape, &cfg, "custom_tag", Some(&crash_dir)).is_err(),
+            "partial cache missing atomic commit meta.json MUST fail closed"
+        );
+
+        // 10. CPU-only build MUST refuse `--backend gpu` (no silent fallback)
         #[cfg(not(feature = "gpu"))]
         {
             assert!(ProverBackend::parse("gpu", DEFAULT_VRAM_CAP_MIB).is_err());
