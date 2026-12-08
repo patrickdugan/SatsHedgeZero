@@ -1,0 +1,6 @@
+name = "char_integration"
+version = "0.1.0"
+defaultTargets = ["CharIntegration"]
+
+[[lean_lib]]
+name = "CharIntegration"

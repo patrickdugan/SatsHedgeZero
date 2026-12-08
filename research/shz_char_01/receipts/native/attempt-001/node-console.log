@@ -1,0 +1,759 @@
+2026-12-06T00:09:44Z Bitcoin Core version v30.0.0 (release build)
+2026-12-06T00:09:44Z parameter interaction: -listen=0 -> setting -natpmp=0
+2026-12-06T00:09:44Z parameter interaction: -listen=0 -> setting -listenonion=0
+2026-12-06T00:09:44Z parameter interaction: -listen=0 -> setting -i2pacceptincoming=0
+2026-12-06T00:09:44Z parameter interaction: -charenable=1 -> setting -zmqpubleader=tcp://127.0.0.1:28332
+2026-12-06T00:09:44Z parameter interaction: -charenable=1 -> setting -zmqpubdecisionroll=tcp://127.0.0.1:28332
+2026-12-06T00:09:44Z [warning] parameter interaction: -charenable=1 but this binary is built without ZMQ; CHAR ZMQ notifications are disabled
+2026-12-06T00:09:44Z Using the 'x86_shani(1way;2way)' SHA256 implementation
+2026-12-06T00:09:44Z Using RdSeed as an additional entropy source
+2026-12-06T00:09:44Z Using RdRand as an additional entropy source
+2026-12-06T00:09:44Z Default data directory /home/agent/.bitcoin
+2026-12-06T00:09:44Z Using data directory /tmp/shz-char-private-regtest-7oua3m5l/regtest
+2026-12-06T00:09:44Z Config file: /tmp/shz-char-private-regtest-7oua3m5l/bitcoin.conf (not found, skipping)
+2026-12-06T00:09:44Z Command-line arg: charattestintervalms="50"
+2026-12-06T00:09:44Z Command-line arg: charbatchverifyminconnseconds="0"
+2026-12-06T00:09:44Z Command-line arg: charenable="1"
+2026-12-06T00:09:44Z Command-line arg: charpeertarget="0"
+2026-12-06T00:09:44Z Command-line arg: charprocessintervalms="50"
+2026-12-06T00:09:44Z Command-line arg: charstakeactivationlag="2"
+2026-12-06T00:09:44Z Command-line arg: charstakeepochlength="18"
+2026-12-06T00:09:44Z Command-line arg: connect="0"
+2026-12-06T00:09:44Z Command-line arg: daemon="0"
+2026-12-06T00:09:44Z Command-line arg: datadir="/tmp/shz-char-private-regtest-7oua3m5l"
+2026-12-06T00:09:44Z Command-line arg: discover="0"
+2026-12-06T00:09:44Z Command-line arg: dnsseed="0"
+2026-12-06T00:09:44Z Command-line arg: fallbackfee="0.00001"
+2026-12-06T00:09:44Z Command-line arg: listen="0"
+2026-12-06T00:09:44Z Command-line arg: networkactive="0"
+2026-12-06T00:09:44Z Command-line arg: regtest=""
+2026-12-06T00:09:44Z Command-line arg: rpcallowip="127.0.0.1"
+2026-12-06T00:09:44Z Command-line arg: rpcbind="127.0.0.1"
+2026-12-06T00:09:44Z Command-line arg: rpcport="47189"
+2026-12-06T00:09:44Z Command-line arg: server="1"
+2026-12-06T00:09:44Z Using at most 125 automatic connections (16384 file descriptors available)
+2026-12-06T00:09:44Z scheduler thread start
+2026-12-06T00:09:44Z Binding RPC on address 127.0.0.1 port 47189
+2026-12-06T00:09:44Z Generated RPC authentication cookie /tmp/shz-char-private-regtest-7oua3m5l/regtest/.cookie
+2026-12-06T00:09:44Z Permissions used for cookie: rw-------
+2026-12-06T00:09:44Z Using random cookie authentication.
+2026-12-06T00:09:44Z Starting HTTP server with 16 worker threads
+2026-12-06T00:09:44Z Using wallet directory /tmp/shz-char-private-regtest-7oua3m5l/regtest/wallets
+2026-12-06T00:09:44Z init message: Verifying wallet(s)…
+2026-12-06T00:09:44Z Using /16 prefix for IP bucketing
+2026-12-06T00:09:44Z init message: Loading P2P addresses…
+2026-12-06T00:09:44Z Creating peers.dat because the file was not found ("/tmp/shz-char-private-regtest-7oua3m5l/regtest/peers.dat")
+2026-12-06T00:09:44Z init message: Loading banlist…
+2026-12-06T00:09:44Z Recreating the banlist database
+2026-12-06T00:09:44Z SetNetworkActive: false
+2026-12-06T00:09:44Z /tmp/shz-char-private-regtest-7oua3m5l/regtest/fee_estimates.dat is not found. Continue anyway.
+2026-12-06T00:09:44Z Cache configuration:
+2026-12-06T00:09:44Z * Using 2.0 MiB for block index database
+2026-12-06T00:09:44Z * Using 8.0 MiB for chain state database
+2026-12-06T00:09:44Z * Using 440.0 MiB for in-memory UTXO set (plus up to 286.1 MiB of unused mempool space)
+2026-12-06T00:09:44Z Script verification uses 8 additional threads
+2026-12-06T00:09:44Z Using obfuscation key for blocksdir *.dat files (/tmp/shz-char-private-regtest-7oua3m5l/regtest/blocks): '71d7bacc1acdcd57'
+2026-12-06T00:09:44Z Opening LevelDB in /tmp/shz-char-private-regtest-7oua3m5l/regtest/blocks/index
+2026-12-06T00:09:44Z Opened LevelDB successfully
+2026-12-06T00:09:44Z Using obfuscation key for /tmp/shz-char-private-regtest-7oua3m5l/regtest/blocks/index: 0000000000000000
+2026-12-06T00:09:44Z Using 16 MiB out of 16 MiB requested for signature cache, able to store 524288 elements
+2026-12-06T00:09:44Z Using 16 MiB out of 16 MiB requested for script execution cache, able to store 524288 elements
+2026-12-06T00:09:44Z init message: Loading block index…
+2026-12-06T00:09:44Z Validating signatures for all blocks.
+2026-12-06T00:09:44Z Setting nMinimumChainWork=0000000000000000000000000000000000000000000000000000000000000000
+2026-12-06T00:09:44Z Loading block index db: last block file = 0
+2026-12-06T00:09:44Z Loading block index db: last block file info: CBlockFileInfo(blocks=0, size=0, heights=0...0, time=1970-01-01...1970-01-01)
+2026-12-06T00:09:44Z Checking all blk files are present...
+2026-12-06T00:09:44Z Initializing chainstate Chainstate [ibd] @ height -1 (null)
+2026-12-06T00:09:44Z Opening LevelDB in /tmp/shz-char-private-regtest-7oua3m5l/regtest/chainstate
+2026-12-06T00:09:44Z Opened LevelDB successfully
+2026-12-06T00:09:44Z Wrote new obfuscation key for /tmp/shz-char-private-regtest-7oua3m5l/regtest/chainstate: ff9a88d756ebdbfa
+2026-12-06T00:09:44Z Using obfuscation key for /tmp/shz-char-private-regtest-7oua3m5l/regtest/chainstate: ff9a88d756ebdbfa
+2026-12-06T00:09:44Z init message: Verifying blocks…
+2026-12-06T00:09:44Z Block index and chainstate loaded
+2026-12-06T00:09:44Z Using SQLite Version 3.46.1
+2026-12-06T00:09:44Z Script verification uses 5 additional threads
+2026-12-06T00:09:44Z Opening LevelDB in /tmp/shz-char-private-regtest-7oua3m5l/regtest/indexes/charbondindex
+2026-12-06T00:09:44Z Opened LevelDB successfully
+2026-12-06T00:09:44Z Using obfuscation key for /tmp/shz-char-private-regtest-7oua3m5l/regtest/indexes/charbondindex: 0000000000000000
+2026-12-06T00:09:44Z [char:info] Attestation store initialized at /tmp/shz-char-private-regtest-7oua3m5l/regtest/char/bamboo_db
+2026-12-06T00:09:44Z Initializing Char::AttestationIndex at /tmp/shz-char-private-regtest-7oua3m5l/regtest/char/attestations
+2026-12-06T00:09:44Z Opening LevelDB in /tmp/shz-char-private-regtest-7oua3m5l/regtest/char/attestations
+2026-12-06T00:09:44Z Opened LevelDB successfully
+2026-12-06T00:09:44Z Wrote new obfuscation key for /tmp/shz-char-private-regtest-7oua3m5l/regtest/char/attestations: 32acd9cccf9d7ef7
+2026-12-06T00:09:44Z Using obfuscation key for /tmp/shz-char-private-regtest-7oua3m5l/regtest/char/attestations: 32acd9cccf9d7ef7
+2026-12-06T00:09:44Z Processing attestation ballot keys...
+2026-12-06T00:09:44Z Found 0 live attestations across 0 chains
+2026-12-06T00:09:44Z Loaded 0 valid chains containing 0 total messages
+2026-12-06T00:09:44Z Char::AttestationIndex initialization complete: 0 chains loaded with 0 messages indexed
+2026-12-06T00:09:44Z Char::AttestationWorkerImpl initialized successfully
+2026-12-06T00:09:44Z Setting NODE_NETWORK on non-prune mode
+2026-12-06T00:09:44Z initload thread start
+2026-12-06T00:09:44Z UpdateTip: new best=0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206 height=0 version=0x00000001 log2_work=1.000000 tx=1 date='2011-02-02T23:16:42Z' progress=0.000002 cache=0.3MiB(0txo)
+2026-12-06T00:09:44Z Failed to open mempool file. Continuing anyway.
+2026-12-06T00:09:44Z initload thread exit
+2026-12-06T00:09:44Z charbondindex thread start
+2026-12-06T00:09:44Z charbondindex is enabled
+2026-12-06T00:09:44Z charbondindex thread exit
+2026-12-06T00:09:44Z Requested reindexing bonds after block 0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206 (height 0)
+2026-12-06T00:09:44Z Starting Char::AttestationWorkerImpl processing thread
+2026-12-06T00:09:44Z block tree size = 1
+2026-12-06T00:09:44Z nBestHeight = 0
+2026-12-06T00:09:44Z init message: Starting network threads…
+2026-12-06T00:09:44Z DNS seeding disabled
+2026-12-06T00:09:44Z net thread start
+2026-12-06T00:09:44Z addcon thread start
+2026-12-06T00:09:44Z init message: Done loading
+2026-12-06T00:09:44Z msghand thread start
+2026-12-06T00:09:44Z Using wallet /tmp/shz-char-private-regtest-7oua3m5l/regtest/wallets/qualification
+2026-12-06T00:09:44Z init message: Loading wallet…
+2026-12-06T00:09:44Z [qualification] Legacy Wallet Keys: 0 plaintext, 0 encrypted, 0 w/ metadata, 0 total.
+2026-12-06T00:09:44Z [qualification] Descriptors: 0, Descriptor Keys: 0 plaintext, 0 encrypted, 0 total.
+2026-12-06T00:09:44Z [qualification] Setting spkMan to active: id = 67ccd7a29750c564c11693998d6506b296a24d55923c8b5f0c99d964dae050a3, type = legacy, internal = false
+2026-12-06T00:09:44Z [qualification] Setting spkMan to active: id = b2d54bcb01ba26e54d7de9ae7b218f450ef9b928bece5bd290dc34327d85edc9, type = p2sh-segwit, internal = false
+2026-12-06T00:09:44Z [qualification] Setting spkMan to active: id = c8d0841104241c6b80aa5ecfa4925f031dd77af7a9745a157fe717f837f457a3, type = bech32, internal = false
+2026-12-06T00:09:44Z [qualification] Setting spkMan to active: id = cf91e45273a26dac989f6296e8d32da6012088bc82a3ae90a48b7238533f36b4, type = bech32m, internal = false
+2026-12-06T00:09:44Z [qualification] Setting spkMan to active: id = a39fa3be9c890cdf0b2a1340a8bdd0c18e4bffe10d2076a1040e66e799217287, type = legacy, internal = true
+2026-12-06T00:09:45Z [qualification] Setting spkMan to active: id = 245879f416f91e1631aa322e8cbd416f4225ba59f9060b71de0a12926c73a27d, type = p2sh-segwit, internal = true
+2026-12-06T00:09:45Z [qualification] Setting spkMan to active: id = 60f679f81c12009ec72e1de239f6160d0a307b7257b9c1a0862ca3b6752676db, type = bech32, internal = true
+2026-12-06T00:09:45Z [qualification] Setting spkMan to active: id = 8620683a5065f491382f05f96420cb271c8bea12ee954f5d0a1957b77fb3d0e6, type = bech32m, internal = true
+2026-12-06T00:09:45Z [qualification] Wallet completed loading in             417ms
+2026-12-06T00:09:45Z [qualification] setKeyPool.size() = 8000
+2026-12-06T00:09:45Z [qualification] mapWallet.size() = 0
+2026-12-06T00:09:45Z [qualification] m_address_book.size() = 0
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z Leaving InitialBlockDownload (latching to false)
+2026-12-06T00:09:45Z UpdateTip: new best=09da2aa6d479cc5a477997009ea576e51b4517c1edbe71737342a12185bf1664 height=1 version=0x20000000 log2_work=2.000000 tx=2 date='2026-12-06T00:09:45Z' progress=1.000000 cache=0.3MiB(1txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1f018f0927d2e885cc08b2cd8938dc2bf3cc421fb2bfde27085ab8dc18d1fa3f height=2 version=0x20000000 log2_work=2.584963 tx=3 date='2026-12-06T00:09:46Z' progress=1.000000 cache=0.3MiB(2txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=157857e08376b74150ec4473732753791015a4b8ccd8fbc7509619497d79f334 height=3 version=0x20000000 log2_work=3.000000 tx=4 date='2026-12-06T00:09:46Z' progress=1.000000 cache=0.3MiB(3txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=45a43592061caeb20fe25793c4b5f36d594409ea9030422c3e6947219b4f8d0a height=4 version=0x20000000 log2_work=3.321928 tx=5 date='2026-12-06T00:09:47Z' progress=1.000000 cache=0.3MiB(4txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=40272980d9211b8ea384ced2f760c49ace0a9eab4e66bb64a35eb02a9d0b9abf height=5 version=0x20000000 log2_work=3.584963 tx=6 date='2026-12-06T00:09:47Z' progress=1.000000 cache=0.3MiB(5txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 532b22172a318b0d7c74669b61a33f1ff579a2cb818278edd12de52af0cf4822  new Confirmed (block=09da2aa6d479cc5a477997009ea576e51b4517c1edbe71737342a12185bf1664, height=1, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 2852623ababcd0ebe6b37c70ca5ebc7d97ddbf160f6896d9d6ddd3e85ea292b3  new Confirmed (block=1f018f0927d2e885cc08b2cd8938dc2bf3cc421fb2bfde27085ab8dc18d1fa3f, height=2, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 1387b6d78906f50e9b1a508b32ec8a904a026fad1363bc55884ca91e41dd948e  new Confirmed (block=157857e08376b74150ec4473732753791015a4b8ccd8fbc7509619497d79f334, height=3, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet d62d5759b219df812c7f6a4b54b65542d3b6b7915b6df82f410697bf3b8c78b9  new Confirmed (block=45a43592061caeb20fe25793c4b5f36d594409ea9030422c3e6947219b4f8d0a, height=4, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 40272980d9211b8ea384ced2f760c49ace0a9eab4e66bb64a35eb02a9d0b9abf (height 5)
+2026-12-06T00:09:45Z [qualification] AddToWallet 6fd3e4139f13f5764a253d926d8d4bf0a31a083b0d10f44679999380b9a11046  new Confirmed (block=40272980d9211b8ea384ced2f760c49ace0a9eab4e66bb64a35eb02a9d0b9abf, height=5, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=1506e1cf2120b88d5a29d7f3917ecf2f4aebc987e6af73d1529b1d0dcb2a936d height=6 version=0x20000000 log2_work=3.807355 tx=7 date='2026-12-06T00:09:47Z' progress=1.000000 cache=0.3MiB(6txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=141ce95f6f03429a4ea812ec795b73fa409e93a83667aece63d37b6ffe645e02 height=7 version=0x20000000 log2_work=4.000000 tx=8 date='2026-12-06T00:09:47Z' progress=1.000000 cache=0.3MiB(7txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=10fa8828c29faff05bae28530d2cf0c786648427a984527bbc8e1ddac735c59d height=8 version=0x20000000 log2_work=4.169925 tx=9 date='2026-12-06T00:09:48Z' progress=1.000000 cache=0.3MiB(8txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=60baf9f88b88fd1aa1d3a1489e391b42e216f8ef0aacc1641826217d6914fb55 height=9 version=0x20000000 log2_work=4.321928 tx=10 date='2026-12-06T00:09:48Z' progress=1.000000 cache=0.3MiB(9txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 4b7b0ab3c075c8a1524dab124ebcdf8026b8a2ddbd8d632c39d5a34fbe6b0de2  new Confirmed (block=1506e1cf2120b88d5a29d7f3917ecf2f4aebc987e6af73d1529b1d0dcb2a936d, height=6, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=67937751a38a859a5e8c366551ada0786e536265d80a3a9168a84225062d2a08 height=10 version=0x20000000 log2_work=4.459432 tx=11 date='2026-12-06T00:09:48Z' progress=1.000000 cache=0.3MiB(10txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 20db425f0899f0b09bbd19d31d9a6a2b22e975a2588ca0f3da1df79a358d505b  new Confirmed (block=141ce95f6f03429a4ea812ec795b73fa409e93a83667aece63d37b6ffe645e02, height=7, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet e4c1832265aa6be9db18df42e086e04a1255574cd9b748229160463e27071094  new Confirmed (block=10fa8828c29faff05bae28530d2cf0c786648427a984527bbc8e1ddac735c59d, height=8, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 79dcb41b3900bfa0ca85e8b3fab7c1242aac6a1dba54d90738515cdddc6e7df7  new Confirmed (block=60baf9f88b88fd1aa1d3a1489e391b42e216f8ef0aacc1641826217d6914fb55, height=9, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 67937751a38a859a5e8c366551ada0786e536265d80a3a9168a84225062d2a08 (height 10)
+2026-12-06T00:09:45Z [qualification] AddToWallet 0c4a32189908abce64e82ed613ccbeddb333bf43e96b476d62f42368f0041d63  new Confirmed (block=67937751a38a859a5e8c366551ada0786e536265d80a3a9168a84225062d2a08, height=10, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=19f06afd95499d847a3a97d55bed659cbb20b6ff82aeb3364c53db1c11d85dfe height=11 version=0x20000000 log2_work=4.584963 tx=12 date='2026-12-06T00:09:48Z' progress=1.000000 cache=0.3MiB(11txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=42f6a66ac7cc54745636b707dc70eb76e7532dac40edde6bc38880826841e38d height=12 version=0x20000000 log2_work=4.700440 tx=13 date='2026-12-06T00:09:48Z' progress=1.000000 cache=0.3MiB(12txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=164dd17f4a0f30171574e54ccea4b4411d0ef917c5e8f2f04b6d15aa367c4bae height=13 version=0x20000000 log2_work=4.807355 tx=14 date='2026-12-06T00:09:48Z' progress=1.000000 cache=0.3MiB(13txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2e2d6d0cf63d570db4fc653b9778f4d951fde0afb2437c990cc7bc12afef6fa9 height=14 version=0x20000000 log2_work=4.906891 tx=15 date='2026-12-06T00:09:49Z' progress=1.000000 cache=0.3MiB(14txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet fb91f2d6b6ac99794d396e1e0a062767f734861d64cd1473e56d8adc4ee1c4af  new Confirmed (block=19f06afd95499d847a3a97d55bed659cbb20b6ff82aeb3364c53db1c11d85dfe, height=11, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=160f8583334d4632b7836380d61f05149b9e2c94d72625eb074a342fcf33bd72 height=15 version=0x20000000 log2_work=5.000000 tx=16 date='2026-12-06T00:09:49Z' progress=1.000000 cache=0.3MiB(15txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 884 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet ebe2e35ba48e2f2c1aebe61068e80f22252e8422df9bb74a843a1abc0aa061ce  new Confirmed (block=42f6a66ac7cc54745636b707dc70eb76e7532dac40edde6bc38880826841e38d, height=12, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet f4a0bc8ecd32f4a15afcc5e0508e1cec36686ec2cfb57cc2ca6011fcd8509228  new Confirmed (block=164dd17f4a0f30171574e54ccea4b4411d0ef917c5e8f2f04b6d15aa367c4bae, height=13, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 138f2bc94ba86a56cf7b78622782aba14742bdacf394cbc3ae0507b9c4ece9e3  new Confirmed (block=2e2d6d0cf63d570db4fc653b9778f4d951fde0afb2437c990cc7bc12afef6fa9, height=14, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 160f8583334d4632b7836380d61f05149b9e2c94d72625eb074a342fcf33bd72 (height 15)
+2026-12-06T00:09:45Z [qualification] AddToWallet be49f79798d0a74d637a00e98c91b9f3f5308ff97b9d9bc78e592295f9c3a5b0  new Confirmed (block=160f8583334d4632b7836380d61f05149b9e2c94d72625eb074a342fcf33bd72, height=15, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=66df9bf7d80f0c43f0b4e5abe68be2a99277d1988696bde867e90bd2613c6ce5 height=16 version=0x20000000 log2_work=5.087463 tx=17 date='2026-12-06T00:09:49Z' progress=1.000000 cache=0.3MiB(16txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=60ac1f7770263a0845ccb7b08df7602952c69a73b6fe68c857cdbe088e58bfb2 height=17 version=0x20000000 log2_work=5.169925 tx=18 date='2026-12-06T00:09:49Z' progress=1.000000 cache=0.3MiB(17txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=276929a37055fa844acf0a30b46cda7e1433d1539be2d3407ed2e0cfb38bfb67 height=18 version=0x20000000 log2_work=5.247928 tx=19 date='2026-12-06T00:09:49Z' progress=1.000000 cache=0.3MiB(18txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=61f0c5d7f97b57bc4392946d4533415b93ab11e25d2123d00a7265f62736599a height=19 version=0x20000000 log2_work=5.321928 tx=20 date='2026-12-06T00:09:49Z' progress=1.000000 cache=0.3MiB(19txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=0d0dd29379e82c637baea09fbdd3f2d9ba27079d6a2015414e81a41fd3ee197d height=20 version=0x20000000 log2_work=5.392317 tx=21 date='2026-12-06T00:09:50Z' progress=1.000000 cache=0.3MiB(20txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 015ba5c27d7f5052f15b9c78eb25a20d57ad75efd44266db1718f21c7bb78e12  new Confirmed (block=66df9bf7d80f0c43f0b4e5abe68be2a99277d1988696bde867e90bd2613c6ce5, height=16, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 0c94c10faab1c286cf34aaef60169c858ce2b4b2ce641d6425b4a79de002b9e0  new Confirmed (block=60ac1f7770263a0845ccb7b08df7602952c69a73b6fe68c857cdbe088e58bfb2, height=17, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8c1016cd94f9457a0448f114ea8ead016a0d77fcc45f5cbb189f08d16cd1a85f  new Confirmed (block=276929a37055fa844acf0a30b46cda7e1433d1539be2d3407ed2e0cfb38bfb67, height=18, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 12fe59adb542bfaa0e951aaf3591cbdf7debf9fd5c2c6dc019998b3c2d549a85  new Confirmed (block=61f0c5d7f97b57bc4392946d4533415b93ab11e25d2123d00a7265f62736599a, height=19, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 0d0dd29379e82c637baea09fbdd3f2d9ba27079d6a2015414e81a41fd3ee197d (height 20)
+2026-12-06T00:09:45Z [qualification] AddToWallet ce6b05f32863fe0ed009b945550bb0df9c37d7542257d115ca1003e32dabd464  new Confirmed (block=0d0dd29379e82c637baea09fbdd3f2d9ba27079d6a2015414e81a41fd3ee197d, height=20, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=10b6e760444b34bca0c7becf411ccf450d75d5d52d556462d49b10b7c42a5c1d height=21 version=0x20000000 log2_work=5.459432 tx=22 date='2026-12-06T00:09:50Z' progress=1.000000 cache=0.3MiB(21txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=18dbe4cf3bc04d2a87ae1e387852ed2e679f3a52c237718ce201ce5509b3fce4 height=22 version=0x20000000 log2_work=5.523562 tx=23 date='2026-12-06T00:09:50Z' progress=1.000000 cache=0.3MiB(22txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=51d2b3ede46abfc026005370890cde9063c96a6cd5b841e2630975fc0e801b69 height=23 version=0x20000000 log2_work=5.584963 tx=24 date='2026-12-06T00:09:50Z' progress=1.000000 cache=0.3MiB(23txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=7d2b3dc52126dd33b0406400ffcd0e25e36d69def5bb00a703e252509d254b3a height=24 version=0x20000000 log2_work=5.643856 tx=25 date='2026-12-06T00:09:50Z' progress=1.000000 cache=0.3MiB(24txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet eaf0ca2846b313d3ad589da7c7be5e5d5c9514a03e97dd78ffd9da01140a5211  new Confirmed (block=10b6e760444b34bca0c7becf411ccf450d75d5d52d556462d49b10b7c42a5c1d, height=21, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=560bb34fe5367df851a3edaac5a367197c27fd21322cfbe5c6255f898bb6a67c height=25 version=0x20000000 log2_work=5.700440 tx=26 date='2026-12-06T00:09:50Z' progress=1.000000 cache=0.3MiB(25txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet d5bed7f41a582c93d4db780b5795632ed21946e83df7f32ed13f3b3a13c22988  new Confirmed (block=18dbe4cf3bc04d2a87ae1e387852ed2e679f3a52c237718ce201ce5509b3fce4, height=22, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet cc3956c11740c34f4fd8b71e6a56bcfba39394b99caa5b5fbb0c5e3df97eb4c3  new Confirmed (block=51d2b3ede46abfc026005370890cde9063c96a6cd5b841e2630975fc0e801b69, height=23, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 71c66a4078b2ef70305f4a2850b6aece29d82a1519b3a21f1932aa44ea34d499  new Confirmed (block=7d2b3dc52126dd33b0406400ffcd0e25e36d69def5bb00a703e252509d254b3a, height=24, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 560bb34fe5367df851a3edaac5a367197c27fd21322cfbe5c6255f898bb6a67c (height 25)
+2026-12-06T00:09:45Z [qualification] AddToWallet 20913d4ab600d01fbcfbdddf41a2b91862311e9bff175621e7245ce10728da6d  new Confirmed (block=560bb34fe5367df851a3edaac5a367197c27fd21322cfbe5c6255f898bb6a67c, height=25, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=1850a9d64b30cabfc2460c1e5ad1cfbe54349e730da39b5899f514b1ef0c3f19 height=26 version=0x20000000 log2_work=5.754888 tx=27 date='2026-12-06T00:09:51Z' progress=1.000000 cache=0.3MiB(26txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=00f5c93ffe2723d30c1b71550187686d9b6c56e33f6e88f08e3687c90449e5a6 height=27 version=0x20000000 log2_work=5.807355 tx=28 date='2026-12-06T00:09:51Z' progress=1.000000 cache=0.3MiB(27txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=14732829a27197ea64e11fba37f25e736924b465d43796b30fe7b38c175eb4c8 height=28 version=0x20000000 log2_work=5.857981 tx=29 date='2026-12-06T00:09:51Z' progress=1.000000 cache=0.3MiB(28txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 119f1f5a52813f6577a16f8530eecc91c238b4910a14bc107cbeced2948fdcc7  new Confirmed (block=1850a9d64b30cabfc2460c1e5ad1cfbe54349e730da39b5899f514b1ef0c3f19, height=26, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3205fe49ba6cab8eff0895eb631abff02fc69c3f35424216002568ba9816836b height=29 version=0x20000000 log2_work=5.906891 tx=30 date='2026-12-06T00:09:51Z' progress=1.000000 cache=0.3MiB(29txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=4781d2678f03fc833b20bf5bb8e26a0810b8600d73a479c20a5b0dc03e9d1c81 height=30 version=0x20000000 log2_work=5.954196 tx=31 date='2026-12-06T00:09:51Z' progress=1.000000 cache=0.3MiB(30txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet a8306cddbcd9acb9518b3dd5cf577b7d6ab5642e9da70f27d8e3684aab756522  new Confirmed (block=00f5c93ffe2723d30c1b71550187686d9b6c56e33f6e88f08e3687c90449e5a6, height=27, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet a8733eff202a4995e5cd70f17631b0866616e93e9cb43c732ed90680b833aadf  new Confirmed (block=14732829a27197ea64e11fba37f25e736924b465d43796b30fe7b38c175eb4c8, height=28, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 85fde6f8ca77ce627a2febc722b4ba269e598de0b4a546015aec0fa09715a7f6  new Confirmed (block=3205fe49ba6cab8eff0895eb631abff02fc69c3f35424216002568ba9816836b, height=29, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 4781d2678f03fc833b20bf5bb8e26a0810b8600d73a479c20a5b0dc03e9d1c81 (height 30)
+2026-12-06T00:09:45Z [qualification] AddToWallet 4b2cd220963c530fc2dde949266217be3cbdddf22f794af0e308c75162286774  new Confirmed (block=4781d2678f03fc833b20bf5bb8e26a0810b8600d73a479c20a5b0dc03e9d1c81, height=30, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=4f9e1c3f80b72925cfbd4e3eb5a731b9d426eb03b8c6adf39e18df7f85291c45 height=31 version=0x20000000 log2_work=6.000000 tx=32 date='2026-12-06T00:09:51Z' progress=1.000000 cache=0.3MiB(31txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3881321d08ee44ecc8445a077bbf933e0ef720f6dc5e25d2646318d978bc6ac7 height=32 version=0x20000000 log2_work=6.044394 tx=33 date='2026-12-06T00:09:52Z' progress=1.000000 cache=0.3MiB(32txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=796765392f9db74bd6803297fb51387edd8fb668281641190120fac010dcf70c height=33 version=0x20000000 log2_work=6.087463 tx=34 date='2026-12-06T00:09:52Z' progress=1.000000 cache=0.3MiB(33txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5122fbac3851025a430974074509cb9efe022e3633f85c3f01b3f8dd86627c45 height=34 version=0x20000000 log2_work=6.129283 tx=35 date='2026-12-06T00:09:52Z' progress=1.000000 cache=0.3MiB(34txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet cd5f866f9b12d521029b2fb7cb89ab6e1fe8ff613e9646adbdbd8c03e98562b3  new Confirmed (block=4f9e1c3f80b72925cfbd4e3eb5a731b9d426eb03b8c6adf39e18df7f85291c45, height=31, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=040308b0979068e127431614747b0253bea5d379c8a600d1a2dfac4c339d5afd height=35 version=0x20000000 log2_work=6.169925 tx=36 date='2026-12-06T00:09:52Z' progress=1.000000 cache=0.3MiB(35txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet e65ac46f92e17ba7b3efa348908bb307b3dd5cfbc61e13f9c0639e1f19831b04  new Confirmed (block=3881321d08ee44ecc8445a077bbf933e0ef720f6dc5e25d2646318d978bc6ac7, height=32, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet e732e558caf0e336b0c2f6f1b01ed94ff1b3d03f2cf682ce22c0c52d91f27ea7  new Confirmed (block=796765392f9db74bd6803297fb51387edd8fb668281641190120fac010dcf70c, height=33, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet f695fe3231b99e7d11d98bff262c68e99c540b0cce258f2b69444e9cd6916c38  new Confirmed (block=5122fbac3851025a430974074509cb9efe022e3633f85c3f01b3f8dd86627c45, height=34, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 040308b0979068e127431614747b0253bea5d379c8a600d1a2dfac4c339d5afd (height 35)
+2026-12-06T00:09:45Z [qualification] AddToWallet 5b96a7193d2046de529164898de2808b749a26720399634f914988e5e71cfa84  new Confirmed (block=040308b0979068e127431614747b0253bea5d379c8a600d1a2dfac4c339d5afd, height=35, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=3f091ceaea0e26688cdd4c263b7036ed261f110b0e2deb94021c8ce4f094a8f7 height=36 version=0x20000000 log2_work=6.209453 tx=37 date='2026-12-06T00:09:52Z' progress=1.000000 cache=0.3MiB(36txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5310469b0267beece8e64533016159ac2079583de973cf78d171e62698024f61 height=37 version=0x20000000 log2_work=6.247928 tx=38 date='2026-12-06T00:09:52Z' progress=1.000000 cache=0.3MiB(37txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=387ee2cc8cd07614d86ceecfecfdcee2863501fb0b2c93d01449186e1474ee59 height=38 version=0x20000000 log2_work=6.285402 tx=39 date='2026-12-06T00:09:53Z' progress=1.000000 cache=0.3MiB(38txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1797050cfc942b7cb7a84fe47c4e599f4abe35896e1171b1fa792c1e46278976 height=39 version=0x20000000 log2_work=6.321928 tx=40 date='2026-12-06T00:09:53Z' progress=1.000000 cache=0.3MiB(39txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet e4e64363cfd3a4004aa878b57a1eb2ddcf6d64ee83bcfc609caf5810c5e43408  new Confirmed (block=3f091ceaea0e26688cdd4c263b7036ed261f110b0e2deb94021c8ce4f094a8f7, height=36, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3c308181d6c0ba7b1eabdfda164da2c72783f8a1b770f5e9f8b94fc2a9878e9d height=40 version=0x20000000 log2_work=6.357552 tx=41 date='2026-12-06T00:09:53Z' progress=1.000000 cache=0.3MiB(40txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet ff670ad3f5621c3cc8b3cf47be954ceb8c292cf2a777afa41eb3564e2935120e  new Confirmed (block=5310469b0267beece8e64533016159ac2079583de973cf78d171e62698024f61, height=37, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet a86d7605045965f667261c87d062a420c7b03639f19abc5a02d7501d31c409fd  new Confirmed (block=387ee2cc8cd07614d86ceecfecfdcee2863501fb0b2c93d01449186e1474ee59, height=38, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet abab2bc912054506c18f2f90347d88c78289ae3a278166b781ac28e8d6b16149  new Confirmed (block=1797050cfc942b7cb7a84fe47c4e599f4abe35896e1171b1fa792c1e46278976, height=39, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 3c308181d6c0ba7b1eabdfda164da2c72783f8a1b770f5e9f8b94fc2a9878e9d (height 40)
+2026-12-06T00:09:45Z [qualification] AddToWallet b0fd948deb17c2aa36d4a3a9a6170d43fd058d82366814ed1ce89323d3acc3f5  new Confirmed (block=3c308181d6c0ba7b1eabdfda164da2c72783f8a1b770f5e9f8b94fc2a9878e9d, height=40, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=22d2751c79099cc2c25e2f54fda4deb0bf8ef1fa71e4e432f5c86a856c9e3e4a height=41 version=0x20000000 log2_work=6.392317 tx=42 date='2026-12-06T00:09:53Z' progress=1.000000 cache=0.3MiB(41txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=592601af32a19fa25779361f68dc42268eab60e798ad78e2644591506ac89ac7 height=42 version=0x20000000 log2_work=6.426265 tx=43 date='2026-12-06T00:09:53Z' progress=1.000000 cache=0.3MiB(42txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=11c2ef08ff7a7ba6bd28ca4039f54ded5a2ef58e444022d801e47ee1737d87bc height=43 version=0x20000000 log2_work=6.459432 tx=44 date='2026-12-06T00:09:53Z' progress=1.000000 cache=0.3MiB(43txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=233d481be82518ac2105b318662fa4f47668a1416d440ff6e64cb0e088fd7aa4 height=44 version=0x20000000 log2_work=6.491853 tx=45 date='2026-12-06T00:09:54Z' progress=1.000000 cache=0.3MiB(44txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=03b7218ebf47a61d510714825c28b74a72a5b9a87094e880db622cf3582a4b41 height=45 version=0x20000000 log2_work=6.523562 tx=46 date='2026-12-06T00:09:54Z' progress=1.000000 cache=0.3MiB(45txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet d13977f888b6b2c3465db69e3f7e6c792349c083259e284942a2a0d051e5e2ce  new Confirmed (block=22d2751c79099cc2c25e2f54fda4deb0bf8ef1fa71e4e432f5c86a856c9e3e4a, height=41, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 6a913e57acb414cea18aafe403632ce39c4e8505c497452485b4c40e7a8be493  new Confirmed (block=592601af32a19fa25779361f68dc42268eab60e798ad78e2644591506ac89ac7, height=42, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet f565f375bf51c77dd82254f224b96c23baff915918c3843b593c07537f4c5455  new Confirmed (block=11c2ef08ff7a7ba6bd28ca4039f54ded5a2ef58e444022d801e47ee1737d87bc, height=43, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8239287c0ebd38ce37a28f5052855b6b69881f2e7af6327ebe3d1659d016e9b9  new Confirmed (block=233d481be82518ac2105b318662fa4f47668a1416d440ff6e64cb0e088fd7aa4, height=44, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 03b7218ebf47a61d510714825c28b74a72a5b9a87094e880db622cf3582a4b41 (height 45)
+2026-12-06T00:09:45Z [qualification] AddToWallet ed71d2ec70a923f9c355e9f06f08166349ee5edcfe303a399895260952edd018  new Confirmed (block=03b7218ebf47a61d510714825c28b74a72a5b9a87094e880db622cf3582a4b41, height=45, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=1fdf17a0c6328dd0683b930216e3c13c5536d3e558bc4a6585e9dfbe87cf63ed height=46 version=0x20000000 log2_work=6.554589 tx=47 date='2026-12-06T00:09:54Z' progress=1.000000 cache=0.3MiB(46txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=647f0942d8b9b1ffa8ad184e56609c265f953fd1cefc4bd7dd718c728af30034 height=47 version=0x20000000 log2_work=6.584963 tx=48 date='2026-12-06T00:09:54Z' progress=1.000000 cache=0.3MiB(47txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=71a90301cfe5b1d1b8454fb951c91342474a6b23718418ba542ad94ba5813088 height=48 version=0x20000000 log2_work=6.614710 tx=49 date='2026-12-06T00:09:54Z' progress=1.000000 cache=0.3MiB(48txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=382ea720c998a175e88198ee0dd2d894e89d1e2d1245aeab6d6017ddadbe0287 height=49 version=0x20000000 log2_work=6.643856 tx=50 date='2026-12-06T00:09:54Z' progress=1.000000 cache=0.3MiB(49txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 7df8cf5464c3285b9d873f5af1eae4d7d7c92a2e46550b2f2a4f44fac7605c08  new Confirmed (block=1fdf17a0c6328dd0683b930216e3c13c5536d3e558bc4a6585e9dfbe87cf63ed, height=46, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3e912836214e49e62aed5282634738665c98f567cc854bc0bab46ac7c44cc918 height=50 version=0x20000000 log2_work=6.672425 tx=51 date='2026-12-06T00:09:55Z' progress=1.000000 cache=0.3MiB(50txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2bc5bd8a7d1f5b3cb21b25949fc8ab356156e5b0520e99b45f9ceddd02e9a805 height=51 version=0x20000000 log2_work=6.700440 tx=52 date='2026-12-06T00:09:55Z' progress=1.000000 cache=0.3MiB(51txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet af91ac7ff5f0a02648fa13f8ac737465342a18ae37d0a9fda6b47d87396c31fe  new Confirmed (block=647f0942d8b9b1ffa8ad184e56609c265f953fd1cefc4bd7dd718c728af30034, height=47, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8ef7b8a42b0de327a3821ebebd9c458e7d3bcd6206ac304e04e74942cd63fe9d  new Confirmed (block=71a90301cfe5b1d1b8454fb951c91342474a6b23718418ba542ad94ba5813088, height=48, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 0d05c6340718fa0c7e6d85f64ef738482bcb95bea44c793de90f722196ba2157  new Confirmed (block=382ea720c998a175e88198ee0dd2d894e89d1e2d1245aeab6d6017ddadbe0287, height=49, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 1808abf1aa2c259ec8203676c51780da8d1837f4741bc4bd7889345c78cc015d  new Confirmed (block=3e912836214e49e62aed5282634738665c98f567cc854bc0bab46ac7c44cc918, height=50, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 2bc5bd8a7d1f5b3cb21b25949fc8ab356156e5b0520e99b45f9ceddd02e9a805 (height 51)
+2026-12-06T00:09:45Z [qualification] AddToWallet 893d355f563cd45e8326b0ef5896442f3a605f6b87f2b272dc43268f69cedb82  new Confirmed (block=2bc5bd8a7d1f5b3cb21b25949fc8ab356156e5b0520e99b45f9ceddd02e9a805, height=51, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=4a67ea9bf7c9e496dfdc02a867336937d3c3ce05914ac2c6e802c67408ac4802 height=52 version=0x20000000 log2_work=6.727920 tx=53 date='2026-12-06T00:09:55Z' progress=1.000000 cache=0.3MiB(52txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3ef8ddf2901ac4f79069c6c85e3dc474403533f34fbc456486a29c8954ab012b height=53 version=0x20000000 log2_work=6.754888 tx=54 date='2026-12-06T00:09:55Z' progress=1.000000 cache=0.3MiB(53txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=50dbf93c69cbf454e1fcec86657bd79ed1f6a61cd3aba9b6025512ffecfc30b6 height=54 version=0x20000000 log2_work=6.781360 tx=55 date='2026-12-06T00:09:55Z' progress=1.000000 cache=0.3MiB(54txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=0005c008e1de7a91ce57f5afa4d3d49a24f93e79882f548503f711e61d05440b height=55 version=0x20000000 log2_work=6.807355 tx=56 date='2026-12-06T00:09:55Z' progress=1.000000 cache=0.3MiB(55txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=79d9a77502719ff2e82cf1ff5b422ae83635b0a53e5cc3e9ab0a27ea7050b98b height=56 version=0x20000000 log2_work=6.832890 tx=57 date='2026-12-06T00:09:56Z' progress=1.000000 cache=0.3MiB(56txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 84a7ec46a2d4fac070b17c525573703e5e4a73536fac9d9571b881a9602a3b9a  new Confirmed (block=4a67ea9bf7c9e496dfdc02a867336937d3c3ce05914ac2c6e802c67408ac4802, height=52, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 12dddec20659d72a638f9b0b7cb71f9254b5057648180662493376449b4b425c  new Confirmed (block=3ef8ddf2901ac4f79069c6c85e3dc474403533f34fbc456486a29c8954ab012b, height=53, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet e849f182df7de487cddc6e4bf6507e05af7634b3d60ccf7abbf239746ef6e226  new Confirmed (block=50dbf93c69cbf454e1fcec86657bd79ed1f6a61cd3aba9b6025512ffecfc30b6, height=54, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet ec6018651ae7b47925adefac6d6118b8042d4b6dd7ae2fb87fe191a0d4a0a5ea  new Confirmed (block=0005c008e1de7a91ce57f5afa4d3d49a24f93e79882f548503f711e61d05440b, height=55, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 79d9a77502719ff2e82cf1ff5b422ae83635b0a53e5cc3e9ab0a27ea7050b98b (height 56)
+2026-12-06T00:09:45Z [qualification] AddToWallet a11533bc83180aabd2d64516b466616741f9a531acc579b4ade4ec5850cac9ae  new Confirmed (block=79d9a77502719ff2e82cf1ff5b422ae83635b0a53e5cc3e9ab0a27ea7050b98b, height=56, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=01286bae1cef5ec556e6b56f9698555490108251a3f35373373eba1001c7c6b9 height=57 version=0x20000000 log2_work=6.857981 tx=58 date='2026-12-06T00:09:56Z' progress=1.000000 cache=0.3MiB(57txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=717e61a4ddba792b47f337bb2034e7aae251210c566c92b1017d6b48854b8035 height=58 version=0x20000000 log2_work=6.882643 tx=59 date='2026-12-06T00:09:56Z' progress=1.000000 cache=0.3MiB(58txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5849d06bfcdd9355273b22fc63481cc955b1929c278658d79adf41203080429f height=59 version=0x20000000 log2_work=6.906891 tx=60 date='2026-12-06T00:09:56Z' progress=1.000000 cache=0.3MiB(59txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=12e7d4d2b4bea55940adafbd606bc44bb60c76c037c38869b8768180489930a4 height=60 version=0x20000000 log2_work=6.930737 tx=61 date='2026-12-06T00:09:56Z' progress=1.000000 cache=0.3MiB(60txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=4a03fd7b752e9bb15b3d81ec1304c309d087a090809e7b56a6bf72dce7523401 height=61 version=0x20000000 log2_work=6.954196 tx=62 date='2026-12-06T00:09:56Z' progress=1.000000 cache=0.3MiB(61txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 75886d5b9593c3a3d043229f9ff6726c2e04e8172c463633fb5f30a9bdcad175  new Confirmed (block=01286bae1cef5ec556e6b56f9698555490108251a3f35373373eba1001c7c6b9, height=57, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet da4ec081172a65bd7268a31ce1852e551815fe12b4c5e3fe8f68555bdfe0aa0b  new Confirmed (block=717e61a4ddba792b47f337bb2034e7aae251210c566c92b1017d6b48854b8035, height=58, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet f1176ad4c7f0b47b2f10b8a73b3fada0cf20a20b9748716a245f7061cd64c713  new Confirmed (block=5849d06bfcdd9355273b22fc63481cc955b1929c278658d79adf41203080429f, height=59, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9a7ce66f92faebbd1af779ebe6159d50d9d86e21322e0e20093293d3af4445b6  new Confirmed (block=12e7d4d2b4bea55940adafbd606bc44bb60c76c037c38869b8768180489930a4, height=60, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 4a03fd7b752e9bb15b3d81ec1304c309d087a090809e7b56a6bf72dce7523401 (height 61)
+2026-12-06T00:09:45Z [qualification] AddToWallet 3b22ebfaa15053ccd28516c93df3bac4df6040f89d9b3bdd40c003fa442ff8e0  new Confirmed (block=4a03fd7b752e9bb15b3d81ec1304c309d087a090809e7b56a6bf72dce7523401, height=61, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=6c7d395671d52e4d2f509d0c416f203bcfc520b14d299aad726ad825e9ee095d height=62 version=0x20000000 log2_work=6.977280 tx=63 date='2026-12-06T00:09:57Z' progress=1.000000 cache=0.3MiB(62txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1c5f605634d02d2d20026b683f8e5b1083b5f9887b09819ba4cef4b5208fb600 height=63 version=0x20000000 log2_work=7.000000 tx=64 date='2026-12-06T00:09:57Z' progress=1.000000 cache=0.3MiB(63txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=6bb8d2012d0d565a2c66f64bee30805614a2eb0a88f530c9bf4164dcb183be18 height=64 version=0x20000000 log2_work=7.022368 tx=65 date='2026-12-06T00:09:57Z' progress=1.000000 cache=0.3MiB(64txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 51f4c7053fd2d7c508234ab13f5d2f4f023c329ee2cb87e6a87207376744b9e6  new Confirmed (block=6c7d395671d52e4d2f509d0c416f203bcfc520b14d299aad726ad825e9ee095d, height=62, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2b7d848d647c20ff82341a45192bd87da0a9a85749c2687132c0c4c9030f94d3 height=65 version=0x20000000 log2_work=7.044394 tx=66 date='2026-12-06T00:09:57Z' progress=1.000000 cache=0.3MiB(65txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=7337d1dfcb592c4417e81f12f10b4160be74a2f1a1ee7e0f6b80ea0dfdaf3d5c height=66 version=0x20000000 log2_work=7.066089 tx=67 date='2026-12-06T00:09:57Z' progress=1.000000 cache=0.3MiB(66txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 481b1a221b311f1abc0f82de1fd6c04ec4d9c63d0c8ae2fa437ff6aa9dd41ccc  new Confirmed (block=1c5f605634d02d2d20026b683f8e5b1083b5f9887b09819ba4cef4b5208fb600, height=63, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 30da3d661b5e84092711c0ecd4cea5c9ecb41f4a7bccda579dba669be5444074  new Confirmed (block=6bb8d2012d0d565a2c66f64bee30805614a2eb0a88f530c9bf4164dcb183be18, height=64, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 0da5670cf182702e78fb028573750a21b1c6acaa2c441634a06235c8fcef7d7f  new Confirmed (block=2b7d848d647c20ff82341a45192bd87da0a9a85749c2687132c0c4c9030f94d3, height=65, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 7337d1dfcb592c4417e81f12f10b4160be74a2f1a1ee7e0f6b80ea0dfdaf3d5c (height 66)
+2026-12-06T00:09:45Z [qualification] AddToWallet f48e416fc5e0c438135c612120368ad1f402819e5e36117c9316a7daee31348c  new Confirmed (block=7337d1dfcb592c4417e81f12f10b4160be74a2f1a1ee7e0f6b80ea0dfdaf3d5c, height=66, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=1bd78c4dfd6eaf0e2d31caa5caf3e66e933cc04068056edd7e0eba939124e77a height=67 version=0x20000000 log2_work=7.087463 tx=68 date='2026-12-06T00:09:57Z' progress=1.000000 cache=0.3MiB(67txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=22566dfb7e3218cbd308139b59fda946868c96add9eb8935d4638e38aa3b3085 height=68 version=0x20000000 log2_work=7.108524 tx=69 date='2026-12-06T00:09:58Z' progress=1.000000 cache=0.3MiB(68txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=0829565d88550c40423c553d62f9cb81c618cf4207ab045175f4c67ec24ffd6e height=69 version=0x20000000 log2_work=7.129283 tx=70 date='2026-12-06T00:09:58Z' progress=1.000000 cache=0.3MiB(69txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=352857df06beb14ad47d50fbb01fd96e33c50d23d58179234fc5f9bf0bca017c height=70 version=0x20000000 log2_work=7.149747 tx=71 date='2026-12-06T00:09:58Z' progress=1.000000 cache=0.3MiB(70txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=078e6f5835f77ad6940ddd802ebb3f933f8aacec9d6c6c8dd0a5c061b3015c32 height=71 version=0x20000000 log2_work=7.169925 tx=72 date='2026-12-06T00:09:58Z' progress=1.000000 cache=0.3MiB(71txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 68bd54851a53767db3bddb0c5d82a876886c72a90700f9980df8c2a191a0a39d  new Confirmed (block=1bd78c4dfd6eaf0e2d31caa5caf3e66e933cc04068056edd7e0eba939124e77a, height=67, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 5e00a535f34ddc427fad8ac5103dd60cc518da0c066ef48d6ef46484e9d693be  new Confirmed (block=22566dfb7e3218cbd308139b59fda946868c96add9eb8935d4638e38aa3b3085, height=68, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet e1246cdff8c25c0c61ad78a8267b34c9bbcf5fde17be26bc54588176c35ca58e  new Confirmed (block=0829565d88550c40423c553d62f9cb81c618cf4207ab045175f4c67ec24ffd6e, height=69, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 3cad61129cc19ca88beea3e9662e3bf449cad91df88d87a428f866335dcd00d8  new Confirmed (block=352857df06beb14ad47d50fbb01fd96e33c50d23d58179234fc5f9bf0bca017c, height=70, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 078e6f5835f77ad6940ddd802ebb3f933f8aacec9d6c6c8dd0a5c061b3015c32 (height 71)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9338602e599ca8453a7332574173c43289b289e5e5d4a1397aaf3045bbd5e060  new Confirmed (block=078e6f5835f77ad6940ddd802ebb3f933f8aacec9d6c6c8dd0a5c061b3015c32, height=71, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=4d14b8acb10eb8d78301685ef76a1bc54bb31909e1af190f05f28aebddf61bc6 height=72 version=0x20000000 log2_work=7.189825 tx=73 date='2026-12-06T00:09:58Z' progress=1.000000 cache=0.3MiB(72txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=012424c5fa2bb75171aec63db56680d2fc6c5221cc7211f260e8e3f3da73a7b8 height=73 version=0x20000000 log2_work=7.209453 tx=74 date='2026-12-06T00:09:58Z' progress=1.000000 cache=0.3MiB(73txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=394e26edf67779b518b36e331b6daa03d70ca3df99f4c2383e82cd24beb54755 height=74 version=0x20000000 log2_work=7.228819 tx=75 date='2026-12-06T00:09:59Z' progress=1.000000 cache=0.3MiB(74txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=66f92887a906c629c8f26902b26ebbb69be0946c6ce6c904062cfca25ecd9a8f height=75 version=0x20000000 log2_work=7.247928 tx=76 date='2026-12-06T00:09:59Z' progress=1.000000 cache=0.3MiB(75txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 7adb11d8fdcb1bf1adc9728a643497cefbe4d982450fccc960f9d69dc782707a  new Confirmed (block=4d14b8acb10eb8d78301685ef76a1bc54bb31909e1af190f05f28aebddf61bc6, height=72, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5091ba22dc149c8c64664f0e62a87d139ae853147fbba76ca0912cb7073a43f4 height=76 version=0x20000000 log2_work=7.266787 tx=77 date='2026-12-06T00:09:59Z' progress=1.000000 cache=0.3MiB(76txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 62dc0ea3de7987653716dfa4c676bc19b8a5138621e2511e741ad0ceb173db16  new Confirmed (block=012424c5fa2bb75171aec63db56680d2fc6c5221cc7211f260e8e3f3da73a7b8, height=73, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet b4296f0a740408a6db2f5a6ef4a755220cfcf72fc99be5cae2b3921e27e44165  new Confirmed (block=394e26edf67779b518b36e331b6daa03d70ca3df99f4c2383e82cd24beb54755, height=74, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9855d9565bdda286e28dff6d9297107db6a178ce8f7f22f6d9dee825d296c95a  new Confirmed (block=66f92887a906c629c8f26902b26ebbb69be0946c6ce6c904062cfca25ecd9a8f, height=75, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 5091ba22dc149c8c64664f0e62a87d139ae853147fbba76ca0912cb7073a43f4 (height 76)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8608476974193228c99e7042ad1ffe0114391ce60935dd1cb946f7d4e57e29ff  new Confirmed (block=5091ba22dc149c8c64664f0e62a87d139ae853147fbba76ca0912cb7073a43f4, height=76, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=2feae1c7c9724a914d107b6f2dfab4da7f84098ac3a51484a9e33aa3c52ed7ef height=77 version=0x20000000 log2_work=7.285402 tx=78 date='2026-12-06T00:09:59Z' progress=1.000000 cache=0.3MiB(77txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z Requested reindexing bonds after block 2feae1c7c9724a914d107b6f2dfab4da7f84098ac3a51484a9e33aa3c52ed7ef (height 77)
+2026-12-06T00:09:45Z UpdateTip: new best=5edec07eff21ef6e61c658fa3a18a60d3869b72ebb84b5ec3b01c3497d1cc1d8 height=78 version=0x20000000 log2_work=7.303781 tx=79 date='2026-12-06T00:09:59Z' progress=1.000000 cache=0.3MiB(78txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 44240787be89d551d85449c7dca895f670498f6be7b4bd12042cb8941b89ac6e  new Confirmed (block=2feae1c7c9724a914d107b6f2dfab4da7f84098ac3a51484a9e33aa3c52ed7ef, height=77, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=14a284088cc22d2805f69a33b34787870e518eeafc689afb3a0e9697b7299549 height=79 version=0x20000000 log2_work=7.321928 tx=80 date='2026-12-06T00:09:59Z' progress=1.000000 cache=0.3MiB(79txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=0583c7c0938ec9894056f6dd37c4085d271d9af7216b2d483cd725c12a45ae93 height=80 version=0x20000000 log2_work=7.339850 tx=81 date='2026-12-06T00:10:00Z' progress=1.000000 cache=0.3MiB(80txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=566153af47a6f3f923464e321ee0f266a908d10831ba9cdba46b7a6441a19b6b height=81 version=0x20000000 log2_work=7.357552 tx=82 date='2026-12-06T00:10:00Z' progress=1.000000 cache=0.3MiB(81txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=7a295b9684226c6ad1b52fc3856950d66d32cbeb9397e83215433d7aa6bb74f7 height=82 version=0x20000000 log2_work=7.375039 tx=83 date='2026-12-06T00:10:00Z' progress=1.000000 cache=0.3MiB(82txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet fa7309e5bd990456e2e3ef7e85e11281e6883060398e9db5fd0ffda0f2f750ad  new Confirmed (block=5edec07eff21ef6e61c658fa3a18a60d3869b72ebb84b5ec3b01c3497d1cc1d8, height=78, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 9028f5a242f6901894cb8b1d4c950ad83520d62f09c5dbfdaf43b1818aad2624  new Confirmed (block=14a284088cc22d2805f69a33b34787870e518eeafc689afb3a0e9697b7299549, height=79, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet df8fe0c69e10b28c67dec2b46773b914a6cf2b74f31d9a92ad822f1f049d762e  new Confirmed (block=0583c7c0938ec9894056f6dd37c4085d271d9af7216b2d483cd725c12a45ae93, height=80, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 2c94677712e9ee5b667485d49d57e4fb4ccd27fd7eb4edf5d0183c3c3098021d  new Confirmed (block=566153af47a6f3f923464e321ee0f266a908d10831ba9cdba46b7a6441a19b6b, height=81, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 7a295b9684226c6ad1b52fc3856950d66d32cbeb9397e83215433d7aa6bb74f7 (height 82)
+2026-12-06T00:09:45Z [qualification] AddToWallet ec739f6adabf597b163e28b14bce7c789d30157b82b471e0e88df0050f644a4c  new Confirmed (block=7a295b9684226c6ad1b52fc3856950d66d32cbeb9397e83215433d7aa6bb74f7, height=82, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=4570eab05b7c340d45cf475fe47d39b03dae2fabaea9fcb89cd3479ad4b70071 height=83 version=0x20000000 log2_work=7.392317 tx=84 date='2026-12-06T00:10:00Z' progress=1.000000 cache=0.3MiB(83txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=14ef2f044a141e0bd63c35ac1ec130063e63730a9f968f049ffa0fd8e4b909a4 height=84 version=0x20000000 log2_work=7.409391 tx=85 date='2026-12-06T00:10:00Z' progress=1.000000 cache=0.3MiB(84txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=609aa5912093e52c17d04cdd52eed9b9928887fa1567d7543074f779a174dc31 height=85 version=0x20000000 log2_work=7.426265 tx=86 date='2026-12-06T00:10:00Z' progress=1.000000 cache=0.3MiB(85txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet b280019bb04297a134ba846a5c0ef22056c34279170a01164e5ffcef73b0c622  new Confirmed (block=4570eab05b7c340d45cf475fe47d39b03dae2fabaea9fcb89cd3479ad4b70071, height=83, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=790b002de60c0477ba13a3b1d4e9280be096a3adf812c2969ffd48ecba2c9d63 height=86 version=0x20000000 log2_work=7.442943 tx=87 date='2026-12-06T00:10:01Z' progress=1.000000 cache=0.3MiB(86txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=57b76fcc0c6527a7ab976554ba9d7d82a70ae903759066fd0a7b0252c87db5e4 height=87 version=0x20000000 log2_work=7.459432 tx=88 date='2026-12-06T00:10:01Z' progress=1.000000 cache=0.3MiB(87txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=47bb7e72a1963be4adf60ce45efd50e9c8f42b045897690418e8f37c82442a7a height=88 version=0x20000000 log2_work=7.475733 tx=89 date='2026-12-06T00:10:01Z' progress=1.000000 cache=0.3MiB(88txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 13ddd0c4e5fa54250d67fd4013b7d409ff32ee2a4128e7ae67b1d6c9f24b179b  new Confirmed (block=14ef2f044a141e0bd63c35ac1ec130063e63730a9f968f049ffa0fd8e4b909a4, height=84, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 62ddbde0af1cc50ccd6bd3808d7b4f699ff475aa3d7070bb68ae483cd4c85940  new Confirmed (block=609aa5912093e52c17d04cdd52eed9b9928887fa1567d7543074f779a174dc31, height=85, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 300dee1d1107510c2faa74e2959a30ed687d339041a44ce50b50cf7b87c98e44  new Confirmed (block=790b002de60c0477ba13a3b1d4e9280be096a3adf812c2969ffd48ecba2c9d63, height=86, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 5a795cdc75492ad9aa20e1b2a8ae7acd3467d647008c99c23e4ee1f6fc372c32  new Confirmed (block=57b76fcc0c6527a7ab976554ba9d7d82a70ae903759066fd0a7b0252c87db5e4, height=87, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 47bb7e72a1963be4adf60ce45efd50e9c8f42b045897690418e8f37c82442a7a (height 88)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9bffe7ba4747e3a540b3e6ed23993c4c3e0ca364dcc73ef11438ae2ad784aa86  new Confirmed (block=47bb7e72a1963be4adf60ce45efd50e9c8f42b045897690418e8f37c82442a7a, height=88, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=40eb4f49a17d93c61bf2e1c1f572f77090cfe34f6a6f616f49d91ae719745a4b height=89 version=0x20000000 log2_work=7.491853 tx=90 date='2026-12-06T00:10:01Z' progress=1.000000 cache=0.3MiB(89txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=17e99afb92e4eb945d4113f8999541823100f77e5cb7f8e4548ffed3c5d04395 height=90 version=0x20000000 log2_work=7.507795 tx=91 date='2026-12-06T00:10:01Z' progress=1.000000 cache=0.3MiB(90txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=4695c873ecd847fc68684d551071710bfb4ac2f82651c82d2cc05541f96707bf height=91 version=0x20000000 log2_work=7.523562 tx=92 date='2026-12-06T00:10:01Z' progress=1.000000 cache=0.3MiB(91txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 1363617f7f3707907cc9600a68f814420a5d14d2bb0b302a4eb7deadf580e766  new Confirmed (block=40eb4f49a17d93c61bf2e1c1f572f77090cfe34f6a6f616f49d91ae719745a4b, height=89, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=074134347cb900cc5424335d7844659f28feb5d5a923d7cd591f41dae55fc8e1 height=92 version=0x20000000 log2_work=7.539159 tx=93 date='2026-12-06T00:10:02Z' progress=1.000000 cache=0.3MiB(92txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=53c04879125ca50a5f87dd0075af20d725396bd2f8e948586e512a7f316bfe4e height=93 version=0x20000000 log2_work=7.554589 tx=94 date='2026-12-06T00:10:02Z' progress=1.000000 cache=0.3MiB(93txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 759ac95b907e368fcab3d6ccc4b3d52bda5fee951d982bd459aa0bf941e230e9  new Confirmed (block=17e99afb92e4eb945d4113f8999541823100f77e5cb7f8e4548ffed3c5d04395, height=90, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 694b961d6c667ef1894b99b3b9fc112b91a9894f6d7132aff69f6386d4efcac1  new Confirmed (block=4695c873ecd847fc68684d551071710bfb4ac2f82651c82d2cc05541f96707bf, height=91, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9f0517fd384e7b58998631db978fbbdb835e834027fc2c7eecb58f6ed19e9e68  new Confirmed (block=074134347cb900cc5424335d7844659f28feb5d5a923d7cd591f41dae55fc8e1, height=92, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 53c04879125ca50a5f87dd0075af20d725396bd2f8e948586e512a7f316bfe4e (height 93)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9deab23c078453b14a1f7b051a01fda883f7e024d9714c7697bd78d9614ce568  new Confirmed (block=53c04879125ca50a5f87dd0075af20d725396bd2f8e948586e512a7f316bfe4e, height=93, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=5f1cd72cee05acb0e1a8f96af902de21b941a98372dbc74ef607f5c51c914a23 height=94 version=0x20000000 log2_work=7.569856 tx=95 date='2026-12-06T00:10:02Z' progress=1.000000 cache=0.3MiB(94txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=093ad08d41cfbe76d92814da46a39ba3bad3c5a102fd6e6d335000cce039f053 height=95 version=0x20000000 log2_work=7.584963 tx=96 date='2026-12-06T00:10:02Z' progress=1.000000 cache=0.3MiB(95txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5b2941f09fa8fd718f7c8bdc1135bfbd903e7ce59b63b6cec30edac41cb9f640 height=96 version=0x20000000 log2_work=7.599913 tx=97 date='2026-12-06T00:10:02Z' progress=1.000000 cache=0.3MiB(96txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 35c6cbdf149483527768376cef529a491ab5c8eb0bdb0541a06ea0469b82cb5a  new Confirmed (block=5f1cd72cee05acb0e1a8f96af902de21b941a98372dbc74ef607f5c51c914a23, height=94, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1114bb8e62739086c63ca59621748dfb243d0a04d0cf2ffe3b13b06baea9513f height=97 version=0x20000000 log2_work=7.614710 tx=98 date='2026-12-06T00:10:02Z' progress=1.000000 cache=0.3MiB(97txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=600da7c1903e983eacca5884fc84c76b426e50ba89b653f341f3a619963c46d4 height=98 version=0x20000000 log2_work=7.629357 tx=99 date='2026-12-06T00:10:03Z' progress=1.000000 cache=0.3MiB(98txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=671c8e41a447a140322efe3adf5851f51aa2d37d5907bb210c9366d98d24fdb1 height=99 version=0x20000000 log2_work=7.643856 tx=100 date='2026-12-06T00:10:03Z' progress=1.000000 cache=0.3MiB(99txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet acfc2e84a7adf281619c7bc0417ae12069fee0bb1d72d7a7ba5e420dde9ee3d6  new Confirmed (block=093ad08d41cfbe76d92814da46a39ba3bad3c5a102fd6e6d335000cce039f053, height=95, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 36c2bebb5dcf89d417bf72551b965c742722202d45b93d6fb77917d100d0bbd7  new Confirmed (block=5b2941f09fa8fd718f7c8bdc1135bfbd903e7ce59b63b6cec30edac41cb9f640, height=96, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 31e8c4d24d03608c10c3220899e29ad62d4996b4386b88d8b920a77dcb38d5aa  new Confirmed (block=1114bb8e62739086c63ca59621748dfb243d0a04d0cf2ffe3b13b06baea9513f, height=97, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet b11177d74d8d3b509d0dbdfc250708175cd799cdf8e4a7ec2e7be77813974eda  new Confirmed (block=600da7c1903e983eacca5884fc84c76b426e50ba89b653f341f3a619963c46d4, height=98, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 671c8e41a447a140322efe3adf5851f51aa2d37d5907bb210c9366d98d24fdb1 (height 99)
+2026-12-06T00:09:45Z [qualification] AddToWallet 87041847632b5395862053282a45897d16c129bd630023abed93a2c995ccd84b  new Confirmed (block=671c8e41a447a140322efe3adf5851f51aa2d37d5907bb210c9366d98d24fdb1, height=99, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=1b751f27960c90d2198bdb8031ec8d762d68ff49fbe7d4c592740d86a218ee46 height=100 version=0x20000000 log2_work=7.658211 tx=101 date='2026-12-06T00:10:03Z' progress=1.000000 cache=0.3MiB(100txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5bbae17441ad0da7a3e6ee079a08630d7a2ee8e671e460d49e60e08fea84da7b height=101 version=0x20000000 log2_work=7.672425 tx=102 date='2026-12-06T00:10:03Z' progress=1.000000 cache=0.3MiB(101txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet efa8e1e17db66b30545e21ece036a7cccfc10315b9d84603116e57bc85ee7778  new Confirmed (block=1b751f27960c90d2198bdb8031ec8d762d68ff49fbe7d4c592740d86a218ee46, height=100, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 5bbae17441ad0da7a3e6ee079a08630d7a2ee8e671e460d49e60e08fea84da7b (height 101)
+2026-12-06T00:09:45Z [qualification] AddToWallet c98301420de9f60cdc080e2442dbe10d4095a9789c0f41b3fcf99f8a85d2445a  new Confirmed (block=5bbae17441ad0da7a3e6ee079a08630d7a2ee8e671e460d49e60e08fea84da7b, height=101, index=0)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:11
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:240 Bytes:240 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:11
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:240 Bytes:240 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 240, grouped = 240, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=af8a795037, ver=2, vin.size=1, vout.size=3, nLockTime=101)
+    CTxIn(COutPoint(532b22172a, 0), scriptSig=, nSequence=4294967293)
+    CScriptWitness(3044022041244370f0017d6aacdaf353b4774890a521aeae79f62f6a93dce241df95171902203b0b2cd9307f1aac90311f709d96ef5c2d62efb4d58c6b7546641027d8ec7add01, 03a7327cb77ac46f8130f365cce9f83c3e17d131432551b4bcb4362a66fb9b4a8a)
+    CTxOut(nValue=0.00000330, scriptPubKey=5120eaf57b4c71a1080a9ea49f2e7d)
+    CTxOut(nValue=0.00000000, scriptPubKey=6a402dbe0468843df2ae03b0af6de0)
+    CTxOut(nValue=49.99999430, scriptPubKey=5120f6368e6309194acf8a90269f2a)
+2026-12-06T00:09:45Z [qualification] AddToWallet af8a795037e35657f4131770b7bc446b5d564fb3940d74dfcd661ae1d86f6bd6  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx af8a795037e35657f4131770b7bc446b5d564fb3940d74dfcd661ae1d86f6bd6 to mempool for relay
+2026-12-06T00:09:45Z [qualification] MarkUnusedAddresses: Detected a used keypool item at index 0, mark all keypool items up to this item as used
+2026-12-06T00:09:45Z [qualification] AddToWallet af8a795037e35657f4131770b7bc446b5d564fb3940d74dfcd661ae1d86f6bd6   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 155, grouped = 155, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=19676d6c55, ver=2, vin.size=1, vout.size=2, nLockTime=101)
+    CTxIn(COutPoint(af8a795037, 2), scriptSig=, nSequence=4294967293)
+    CScriptWitness(5c26f26fc349c4f4d862e94592614b6d801579fa166fb3238f5176790d85a62f00200be795f29584425246935d5ad73077445cd7ef01b656bfba7cfac1c49711)
+    CTxOut(nValue=0.10000000, scriptPubKey=51208747e366d72185895c87ec841a)
+    CTxOut(nValue=49.89999275, scriptPubKey=5120c30f38ee75d2354e43ae3869ac)
+2026-12-06T00:09:45Z [qualification] AddToWallet 19676d6c55bdfa6729d463e32cd933192c593d2a68bdd91201909ff9269bb271  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx 19676d6c55bdfa6729d463e32cd933192c593d2a68bdd91201909ff9269bb271 to mempool for relay
+2026-12-06T00:09:45Z [qualification] AddToWallet 19676d6c55bdfa6729d463e32cd933192c593d2a68bdd91201909ff9269bb271   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 230, grouped = 230, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=52eb2eaf53, ver=2, vin.size=1, vout.size=3, nLockTime=101)
+    CTxIn(COutPoint(19676d6c55, 1), scriptSig=, nSequence=4294967293)
+    CScriptWitness(c87afef478fd25c1659d0c8e13df3047e405bd0d196fb1ff849ffb7eff62bbee5ebd120aa8cbfa671e21834f6cab84598844e2503974020f7e6e5cec24451780)
+    CTxOut(nValue=0.00000330, scriptPubKey=512066a1dc99cd6bd74171d7deaf7d)
+    CTxOut(nValue=0.00000000, scriptPubKey=6a40944c4fd523e0b74ff14dbd8a0b)
+    CTxOut(nValue=49.89998715, scriptPubKey=5120766a5dc23a91f3b4f93408855f)
+2026-12-06T00:09:45Z [qualification] AddToWallet 52eb2eaf53b570be82a68aae4019d335e1424ef0f5ab87961fe1a32b4d4b3005  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx 52eb2eaf53b570be82a68aae4019d335e1424ef0f5ab87961fe1a32b4d4b3005 to mempool for relay
+2026-12-06T00:09:45Z [qualification] MarkUnusedAddresses: Detected a used keypool item at index 0, mark all keypool items up to this item as used
+2026-12-06T00:09:45Z [qualification] AddToWallet 52eb2eaf53b570be82a68aae4019d335e1424ef0f5ab87961fe1a32b4d4b3005   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 155, grouped = 155, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=911fd47bd1, ver=2, vin.size=1, vout.size=2, nLockTime=101)
+    CTxIn(COutPoint(52eb2eaf53, 2), scriptSig=, nSequence=4294967293)
+    CScriptWitness(ae8208a80317b9ccc8adb6b007a04c43bb87eb7186fbde690e1eca2d5348613db3a7045cc518b1590e3b95bbb766f19121abcb8533e9c2babbb05846c46e90ed)
+    CTxOut(nValue=0.10000000, scriptPubKey=51202d58bf279fc8a5b526f973cbb3)
+    CTxOut(nValue=49.79998560, scriptPubKey=51200eb6e0d6b0754e823d37b0d0b7)
+2026-12-06T00:09:45Z [qualification] AddToWallet 911fd47bd1fd0dd9e08e963c84f83eee0a7c102b1bdea0b8e3f375ba1a255620  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx 911fd47bd1fd0dd9e08e963c84f83eee0a7c102b1bdea0b8e3f375ba1a255620 to mempool for relay
+2026-12-06T00:09:45Z [qualification] AddToWallet 911fd47bd1fd0dd9e08e963c84f83eee0a7c102b1bdea0b8e3f375ba1a255620   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 230, grouped = 230, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=43b11579f3, ver=2, vin.size=1, vout.size=3, nLockTime=101)
+    CTxIn(COutPoint(911fd47bd1, 1), scriptSig=, nSequence=4294967293)
+    CScriptWitness(9fec120c72dfd133a8a78e673edfb73cb8b05d6f70d5db9be38db0de14c45c2048549367ef8fa8536af3d6e0bc47c4d54dfebc20d30ee5e27278b4f6735a2dd8)
+    CTxOut(nValue=0.00000330, scriptPubKey=51203cc5016d6ef2590b5f346817e3)
+    CTxOut(nValue=0.00000000, scriptPubKey=6a40d0a053edcb0f98f8e927fc3aca)
+    CTxOut(nValue=49.79998000, scriptPubKey=512052fe27738c29508a4ac90d39ee)
+2026-12-06T00:09:45Z [qualification] AddToWallet 43b11579f3e967a9d1bc9dc9ddeba10cc3abbaa8938b03ad5cc562d253d0d97f  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx 43b11579f3e967a9d1bc9dc9ddeba10cc3abbaa8938b03ad5cc562d253d0d97f to mempool for relay
+2026-12-06T00:09:45Z [qualification] MarkUnusedAddresses: Detected a used keypool item at index 0, mark all keypool items up to this item as used
+2026-12-06T00:09:45Z [qualification] AddToWallet 43b11579f3e967a9d1bc9dc9ddeba10cc3abbaa8938b03ad5cc562d253d0d97f   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 155, grouped = 155, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=03706ae16d, ver=2, vin.size=1, vout.size=2, nLockTime=101)
+    CTxIn(COutPoint(43b11579f3, 2), scriptSig=, nSequence=4294967293)
+    CScriptWitness(17ad94806094b95c0ece5d5a9b5dc83f11926b9437e2610a0a8626d468985d8b6cdd95ca8eebe275ac2219d8cf055e492b74b73473b80ba76cc73d5c542921f1)
+    CTxOut(nValue=0.10000000, scriptPubKey=512020c7b86711dd9c6070a777bb45)
+    CTxOut(nValue=49.69997845, scriptPubKey=5120fa7d72d2f592496a1d30167de0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 03706ae16d620e0f4b8b7cfbcbab1b21d92506d1e164106437654c94355165fd  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx 03706ae16d620e0f4b8b7cfbcbab1b21d92506d1e164106437654c94355165fd to mempool for relay
+2026-12-06T00:09:45Z [qualification] AddToWallet 03706ae16d620e0f4b8b7cfbcbab1b21d92506d1e164106437654c94355165fd   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 230, grouped = 230, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=d47a532b13, ver=2, vin.size=1, vout.size=3, nLockTime=101)
+    CTxIn(COutPoint(03706ae16d, 1), scriptSig=, nSequence=4294967293)
+    CScriptWitness(b45afc71a39af8cadb5178885bf139ee08638c83d819b14a7cf8c492f64808d7de9fc6d08ec3a538629645ac4db21594225a64653630f97daeaabe7bf4c17e78)
+    CTxOut(nValue=0.00000330, scriptPubKey=5120bd87d7aad6978f42f680801144)
+    CTxOut(nValue=0.00000000, scriptPubKey=6a407ac6bd76e5e8a966dcbd6962f3)
+    CTxOut(nValue=49.69997285, scriptPubKey=512027dea95cb137368c565d934eee)
+2026-12-06T00:09:45Z [qualification] AddToWallet d47a532b135c037c684c809cd2e0ed975eb5733ad92482836a1dd932c5ba0773  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx d47a532b135c037c684c809cd2e0ed975eb5733ad92482836a1dd932c5ba0773 to mempool for relay
+2026-12-06T00:09:45Z [qualification] MarkUnusedAddresses: Detected a used keypool item at index 0, mark all keypool items up to this item as used
+2026-12-06T00:09:45Z [qualification] AddToWallet d47a532b135c037c684c809cd2e0ed975eb5733ad92482836a1dd932c5ba0773   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 155, grouped = 155, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=c62e8b13b2, ver=2, vin.size=1, vout.size=2, nLockTime=101)
+    CTxIn(COutPoint(d47a532b13, 2), scriptSig=, nSequence=4294967293)
+    CScriptWitness(d01e7dad1960141d24fec638c550f72c4037cc59872610d8a9e672f4ab5b89f093337da48ecc1684347afdfab281f42a04e71581f5b38870e7bddd75d14acc30)
+    CTxOut(nValue=0.10000000, scriptPubKey=51205919191e5fd8afef010e5abc83)
+    CTxOut(nValue=49.59997130, scriptPubKey=51206ee129b9263526b6fbc32ba3bd)
+2026-12-06T00:09:45Z [qualification] AddToWallet c62e8b13b28af766fd3042f5511f6392a161dae60e4e75fd425870578f1eacdb  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx c62e8b13b28af766fd3042f5511f6392a161dae60e4e75fd425870578f1eacdb to mempool for relay
+2026-12-06T00:09:45Z [qualification] AddToWallet c62e8b13b28af766fd3042f5511f6392a161dae60e4e75fd425870578f1eacdb   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:230 Bytes:230 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 230, grouped = 230, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=e1d9fbd29e, ver=2, vin.size=1, vout.size=3, nLockTime=101)
+    CTxIn(COutPoint(c62e8b13b2, 1), scriptSig=, nSequence=4294967293)
+    CScriptWitness(500b68c93ab223b42abeb69006b07fb7f279cd7d56deeefe65ab2f0d8d9110f3389f583a0bd020cc323007a29b889067877ab6c61e3d6239b977800b3921eef1)
+    CTxOut(nValue=0.00000330, scriptPubKey=51200f0d6b8bee2dcda6d36051ab38)
+    CTxOut(nValue=0.00000000, scriptPubKey=6a40617a4ca43a38f46f6c938c914f)
+    CTxOut(nValue=49.59996570, scriptPubKey=5120ac929b282decd99a4f268d9495)
+2026-12-06T00:09:45Z [qualification] AddToWallet e1d9fbd29e7858a03e60d319152c234af99b1d6a893bc7499b99b248f970be6f  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx e1d9fbd29e7858a03e60d319152c234af99b1d6a893bc7499b99b248f970be6f to mempool for relay
+2026-12-06T00:09:45Z [qualification] MarkUnusedAddresses: Detected a used keypool item at index 0, mark all keypool items up to this item as used
+2026-12-06T00:09:45Z [qualification] AddToWallet e1d9fbd29e7858a03e60d319152c234af99b1d6a893bc7499b99b248f970be6f   InMempool
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Coin Selection: Algorithm:knapsack, Waste Metric Score:101
+2026-12-06T00:09:45Z [qualification] Fee Calculation: Fee:155 Bytes:155 Tgt:0 (requested 6) Reason:"Fallback fee" Decay 0.00000: Estimation: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out) Fail: (-1 - -1) 0.00% 0.0/(0.0 0 mem 0.0 out)
+2026-12-06T00:09:45Z [qualification] Fee non-grouped = 155, grouped = 155, using grouped
+2026-12-06T00:09:45Z [qualification] CommitTransaction:
+CTransaction(hash=4a27b34ea6, ver=2, vin.size=1, vout.size=2, nLockTime=47)
+    CTxIn(COutPoint(e1d9fbd29e, 2), scriptSig=, nSequence=4294967293)
+    CScriptWitness(cabcd19f23fc5a7fbb075ef140b5c1bec96dd4d87817ddc52f06fd943d1cbe81080d52274f46216377e5c824839248523580942114e2aa3552c0082c96b5e117)
+    CTxOut(nValue=0.10000000, scriptPubKey=5120d4a7795c247b6e60731a2c1cb3)
+    CTxOut(nValue=49.49996415, scriptPubKey=5120cb57b3c904f3c763b0ef99833b)
+2026-12-06T00:09:45Z [qualification] AddToWallet 4a27b34ea6260bc24d6858bfa877064b3c23c80f34c809e0e3100779568432fd  newupdate Inactive (abandoned=0)
+2026-12-06T00:09:45Z [qualification] Submitting wtx 4a27b34ea6260bc24d6858bfa877064b3c23c80f34c809e0e3100779568432fd to mempool for relay
+2026-12-06T00:09:45Z [qualification] AddToWallet 4a27b34ea6260bc24d6858bfa877064b3c23c80f34c809e0e3100779568432fd   InMempool
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 8589 txs: 10 fees: 1935 sigops 401
+2026-12-06T00:09:45Z UpdateTip: new best=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07 height=102 version=0x20000000 log2_work=7.686501 tx=113 date='2026-12-06T00:10:03Z' progress=1.000000 cache=0.3MiB(113txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=678583ff130c080dd354efd2239a9033b78ffe579a47eda2cc12f78b96a52fc5 height=103 version=0x20000000 log2_work=7.700440 tx=114 date='2026-12-06T00:10:03Z' progress=1.000000 cache=0.3MiB(114txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3b6058edf2bc672e79283819fdd72f37596d2cc2d6eb7cf63ef55f1414e3ba22 height=104 version=0x20000000 log2_work=7.714246 tx=115 date='2026-12-06T00:10:04Z' progress=1.000000 cache=0.3MiB(115txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=425773a0d2d18b3704c0bde5d82c763896701a99d16b2cf56beaa904bb3a7a12 height=105 version=0x20000000 log2_work=7.727920 tx=116 date='2026-12-06T00:10:04Z' progress=1.000000 cache=0.3MiB(116txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=63ea53366de8336946eea79f402f09e2da237342f955f35deae63906a41e543b height=106 version=0x20000000 log2_work=7.741467 tx=117 date='2026-12-06T00:10:04Z' progress=1.000000 cache=0.3MiB(117txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 58e6a0f7634ae4943024e7248c2c8dac9362b22fe5c2f8d45ca78426d89f89f0  new Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet af8a795037e35657f4131770b7bc446b5d564fb3940d74dfcd661ae1d86f6bd6  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=1)
+2026-12-06T00:09:45Z [qualification] AddToWallet 19676d6c55bdfa6729d463e32cd933192c593d2a68bdd91201909ff9269bb271  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=2)
+2026-12-06T00:09:45Z [qualification] AddToWallet 52eb2eaf53b570be82a68aae4019d335e1424ef0f5ab87961fe1a32b4d4b3005  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=3)
+2026-12-06T00:09:45Z [qualification] AddToWallet 911fd47bd1fd0dd9e08e963c84f83eee0a7c102b1bdea0b8e3f375ba1a255620  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=4)
+2026-12-06T00:09:45Z [qualification] AddToWallet 43b11579f3e967a9d1bc9dc9ddeba10cc3abbaa8938b03ad5cc562d253d0d97f  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=5)
+2026-12-06T00:09:45Z [qualification] AddToWallet 03706ae16d620e0f4b8b7cfbcbab1b21d92506d1e164106437654c94355165fd  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=6)
+2026-12-06T00:09:45Z [qualification] AddToWallet d47a532b135c037c684c809cd2e0ed975eb5733ad92482836a1dd932c5ba0773  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=7)
+2026-12-06T00:09:45Z [qualification] AddToWallet c62e8b13b28af766fd3042f5511f6392a161dae60e4e75fd425870578f1eacdb  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=8)
+2026-12-06T00:09:45Z [qualification] AddToWallet e1d9fbd29e7858a03e60d319152c234af99b1d6a893bc7499b99b248f970be6f  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=9)
+2026-12-06T00:09:45Z [qualification] AddToWallet 4a27b34ea6260bc24d6858bfa877064b3c23c80f34c809e0e3100779568432fd  update Confirmed (block=0220870a301abad200007ecaf7e281adab6fdf53b868675616abfef75c165c07, height=102, index=10)
+2026-12-06T00:09:45Z [qualification] AddToWallet 109bde40f08d4efdb3cbba7aa691ebd7d48c73ab29b6b1caa68913ba3931869d  new Confirmed (block=678583ff130c080dd354efd2239a9033b78ffe579a47eda2cc12f78b96a52fc5, height=103, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8f67a0b6597eb903d5bec3266c49e7bd60baf3b03e25ecaaeb938d33ed1178e0  new Confirmed (block=3b6058edf2bc672e79283819fdd72f37596d2cc2d6eb7cf63ef55f1414e3ba22, height=104, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8e82fded6fddf2c3fefc969ac56549c5907ce19c58cfb27b1c5ca2b748d081e1  new Confirmed (block=425773a0d2d18b3704c0bde5d82c763896701a99d16b2cf56beaa904bb3a7a12, height=105, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 63ea53366de8336946eea79f402f09e2da237342f955f35deae63906a41e543b (height 106)
+2026-12-06T00:09:45Z [qualification] AddToWallet a23b3e6860b42ac97ead0697b4e736dcd15630c477b099f34cebdee189fa66f0  new Confirmed (block=63ea53366de8336946eea79f402f09e2da237342f955f35deae63906a41e543b, height=106, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=40703bf68600b7147cd9c864a72d4b1f259f8e96e932729ad384e59432510da0 height=107 version=0x20000000 log2_work=7.754888 tx=118 date='2026-12-06T00:10:04Z' progress=1.000000 cache=0.3MiB(118txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=56e7d0230b3e2993f17fac50ca7d44981f4955a9125ce3c9dfedac954f371ed8 height=108 version=0x20000000 log2_work=7.768184 tx=119 date='2026-12-06T00:10:04Z' progress=1.000000 cache=0.3MiB(119txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2e47562bc81db45c3008cbc6ed2bcf8faa94608a5ad39ce377d7bb50641d213f height=109 version=0x20000000 log2_work=7.781360 tx=120 date='2026-12-06T00:10:04Z' progress=1.000000 cache=0.3MiB(120txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3d0b712fe33368c9b0befc5d417c5db83d320e808936edcb0acd348ad3ef09bb height=110 version=0x20000000 log2_work=7.794416 tx=121 date='2026-12-06T00:10:05Z' progress=1.000000 cache=0.3MiB(121txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet cc57ba495e29ec153348fd29890b88a91603e021d7ec85f0b0783242d58ffa33  new Confirmed (block=40703bf68600b7147cd9c864a72d4b1f259f8e96e932729ad384e59432510da0, height=107, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=526bc5c2a88f672eac35884cdec6940131810f8cb6b1a5b23aeaac7d7f4802fa height=111 version=0x20000000 log2_work=7.807355 tx=122 date='2026-12-06T00:10:05Z' progress=1.000000 cache=0.3MiB(122txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 09033b509d8042aea565744337358cd1591e219de18c216182e13cc73a95dc2d  new Confirmed (block=56e7d0230b3e2993f17fac50ca7d44981f4955a9125ce3c9dfedac954f371ed8, height=108, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 64ae8199a3796edccc747d9e26ae0377dc0ced2fa7a0989a0c36b9e79d5f9e89  new Confirmed (block=2e47562bc81db45c3008cbc6ed2bcf8faa94608a5ad39ce377d7bb50641d213f, height=109, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 38cb8b095a6f003e4f73e005976d58cac48cd9194c21aff53b027fcc964a1caf  new Confirmed (block=3d0b712fe33368c9b0befc5d417c5db83d320e808936edcb0acd348ad3ef09bb, height=110, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 526bc5c2a88f672eac35884cdec6940131810f8cb6b1a5b23aeaac7d7f4802fa (height 111)
+2026-12-06T00:09:45Z [qualification] AddToWallet 12be87a2f926378b65db59c76f15a897b2e3c6f760b16c46a11ff7c3c0b2f99d  new Confirmed (block=526bc5c2a88f672eac35884cdec6940131810f8cb6b1a5b23aeaac7d7f4802fa, height=111, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=3812abd674667fc94a45453507b8d9575a7a37a001d4093d82dfc93c3f98be5b height=112 version=0x20000000 log2_work=7.820179 tx=123 date='2026-12-06T00:10:05Z' progress=1.000000 cache=0.3MiB(123txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=151dfa6fe159b58ef99e3fd1cafe944fb11927cb35eb3add60fe021ea5f7aee3 height=113 version=0x20000000 log2_work=7.832890 tx=124 date='2026-12-06T00:10:05Z' progress=1.000000 cache=0.3MiB(124txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2a44fd868197f5f60ea28ea51650a6c4867aa736fdb873e8d205aa433301c98f height=114 version=0x20000000 log2_work=7.845490 tx=125 date='2026-12-06T00:10:05Z' progress=1.000000 cache=0.3MiB(125txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2c93c0559ef74b50ae8f406bcf62df47b049dd67a488cef7fa4e6242d3c4134d height=115 version=0x20000000 log2_work=7.857981 tx=126 date='2026-12-06T00:10:05Z' progress=1.000000 cache=0.3MiB(126txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=0d056bfe729032e02751fe67fc5622abf1d735c0e9d3828fa538374f7d5eeee4 height=116 version=0x20000000 log2_work=7.870365 tx=127 date='2026-12-06T00:10:06Z' progress=1.000000 cache=0.3MiB(127txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 49e1938e6ff9dd0f8417c753f56aa736dc09204681c7a04e8e5ea7387ee2405d  new Confirmed (block=3812abd674667fc94a45453507b8d9575a7a37a001d4093d82dfc93c3f98be5b, height=112, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 50472c3db8a80e06780a174eeed66f30cb9c352332bdffeafa5332dc9d875dd6  new Confirmed (block=151dfa6fe159b58ef99e3fd1cafe944fb11927cb35eb3add60fe021ea5f7aee3, height=113, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet ed8d118ed8795df2045aff57fc5a90fe814d6fea9da30e2b9c2906e645236e79  new Confirmed (block=2a44fd868197f5f60ea28ea51650a6c4867aa736fdb873e8d205aa433301c98f, height=114, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 3ba8bf6167c1847148365abd64ddcecaf375e8ef1bcb2b96ef8335dcf0e76b05  new Confirmed (block=2c93c0559ef74b50ae8f406bcf62df47b049dd67a488cef7fa4e6242d3c4134d, height=115, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 0d056bfe729032e02751fe67fc5622abf1d735c0e9d3828fa538374f7d5eeee4 (height 116)
+2026-12-06T00:09:45Z [qualification] AddToWallet 6e94e0b70fb0681c3fe63ad4ad653cb04b197802c6e5a2963c4b8e30c644ad59  new Confirmed (block=0d056bfe729032e02751fe67fc5622abf1d735c0e9d3828fa538374f7d5eeee4, height=116, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=445f70502f7bae17c7ed955b777d97cbdcf3cba55028e36d0d8f978d7e8c0458 height=117 version=0x20000000 log2_work=7.882643 tx=128 date='2026-12-06T00:10:06Z' progress=1.000000 cache=0.3MiB(128txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=4b52a67d8e3f51da3e96e1a09403e78e5f5f91d63d08fc8b2f0657543f819bd1 height=118 version=0x20000000 log2_work=7.894818 tx=129 date='2026-12-06T00:10:06Z' progress=1.000000 cache=0.3MiB(129txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1e2bb01f31044bc35532ee8f9de04c4152e96c1b36bef06865ee525bb93fad80 height=119 version=0x20000000 log2_work=7.906891 tx=130 date='2026-12-06T00:10:06Z' progress=1.000000 cache=0.3MiB(130txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3506ce561a595c08727e6c4cb9d3a899f67367fe5560e866f20f6f15b8b1fa30 height=120 version=0x20000000 log2_work=7.918863 tx=131 date='2026-12-06T00:10:06Z' progress=1.000000 cache=0.3MiB(131txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 1a40c9aac064fb81cfdbad77ce4db25ea82a22f453f3e80dc2dd2f13ffd8e7a2  new Confirmed (block=445f70502f7bae17c7ed955b777d97cbdcf3cba55028e36d0d8f978d7e8c0458, height=117, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=3f87abd186bd89c67e497b79be44c2297840b0070d7a6ffdd479888c15b79f82 height=121 version=0x20000000 log2_work=7.930737 tx=132 date='2026-12-06T00:10:06Z' progress=1.000000 cache=0.3MiB(132txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 54ced9793fb42a40e9e8b4197e26e23eca4028612704f36ab9bf7ac510120a96  new Confirmed (block=4b52a67d8e3f51da3e96e1a09403e78e5f5f91d63d08fc8b2f0657543f819bd1, height=118, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 5e9d356ede66329ef1b71058035b0e7a8b726279b0fb29ff4f42f27f8d04c669  new Confirmed (block=1e2bb01f31044bc35532ee8f9de04c4152e96c1b36bef06865ee525bb93fad80, height=119, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 0c3430d45a455635bb3636cf04f2f7ecab8be85a969e821406c121eb190e2e2c  new Confirmed (block=3506ce561a595c08727e6c4cb9d3a899f67367fe5560e866f20f6f15b8b1fa30, height=120, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 3f87abd186bd89c67e497b79be44c2297840b0070d7a6ffdd479888c15b79f82 (height 121)
+2026-12-06T00:09:45Z [qualification] AddToWallet 427623d1d79b589190b55a30430f3eb19642183a47bcce3b7343815df5c0e8b0  new Confirmed (block=3f87abd186bd89c67e497b79be44c2297840b0070d7a6ffdd479888c15b79f82, height=121, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=64f8d74695eb220301d846abd5ab52177e8c6c7d1ebdfe88ecf1e30964fc7e3d height=122 version=0x20000000 log2_work=7.942515 tx=133 date='2026-12-06T00:10:07Z' progress=1.000000 cache=0.3MiB(133txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2c7bf3ba7172cda0a0a95870c29d0359fdad358d53b90a156147f917bfa0016e height=123 version=0x20000000 log2_work=7.954196 tx=134 date='2026-12-06T00:10:07Z' progress=1.000000 cache=0.3MiB(134txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5dce7fb10bce55f7f5e4513730081962902e37be27cef892375c9ca9e1aa1091 height=124 version=0x20000000 log2_work=7.965784 tx=135 date='2026-12-06T00:10:07Z' progress=1.000000 cache=0.3MiB(135txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=6370acea4f0d4c63564daa0ef1e97599f3cc7aa7831883eba0e6795472bbb6af height=125 version=0x20000000 log2_work=7.977280 tx=136 date='2026-12-06T00:10:07Z' progress=1.000000 cache=0.3MiB(136txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=51bc444cf91930ea00665e3bcac339f8dd55c75f67bdfc87512745eaaf456729 height=126 version=0x20000000 log2_work=7.988685 tx=137 date='2026-12-06T00:10:07Z' progress=1.000000 cache=0.3MiB(137txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 888 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z Requested reindexing bonds after block 64f8d74695eb220301d846abd5ab52177e8c6c7d1ebdfe88ecf1e30964fc7e3d (height 122)
+2026-12-06T00:09:45Z [qualification] AddToWallet 194c2582b42dbc8637b1aca91954eec049ac90ace051d9f1e92767da2a9e98fb  new Confirmed (block=64f8d74695eb220301d846abd5ab52177e8c6c7d1ebdfe88ecf1e30964fc7e3d, height=122, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 164b2d6addf8625c999a4ed7e2054b773679f8f87317b05950d895e941c8fc3a  new Confirmed (block=2c7bf3ba7172cda0a0a95870c29d0359fdad358d53b90a156147f917bfa0016e, height=123, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet acebe35175d710d17a51d52d694d4a709811bcb1a3c76e9c4a6b6e7bdbc62672  new Confirmed (block=5dce7fb10bce55f7f5e4513730081962902e37be27cef892375c9ca9e1aa1091, height=124, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 8c445d36929dfb950109eac9f4ad974578b9998a3aad6ced790591d62d80bbce  new Confirmed (block=6370acea4f0d4c63564daa0ef1e97599f3cc7aa7831883eba0e6795472bbb6af, height=125, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 51bc444cf91930ea00665e3bcac339f8dd55c75f67bdfc87512745eaaf456729 (height 126)
+2026-12-06T00:09:45Z [qualification] AddToWallet 4d19ae358826b9b65a948fa0d3ead2cc6b77bcd5150f5735efb7c56ab1773717  new Confirmed (block=51bc444cf91930ea00665e3bcac339f8dd55c75f67bdfc87512745eaaf456729, height=126, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=3321db81aec5aa3faa40be2b2ebcba340f0d62f2f54da91e53b66bce20ffe7e3 height=127 version=0x20000000 log2_work=8.000000 tx=138 date='2026-12-06T00:10:07Z' progress=1.000000 cache=0.3MiB(138txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1812c92f3a9c1ec9024bc0c159a39d8873f2e3d1a3255816a0cdf2f690ca7e81 height=128 version=0x20000000 log2_work=8.011227 tx=139 date='2026-12-06T00:10:08Z' progress=1.000000 cache=0.3MiB(139txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=4034e61b456079ba06a459b1cd3eefc3dfa728d25f9c69621183a43cd347ac05 height=129 version=0x20000000 log2_work=8.022368 tx=140 date='2026-12-06T00:10:08Z' progress=1.000000 cache=0.3MiB(140txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=4949757598ea2922f756f5df51c81b6427f522b21819e1144c9056782ccaa20c height=130 version=0x20000000 log2_work=8.033423 tx=141 date='2026-12-06T00:10:08Z' progress=1.000000 cache=0.3MiB(141txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet e7a584e072ae10691891ab82e7fd8ffccd7cae2c896f4f25f034543fe15f265f  new Confirmed (block=3321db81aec5aa3faa40be2b2ebcba340f0d62f2f54da91e53b66bce20ffe7e3, height=127, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=5c8d6fb5b70b5f5e3cd4fc540ceefd2c2dce8a1970b8b4916d0b535dc1870a7d height=131 version=0x20000000 log2_work=8.044394 tx=142 date='2026-12-06T00:10:08Z' progress=1.000000 cache=0.3MiB(142txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet f66e810f385e9747a28e84ea1f4a3411809faa50cad73e199fb1312c658deba6  new Confirmed (block=1812c92f3a9c1ec9024bc0c159a39d8873f2e3d1a3255816a0cdf2f690ca7e81, height=128, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 342ccb36ee0caf580da73b9c256e7a161ad580748ddc43aaaa09570f3d7f65f4  new Confirmed (block=4034e61b456079ba06a459b1cd3eefc3dfa728d25f9c69621183a43cd347ac05, height=129, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet c5873986442730a299007a55605c5344396b080188bb939c91dbdbfe00b0aade  new Confirmed (block=4949757598ea2922f756f5df51c81b6427f522b21819e1144c9056782ccaa20c, height=130, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 5c8d6fb5b70b5f5e3cd4fc540ceefd2c2dce8a1970b8b4916d0b535dc1870a7d (height 131)
+2026-12-06T00:09:45Z [qualification] AddToWallet fe733f695c97177d2b0c9f3be33738c858d9f5d6f5746bcf7de099c892e2bcc9  new Confirmed (block=5c8d6fb5b70b5f5e3cd4fc540ceefd2c2dce8a1970b8b4916d0b535dc1870a7d, height=131, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=4f8cfbe18d3c887e3d341386b8a6e1ca85b88d0ac14c4bc546cbe3b5c03df570 height=132 version=0x20000000 log2_work=8.055282 tx=143 date='2026-12-06T00:10:08Z' progress=1.000000 cache=0.3MiB(143txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=49e0073f1bb7efbd1f3f97a6ff7a3203e85550dd9dab3035c1577eb5dc8ea016 height=133 version=0x20000000 log2_work=8.066089 tx=144 date='2026-12-06T00:10:08Z' progress=1.000000 cache=0.3MiB(144txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=02ddcd48f70715a7ec868f57f36eef81f0567660961b81203b767fcec06ecd03 height=134 version=0x20000000 log2_work=8.076816 tx=145 date='2026-12-06T00:10:09Z' progress=1.000000 cache=0.3MiB(145txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=2ce666e7fa5e8f0b146f2a27bb34262663a442fe2507c1f52513abc7553ce4d7 height=135 version=0x20000000 log2_work=8.087463 tx=146 date='2026-12-06T00:10:09Z' progress=1.000000 cache=0.3MiB(146txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=35eac66575d9b36a47e5a0090617564258acdb58d9e5bb9cbbc72f8622cffe8d height=136 version=0x20000000 log2_work=8.098032 tx=147 date='2026-12-06T00:10:09Z' progress=1.000000 cache=0.3MiB(147txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 09bf5540152ee3610c7551997f7a165bac7960c704504935b68f3aa86934ea9e  new Confirmed (block=4f8cfbe18d3c887e3d341386b8a6e1ca85b88d0ac14c4bc546cbe3b5c03df570, height=132, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 478a56ffb78a9b4f517e2a473894fe0b6cc9068a25fb492d70d4994d7d694d41  new Confirmed (block=49e0073f1bb7efbd1f3f97a6ff7a3203e85550dd9dab3035c1577eb5dc8ea016, height=133, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet a39e4550f7bfcb20e4e81ff6eab6cd8ae00a63cc48f588d6abfe8a32256f187d  new Confirmed (block=02ddcd48f70715a7ec868f57f36eef81f0567660961b81203b767fcec06ecd03, height=134, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 9598227c7bebe074c6cd5ac3365ea8aa3a0c4427eccc611bbc8ca056babe3a01  new Confirmed (block=2ce666e7fa5e8f0b146f2a27bb34262663a442fe2507c1f52513abc7553ce4d7, height=135, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 35eac66575d9b36a47e5a0090617564258acdb58d9e5bb9cbbc72f8622cffe8d (height 136)
+2026-12-06T00:09:45Z [qualification] AddToWallet f124d76a6d0e95d9b44c7707a1e250c346638073ba53a4cef769c8e9cd7482bc  new Confirmed (block=35eac66575d9b36a47e5a0090617564258acdb58d9e5bb9cbbc72f8622cffe8d, height=136, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=5dff9ce8c9f8bba7b20943b0d2edcb85c08876b7c7051a7045e7ec20e7621655 height=137 version=0x20000000 log2_work=8.108524 tx=148 date='2026-12-06T00:10:09Z' progress=1.000000 cache=0.3MiB(148txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=583ecc27de87f6ef9355a91ee2fe11132dc9ac7ac8917d0b682e02e61ca2670d height=138 version=0x20000000 log2_work=8.118941 tx=149 date='2026-12-06T00:10:09Z' progress=1.000000 cache=0.3MiB(149txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=7e1fb968b5a004a7666363b672aab85a630508cc6be274f4f783755193e53cfe height=139 version=0x20000000 log2_work=8.129283 tx=150 date='2026-12-06T00:10:09Z' progress=1.000000 cache=0.3MiB(150txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1a8851c8808259b9edc452da127c7677e353178de9aed85c75f79ec927bae76c height=140 version=0x20000000 log2_work=8.139551 tx=151 date='2026-12-06T00:10:10Z' progress=1.000000 cache=0.3MiB(151txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=1a90ffb2990aaee88a3d1e0e5ecd6aa041fa1b6fa7de910f51fa3db81de6609c height=141 version=0x20000000 log2_work=8.149747 tx=152 date='2026-12-06T00:10:10Z' progress=1.000000 cache=0.3MiB(152txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 131035db466224c04e6cf4d99844777f1c95ada0afce14b5ddc57344bb774dbf  new Confirmed (block=5dff9ce8c9f8bba7b20943b0d2edcb85c08876b7c7051a7045e7ec20e7621655, height=137, index=0)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z [qualification] AddToWallet 03dc979368be8f653ee5897ddda9bd06c2d43dfe274c93096d57358a38edcf67  new Confirmed (block=583ecc27de87f6ef9355a91ee2fe11132dc9ac7ac8917d0b682e02e61ca2670d, height=138, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet ec521735773f7fe0caeb5ce82e96df2216b2c49359a54435d5bd610736fbfa62  new Confirmed (block=7e1fb968b5a004a7666363b672aab85a630508cc6be274f4f783755193e53cfe, height=139, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet b9ff3d02686c2f265ec265f4ac314d214a81d1b8c9323bdc831ada824b486200  new Confirmed (block=1a8851c8808259b9edc452da127c7677e353178de9aed85c75f79ec927bae76c, height=140, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 1a90ffb2990aaee88a3d1e0e5ecd6aa041fa1b6fa7de910f51fa3db81de6609c (height 141)
+2026-12-06T00:09:45Z [qualification] AddToWallet 065a75306e0f57680c2cd2c7dedbf64a7c686eae4fb7f5f5417bc19f56fe135e  new Confirmed (block=1a90ffb2990aaee88a3d1e0e5ecd6aa041fa1b6fa7de910f51fa3db81de6609c, height=141, index=0)
+2026-12-06T00:09:45Z UpdateTip: new best=70b4009862ad7a5de6e1c8d9ceba22cc2418369d400ce2527dae2750cd2b5440 height=142 version=0x20000000 log2_work=8.159871 tx=153 date='2026-12-06T00:10:10Z' progress=1.000000 cache=0.3MiB(153txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=0a27e4595051784768c2a4942a608863c86d662dafced0de81614df84689d484 height=143 version=0x20000000 log2_work=8.169925 tx=154 date='2026-12-06T00:10:10Z' progress=1.000000 cache=0.3MiB(154txo)
+2026-12-06T00:09:45Z CreateNewBlock(): block weight: 892 txs: 0 fees: 0 sigops 400
+2026-12-06T00:09:45Z UpdateTip: new best=190ac41275b02c73eaf70edde39a5548ac79ca9325134803c594459619f9ef23 height=144 version=0x30000000 log2_work=8.179909 tx=155 date='2026-12-06T00:10:10Z' progress=1.000000 cache=0.3MiB(155txo)
+2026-12-06T00:09:45Z [qualification] AddToWallet 1db69901ffb501ff973fd27888c90d4c3781bbcfca97290ace3f0bcbb66b8de4  new Confirmed (block=70b4009862ad7a5de6e1c8d9ceba22cc2418369d400ce2527dae2750cd2b5440, height=142, index=0)
+2026-12-06T00:09:45Z [qualification] AddToWallet 416e81f8fdcf84e0054a8b0bb0685696b00bddced3c748825c47e15b33e25323  new Confirmed (block=0a27e4595051784768c2a4942a608863c86d662dafced0de81614df84689d484, height=143, index=0)
+2026-12-06T00:09:45Z Requested reindexing bonds after block 190ac41275b02c73eaf70edde39a5548ac79ca9325134803c594459619f9ef23 (height 144)
+2026-12-06T00:09:45Z [qualification] AddToWallet 951fba80232af2869b5d83d50b3faad6bb75ed0e19f59b368f98ab6d72fecd5f  new Confirmed (block=190ac41275b02c73eaf70edde39a5548ac79ca9325134803c594459619f9ef23, height=144, index=0)
+2026-12-06T00:09:52Z signed attestation a7bf74a3e7461db55b80c1c5169cede866cf74ebfd8148385ee0030424601fc8 for chain 74de5e135dd237af6f1e0786417c61b24fb36460345fd54aecc4fc67263a5547 (anchor 52eb2eaf53b570be82a68aae4019d335e1424ef0f5ab87961fe1a32b4d4b3005, entries=1)
+2026-12-06T00:09:55Z Shutdown in progress...
+2026-12-06T00:09:55Z Stopping CHAR Manager
+2026-12-06T00:09:55Z net thread exit
+2026-12-06T00:09:55Z addcon thread exit
+2026-12-06T00:09:55Z Char::AttestationWorkerImpl future nonce downloader thread stopped
+2026-12-06T00:09:55Z Char::AttestationWorkerImpl advertisement thread stopped
+2026-12-06T00:09:55Z Char::AttestationWorkerImpl reject processor thread stopped
+2026-12-06T00:09:55Z msghand thread exit
+2026-12-06T00:09:59Z signed attestation 842c7f0da96de2713828063ce21a75e5823fd06650a02c1335a5b2f256150435 for chain 62038ca7a74eb8ac34cc84b2677c9889a42a9e5d46976e4a02aa51a90667b452 (anchor e1d9fbd29e7858a03e60d319152c234af99b1d6a893bc7499b99b248f970be6f, entries=1)
+2026-12-06T00:10:06Z signed attestation c8133614477cae85be06e3e99e8bacf67cc2f327e8b2c7d8f900de33d4bca6f9 for chain d345443bb6aa945b681c5f127afa390643c1c3bba7be28b954f02e3179b463a0 (anchor d47a532b135c037c684c809cd2e0ed975eb5733ad92482836a1dd932c5ba0773, entries=1)
+2026-12-06T00:10:12Z signed attestation 34d9bcb323eebb4d9f893fc976348586b9526fefbf7573f01bd023818bca78b5 for chain 65256ba0777a68d48be1092bfd8f7faee20b3494820711b7db1478171fac3c86 (anchor 43b11579f3e967a9d1bc9dc9ddeba10cc3abbaa8938b03ad5cc562d253d0d97f, entries=1)

@@ -1,0 +1,50 @@
+{
+  "checked_at_utc": "2026-12-06T00:27:09.616805+00:00",
+  "elapsed_seconds": 0.14892538799995236,
+  "errors": 0,
+  "failures": 0,
+  "python": "3.12.16",
+  "quorum_enumeration": {
+    "configurations": 1024,
+    "fault_budget_checks": 684138,
+    "inclusive_quorum_pairs": 46184,
+    "minimum_strict_integer_margin": 2,
+    "strict_quorum_pairs": 36024,
+    "violations": 0
+  },
+  "schema": "shz-char-finite-model-receipt/v1",
+  "scope": "Abstract arithmetic and application transition model. Signature flags are assumptions. This does not execute native Char, Rust, network faults, Bitcoin regtest, or real storage crashes.",
+  "source_sha256": {
+    "reference.py": "0a5db10bedc18c678254c43791e39376a2d5829e1e67e728b56cf878c344f469",
+    "run.py": "b8b9cbe448442f1e9865891c8e1a09e310e9cd4b1e7b30f59218425ac869d8d4",
+    "test_reference.py": "227b3fdd5c830c0d937ca43229c0378a61e47fb8a38a2788dc552fce734797da"
+  },
+  "success": true,
+  "tests": [
+    "test_reference.SafetyModelTests.test_asset_isolation",
+    "test_reference.SafetyModelTests.test_boundary_counterexample_explains_native_fault_budget",
+    "test_reference.SafetyModelTests.test_corrupt_checkpoint_and_unknown_record_rejected",
+    "test_reference.SafetyModelTests.test_crash_at_each_model_persistence_boundary",
+    "test_reference.SafetyModelTests.test_cross_asset_netting_and_overdraft_rejected",
+    "test_reference.SafetyModelTests.test_cross_market_double_reservation_rejected",
+    "test_reference.SafetyModelTests.test_duplicate_bond_and_operator_rejected",
+    "test_reference.SafetyModelTests.test_duplicate_voter_rejected_before_weighting",
+    "test_reference.SafetyModelTests.test_every_context_coordinate_is_bound",
+    "test_reference.SafetyModelTests.test_exact_replay_is_idempotent_and_conflict_rejected",
+    "test_reference.SafetyModelTests.test_exact_two_thirds_needs_strict_application_policy",
+    "test_reference.SafetyModelTests.test_fence_survives_restart_and_reorg",
+    "test_reference.SafetyModelTests.test_lost_notification_backfill",
+    "test_reference.SafetyModelTests.test_missing_data_or_failed_replay_rejected",
+    "test_reference.SafetyModelTests.test_missing_signature_rejected",
+    "test_reference.SafetyModelTests.test_partition_and_offline_stall",
+    "test_reference.SafetyModelTests.test_payload_digest_is_bound",
+    "test_reference.SafetyModelTests.test_reorg_cannot_rebind_operation_to_new_payload",
+    "test_reference.SafetyModelTests.test_skewed_stake_uses_weight",
+    "test_reference.SafetyModelTests.test_trade_claim_requires_each_authorization",
+    "test_reference.SafetyModelTests.test_unknown_voter_rejected",
+    "test_reference.SafetyModelTests.test_valid_strict_quorum",
+    "test_reference.SafetyModelTests.test_wrong_parent_and_out_of_order_ballot_rejected",
+    "test_reference.SafetyModelTests.test_zero_negative_and_overflowing_weights_rejected"
+  ],
+  "tests_run": 24
+}

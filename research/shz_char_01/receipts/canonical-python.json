@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-12-06T00:27:11.829465+00:00",
+  "checker_sha256": "93962f9740e1da0835410f1ef5b96bbd82b2609990c223109c5a1497f18bd6de",
+  "command_reordering_changes_root": true,
+  "encodings_checked": 3,
+  "fixture_sha256": "b250e0bddd8ce31f1ba06fa437b9af80c4d2e1e0a3dfe8b7e31d0297ebddad78",
+  "hashes_checked": 5,
+  "mutated_signatures_rejected": 4,
+  "proposal_bytes": 662,
+  "schema": "shz-char-python-canonical-receipt/v1",
+  "scope": "Independent Python canonical encoding, SHA256 and BIP340 verification of the public Rust-generated fixture. PureSign and Bitcoin consensus are outside this check.",
+  "signature_checks": 4,
+  "success": true
+}

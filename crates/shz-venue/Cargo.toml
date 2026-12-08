@@ -7,6 +7,10 @@ authors.workspace = true
 repository.workspace = true
 description = "Testnet trading venue: HFT-06 tiered router on FROST-signed marks, HTTP/WebSocket API, BitcornWisdom relay feed and plumbing explorer."
 
+[features]
+default = []
+char-ordering = ["shz-dex/char-ordering"]
+
 [dependencies]
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 hex.workspace = true

@@ -254,6 +254,7 @@ struct Queued{intent:IntentV6,ent_until:u64}
 #[derive(Debug,Clone)]
 struct Quote{intent:IntentV6,remaining:u64,hold_per_unit:u64}
 
+#[derive(Clone)]
 pub struct TieredRouter{
  cfg:TieredConfig,authority:Key,policy_id:Key,clock:u64,arrival:u64,activation:u64,hold:bool,
  accounts:BTreeMap<Outpoint,Account>,

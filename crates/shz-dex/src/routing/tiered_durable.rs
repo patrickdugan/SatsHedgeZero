@@ -15,6 +15,10 @@ use shz_dlc::{OracleAnnouncement,OracleAttestation};
 use std::{fs::{File,OpenOptions},io::{self,Write},path::Path};
 use thiserror::Error;
 
+#[cfg(feature="char-ordering")]
+#[path="char_durable.rs"]
+mod char_impl;
+
 const MAGIC:&[u8;8]=b"SHZWAL06";
 /// Distinct from the HFT-05 tag, and the config hash differs as well: an HFT-05
 /// acknowledgement can never verify against a tiered router.
@@ -43,6 +47,8 @@ pub enum TieredDurableError{
  #[error("journal does not contain the independently pinned tip")] Rollback,
  #[error("writer poisoned after failed persistence; reopen and reconcile")] Poisoned,
  #[error("router rejected operation: {0:?}")] Rejected(TierReject),
+ #[cfg(feature="char-ordering")]
+ #[error("Char ordering: {0}")] Char(String),
 }
 impl From<TierReject> for TieredDurableError{fn from(r:TierReject)->Self{Self::Rejected(r)}}
 impl From<super::durable::DurableError> for TieredDurableError{
@@ -59,10 +65,14 @@ fn lane_ok(l:&Lane,owner:&Key)->bool{
  l.initial.state!=[0;32]&&l.initial.revision==0
 }
 /// Serializable mirror of `Lane` for the journal.
-#[derive(Debug,Serialize,Deserialize)]
-struct LaneRec{channel:BtcOutPoint,peer:Key,monitor:Key,initial:Head}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct LaneRec{pub channel:BtcOutPoint,pub peer:Key,pub monitor:Key,pub initial:Head}
+#[derive(Clone)]
 struct Entry{batch:Batch,phase:Phase,ack:Option<AckBundle>,settlements:Vec<(BtcOutPoint,Settlement)>,clearing:Option<BatchClearing>}
+#[derive(Clone)]
 struct State{
+ #[cfg(feature="char-ordering")]
+ char_gate:Option<super::char::GateState>,
  router:TieredRouter,lanes:BTreeMap<Outpoint,LaneState>,recipients:FeeRecipients,config:Key,
  batches:BTreeMap<u64,Entry>,next_resolution:u64,oracle_paid:u128,router_paid:u128,fee_receipts:BTreeSet<Key>,
  /// Margin release (`positions`) switched on by a journaled `EnableMarginRelease`.
@@ -86,6 +96,7 @@ struct State{
 /// A staged option batch: the desk as it is after the batch, the BTC pool's dust (its only
 /// effect on the shared BTC ledger, applied as a delta so perpetual resolutions in between
 /// are kept), when it was staged, and what an abort must still do.
+#[derive(Clone)]
 struct PendingOption{batch:OptionBatch,desk:OptionsDesk,btc_dust:i64,staged_us:u64,taker:Option<(Outpoint,u64)>,makers:Vec<Key>}
 impl State{
  fn new(registry:&Registry,cfg:TieredConfig,lanes:Vec<Lane>,recipients:FeeRecipients)->D<Self>{
@@ -108,7 +119,9 @@ impl State{
   u64b(&mut b,map.len()as u64);
   for (&(txid,vout),l) in &map{b.extend(txid);u32b(&mut b,vout);b.extend(l.peer);b.extend(l.monitor);put_head(&mut b,&l.head);}
   let config=tagged_hash(b"SHZ/HFT06/WAL-CONFIG/V1",&b);
-  Ok(Self{router,lanes:map,recipients,config,batches:BTreeMap::new(),next_resolution:1,oracle_paid:0,router_paid:0,fee_receipts:BTreeSet::new(),netting:false,clearing:None,options:None,option_acks:false,pending_option:None,last_option_resolution:None,ownerless_expiry:false,agents:None})
+  Ok(Self{
+   #[cfg(feature="char-ordering")] char_gate:None,
+   router,lanes:map,recipients,config,batches:BTreeMap::new(),next_resolution:1,oracle_paid:0,router_paid:0,fee_receipts:BTreeSet::new(),netting:false,clearing:None,options:None,option_acks:false,pending_option:None,last_option_resolution:None,ownerless_expiry:false,agents:None})
  }
  fn tag(&self)->&'static [u8]{if self.clearing.is_some(){TIERED_ACK_TAG_V3}else if self.netting{TIERED_ACK_TAG_V2}else{TIERED_ACK_TAG}}
  fn plan_clearing(&self,batch:&Batch,disposition:Disposition)->R<Option<ClearPlan>>{
@@ -242,8 +255,10 @@ impl State{
   self.lanes.insert(k,LaneState{peer:lane.peer,monitor:lane.monitor,head:lane.initial});
   Ok(())
  }
- fn apply(&mut self,event:Event)->Result<Reply,TierReject>{
+ fn apply_plain(&mut self,event:Event)->Result<Reply,TierReject>{
   match event{
+   #[cfg(feature="char-ordering")]
+   Event::CharActivate{..}|Event::CharApply{..}|Event::CharFreeze{..}|Event::CharEffectClaim{..}|Event::CharEffectComplete{..}|Event::AuthorizeSettlement{..}|Event::AdmitIngressCut{..}=>Err(TierReject::Scope),
    Event::Mark{mark,now}=>{self.router.ingest_mark(mark,now)?;Ok(Reply::Unit)},
    Event::Submit{intent,entitlement,now}=>Ok(Reply::Due(self.router.submit(intent,entitlement.as_ref(),now)?)),
    Event::Process{now}=>Ok(Reply::Outcome(self.router.process_one(now)?)),
@@ -440,8 +455,24 @@ impl State{
 }
 
 #[allow(clippy::large_enum_variant)] // journal record, serialized once per command
-#[derive(Debug,Serialize,Deserialize)]
-enum Event{
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub enum Event{
+ #[cfg(feature="char-ordering")]
+ CharActivate{config:super::char::GateConfig,base:JournalTip},
+ #[cfg(feature="char-ordering")]
+ CharApply{envelope:Box<super::char::SequencedBatch>},
+ #[cfg(feature="char-ordering")]
+ CharFreeze{reason:String},
+ #[cfg(feature="char-ordering")]
+ CharEffectClaim{effect:super::char::EffectRecord},
+ #[cfg(feature="char-ordering")]
+ CharEffectComplete{id:Key,receipt:Key},
+ /// Replicated payment authorization, admitted only inside a certified segment.
+ /// Local external sends require this prior durable authorization on every replica.
+ #[cfg(feature="char-ordering")]
+ AuthorizeSettlement{effect:super::char::EffectRecord},
+ #[cfg(feature="char-ordering")]
+ AdmitIngressCut{cut:shz_char::ingress::EligibilityCut,candidates:Vec<shz_char::ingress::IngressCandidate>},
  Mark{mark:MarkView,now:u64},
  Submit{intent:IntentV6,entitlement:Option<Entitlement>,now:u64},
  Process{now:u64},
@@ -541,22 +572,36 @@ impl DurableTieredRouter{
    if payload.len()>MAX_FRAME{return Err(TieredDurableError::Corrupt)}
    let event:Event=serde_json::from_slice(&payload).map_err(|_|TieredDurableError::Corrupt)?;
    // Rejected calls were journaled too (clock may have advanced).
-   let _=state.apply(event);
+   #[cfg(feature="char-ordering")]
+   let protected=state.char_gate.is_some()||matches!(&event,Event::CharActivate{..});
+   #[cfg(feature="char-ordering")]
+   if matches!(&event,Event::CharActivate{base,..} if *base!=tip){return Err(TieredDurableError::Corrupt)}
+   let applied=state.apply(event);
+   #[cfg(feature="char-ordering")]
+   if protected&&applied.is_err(){return Err(TieredDurableError::Corrupt)}
+   #[cfg(not(feature="char-ordering"))]
+   let _=applied;
    tip=next;found|=minimum==Some(tip);
   }
   if !found{return Err(TieredDurableError::Rollback)}
+  #[cfg(feature="char-ordering")]
+  if state.char_gate.is_some()&&minimum.is_none(){return Err(TieredDurableError::Rollback)}
   Ok(Self{file,tip,state,poisoned:false})
  }
  fn ready(&self)->D<()>{if self.poisoned{Err(TieredDurableError::Poisoned)}else{Ok(())}}
  fn append(&mut self,event:&Event)->D<()>{
   self.ready()?;
   let data=serde_json::to_vec(event).map_err(|_|TieredDurableError::Corrupt)?;
+  // Encoding failure occurs before any write and leaves the durable writer usable.
+  if data.is_empty()||data.len()>MAX_FRAME{return Err(TieredDurableError::Corrupt)}
   match write_frame(&mut self.file,self.tip,&data){
    Ok(tip)=>{self.tip=tip;Ok(())},
    Err(e)=>{self.poisoned=true;Err(e.into())}
   }
  }
  fn record(&mut self,event:Event)->D<Reply>{
+  #[cfg(feature="char-ordering")]
+  if self.state.char_gate.is_some(){return Err(TieredDurableError::Char("certified command envelope required".into()))}
   self.append(&event)?;
   Ok(self.state.apply(event)?)
  }
@@ -791,5 +836,12 @@ impl DurableTieredRouter{
  #[doc(hidden)]
  /// Credit (`deposit`) or withdraw `sats` of on-chain collateral on the account of `channel`.
  pub fn collateral_transfer(&mut self,channel:BtcOutPoint,sats:u64,deposit:bool)->D<()>{self.record(Event::CollateralTransfer{channel,sats,deposit}).map(|_|())}
- pub fn append_process_without_apply(&mut self,now:u64)->D<()>{self.append(&Event::Process{now})?;self.poisoned=true;Ok(())}
+ pub fn append_process_without_apply(&mut self,now:u64)->D<()>{
+  #[cfg(feature="char-ordering")]
+  if self.state.char_gate.is_some(){return Err(TieredDurableError::Char("certified command envelope required".into()))}
+  self.append(&Event::Process{now})?;self.poisoned=true;Ok(())
+ }
 }
+
+#[cfg(not(feature="char-ordering"))]
+impl State{fn apply(&mut self,event:Event)->Result<Reply,TierReject>{self.apply_plain(event)}}

@@ -7,6 +7,11 @@ authors.workspace = true
 repository.workspace = true
 description = "Decentralized zero-fee P2P inverse orderbook, matching engine, and non-custodial LN-DLC coordinator."
 
+[features]
+default = []
+char-ordering = ["dep:shz-char"]
+char-regtest = ["char-ordering"]
+
 [dependencies]
 hex.workspace = true
 k256.workspace = true
@@ -16,6 +21,7 @@ sha2.workspace = true
 shz-dlc.workspace = true
 shz-margin.workspace = true
 shz-oracle.workspace = true
+shz-char = { workspace = true, optional = true }
 thiserror.workspace = true
 
 [dev-dependencies]

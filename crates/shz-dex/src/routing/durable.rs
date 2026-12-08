@@ -59,6 +59,7 @@ pub struct AckBundle{
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
 pub enum Phase{Sealed,Prepared,Committed,Aborted}
 struct Entry{batch:Batch,phase:Phase,ack:Option<AckBundle>,settlements:Vec<(BtcOutPoint,Settlement)>,clearing:Option<BatchClearing>}
+#[derive(Clone)]
 pub(crate) struct LaneState{pub(crate) peer:Key,pub(crate) monitor:Key,pub(crate) head:Head}
 struct State{
  router:Router,lanes:BTreeMap<Outpoint,LaneState>,recipients:FeeRecipients,config:Key,

@@ -1,0 +1,29 @@
+[package]
+name = "shz-char-router"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Local JSON-lines service for source-pinned Char ordering and Lightninger deterministic replay."
+
+[features]
+default = []
+mock-regtest = ["shz-dex/char-regtest"]
+
+[dependencies]
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+shz-char.workspace = true
+shz-dex = { workspace = true, features = ["char-ordering"] }
+shz-dlc.workspace = true
+
+[[bin]]
+name = "shz-char-router"
+path = "src/main.rs"
+
+[[example]]
+name = "shz_char_latency"
+path = "examples/latency.rs"
+required-features = ["mock-regtest"]
