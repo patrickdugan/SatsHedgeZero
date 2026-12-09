@@ -14,7 +14,7 @@ pub type Byte = [Bit; 8];
 
 #[derive(Clone, Copy, Debug)]
 pub struct Bit {
-    wire: Option<usize>,
+    pub(crate) wire: Option<usize>,
     value: bool,
 }
 

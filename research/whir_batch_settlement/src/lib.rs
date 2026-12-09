@@ -15,8 +15,12 @@
 //!   sparse nullifier non-membership, L1 UTXO custody) remain explicitly verified
 //!   by `shz-nova-bitvm` and recorded in every receipt.
 
+#![recursion_limit = "256"]
+
+pub mod experimental_micro;
 pub mod r1cs;
 pub mod shard;
+pub mod synthetic;
 
 use std::{fs, path::Path, time::Instant};
 

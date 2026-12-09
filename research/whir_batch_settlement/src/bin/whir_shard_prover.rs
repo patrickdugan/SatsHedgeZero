@@ -17,11 +17,13 @@ use serde::Deserialize;
 use serde_json::json;
 use shz_whir_batch_settlement::{
     WhirProfile, build_three_party_clearing_inputs,
+    experimental_micro::{cold_verify_micro_artifact, prove_micro_step_with_backend},
     shard::{
         DEFAULT_VRAM_CAP_MIB, PreparedBatchFile, ProverBackend, WarmProverState, WarmVerifierState,
         cold_verify_artifact, current_rss_bytes, peak_rss_bytes, prepare_batch_file,
         prepare_demo_batch_file, prove_journal_anchor_with_backend, prove_row_shard_with_backend,
     },
+    synthetic::{SyntheticBatchSpec, SyntheticFamily, prepare_synthetic_batch_file},
 };
 
 fn flag_val(args: &[String], name: &str) -> Result<String, String> {
@@ -219,7 +221,7 @@ fn run_warm_worker(role: &str, backend: ProverBackend) -> Result<(), String> {
 fn run() -> Result<Option<serde_json::Value>, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let sub = args.first().ok_or(
-        "expected subcommand: prepare-batch | prove-anchor | prove-shard | cold-verify | warm-worker",
+        "expected subcommand: prepare-batch | prepare-synthetic | prove-anchor | prove-shard | prove-micro | cold-verify | warm-worker",
     )?;
     match sub.as_str() {
         "warm-worker" => {
@@ -227,6 +229,58 @@ fn run() -> Result<Option<serde_json::Value>, String> {
             let backend = parse_backend_flags(&args)?;
             run_warm_worker(&role, backend)?;
             Ok(None)
+        }
+        "prepare-synthetic" => {
+            let fixture_id = flag_val(&args, "--fixture-id")?;
+            let family = SyntheticFamily::parse(&flag_val(&args, "--family")?)?;
+            let split = flag_opt(&args, "--split").unwrap_or_else(|| family.default_split().to_owned());
+            let seed: u64 = flag_val(&args, "--seed")?
+                .parse()
+                .map_err(|_| "invalid --seed")?;
+            let rows: usize = flag_val(&args, "--rows")?
+                .parse()
+                .map_err(|_| "invalid --rows")?;
+            let out = PathBuf::from(flag_val(&args, "--out")?);
+            let spec = SyntheticBatchSpec {
+                fixture_id,
+                family,
+                split,
+                seed,
+                rows,
+            };
+            let prepared = prepare_synthetic_batch_file(&spec)?;
+            if let Some(p) = out.parent() {
+                fs::create_dir_all(p).map_err(|e| format!("mkdir: {e}"))?;
+            }
+            let bytes = serde_json::to_vec_pretty(&prepared).map_err(|e| format!("ser: {e}"))?;
+            fs::write(&out, &bytes).map_err(|e| format!("write: {e}"))?;
+            Ok(Some(json!({
+                "ok": true,
+                "label": prepared.label,
+                "rows": prepared.rows,
+                "family": family.as_str(),
+                "split": spec.split,
+                "seed": seed,
+                "journal_sha256_hex": prepared.journal_sha256_hex,
+                "initial_chain_hex": prepared.initial_chain_hex,
+                "final_chain_hex": prepared.final_chain_hex,
+                "final_totals": prepared.final_totals,
+                "out_path": out.to_string_lossy(),
+            })))
+        }
+        "prove-micro" => {
+            let seed: u64 = flag_val(&args, "--seed")?
+                .parse()
+                .map_err(|_| "invalid --seed")?;
+            let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
+            let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
+            Ok(Some(prove_micro_step_with_backend(
+                seed,
+                &out_dir,
+                key_cache.as_deref(),
+                backend,
+            )?))
         }
         "prepare-batch" => {
             let scenario = flag_val(&args, "--scenario")?;
@@ -316,7 +370,11 @@ fn run() -> Result<Option<serde_json::Value>, String> {
             let kind = flag_val(&args, "--kind")?;
             let artifact_dir = PathBuf::from(flag_val(&args, "--artifact-dir")?);
             let vk_bin = PathBuf::from(flag_val(&args, "--vk-bin")?);
-            Ok(Some(cold_verify_artifact(&artifact_dir, &vk_bin, &kind)?))
+            if kind == "experimental_micro" {
+                Ok(Some(cold_verify_micro_artifact(&artifact_dir, &vk_bin)?))
+            } else {
+                Ok(Some(cold_verify_artifact(&artifact_dir, &vk_bin, &kind)?))
+            }
         }
         other => Err(format!("unknown subcommand '{other}'")),
     }

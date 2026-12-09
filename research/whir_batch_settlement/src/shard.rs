@@ -78,14 +78,14 @@ impl ProverBackend {
     }
 }
 
-enum ActiveProvingKey {
+pub(crate) enum ActiveProvingKey {
     Cpu(PoseidonProvingKey<EF>),
     #[cfg(feature = "gpu")]
     Gpu(Box<shz_whir_gpu_bench::gpu_spark::GpuSparkProvingKey>),
 }
 
 impl ActiveProvingKey {
-    fn prove(
+    pub(crate) fn prove(
         &self,
         witness: spartan_whir::R1csWitness<F>,
         public: Vec<F>,
@@ -859,6 +859,24 @@ fn load_or_setup_active_keys(
     }
 }
 
+pub(crate) fn load_or_setup_active_keys_pub(
+    shape: &spartan_whir::R1csShape<F>,
+    cfg: &spartan_whir::SpartanSnarkConfig,
+    cache_tag: &str,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<(ActiveProvingKey, PoseidonVerifyingKey<EF>, f64, bool, Option<PathBuf>, Option<Value>), String> {
+    load_or_setup_active_keys(shape, cfg, cache_tag, key_cache_dir, backend)
+}
+
+pub(crate) fn export_compact_vk_json(
+    vk: &PoseidonVerifyingKey<EF>,
+    vk_sha: &str,
+    vk_len: usize,
+) -> Result<Value, String> {
+    export_compact_vk(vk, vk_sha, vk_len)
+}
+
 fn export_compact_vk(vk: &PoseidonVerifyingKey<EF>, vk_sha: &str, vk_len: usize) -> Result<Value, String> {
     let fixed_commits = vk
         .spark_fixed_commitments()
@@ -1607,6 +1625,8 @@ impl WarmProverState {
             "nonzero_matrix_entries": nnz,
             "public_field_elements": public.len(),
             "gc_tuned": gc_tuned,
+            "whir_profile": if gc_tuned { "r1_f6_4_p16" } else { "recommended" },
+            "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
             "key_cache_hit": disk_hit,
             "key_in_memory_hit": mem_hit,
             "proof_bytes": proof_bytes.len(),
@@ -1765,6 +1785,8 @@ impl WarmProverState {
             "nonzero_matrix_entries": nnz,
             "public_field_elements": public.len(),
             "gc_tuned": gc_tuned,
+            "whir_profile": if gc_tuned { "r1_f6_4_p16" } else { "recommended" },
+            "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
             "key_cache_hit": disk_hit,
             "key_in_memory_hit": mem_hit,
             "proof_bytes": proof_bytes.len(),
