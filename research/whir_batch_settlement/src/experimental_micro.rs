@@ -30,12 +30,13 @@ use spartan_whir::{
 };
 
 use crate::{
-    gc_tuned_spark_config,
+    WhirProfile,
     r1cs::{Builder, bind_equal_bits, constrain_bound, le_bits},
     shard::{
         KEY_CACHE_SCHEMA_VERSION, ProverBackend, export_compact_vk_json,
         load_or_setup_active_keys_pub, peak_rss_bytes,
     },
+    spark_config_for_profile,
 };
 
 pub const EXP_MICRO_RELATION_ID: &str = "experimental/sha256-conservation-micro/v1";
@@ -172,6 +173,16 @@ pub fn prove_micro_step_with_backend(
     key_cache_dir: Option<&Path>,
     backend: ProverBackend,
 ) -> Result<Value, String> {
+    prove_micro_step_with_profile(seed, out_dir, WhirProfile::GcTuned, key_cache_dir, backend)
+}
+
+pub fn prove_micro_step_with_profile(
+    seed: u64,
+    out_dir: &Path,
+    profile: WhirProfile,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<Value, String> {
     let t_total = Instant::now();
     let input = generate_micro_step_input(seed);
     let t_synth = Instant::now();
@@ -191,10 +202,20 @@ pub fn prove_micro_step_with_backend(
     let num_cons = shape.num_cons;
     let num_vars = shape.num_vars;
     let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
-    let cfg = gc_tuned_spark_config(&shape)?;
+    let cfg = spark_config_for_profile(&shape, profile)?;
+    let cache_tag = if profile == WhirProfile::GcTuned {
+        EXP_MICRO_CACHE_TAG.to_owned()
+    } else {
+        format!("exp_micro_conservation_v1_{}", profile.cache_tag_suffix())
+    };
+    let profile_id = if profile == WhirProfile::GcTuned {
+        EXP_MICRO_PROFILE_ID.to_owned()
+    } else {
+        format!("exp_micro_{}-116b-{}/v1", profile.as_str(), profile.soundness_assumption_name().to_lowercase())
+    };
 
     let (pk, vk, setup_s, cache_hit, vk_cache_path, gpu_hydration) =
-        load_or_setup_active_keys_pub(&shape, &cfg, EXP_MICRO_CACHE_TAG, key_cache_dir, backend)?;
+        load_or_setup_active_keys_pub(&shape, &cfg, &cache_tag, key_cache_dir, backend)?;
     drop(shape);
 
     let t_prove = Instant::now();
@@ -244,7 +265,9 @@ pub fn prove_micro_step_with_backend(
         "ok": true,
         "kind": "experimental_micro",
         "relation_id": EXP_MICRO_RELATION_ID,
-        "profile_id": EXP_MICRO_PROFILE_ID,
+        "profile_id": profile_id,
+        "whir_profile": profile.as_str(),
+        "soundness_assumption": profile.soundness_assumption_name(),
         "shz_settlement_relation": false,
         "backend": backend.as_str(),
         "vram_cap_mib": backend.vram_cap_mib(),
@@ -259,12 +282,12 @@ pub fn prove_micro_step_with_backend(
         "security": {
             "configured_classical_bits": 116,
             "merkle_security_bits": 116,
-            "soundness_assumption": "JohnsonBound",
+            "soundness_assumption": profile.soundness_assumption_name(),
             "zero_knowledge_mode": false,
             "matrix_closing": "Spark",
         },
         "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
-        "key_cache_tag": EXP_MICRO_CACHE_TAG,
+        "key_cache_tag": cache_tag,
         "key_cache_hit": cache_hit,
         "proof_bytes": proof_bytes.len(),
         "proof_sha256": sha256_hex(&proof_bytes),

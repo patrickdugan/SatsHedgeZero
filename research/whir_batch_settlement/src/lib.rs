@@ -147,15 +147,19 @@ pub fn gc_tuned_spark_config(
     })
 }
 
-/// Named 116-bit classical JohnsonBound SPARK WHIR parameter profiles for matched prover/verifier comparisons.
+/// Named SPARK WHIR parameter profiles for matched prover/verifier & security sensitivity comparisons.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WhirProfile {
-    /// Low-RAM baseline (`r1_f6_4_p16`, `gc-tuned`, `1x` domain blowup).
+    /// Low-RAM baseline (`r1_f6_4_p16`, `gc-tuned`, 116-bit classical `JohnsonBound`, `pow_bits = 16`).
     GcTuned,
-    /// Moderate `2x` domain blowup (`r2_f6_4_p24`, `pow_bits = 24`).
+    /// Moderate `2x` domain blowup (`r2_f6_4_p24`, 116-bit classical `JohnsonBound`, `pow_bits = 24`).
     R2F64P24,
-    /// Monolithic-verifier minimum (`r6_f7_4_p24`, `32x` domain blowup, `6.299B` monolithic gates).
+    /// Monolithic-verifier minimum (`r6_f7_4_p24`, 116-bit classical `JohnsonBound`, `32x` domain blowup).
     R6F74P24,
+    /// Stronger proximity soundness (`r1_f6_4_p16_unique`, 116-bit `UniqueDecoding`, `pow_bits = 16`).
+    R1F64P16Unique,
+    /// Stronger proximity + PoW + rate (`r2_f6_4_p24_unique`, 116-bit `UniqueDecoding`, `pow_bits = 24`, `rate = 2`).
+    R2F64P24Unique,
     /// Upstream `spartan-whir` recommended defaults.
     Recommended,
 }
@@ -166,9 +170,11 @@ impl WhirProfile {
             "gc-tuned" | "r1_f6_4_p16" | "r1-f6-4-p16" => Ok(Self::GcTuned),
             "r2_f6_4_p24" | "r2-f6-4-p24" => Ok(Self::R2F64P24),
             "r6_f7_4_p24" | "r6-f7-4-p24" => Ok(Self::R6F74P24),
+            "r1_f6_4_p16_unique" | "r1-f6-4-p16-unique" => Ok(Self::R1F64P16Unique),
+            "r2_f6_4_p24_unique" | "r2-f6-4-p24-unique" => Ok(Self::R2F64P24Unique),
             "recommended" => Ok(Self::Recommended),
             other => Err(format!(
-                "unknown --whir-profile '{other}' (expected gc-tuned | r2_f6_4_p24 | r6_f7_4_p24 | recommended)"
+                "unknown --whir-profile '{other}' (expected gc-tuned | r2_f6_4_p24 | r6_f7_4_p24 | r1_f6_4_p16_unique | r2_f6_4_p24_unique | recommended)"
             )),
         }
     }
@@ -178,6 +184,8 @@ impl WhirProfile {
             Self::GcTuned => "r1_f6_4_p16",
             Self::R2F64P24 => "r2_f6_4_p24",
             Self::R6F74P24 => "r6_f7_4_p24",
+            Self::R1F64P16Unique => "r1_f6_4_p16_unique",
+            Self::R2F64P24Unique => "r2_f6_4_p24_unique",
             Self::Recommended => "recommended",
         }
     }
@@ -187,12 +195,21 @@ impl WhirProfile {
             Self::GcTuned => "gc1",
             Self::R2F64P24 => "r2_f6_4_p24",
             Self::R6F74P24 => "r6_f7_4_p24",
+            Self::R1F64P16Unique => "r1_f6_4_p16_unique",
+            Self::R2F64P24Unique => "r2_f6_4_p24_unique",
             Self::Recommended => "gc0",
+        }
+    }
+
+    pub fn soundness_assumption_name(self) -> &'static str {
+        match self {
+            Self::R1F64P16Unique | Self::R2F64P24Unique => "UniqueDecoding",
+            _ => "JohnsonBound",
         }
     }
 }
 
-/// Build the exact 116-bit classical `JohnsonBound` [`SpartanSnarkConfig`] for a [`WhirProfile`].
+/// Build the exact [`SpartanSnarkConfig`] for a [`WhirProfile`].
 pub fn spark_config_for_profile(
     shape: &spartan_whir::R1csShape<F>,
     profile: WhirProfile,
@@ -200,18 +217,28 @@ pub fn spark_config_for_profile(
     match profile {
         WhirProfile::GcTuned => gc_tuned_spark_config(shape),
         WhirProfile::Recommended => recommended_spark_config(shape),
-        WhirProfile::R2F64P24 => custom_116bit_spark_config(2, 6, 4, 2, 4, 24),
-        WhirProfile::R6F74P24 => custom_116bit_spark_config(6, 7, 4, 4, 4, 24),
+        WhirProfile::R2F64P24 => custom_spark_config(2, 6, 4, 2, 4, 24, 116, SoundnessAssumption::JohnsonBound),
+        WhirProfile::R6F74P24 => custom_spark_config(6, 7, 4, 4, 4, 24, 116, SoundnessAssumption::JohnsonBound),
+        WhirProfile::R1F64P16Unique => {
+            let mut cfg = gc_tuned_spark_config(shape)?;
+            cfg.security.soundness_assumption = SoundnessAssumption::UniqueDecoding;
+            Ok(cfg)
+        }
+        WhirProfile::R2F64P24Unique => {
+            custom_spark_config(2, 6, 4, 2, 4, 24, 116, SoundnessAssumption::UniqueDecoding)
+        }
     }
 }
 
-fn custom_116bit_spark_config(
+pub fn custom_spark_config(
     large_rate: usize,
     large_first: usize,
     large_rest: usize,
     witness_rate: usize,
     witness_fold: usize,
     pow_bits: u32,
+    security_bits: u32,
+    assumption: SoundnessAssumption,
 ) -> Result<SpartanSnarkConfig, String> {
     let make = |rate: usize, first: usize, rest: usize| WhirParams {
         pow_bits,
@@ -224,9 +251,9 @@ fn custom_116bit_spark_config(
     Ok(SpartanSnarkConfig {
         matrix_closing: MatrixClosingMode::Spark,
         security: SecurityConfig {
-            security_level_bits: 116,
-            merkle_security_bits: 116,
-            soundness_assumption: SoundnessAssumption::JohnsonBound,
+            security_level_bits: security_bits,
+            merkle_security_bits: security_bits,
+            soundness_assumption: assumption,
         },
         whir_params: make(witness_rate, witness_fold, witness_fold),
         spark_whir_params: Some(SparkWhirParams {
@@ -234,6 +261,51 @@ fn custom_116bit_spark_config(
             fixed_audit: make(large_rate, witness_fold, witness_fold),
             read: make(large_rate, large_first, large_rest),
         }),
+    })
+}
+
+/// Probe `spartan-whir`'s composed security budget enforcement across candidate security bit targets
+/// (verifying fail-closed rejection beyond the 8-element KoalaBear Poseidon2 birthday bound ceiling!).
+pub fn probe_security_ceiling(shape: &spartan_whir::R1csShape<F>) -> Value {
+    let mut rows = Vec::new();
+    for (bits, assumption, label) in [
+        (116u32, SoundnessAssumption::JohnsonBound, "116b_johnson"),
+        (116, SoundnessAssumption::UniqueDecoding, "116b_unique"),
+        (117, SoundnessAssumption::JohnsonBound, "117b_johnson_probe"),
+        (120, SoundnessAssumption::JohnsonBound, "120b_johnson_probe"),
+        (123, SoundnessAssumption::JohnsonBound, "123b_max_raw_digest_probe"),
+        (128, SoundnessAssumption::JohnsonBound, "128b_classical_probe"),
+        (128, SoundnessAssumption::UniqueDecoding, "128b_unique_probe"),
+    ] {
+        let cfg = custom_spark_config(1, 6, 4, 2, 4, 16, bits, assumption).unwrap();
+        let val_res = cfg.security.validate();
+        let setup_res = if bits > 116 {
+            // Only invoke setup_with_config on probes above 116 to verify fail-closed rejection!
+            WhirProtocol::setup_with_config(shape, &cfg)
+                .map(|_| "admitted".to_owned())
+                .map_err(|e| format!("{e:?}"))
+        } else {
+            Ok("admitted_and_benchmarked_separately".to_owned())
+        };
+        rows.push(json!({
+            "label": label,
+            "requested_bits": bits,
+            "soundness_assumption": format!("{assumption:?}"),
+            "config_validate_ok": val_res.is_ok(),
+            "config_validate_error": val_res.err().map(|e| format!("{e:?}")),
+            "setup_admitted": setup_res.is_ok(),
+            "setup_result": match setup_res { Ok(s) => s, Err(e) => e },
+        }));
+    }
+    json!({
+        "max_security_bits_constant_in_spartan_whir": spartan_whir::MAX_SECURITY_BITS,
+        "poseidon2_koalabear_digest_elements": 8,
+        "koalabear_prime_bits": 30.9943,
+        "raw_digest_bits": 247.954,
+        "classical_birthday_bound_bits": 123.977,
+        "quantum_bht_collision_bound_bits": 82.651,
+        "quantum_cns_collision_bound_bits": 99.182,
+        "probes": rows,
     })
 }
 

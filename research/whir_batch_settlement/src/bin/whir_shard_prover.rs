@@ -17,7 +17,11 @@ use serde::Deserialize;
 use serde_json::json;
 use shz_whir_batch_settlement::{
     WhirProfile, build_three_party_clearing_inputs,
-    experimental_micro::{cold_verify_micro_artifact, prove_micro_step_with_backend},
+    experimental_micro::{
+        cold_verify_micro_artifact, generate_micro_step_input, prove_micro_step_with_profile,
+        synthesize_micro_r1cs,
+    },
+    probe_security_ceiling,
     shard::{
         DEFAULT_VRAM_CAP_MIB, PreparedBatchFile, ProverBackend, WarmProverState, WarmVerifierState,
         cold_verify_artifact, current_rss_bytes, peak_rss_bytes, prepare_batch_file,
@@ -275,12 +279,56 @@ fn run() -> Result<Option<serde_json::Value>, String> {
             let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
             let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
             let backend = parse_backend_flags(&args)?;
-            Ok(Some(prove_micro_step_with_backend(
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => WhirProfile::GcTuned,
+            };
+            Ok(Some(prove_micro_step_with_profile(
                 seed,
                 &out_dir,
+                profile,
                 key_cache.as_deref(),
                 backend,
             )?))
+        }
+        "security-audit" => {
+            let micro_input = generate_micro_step_input(900_001);
+            let (micro_shape, _, _, _) = synthesize_micro_r1cs(&micro_input);
+            let micro_audit = probe_security_ceiling(&micro_shape);
+            let demo_batch = prepare_demo_batch_file(1)?;
+            let rb = &demo_batch.row_boundaries[0];
+            let tr_raw: [u8; 600] = hex::decode(&rb.transcript_hex)
+                .map_err(|e| format!("hex: {e}"))?
+                .try_into()
+                .map_err(|_| "transcript len".to_owned())?;
+            let ts_raw: [u8; 32] = hex::decode(&rb.transcript_sha256_hex)
+                .map_err(|e| format!("hex: {e}"))?
+                .try_into()
+                .map_err(|_| "sha len".to_owned())?;
+            let c0: [u8; 32] = hex::decode(&rb.chain_before_hex)
+                .map_err(|e| format!("hex: {e}"))?
+                .try_into()
+                .map_err(|_| "chain0 len".to_owned())?;
+            let c1: [u8; 32] = hex::decode(&rb.chain_after_hex)
+                .map_err(|e| format!("hex: {e}"))?
+                .try_into()
+                .map_err(|_| "chain1 len".to_owned())?;
+            let (shz_shape, _, _, _) = shz_whir_batch_settlement::r1cs::nova_shard_rows(
+                &[tr_raw],
+                &c0,
+                &c1,
+                rb.totals_before,
+                rb.totals_after,
+                &[ts_raw],
+            );
+            let shz_audit = probe_security_ceiling(&shz_shape);
+            Ok(Some(json!({
+                "schema": "whir-gpu-zoo-02/security-ceiling-audit/v1",
+                "shz_k1_constraints": shz_shape.num_cons,
+                "shz_k1_audit": shz_audit,
+                "experimental_micro_constraints": micro_shape.num_cons,
+                "experimental_micro_audit": micro_audit,
+            })))
         }
         "prepare-batch" => {
             let scenario = flag_val(&args, "--scenario")?;
