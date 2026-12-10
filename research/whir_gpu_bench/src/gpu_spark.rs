@@ -18,15 +18,22 @@
 //! standard `spartan_whir::PoseidonProof<QuinticExtension>` verified directly by the
 //! unmodified pinned CPU `PoseidonVerifyingKey::verify()`.
 
-use std::{marker::PhantomData, sync::Arc, time::Instant};
+use std::{
+    marker::PhantomData,
+    sync::{Arc, Mutex},
+    time::Instant,
+};
 
-use p3_challenger::{CanObserve, CanSample, FieldChallenger, GrindingChallenger};
+use p3_challenger::{
+    CanObserve, CanSample, CanSampleBits, CanSampleUniformBits, DuplexChallenger, FieldChallenger,
+    GrindingChallenger, ResamplingError,
+};
 use p3_commit::{Mmcs, MultilinearPcs};
 use p3_field::{
     BasedVectorSpace, ExtensionField as P3ExtensionField, Field, PackedValue,
-    PrimeCharacteristicRing, dot_product,
+    PrimeCharacteristicRing, PrimeField32, dot_product,
 };
-use p3_koala_bear::KoalaBear as KB;
+use p3_koala_bear::{KoalaBear as KB, Poseidon2KoalaBear, default_koalabear_poseidon2_16};
 use p3_matrix::dense::{DenseMatrix, RowMajorMatrix};
 use p3_merkle_tree::MerkleCap;
 use p3_multilinear_util::{
@@ -54,7 +61,8 @@ use serde::{Deserialize, Serialize};
 use spartan_whir::{
     DomainSeparator, EqPolynomial, InnerSumcheckProof, MatrixClosingMode, MultilinearPoint,
     OuterSumcheckProof, PoseidonChallenger, PoseidonEngine, PoseidonProof, PoseidonProofKind,
-    PoseidonSparkSpartanProof, PoseidonVerifyingKey, QuinticExtension as EF, R1csInstance,
+    PoseidonSparkSpartanProof, PoseidonTranscriptEvent,
+    PoseidonVerifyingKey, QuinticExtension as EF, R1csInstance,
     R1csShape, R1csWitness, SparkBatchedMemoryProductsLeafClaims, SparkBatchedMemoryProductsProof,
     SparkFixedCommitments, SparkFixedTableOpeningEvals, SparkPcsConfigs, SparkTables, WhirPcsConfig,
     compute_spark_read_tables, evaluate_mle_table,
@@ -70,20 +78,216 @@ use spartan_whir::{
 };
 
 use crate::{
-    CudaKoalaDft, CudaMerkleProverData, CudaPoseidon2Mmcs, gpu_eval_base_mle_batched,
-    make_bridged_cuda_pcs_parts, query_vram_stats, reset_peak_vram,
+    CudaKoalaDft, CudaMerkleProverData, CudaPoseidon2Mmcs, KB_P, gpu_eval_base_mle_batched,
+    gpu_poseidon2_grind, make_bridged_cuda_pcs_parts, query_vram_stats, reset_peak_vram,
 };
 
-type GpuPlainWhirConfig = P3WhirConfig<EF, KB, PoseidonChallenger>;
+// ---------------------------------------------------------------------------
+// Zero-Fork RTX 5080 GPU PoW Grinding Challenger (`GrindingChallenger`)
+//
+// Delegates all Fiat-Shamir observations/samples bit-for-bit to unmodified
+// `spartan_whir::PoseidonChallenger`, offloading `grind(bits >= 12)` to the
+// CUDA `poseidon2_grind_kernel` (`atomicMin` deterministic witness search)
+// and fail-closed verifying every GPU witness via `inner.check_witness(...)`!
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default)]
+struct GrindAccumulator {
+    calls: usize,
+    h2d_ms: f64,
+    kernel_ms: f64,
+    d2h_ms: f64,
+    h2d_bytes: usize,
+    d2h_bytes: usize,
+}
+
+type RawDuplexChallenger = DuplexChallenger<KB, Poseidon2KoalaBear<16>, 16, 8>;
+
+#[derive(Clone)]
+struct GpuGrindingChallenger {
+    inner: RawDuplexChallenger,
+    stats: Arc<Mutex<GrindAccumulator>>,
+}
+
+impl GpuGrindingChallenger {
+    fn from_traced(traced: &PoseidonChallenger, stats: &Arc<Mutex<GrindAccumulator>>) -> Self {
+        let mut d = RawDuplexChallenger::new(default_koalabear_poseidon2_16());
+        for ev in traced.transcript_trace() {
+            match ev {
+                PoseidonTranscriptEvent::Observe { values }
+                | PoseidonTranscriptEvent::ObserveCommitment { values, .. } => {
+                    for v in values {
+                        d.observe(KB::from_u32(v));
+                    }
+                }
+                PoseidonTranscriptEvent::Sample { values } => {
+                    for exp in values {
+                        let got: KB = d.sample();
+                        assert_eq!(
+                            got.as_canonical_u32(),
+                            exp,
+                            "replay_to_duplex Sample mismatch against TraceablePoseidonChallenger"
+                        );
+                    }
+                }
+                PoseidonTranscriptEvent::SampleBits { bits, value } => {
+                    assert_eq!(d.sample_bits(bits), value, "replay_to_duplex SampleBits mismatch");
+                }
+                PoseidonTranscriptEvent::SampleUniformBits { bits, resample, value } => {
+                    let got = if resample {
+                        d.sample_uniform_bits::<true>(bits).ok()
+                    } else {
+                        d.sample_uniform_bits::<false>(bits).ok()
+                    };
+                    assert_eq!(got, value, "replay_to_duplex SampleUniformBits mismatch");
+                }
+                PoseidonTranscriptEvent::Grind { bits, witness } => {
+                    assert!(
+                        d.check_witness(bits, KB::from_u32(witness)),
+                        "replay_to_duplex Grind witness check failed"
+                    );
+                }
+                PoseidonTranscriptEvent::CheckWitness { bits, witness, accepted } => {
+                    assert_eq!(
+                        d.check_witness(bits, KB::from_u32(witness)),
+                        accepted,
+                        "replay_to_duplex CheckWitness mismatch"
+                    );
+                }
+                PoseidonTranscriptEvent::Finalize { .. } => {
+                    panic!("unexpected Finalize event before WHIR opening phase");
+                }
+            }
+        }
+        Self {
+            inner: d,
+            stats: Arc::clone(stats),
+        }
+    }
+}
+
+impl<T> CanObserve<T> for GpuGrindingChallenger
+where
+    RawDuplexChallenger: CanObserve<T>,
+{
+    #[inline(always)]
+    fn observe(&mut self, value: T) {
+        self.inner.observe(value);
+    }
+}
+
+impl<T> CanSample<T> for GpuGrindingChallenger
+where
+    RawDuplexChallenger: CanSample<T>,
+{
+    #[inline(always)]
+    fn sample(&mut self) -> T {
+        self.inner.sample()
+    }
+}
+
+impl CanSampleBits<usize> for GpuGrindingChallenger {
+    #[inline(always)]
+    fn sample_bits(&mut self, bits: usize) -> usize {
+        self.inner.sample_bits(bits)
+    }
+}
+
+impl CanSampleUniformBits<KB> for GpuGrindingChallenger {
+    #[inline(always)]
+    fn sample_uniform_bits<const RESAMPLE: bool>(
+        &mut self,
+        bits: usize,
+    ) -> Result<usize, ResamplingError> {
+        self.inner.sample_uniform_bits::<RESAMPLE>(bits)
+    }
+}
+
+impl FieldChallenger<KB> for GpuGrindingChallenger {}
+
+impl GrindingChallenger for GpuGrindingChallenger {
+    type Witness = KB;
+
+    fn grind(&mut self, bits: usize) -> KB {
+        if bits == 0 {
+            return KB::ZERO;
+        }
+        if bits < 12 {
+            return self.inner.grind(bits);
+        }
+        assert!(bits < 31 && (1u64 << bits) < KB_P as u64, "invalid PoW bits {bits}");
+        let witness_idx = self.inner.input_buffer.len();
+        assert!(witness_idx < 8, "DuplexChallenger input_buffer must have len < RATE (8)");
+
+        let mut base_state = [0u32; 16];
+        for (i, v) in self.inner.input_buffer.iter().enumerate() {
+            base_state[i] = v.as_canonical_u32();
+        }
+        for i in 8..16 {
+            base_state[i] = self.inner.sponge_state[i].as_canonical_u32();
+        }
+
+        // Launch 4 * 2^bits candidates per batch (98.2% hit rate on first launch!), capped at 2^25
+        let batch_size = (1u64 << bits).saturating_mul(4).clamp(1u64 << 18, 1u64 << 25);
+        let mut start = 0u64;
+        let max_cand = KB_P as u64;
+        let mut found_wit: Option<u32> = None;
+
+        while start < max_cand {
+            let num = batch_size.min(max_cand - start);
+            let (opt_w, timings) = gpu_poseidon2_grind(
+                &base_state,
+                witness_idx as u32,
+                bits as u32,
+                start,
+                num,
+            )
+            .expect("RTX 5080 CUDA Poseidon2-16 PoW grinder failed (fail-closed, no silent CPU fallback)");
+
+            if let Ok(mut st) = self.stats.lock() {
+                st.calls += 1;
+                st.h2d_ms += timings.h2d_ms;
+                st.kernel_ms += timings.kernel_ms;
+                st.d2h_ms += timings.d2h_ms;
+                st.h2d_bytes += timings.h2d_bytes;
+                st.d2h_bytes += timings.d2h_bytes;
+            }
+            if let Some(w) = opt_w {
+                found_wit = Some(w);
+                break;
+            }
+            start += num;
+        }
+
+        let wit_u32 = found_wit.expect("GPU PoW grinder exhausted KoalaBear field without witness");
+        let witness = KB::from_u32(wit_u32);
+        // Fail-closed verification & exact transcript advancement via unmodified Plonky3 CPU logic!
+        assert!(
+            self.inner.check_witness(bits, witness),
+            "GPU PoW witness {wit_u32} failed unmodified Plonky3 check_witness({bits})!"
+        );
+        witness
+    }
+}
+
+type GpuPlainWhirConfig = P3WhirConfig<EF, KB, GpuGrindingChallenger>;
 type GpuPlainWhirProver = WhirProver<
     EF,
     KB,
     CudaKoalaDft,
     CudaPoseidon2Mmcs,
-    PoseidonChallenger,
+    GpuGrindingChallenger,
     GpuSpartanEqLayout,
 >;
 type GpuSparkReadWhirProver = WhirProver<
+    EF,
+    KB,
+    CudaKoalaDft,
+    CudaPoseidon2Mmcs,
+    GpuGrindingChallenger,
+    PrefixProver<KB, EF>,
+>;
+type GpuSparkReadCommitProver = WhirProver<
     EF,
     KB,
     CudaKoalaDft,
@@ -121,6 +325,10 @@ pub struct GpuSparkProveTelemetry {
     pub gpu_dft_calls: usize,
     pub gpu_mmcs_calls: usize,
     pub gpu_mle_eval_calls: usize,
+    #[serde(default)]
+    pub gpu_grind_calls: usize,
+    #[serde(default)]
+    pub gpu_grind_kernel_ms: f64,
     pub cpu_fallback_dft_calls: usize,
     pub resident_handoff_hits: usize,
     pub gpu_kernel_ms: f64,
@@ -594,31 +802,31 @@ const SPARK_OPENING_BRANCH_DOMAIN: &[u8] = b"spartan-whir-spark-opening-branches
 const SPARK_OPENING_BRANCH_END: &[u8] = b"spartan-whir-spark-opening-branch-end-v3";
 const SPARK_OPENING_BRANCH_MERGE: &[u8] = b"spartan-whir-spark-opening-merge-v3";
 
-fn observe_spark_opening_tag(challenger: &mut PoseidonChallenger, tag: &[u8]) {
+fn observe_spark_opening_tag<C: FieldChallenger<KB>>(challenger: &mut C, tag: &[u8]) {
     challenger.observe(KB::from_usize(tag.len()));
     for &byte in tag {
         challenger.observe(KB::from_u8(byte));
     }
 }
 
-fn begin_spark_opening_branches(challenger: &mut PoseidonChallenger) {
+fn begin_spark_opening_branches<C: FieldChallenger<KB>>(challenger: &mut C) {
     observe_spark_opening_tag(challenger, SPARK_OPENING_BRANCH_DOMAIN);
     challenger.observe(KB::from_usize(2));
 }
 
-fn spark_opening_branch(challenger: &PoseidonChallenger, branch_id: u8) -> PoseidonChallenger {
+fn spark_opening_branch<C: FieldChallenger<KB> + Clone>(challenger: &C, branch_id: u8) -> C {
     let mut b = challenger.clone();
     b.observe(KB::from_u8(branch_id));
     b
 }
 
-fn seal_spark_opening_branch(challenger: &mut PoseidonChallenger) -> [KB; 8] {
+fn seal_spark_opening_branch<C: FieldChallenger<KB>>(challenger: &mut C) -> [KB; 8] {
     observe_spark_opening_tag(challenger, SPARK_OPENING_BRANCH_END);
     core::array::from_fn(|_| challenger.sample())
 }
 
-fn merge_spark_opening_branches(
-    challenger: &mut PoseidonChallenger,
+fn merge_spark_opening_branches<C: FieldChallenger<KB>>(
+    challenger: &mut C,
     fixed: [KB; 8],
     read: [KB; 8],
 ) {
@@ -631,7 +839,10 @@ fn merge_spark_opening_branches(
     }
 }
 
-fn observe_statement_point_claims(claims: &[(Point<EF>, EF)], challenger: &mut PoseidonChallenger) {
+fn observe_statement_point_claims<C: FieldChallenger<KB>>(
+    claims: &[(Point<EF>, EF)],
+    challenger: &mut C,
+) {
     challenger.observe(KB::from_usize(claims.len()));
     for (point, value) in claims {
         challenger.observe_algebra_slice(point.as_slice());
@@ -639,20 +850,52 @@ fn observe_statement_point_claims(claims: &[(Point<EF>, EF)], challenger: &mut P
     }
 }
 
-fn observe_plain_domain_separator<L: Layout<KB, EF>>(
-    pcs: &WhirProver<EF, KB, CudaKoalaDft, CudaPoseidon2Mmcs, PoseidonChallenger, L>,
+fn observe_plain_domain_separator<C, L: Layout<KB, EF>>(
+    pcs: &WhirProver<EF, KB, CudaKoalaDft, CudaPoseidon2Mmcs, C, L>,
     challenger: &mut PoseidonChallenger,
-) {
+) where
+    C: FieldChallenger<KB> + GrindingChallenger<Witness = KB> + CanSampleUniformBits<KB>,
+{
     let mut ds = WhirDomainSeparator::new(Vec::new());
     pcs.add_domain_separator::<8>(&mut ds);
     ds.observe_domain_separator(challenger);
 }
 
+fn rebind_whir_config<C1, C2>(c: &P3WhirConfig<EF, KB, C1>) -> P3WhirConfig<EF, KB, C2> {
+    P3WhirConfig {
+        num_variables: c.num_variables,
+        params: c.params.clone(),
+        round_parameters: c.round_parameters.clone(),
+        folding_schedule: c.folding_schedule.clone(),
+        commitment_ood_samples: c.commitment_ood_samples,
+        starting_folding_pow_bits: c.starting_folding_pow_bits,
+        final_queries: c.final_queries,
+        final_pow_bits: c.final_pow_bits,
+        final_sumcheck_rounds: c.final_sumcheck_rounds,
+        final_folding_pow_bits: c.final_folding_pow_bits,
+        _extension_field: PhantomData,
+        _challenger: PhantomData,
+    }
+}
+
 fn build_plain_whir_config(config: &WhirPcsConfig) -> Result<GpuPlainWhirConfig, String> {
-    let (whir_config, _ds) =
+    let (c, _ds) =
         <PoseidonEngine<EF> as FullZkPoseidonEngine>::plain_whir_guest_config_parts(config)
             .map_err(|e| format!("plain_whir_guest_config_parts failed: {e:?}"))?;
-    Ok(whir_config)
+    Ok(P3WhirConfig {
+        num_variables: c.num_variables,
+        params: c.params,
+        round_parameters: c.round_parameters,
+        folding_schedule: c.folding_schedule,
+        commitment_ood_samples: c.commitment_ood_samples,
+        starting_folding_pow_bits: c.starting_folding_pow_bits,
+        final_queries: c.final_queries,
+        final_pow_bits: c.final_pow_bits,
+        final_sumcheck_rounds: c.final_sumcheck_rounds,
+        final_folding_pow_bits: c.final_folding_pow_bits,
+        _extension_field: PhantomData,
+        _challenger: PhantomData,
+    })
 }
 
 fn copy_rect_col(packed: &mut [KB], domain_size: usize, col: usize, values: &[KB]) -> Result<(), String> {
@@ -1070,11 +1313,12 @@ impl GpuSparkProvingKey {
         self.mmcs.reset_stats();
         let _ = reset_peak_vram();
         let mut mle_stats = MleEvalAccumulator::default();
+        let grind_stats = Arc::new(Mutex::new(GrindAccumulator::default()));
         let mut phases = GpuSparkPhaseTimingsMs::default();
 
-        // 1. Observe Spartan context + pad witness
+        // 1. Observe Spartan context + pad witness (traced so step 7 replays bit-exact into GPU-grinding RawDuplex!)
         let t0 = Instant::now();
-        let mut challenger = poseidon_challenger();
+        let mut challenger = poseidon_challenger().with_trace();
         for byte in self.domain_separator.to_bytes() {
             challenger.observe(KB::from_u8(byte));
         }
@@ -1261,8 +1505,8 @@ impl GpuSparkProvingKey {
             let end = (group.column_start + group.column_count) * read_domain_size;
             let cols = coord_columns[start..end].to_vec();
             let table = Table::new(RowMajorMatrix::new(cols, read_domain_size));
-            let pcs = GpuSparkReadWhirProver::new(
-                whir_cfg.clone(),
+            let pcs = GpuSparkReadCommitProver::new(
+                rebind_whir_config(whir_cfg),
                 self.dft.clone(),
                 self.mmcs.clone(),
             );
@@ -1271,7 +1515,7 @@ impl GpuSparkProvingKey {
                 vec![table],
                 cfg.whir.first_folding_factor(),
             );
-            let (cap, pd) = <GpuSparkReadWhirProver as MultilinearPcs<EF, PoseidonChallenger>>::commit(
+            let (cap, pd) = <GpuSparkReadCommitProver as MultilinearPcs<EF, PoseidonChallenger>>::commit(
                 &pcs,
                 wit,
                 &mut challenger,
@@ -1296,12 +1540,13 @@ impl GpuSparkProvingKey {
         drop(read_tables);
         phases.spark_products = t0.elapsed().as_secs_f64() * 1000.0;
 
-        // 7. SPARK table openings (Fixed branch + Read branch on GPU!)
-        begin_spark_opening_branches(&mut challenger);
-        let mut fixed_ch = spark_opening_branch(&challenger, 0);
-        let mut read_ch = spark_opening_branch(&challenger, 1);
+        // 7. Switch bit-exact to RTX 5080 CUDA-grinding DuplexChallenger for ALL 4 WHIR openings!
+        let mut gpu_ch = GpuGrindingChallenger::from_traced(&challenger, &grind_stats);
+        begin_spark_opening_branches(&mut gpu_ch);
+        let mut fixed_ch = spark_opening_branch(&gpu_ch, 0);
+        let mut read_ch = spark_opening_branch(&gpu_ch, 1);
 
-        // 7a. Fixed branch (GPU batched Split-Eq for all 10-12 claims + GPU WHIR open)
+        // 7a. Fixed branch (GPU batched Split-Eq + GPU WHIR open with RTX 5080 CUDA PoW grinding!)
         let t0 = Instant::now();
         let spark_fixed_openings = self.open_fixed_tables_gpu(
             audit_embedded,
@@ -1316,7 +1561,7 @@ impl GpuSparkProvingKey {
         let fixed_seal = seal_spark_opening_branch(&mut fixed_ch);
         phases.spark_fixed_open = t0.elapsed().as_secs_f64() * 1000.0;
 
-        // 7b. Read branch (GPU WHIR open_at for both groups)
+        // 7b. Read branch (GPU WHIR open_at for both groups with RTX 5080 CUDA PoW grinding!)
         let t0 = Instant::now();
         let spark_read_openings = self.open_read_tables_gpu(
             &groups,
@@ -1326,16 +1571,16 @@ impl GpuSparkProvingKey {
             &mut read_ch,
         )?;
         let read_seal = seal_spark_opening_branch(&mut read_ch);
-        merge_spark_opening_branches(&mut challenger, fixed_seal, read_seal);
+        merge_spark_opening_branches(&mut gpu_ch, fixed_seal, read_seal);
         phases.spark_read_open = t0.elapsed().as_secs_f64() * 1000.0;
 
-        // 8. Witness WHIR opening (GPU!)
+        // 8. Witness WHIR opening (GPU + RTX 5080 CUDA PoW grinding!)
         let t0 = Instant::now();
         let eval_x =
             evaluate_public_half(self.shape_canonical.num_vars, &public_inputs, &r_y.0[1..])?;
         let witness_eval = recover_witness_eval(r_y.0[0], eval_z, eval_x)?;
         let wit_user_claims = vec![(Point::new(r_y.0[1..].to_vec()), witness_eval)];
-        observe_statement_point_claims(&wit_user_claims, &mut challenger);
+        observe_statement_point_claims(&wit_user_claims, &mut gpu_ch);
         let mut all_wit_claims = wit_user_claims;
         all_wit_claims.extend(wit_ood_pairs);
         let wit_layout = GpuSpartanEqLayout {
@@ -1344,7 +1589,7 @@ impl GpuSparkProvingKey {
             folding: self.pcs_config.whir.first_folding_factor(),
             num_variables: self.pcs_config.num_variables,
         };
-        let pcs_proof = witness_pcs.prove(wit_ood_answers, &mut challenger, wit_layout, witness_tree);
+        let pcs_proof = witness_pcs.prove(wit_ood_answers, &mut gpu_ch, wit_layout, witness_tree);
         phases.witness_open = t0.elapsed().as_secs_f64() * 1000.0;
 
         // 9. Zero-fork wire conversion into standard `spartan_whir::PoseidonProof<EF>`
@@ -1374,6 +1619,7 @@ impl GpuSparkProvingKey {
 
         let d_st = self.dft.snapshot_stats();
         let m_st = self.mmcs.snapshot_stats();
+        let g_st = grind_stats.lock().unwrap().clone();
         let vram = query_vram_stats().unwrap_or_default();
 
         let telemetry = GpuSparkProveTelemetry {
@@ -1383,13 +1629,15 @@ impl GpuSparkProvingKey {
             gpu_dft_calls: d_st.calls,
             gpu_mmcs_calls: m_st.calls,
             gpu_mle_eval_calls: mle_stats.calls,
+            gpu_grind_calls: g_st.calls,
+            gpu_grind_kernel_ms: g_st.kernel_ms,
             cpu_fallback_dft_calls: d_st.cpu_fallback_calls,
             resident_handoff_hits: m_st.resident_handoff_hits,
-            gpu_kernel_ms: d_st.total_kernel_ms + m_st.total_kernel_ms + mle_stats.kernel_ms,
-            gpu_h2d_ms: d_st.total_h2d_ms + m_st.total_h2d_ms + mle_stats.h2d_ms,
-            gpu_d2h_ms: d_st.total_d2h_ms + m_st.total_d2h_ms + mle_stats.d2h_ms,
-            gpu_h2d_bytes: d_st.total_h2d_bytes + m_st.total_h2d_bytes + mle_stats.h2d_bytes,
-            gpu_d2h_bytes: d_st.total_d2h_bytes + m_st.total_d2h_bytes + mle_stats.d2h_bytes,
+            gpu_kernel_ms: d_st.total_kernel_ms + m_st.total_kernel_ms + mle_stats.kernel_ms + g_st.kernel_ms,
+            gpu_h2d_ms: d_st.total_h2d_ms + m_st.total_h2d_ms + mle_stats.h2d_ms + g_st.h2d_ms,
+            gpu_d2h_ms: d_st.total_d2h_ms + m_st.total_d2h_ms + mle_stats.d2h_ms + g_st.d2h_ms,
+            gpu_h2d_bytes: d_st.total_h2d_bytes + m_st.total_h2d_bytes + mle_stats.h2d_bytes + g_st.h2d_bytes,
+            gpu_d2h_bytes: d_st.total_d2h_bytes + m_st.total_d2h_bytes + mle_stats.d2h_bytes + g_st.d2h_bytes,
             phase_timings_ms: phases,
         };
 
@@ -1405,7 +1653,7 @@ impl GpuSparkProvingKey {
         fv_ood_pairs: Vec<(Point<EF>, EF)>,
         fa_ood_answers: Vec<EF>,
         fa_ood_pairs: Vec<(Point<EF>, EF)>,
-        challenger: &mut PoseidonChallenger,
+        challenger: &mut GpuGrindingChallenger,
         mle_stats: &mut MleEvalAccumulator,
     ) -> Result<WireSparkFixedOpeningProof, String> {
         let (dot_low, dot_high) = dotproduct_full_domain_points(&product_claims.ops);
@@ -1528,8 +1776,7 @@ impl GpuSparkProvingKey {
                 folding: self.spark_pcs_configs.fixed_audit.whir.first_folding_factor(),
                 num_variables: self.spark_pcs_configs.fixed_audit.num_variables,
             };
-            let aud_proof =
-                fa_pcs.prove(fa_ood_answers, challenger, fa_layout, Arc::clone(fa_tree));
+            let aud_proof = fa_pcs.prove(fa_ood_answers, challenger, fa_layout, Arc::clone(fa_tree));
             (fa_evals[0], fa_evals[1], Some(aud_proof))
         };
 
@@ -1566,7 +1813,7 @@ impl GpuSparkProvingKey {
         prover_datas: Vec<GpuReadProverData>,
         commitments: Vec<PoseidonCommitment>,
         product_claims: &SparkBatchedMemoryProductsLeafClaims<EF>,
-        challenger: &mut PoseidonChallenger,
+        challenger: &mut GpuGrindingChallenger,
     ) -> Result<WireSparkReadOpeningProof, String> {
         let (low, high) = dotproduct_full_domain_points(&product_claims.ops);
         let ops = product_claims.ops.product_point.clone();
@@ -1606,7 +1853,7 @@ impl GpuSparkProvingKey {
                 self.dft.clone(),
                 self.mmcs.clone(),
             );
-            let proof = <GpuSparkReadWhirProver as PrescribedPointPcs<EF, PoseidonChallenger>>::open_at(
+            let proof = <GpuSparkReadWhirProver as PrescribedPointPcs<EF, GpuGrindingChallenger>>::open_at(
                 &pcs,
                 pd,
                 &protocol,
@@ -1720,14 +1967,17 @@ mod tests {
             .prove(witness, public.clone())
             .expect("GPU SPARK prove must succeed");
         println!(
-            "GPU SPARK test passed: dft_calls={} mmcs_calls={} hits={} kernel_ms={:.2} h2d_ms={:.2} d2h_ms={:.2}",
+            "GPU SPARK test passed: dft_calls={} mmcs_calls={} grind_calls={} grind_ms={:.2} hits={} kernel_ms={:.2} h2d_ms={:.2} d2h_ms={:.2}",
             tel.gpu_dft_calls,
             tel.gpu_mmcs_calls,
+            tel.gpu_grind_calls,
+            tel.gpu_grind_kernel_ms,
             tel.resident_handoff_hits,
             tel.gpu_kernel_ms,
             tel.gpu_h2d_ms,
             tel.gpu_d2h_ms
         );
+        assert!(tel.gpu_grind_calls > 0, "expected RTX 5080 GPU PoW grinder calls during SPARK prove");
 
         // 4. Independently verify with UNMODIFIED PINNED CPU PoseidonVerifyingKey!
         cpu_vk
@@ -1741,5 +1991,36 @@ mod tests {
             cpu_vk.verify(&bad_pub, &gpu_proof).is_err(),
             "CPU verifier MUST reject mutated public input on GPU SPARK proof!"
         );
+    }
+
+    #[test]
+    fn gpu_grinding_challenger_matches_cpu_across_input_positions_and_24bit_pow() {
+        for input_pos in [0usize, 1, 3, 7] {
+            let mut traced = poseidon_challenger().with_trace();
+            for j in 0..(8 + input_pos) {
+                traced.observe(KB::from_u32(1000 + j as u32 * 37));
+            }
+            let mut cpu_ref = traced.clone();
+            let stats = Arc::new(Mutex::new(GrindAccumulator::default()));
+            let mut gpu = GpuGrindingChallenger::from_traced(&traced, &stats);
+            assert_eq!(gpu.inner.input_buffer.len(), input_pos);
+            let bits = if input_pos == 3 { 24 } else { 16 };
+            let t0 = Instant::now();
+            let w = gpu.grind(bits);
+            let dt_ms = t0.elapsed().as_secs_f64() * 1000.0;
+            assert!(
+                cpu_ref.check_witness(bits, w),
+                "CPU check_witness failed for GPU witness at input_pos={input_pos} bits={bits}"
+            );
+            // Verify subsequent samples match bit-exact between GPU-grinding RawDuplex & CPU TraceablePoseidonChallenger!
+            let s_gpu: EF = gpu.sample();
+            let s_cpu: EF = cpu_ref.sample();
+            assert_eq!(s_gpu, s_cpu, "post-grind challenge stream diverged!");
+            println!(
+                "GPU PoW grind verified bit-exact: input_pos={input_pos} bits={bits} witness={} wall_ms={:.2}",
+                w.as_canonical_u32(),
+                dt_ms
+            );
+        }
     }
 }

@@ -1,0 +1,119 @@
+{
+  "concurrent_warm_worker_sweep_demo12_r1_f6_4_p16": {
+    "all_12_shards_pure_cpu_cold_verified": true,
+    "batch_rows": 12,
+    "configs": [
+      {
+        "config": "1w_x_4T",
+        "mean_shard_prove_s": 4.366,
+        "peak_agg_rss_mib": 1730.8,
+        "peak_gpu_util_pct": 100,
+        "peak_gpu_vram_mib": 486,
+        "sec_per_trade": 4.437,
+        "threads_per_worker": 4,
+        "trades_per_min": 13.52,
+        "wall_12_shards_s": 53.244,
+        "within_6gib_rss": true,
+        "workers": 1
+      },
+      {
+        "config": "1w_x_8T",
+        "mean_shard_prove_s": 4.449,
+        "peak_agg_rss_mib": 1832.2,
+        "peak_gpu_util_pct": 100,
+        "peak_gpu_vram_mib": 486,
+        "sec_per_trade": 4.535,
+        "threads_per_worker": 8,
+        "trades_per_min": 13.23,
+        "wall_12_shards_s": 54.418,
+        "within_6gib_rss": true,
+        "workers": 1
+      },
+      {
+        "config": "2w_x_4T",
+        "mean_shard_prove_s": 5.593,
+        "peak_agg_rss_mib": 3465.4,
+        "peak_gpu_util_pct": 100,
+        "peak_gpu_vram_mib": 971,
+        "sec_per_trade": 2.848,
+        "threads_per_worker": 4,
+        "trades_per_min": 21.07,
+        "wall_12_shards_s": 34.179,
+        "within_6gib_rss": true,
+        "workers": 2
+      },
+      {
+        "config": "3w_x_4T",
+        "mean_shard_prove_s": 7.732,
+        "peak_agg_rss_mib": 5120.2,
+        "peak_gpu_util_pct": 100,
+        "peak_gpu_vram_mib": 1456,
+        "sec_per_trade": 2.65,
+        "threads_per_worker": 4,
+        "trades_per_min": 22.64,
+        "wall_12_shards_s": 31.797,
+        "within_6gib_rss": true,
+        "workers": 3
+      }
+    ],
+    "constraints_per_shard": 443699
+  },
+  "cuda_pow_grinding_acceleration_shz_k1_zoo_1r_05": {
+    "bit_exact_unit_verified_24bit_wall_ms": 16.59,
+    "r2_f6_4_p24": {
+      "after_gpu_pow_prove_s": 5.595,
+      "before_cpu_pow_prove_s": 101.328,
+      "gpu_grind_calls": 24,
+      "gpu_grind_kernel_ms": 244.28,
+      "peak_rss_mib": 2056.5,
+      "peak_vram_mib": 579.9,
+      "phase_timings_ms": {
+        "fixed_ood_prep": 9.42,
+        "observe_and_pad": 1.04,
+        "r1cs_outer_inner": 123.81,
+        "read_commit": 2396.98,
+        "read_tables_compute": 96.78,
+        "spark_fixed_open": 527.05,
+        "spark_products": 1729.8,
+        "spark_read_open": 584.92,
+        "wire_convert": 0.48,
+        "witness_commit": 20.31,
+        "witness_open": 97.57
+      },
+      "proof_bytes": 663570,
+      "pure_cpu_cold_verified": true,
+      "speedup_x": 18.11
+    },
+    "r2_f6_4_p24_unique": {
+      "after_gpu_pow_prove_s": 11.629,
+      "before_cpu_pow_prove_s": 533.39,
+      "gpu_grind_calls": 20,
+      "gpu_grind_kernel_ms": 498.32,
+      "peak_rss_mib": 2059.2,
+      "peak_vram_mib": 579.9,
+      "phase_timings_ms": {
+        "fixed_ood_prep": 0.02,
+        "observe_and_pad": 1.07,
+        "r1cs_outer_inner": 112.89,
+        "read_commit": 3784.14,
+        "read_tables_compute": 64.51,
+        "spark_fixed_open": 612.05,
+        "spark_products": 6054.03,
+        "spark_read_open": 827.95,
+        "wire_convert": 0.84,
+        "witness_commit": 18.53,
+        "witness_open": 150.45
+      },
+      "proof_bytes": 1076090,
+      "pure_cpu_cold_verified": true,
+      "speedup_x": 45.87
+    }
+  },
+  "envelope": {
+    "max_aggregate_host_rss_gib": 6,
+    "max_gpu_vram_gib": 12
+  },
+  "hardware": "NVIDIA GeForce RTX 5080 Laptop GPU (sm_120, WSL2 Ubuntu-24.04)",
+  "production_ready": false,
+  "schema": "shz-whir-gpu-bench/concurrency-and-cuda-pow-accel/v1"
+}
