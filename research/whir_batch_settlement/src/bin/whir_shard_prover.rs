@@ -16,7 +16,12 @@ use std::{
 use serde::Deserialize;
 use serde_json::json;
 use shz_whir_batch_settlement::{
-    WhirProfile, build_three_party_clearing_inputs,
+    WhirProfile,
+    auction_relations::{
+        AuctionProofWorkloadJson, AuctionRelationKind, cold_verify_auction_relation,
+        prove_auction_relation,
+    },
+    build_three_party_clearing_inputs,
     experimental_micro::{
         cold_verify_micro_artifact, generate_micro_step_input, prove_micro_step_with_profile,
         synthesize_micro_r1cs,
@@ -25,7 +30,7 @@ use shz_whir_batch_settlement::{
     shard::{
         DEFAULT_VRAM_CAP_MIB, PreparedBatchFile, ProverBackend, WarmProverState, WarmVerifierState,
         cold_verify_artifact, current_rss_bytes, peak_rss_bytes, prepare_batch_file,
-        prepare_demo_batch_file, prove_journal_anchor_with_backend, prove_row_shard_with_backend,
+        prepare_demo_batch_file, prove_journal_anchor_with_profile, prove_row_shard_with_backend,
     },
     synthetic::{SyntheticBatchSpec, SyntheticFamily, prepare_synthetic_batch_file},
 };
@@ -57,6 +62,8 @@ enum WorkerRequest {
         out_dir: PathBuf,
         #[serde(default = "default_true")]
         gc_tuned: bool,
+        #[serde(default)]
+        whir_profile: Option<String>,
         key_cache: Option<PathBuf>,
     },
     ProveShard {
@@ -66,6 +73,24 @@ enum WorkerRequest {
         out_dir: PathBuf,
         #[serde(default = "default_true")]
         gc_tuned: bool,
+        #[serde(default)]
+        whir_profile: Option<String>,
+        key_cache: Option<PathBuf>,
+    },
+    ProveAuctionRel {
+        relation: String,
+        workload: PathBuf,
+        #[serde(default)]
+        start: usize,
+        #[serde(default)]
+        end: usize,
+        #[serde(default)]
+        leaf_index: u32,
+        #[serde(default)]
+        leaf_size: usize,
+        out_dir: PathBuf,
+        #[serde(default)]
+        whir_profile: Option<String>,
         key_cache: Option<PathBuf>,
     },
     ColdVerify {
@@ -149,18 +174,29 @@ fn run_warm_worker(role: &str, backend: ProverBackend) -> Result<(), String> {
                 batch,
                 out_dir,
                 gc_tuned,
+                whir_profile,
                 key_cache,
             } => {
                 if role != "prover" {
                     (Err("verifier worker refuses prove_anchor".to_owned()), false)
                 } else {
+                    let prof = match whir_profile {
+                        Some(ref s) => WhirProfile::parse(s),
+                        None => Ok(if gc_tuned {
+                            WhirProfile::GcTuned
+                        } else {
+                            WhirProfile::Recommended
+                        }),
+                    };
                     (
-                        prover.prove_anchor_from_path(
-                            &batch,
-                            &out_dir,
-                            gc_tuned,
-                            key_cache.as_deref(),
-                        ),
+                        prof.and_then(|p| {
+                            prover.prove_anchor_from_path_with_profile(
+                                &batch,
+                                &out_dir,
+                                p,
+                                key_cache.as_deref(),
+                            )
+                        }),
                         false,
                     )
                 }
@@ -171,22 +207,67 @@ fn run_warm_worker(role: &str, backend: ProverBackend) -> Result<(), String> {
                 end,
                 out_dir,
                 gc_tuned,
+                whir_profile,
                 key_cache,
             } => {
                 if role != "prover" {
                     (Err("verifier worker refuses prove_shard".to_owned()), false)
                 } else {
+                    let prof = match whir_profile {
+                        Some(ref s) => WhirProfile::parse(s),
+                        None => Ok(if gc_tuned {
+                            WhirProfile::GcTuned
+                        } else {
+                            WhirProfile::Recommended
+                        }),
+                    };
                     (
-                        prover.prove_shard_from_path(
-                            &batch,
-                            start,
-                            end,
-                            &out_dir,
-                            gc_tuned,
-                            key_cache.as_deref(),
-                        ),
+                        prof.and_then(|p| {
+                            prover.prove_shard_from_path_with_profile(
+                                &batch,
+                                start,
+                                end,
+                                &out_dir,
+                                p,
+                                key_cache.as_deref(),
+                            )
+                        }),
                         false,
                     )
+                }
+            }
+            WorkerRequest::ProveAuctionRel {
+                relation,
+                workload,
+                start,
+                end,
+                leaf_index,
+                leaf_size,
+                out_dir,
+                whir_profile,
+                key_cache,
+            } => {
+                if role != "prover" {
+                    (Err("verifier worker refuses prove_auction_rel".to_owned()), false)
+                } else {
+                    let res = AuctionRelationKind::parse(&relation).and_then(|kind| {
+                        let p = match whir_profile {
+                            Some(ref s) => WhirProfile::parse(s)?,
+                            None => WhirProfile::GcTuned,
+                        };
+                        prover.prove_auction_relation_from_path(
+                            kind,
+                            &workload,
+                            start,
+                            end,
+                            leaf_index,
+                            leaf_size,
+                            &out_dir,
+                            p,
+                            key_cache.as_deref(),
+                        )
+                    });
+                    (res, false)
                 }
             }
             WorkerRequest::ColdVerify {
@@ -364,16 +445,69 @@ fn run() -> Result<Option<serde_json::Value>, String> {
             let batch_path = PathBuf::from(flag_val(&args, "--batch")?);
             let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
             let gc_tuned = has_flag(&args, "--gc-tuned");
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => {
+                    if gc_tuned {
+                        WhirProfile::GcTuned
+                    } else {
+                        WhirProfile::Recommended
+                    }
+                }
+            };
             let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
             let backend = parse_backend_flags(&args)?;
             let batch: PreparedBatchFile = serde_json::from_slice(
                 &fs::read(&batch_path).map_err(|e| format!("read batch: {e}"))?,
             )
             .map_err(|e| format!("parse batch: {e}"))?;
-            Ok(Some(prove_journal_anchor_with_backend(
+            Ok(Some(prove_journal_anchor_with_profile(
                 &batch,
                 &out_dir,
-                gc_tuned,
+                profile,
+                key_cache.as_deref(),
+                backend,
+            )?))
+        }
+        "prove-auction-rel" => {
+            let kind = AuctionRelationKind::parse(&flag_val(&args, "--relation")?)?;
+            let wl_path = PathBuf::from(flag_val(&args, "--workload")?);
+            let start: usize = flag_opt(&args, "--start")
+                .map(|s| s.parse().map_err(|_| "invalid --start".to_owned()))
+                .transpose()?
+                .unwrap_or(0);
+            let end: usize = flag_opt(&args, "--end")
+                .map(|s| s.parse().map_err(|_| "invalid --end".to_owned()))
+                .transpose()?
+                .unwrap_or(0);
+            let leaf_index: u32 = flag_opt(&args, "--leaf-index")
+                .map(|s| s.parse().map_err(|_| "invalid --leaf-index".to_owned()))
+                .transpose()?
+                .unwrap_or(0);
+            let leaf_size: usize = flag_opt(&args, "--leaf-size")
+                .map(|s| s.parse().map_err(|_| "invalid --leaf-size".to_owned()))
+                .transpose()?
+                .unwrap_or(8);
+            let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => WhirProfile::GcTuned,
+            };
+            let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
+            let wl: AuctionProofWorkloadJson = serde_json::from_slice(
+                &fs::read(&wl_path).map_err(|e| format!("read workload: {e}"))?,
+            )
+            .map_err(|e| format!("parse workload: {e}"))?;
+            Ok(Some(prove_auction_relation(
+                kind,
+                &wl,
+                start,
+                end,
+                leaf_index,
+                leaf_size,
+                &out_dir,
+                profile,
                 key_cache.as_deref(),
                 backend,
             )?))
@@ -420,6 +554,8 @@ fn run() -> Result<Option<serde_json::Value>, String> {
             let vk_bin = PathBuf::from(flag_val(&args, "--vk-bin")?);
             if kind == "experimental_micro" {
                 Ok(Some(cold_verify_micro_artifact(&artifact_dir, &vk_bin)?))
+            } else if let Ok(ak) = AuctionRelationKind::parse(&kind) {
+                Ok(Some(cold_verify_auction_relation(&artifact_dir, &vk_bin, ak)?))
             } else {
                 Ok(Some(cold_verify_artifact(&artifact_dir, &vk_bin, &kind)?))
             }

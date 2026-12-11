@@ -17,6 +17,7 @@
 
 #![recursion_limit = "256"]
 
+pub mod auction_relations;
 pub mod experimental_micro;
 pub mod r1cs;
 pub mod shard;

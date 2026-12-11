@@ -115,6 +115,517 @@ impl Builder {
         self.linear_zero(terms(&[(a, F::ONE), (b, -F::ONE)]));
     }
 
+    pub fn allocate_public_bool(&mut self, value: bool) -> Bit {
+        self.allocate(value, true)
+    }
+
+    pub fn bit_choose(&mut self, sel: Bit, when_true: Bit, when_false: Bit) -> Bit {
+        self.choose(sel, when_true, when_false)
+    }
+
+    pub fn bit_and(&mut self, a: Bit, b: Bit) -> Bit {
+        if a.wire.is_none() {
+            return if a.value { b } else { Bit::constant(false) };
+        }
+        if b.wire.is_none() {
+            return if b.value { a } else { Bit::constant(false) };
+        }
+        let out = self.allocate(a.value & b.value, false);
+        self.constrain(
+            terms(&[(a, F::ONE)]),
+            terms(&[(b, F::ONE)]),
+            terms(&[(out, F::ONE)]),
+        );
+        out
+    }
+
+    pub fn bit_not(&mut self, a: Bit) -> Bit {
+        self.xor(a, Bit::constant(true))
+    }
+
+    /// Pack up to 30 little-endian boolean bits into a single KoalaBear linear combination (`< 2^30 < p`).
+    fn pack_le_terms(bits: &[Bit]) -> Vec<Term> {
+        assert!(bits.len() <= 30, "pack_le_terms width must stay strictly below KoalaBear prime");
+        bits.iter()
+            .enumerate()
+            .filter_map(|(i, bit)| bit.term(F::from_u32(1u32 << i)))
+            .collect()
+    }
+
+    /// Read the integer value of up to 64 little-endian bits.
+    pub fn bits_u64_val(bits: &[Bit]) -> u64 {
+        assert!(bits.len() <= 64);
+        let mut acc = 0u64;
+        for (i, b) in bits.iter().enumerate() {
+            if b.value {
+                acc |= 1u64 << i;
+            }
+        }
+        acc
+    }
+
+    /// Enforce `a >= b` over exact integers in `[0, 2^width)` where `width <= 51` and `a.len() == b.len() == 64`.
+    pub fn assert_ge_u64(&mut self, a: &[Bit], b: &[Bit], width: usize) {
+        assert_eq!(a.len(), 64);
+        assert_eq!(b.len(), 64);
+        assert!(width <= 51);
+        constrain_bound(self, a, width);
+        constrain_bound(self, b, width);
+        let av = Self::bits_u64_val(a);
+        let bv = Self::bits_u64_val(b);
+        let diff_v = av.wrapping_sub(bv);
+        let diff_bytes = self.input_bytes(&diff_v.to_le_bytes());
+        let diff_bits = le_bits(&diff_bytes);
+        constrain_bound(self, &diff_bits, width);
+        let sum = self.add(&[b.to_vec(), diff_bits]);
+        constrain_bound(self, &sum, width);
+        bind_equal_bits(self, &sum, a);
+    }
+
+    /// Enforce `a != b` for two 32-bit little-endian values bounded strictly below `2^30 < p_KoalaBear`.
+    pub fn assert_neq_u32(&mut self, a: &[Bit], b: &[Bit]) {
+        assert_eq!(a.len(), 32);
+        assert_eq!(b.len(), 32);
+        constrain_bound(self, a, 30);
+        constrain_bound(self, b, 30);
+        let va = Self::bits_u64_val(a) as u32;
+        let vb = Self::bits_u64_val(b) as u32;
+        let fa = F::from_u32(va);
+        let fb = F::from_u32(vb);
+        let delta = fa - fb;
+        let inv_val = if delta == F::ZERO {
+            F::ZERO
+        } else {
+            delta.inverse()
+        };
+        let inv_wire = self.witness.len();
+        self.witness.push(inv_val);
+        let mut lhs = Self::pack_le_terms(&a[..30]);
+        for (i, bit) in b[..30].iter().enumerate() {
+            if let Some(t) = bit.term(-F::from_u32(1u32 << i)) {
+                lhs.push(t);
+            }
+        }
+        self.constrain(lhs, vec![(inv_wire, F::ONE)], vec![(CONST, F::ONE)]);
+    }
+
+    /// Exact unsigned integer multiplication over `\mathbb{Z}` using 13-bit limbs (`B = 2^13`).
+    ///
+    /// Every partial product is `< 2^26`, and up to 16 terms + carry stay strictly below
+    /// `2^30.2 < p_KoalaBear = 2,130,706,433` — zero modular wraparound!
+    /// Returns little-endian boolean bits of `a * b` of length `a_bits.len() + b_bits.len()`.
+    pub fn mul_exact_bits(&mut self, a_bits: &[Bit], b_bits: &[Bit]) -> Vec<Bit> {
+        const LIMB_W: usize = 13;
+        let a_limbs: Vec<&[Bit]> = a_bits.chunks(LIMB_W).collect();
+        let b_limbs: Vec<&[Bit]> = b_bits.chunks(LIMB_W).collect();
+        assert!(
+            a_limbs.len().min(b_limbs.len()) <= 16,
+            "too many 13-bit limbs for overflow-free KoalaBear column sum"
+        );
+
+        let a_vals: Vec<u64> = a_limbs.iter().map(|c| Self::bits_u64_val(c)).collect();
+        let b_vals: Vec<u64> = b_limbs.iter().map(|c| Self::bits_u64_val(c)).collect();
+        let a_terms: Vec<Vec<Term>> = a_limbs.iter().map(|c| Self::pack_le_terms(c)).collect();
+        let b_terms: Vec<Vec<Term>> = b_limbs.iter().map(|c| Self::pack_le_terms(c)).collect();
+
+        // Allocate quadratic product wires p_{i,j} = a_i * b_j
+        let mut prod_wires: Vec<Vec<(usize, u64)>> = Vec::with_capacity(a_limbs.len());
+        for i in 0..a_limbs.len() {
+            let mut row = Vec::with_capacity(b_limbs.len());
+            for j in 0..b_limbs.len() {
+                let pv = a_vals[i] * b_vals[j];
+                let w = self.witness.len();
+                self.witness.push(F::from_u32(pv as u32));
+                self.constrain(a_terms[i].clone(), b_terms[j].clone(), vec![(w, F::ONE)]);
+                row.push((w, pv));
+            }
+            prod_wires.push(row);
+        }
+
+        let out_total_bits = a_bits.len() + b_bits.len();
+        let num_out_limbs = out_total_bits.div_ceil(LIMB_W);
+        let mut out_bits = Vec::with_capacity(out_total_bits);
+        let mut carry_bits: Vec<Bit> = Vec::new();
+        let mut carry_val: u64 = 0;
+
+        for k in 0..num_out_limbs {
+            let mut col_sum = carry_val;
+            let mut expr: Vec<Term> = Vec::new();
+            for (bit_i, &cb) in carry_bits.iter().enumerate() {
+                if let Some(t) = cb.term(F::from_u32(1u32 << bit_i)) {
+                    expr.push(t);
+                }
+            }
+            for i in 0..a_limbs.len() {
+                if k >= i && (k - i) < b_limbs.len() {
+                    let j = k - i;
+                    let (pw, pv) = prod_wires[i][j];
+                    col_sum += pv;
+                    expr.push((pw, F::ONE));
+                }
+            }
+
+            let bits_this_limb = (out_total_bits - k * LIMB_W).min(LIMB_W);
+            let mask = (1u64 << bits_this_limb) - 1;
+            let lo = col_sum & mask;
+            for bit_i in 0..bits_this_limb {
+                let b = self.allocate((lo & (1u64 << bit_i)) != 0, true);
+                expr.push(b.term(-F::from_u32(1u32 << bit_i)).unwrap());
+                out_bits.push(b);
+            }
+            carry_val = col_sum >> bits_this_limb;
+            if k + 1 < num_out_limbs {
+                // Max carry fits safely in 18 bits (< 2^18)
+                carry_bits = (0..18)
+                    .map(|bit_i| self.allocate((carry_val & (1u64 << bit_i)) != 0, true))
+                    .collect();
+                for (bit_i, &cb) in carry_bits.iter().enumerate() {
+                    let shift_coeff = F::from_u32(1u32 << (bits_this_limb + bit_i));
+                    expr.push(cb.term(-shift_coeff).unwrap());
+                }
+            } else {
+                // Final limb MUST have zero carry (overflow forbidden!)
+                debug_assert_eq!(carry_val, 0);
+            }
+            self.linear_zero(expr);
+        }
+        out_bits
+    }
+
+    /// Exact multi-precision unsigned addition for arbitrary bit-width (multiple of 16) returning `width` bits
+    /// and constraining overflow carry == 0.
+    pub fn add_no_overflow(&mut self, a: &[Bit], b: &[Bit]) -> Vec<Bit> {
+        let width = a.len();
+        assert_eq!(width, b.len());
+        assert!(width > 0 && width % 16 == 0);
+        let mut carry_bit = Bit::constant(false);
+        let mut carry_val = 0u32;
+        let mut out = Vec::with_capacity(width);
+        for start in (0..width).step_by(16) {
+            let mut sum = carry_val;
+            let mut expr = Vec::new();
+            for bit_i in 0..16 {
+                if a[start + bit_i].value {
+                    sum += 1 << bit_i;
+                }
+                if b[start + bit_i].value {
+                    sum += 1 << bit_i;
+                }
+                if let Some(t) = a[start + bit_i].term(F::from_u32(1 << bit_i)) {
+                    expr.push(t);
+                }
+                if let Some(t) = b[start + bit_i].term(F::from_u32(1 << bit_i)) {
+                    expr.push(t);
+                }
+            }
+            if let Some(t) = carry_bit.term(F::ONE) {
+                expr.push(t);
+            }
+            for bit_i in 0..16 {
+                let ob = self.allocate((sum & (1 << bit_i)) != 0, true);
+                expr.push(ob.term(-F::from_u32(1 << bit_i)).unwrap());
+                out.push(ob);
+            }
+            carry_val = sum >> 16;
+            if start + 16 < width {
+                carry_bit = self.allocate(carry_val != 0, true);
+                expr.push(carry_bit.term(-F::from_u32(1 << 16)).unwrap());
+            } else {
+                // Final block: no overflow bit allowed!
+            }
+            self.linear_zero(expr);
+        }
+        out
+    }
+
+    /// Enforce `a > b` over exact `width`-bit unsigned integers (`width % 16 == 0`, no overflow).
+    pub fn assert_gt_wide(&mut self, a: &[Bit], b: &[Bit]) {
+        let width = a.len();
+        assert_eq!(width, b.len());
+        assert!(width % 16 == 0);
+        // Allocate `diff = a - b - 1 >= 0` and enforce `b + diff + 1 == a` without overflow!
+        let mut borrow = 1u64; // subtracting 1 as well
+        let mut diff_bits = Vec::with_capacity(width);
+        for i in 0..width {
+            let av = a[i].value as u64;
+            let bv = b[i].value as u64;
+            let sub = av as i64 - bv as i64 - borrow as i64;
+            if sub < 0 {
+                diff_bits.push(self.allocate((sub + 2) != 0, true));
+                borrow = 1;
+            } else {
+                diff_bits.push(self.allocate(sub != 0, true));
+                borrow = 0;
+            }
+        }
+        let mut one_bits = vec![Bit::constant(false); width];
+        one_bits[0] = Bit::constant(true);
+        let b_plus_1 = self.add_no_overflow(b, &one_bits);
+        let sum = self.add_no_overflow(&b_plus_1, &diff_bits);
+        bind_equal_bits(self, &sum, a);
+    }
+
+    /// Enforce exact inverse BTC/USD DLC payoff & clamping in KoalaBear R1CS (`shz-margin` bit-exact):
+    /// - `clearing_p, settle_p` in `[1, 2^20)`, `qty_usd` in `[1, 2^26)`, all sat amounts in `[0, 2^51)`
+    /// - `PnL_long = round_half_even(qty_usd * 10^8 * (settle_p - clearing_p) / (clearing_p * settle_p))`
+    /// - `long_payout = clamp(long_margin + PnL_long, 0, long_margin + short_margin)`
+    /// - `long_payout + short_payout + fee == long_margin + short_margin`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn assert_inverse_dlc_payoff(
+        &mut self,
+        qty_usd: &[Bit],
+        clearing_p: &[Bit],
+        settle_p: &[Bit],
+        long_margin: &[Bit],
+        short_margin: &[Bit],
+        long_payout: &[Bit],
+        short_payout: &[Bit],
+        fee: &[Bit],
+    ) {
+        constrain_bound(self, qty_usd, 26);
+        constrain_bound(self, clearing_p, 20);
+        constrain_bound(self, settle_p, 20);
+        for amt in [long_margin, short_margin, long_payout, short_payout, fee] {
+            constrain_bound(self, amt, 51);
+        }
+
+        // Require qty_usd >= 1, clearing_p >= 1, settle_p >= 1
+        let one_64 = le_bits(&Self::constant_bytes(&1u64.to_le_bytes()));
+        self.assert_ge_u64(qty_usd, &one_64, 26);
+        self.assert_ge_u64(clearing_p, &one_64, 20);
+        self.assert_ge_u64(settle_p, &one_64, 20);
+
+        // Exact collateral conservation: long_payout + short_payout + fee == long_margin + short_margin
+        let total_coll = self.add(&[long_margin.to_vec(), short_margin.to_vec()]);
+        constrain_bound(self, &total_coll, 51);
+        let payout_sum = self.add(&[long_payout.to_vec(), short_payout.to_vec()]);
+        constrain_bound(self, &payout_sum, 51);
+        let pay_plus_fee = self.add(&[payout_sum, fee.to_vec()]);
+        constrain_bound(self, &pay_plus_fee, 51);
+        bind_equal_bits(self, &pay_plus_fee, &total_coll);
+
+        // Price direction: is_up = (settle_p >= clearing_p), diff_p = |settle_p - clearing_p|
+        let p0_v = Self::bits_u64_val(clearing_p);
+        let pt_v = Self::bits_u64_val(settle_p);
+        let is_up_v = pt_v >= p0_v;
+        let diff_p_v = pt_v.abs_diff(p0_v);
+        let is_up = self.allocate(is_up_v, true);
+        let diff_p_bytes = self.input_bytes(&diff_p_v.to_le_bytes());
+        let diff_p = le_bits(&diff_p_bytes);
+        constrain_bound(self, &diff_p, 20);
+
+        // lo_p = is_up ? clearing_p : settle_p; hi_p = is_up ? settle_p : clearing_p; lo_p + diff_p == hi_p
+        let mut lo_p = Vec::with_capacity(64);
+        let mut hi_p = Vec::with_capacity(64);
+        for i in 0..64 {
+            lo_p.push(self.choose(is_up, clearing_p[i], settle_p[i]));
+            hi_p.push(self.choose(is_up, settle_p[i], clearing_p[i]));
+        }
+        let lo_plus_diff = self.add(&[lo_p, diff_p.clone()]);
+        constrain_bound(self, &lo_plus_diff, 20);
+        bind_equal_bits(self, &lo_plus_diff, &hi_p);
+
+        // Exact integer numerator & denominator:
+        //   den = clearing_p * settle_p  (40 bits)
+        //   num = (qty_usd * 100_000_000) * diff_p  (26 + 27 + 20 = 73 bits)
+        let den_40 = self.mul_exact_bits(&clearing_p[..20], &settle_p[..20]);
+        let sats_per_btc_bits: Vec<Bit> = (0..27)
+            .map(|i| Bit::constant((100_000_000u64 & (1u64 << i)) != 0))
+            .collect();
+        let q_sats_53 = self.mul_exact_bits(&qty_usd[..26], &sats_per_btc_bits);
+        let num_73 = self.mul_exact_bits(&q_sats_53, &diff_p[..20]);
+
+        // Compute exact witness quotient `q_floor` and remainder `rem` of `num / den`
+        let q_v = Self::bits_u64_val(qty_usd) as u128;
+        let num_v = q_v * 100_000_000u128 * (diff_p_v as u128);
+        let den_v = (p0_v as u128) * (pt_v as u128);
+        let (q_floor_v, rem_v) = if den_v > 0 {
+            (num_v / den_v, num_v % den_v)
+        } else {
+            (0, 0)
+        };
+        let q_floor_bytes = self.input_bytes(&(q_floor_v as u64).to_le_bytes());
+        let q_floor = le_bits(&q_floor_bytes);
+        constrain_bound(self, &q_floor, 51);
+        let rem_bytes = self.input_bytes(&(rem_v as u64).to_le_bytes());
+        let rem = le_bits(&rem_bytes);
+        constrain_bound(self, &rem, 40);
+
+        // Enforce `q_floor * den + rem == num` (exact 96-bit unsigned equality, zero overflow!)
+        let q_times_den_91 = self.mul_exact_bits(&q_floor[..51], &den_40);
+        let mut qd_96 = q_times_den_91;
+        qd_96.resize(96, Bit::constant(false));
+        let mut rem_96 = rem[..40].to_vec();
+        rem_96.resize(96, Bit::constant(false));
+        let mut num_96 = num_73;
+        num_96.resize(96, Bit::constant(false));
+        let lhs_96 = self.add_no_overflow(&qd_96, &rem_96);
+        bind_equal_bits(self, &lhs_96, &num_96);
+
+        // Enforce `den > rem` (48-bit wide)
+        let mut den_48 = den_40.clone();
+        den_48.resize(48, Bit::constant(false));
+        let mut rem_48 = rem[..40].to_vec();
+        rem_48.resize(48, Bit::constant(false));
+        self.assert_gt_wide(&den_48, &rem_48);
+
+        // Exact round-half-even:
+        //   twice_rem = 2 * rem  (48 bits)
+        //   round_up = 1 iff (twice_rem > den) || (twice_rem == den && q_floor[0] == 1)
+        let mut twice_rem_48 = Vec::with_capacity(48);
+        twice_rem_48.push(Bit::constant(false));
+        twice_rem_48.extend_from_slice(&rem_48[..47]);
+
+        let twice_rem_v = rem_v.saturating_mul(2);
+        let gt_v = twice_rem_v > den_v;
+        let eq_v = twice_rem_v == den_v;
+        let lt_v = twice_rem_v < den_v;
+        let b_gt = self.allocate(gt_v, true);
+        let b_eq = self.allocate(eq_v, true);
+        let b_lt = self.allocate(lt_v, true);
+        // Exactly one of {b_gt, b_eq, b_lt} is 1
+        self.linear_zero(terms(&[
+            (b_gt, F::ONE),
+            (b_eq, F::ONE),
+            (b_lt, F::ONE),
+            (Bit::constant(true), -F::ONE),
+        ]));
+        // Prove selected ordering relation unconditionally via muxed `(hi > lo)` or `==`:
+        // For `b_gt`: twice_rem >= den + 1; for `b_eq`: twice_rem == den; for `b_lt`: den >= twice_rem + 1.
+        // Encode as single exact difference `abs_gap = |twice_rem - den|` (`48`-bit):
+        //   if b_gt: den + abs_gap == twice_rem AND abs_gap >= 1
+        //   if b_lt: twice_rem + abs_gap == den AND abs_gap >= 1
+        //   if b_eq: abs_gap == 0 AND twice_rem == den
+        let abs_gap_v = twice_rem_v.abs_diff(den_v);
+        let abs_gap_bytes = self.input_bytes(&(abs_gap_v as u64).to_le_bytes());
+        let abs_gap_bits = le_bits(&abs_gap_bytes);
+        constrain_bound(self, &abs_gap_bits, 48);
+        let abs_gap_48 = &abs_gap_bits[..48];
+
+        let mut cmp_lo = Vec::with_capacity(48);
+        let mut cmp_hi = Vec::with_capacity(48);
+        for i in 0..48 {
+            // If b_lt == 1: lo = twice_rem, hi = den; else lo = den, hi = twice_rem
+            cmp_lo.push(self.choose(b_lt, twice_rem_48[i], den_48[i]));
+            cmp_hi.push(self.choose(b_lt, den_48[i], twice_rem_48[i]));
+        }
+        let lo_plus_gap = self.add_no_overflow(&cmp_lo, abs_gap_48);
+        bind_equal_bits(self, &lo_plus_gap, &cmp_hi);
+        // If b_eq == 1 => abs_gap == 0; if b_eq == 0 => abs_gap >= 1
+        // Pack abs_gap into two 24-bit field terms to check `abs_gap == 0 <=> b_eq == 1`:
+        let gap_lo = Self::pack_le_terms(&abs_gap_48[..24]);
+        let gap_hi = Self::pack_le_terms(&abs_gap_48[24..48]);
+        // b_eq * gap_lo = 0 and b_eq * gap_hi = 0
+        self.constrain(terms(&[(b_eq, F::ONE)]), gap_lo.clone(), vec![]);
+        self.constrain(terms(&[(b_eq, F::ONE)]), gap_hi.clone(), vec![]);
+        // When b_eq == 0 (i.e. 1 - b_eq == 1), ensure gap_lo + 2^0*gap_hi != 0? Better:
+        // witness `non_zero_bit_witness` -> `gap_comb = gap_lo + 16777217 * gap_hi`? Wait: 2^24 * 2^24 > p!
+        // Instead use exact `1 - b_eq <= abs_gap` via boolean OR of `abs_gap >= 1`:
+        // Allocate `one_minus_eq = 1 - b_eq` as bit, enforce `abs_gap >= one_minus_eq` (48-bit)!
+        let not_eq = self.bit_not(b_eq);
+        let mut not_eq_64 = vec![Bit::constant(false); 64];
+        not_eq_64[0] = not_eq;
+        self.assert_ge_u64(&abs_gap_bits, &not_eq_64, 48);
+
+        let eq_and_odd = self.bit_and(b_eq, q_floor[0]);
+        // Since b_gt and b_eq are disjoint, round_up = b_gt + eq_and_odd (already in {0,1}!)
+        let round_up = self.xor(b_gt, eq_and_odd);
+        let mut round_up_64 = vec![Bit::constant(false); 64];
+        round_up_64[0] = round_up;
+        let q_abs = self.add(&[q_floor, round_up_64]);
+        constrain_bound(self, &q_abs, 51);
+
+        // Exact DLC clamping:
+        // Case is_up == 1: raw = long_margin + q_abs;
+        //   if clamped_hi (raw >= total_coll): long_payout == total_coll
+        //   else (raw <= total_coll):          long_payout == raw
+        // Case is_up == 0:
+        //   if clamped_lo (q_abs >= long_margin): long_payout == 0
+        //   else (long_margin >= q_abs):          long_payout + q_abs == long_margin
+        let q_abs_v = Self::bits_u64_val(&q_abs);
+        let lm_v = Self::bits_u64_val(long_margin);
+        let tc_v = Self::bits_u64_val(&total_coll);
+        let raw_up = self.add(&[long_margin.to_vec(), q_abs.clone()]);
+        constrain_bound(self, &raw_up, 52);
+
+        let clamped_hi_v = is_up_v && (lm_v + q_abs_v >= tc_v);
+        let clamped_lo_v = !is_up_v && (q_abs_v >= lm_v);
+        let clamped_hi = self.allocate(clamped_hi_v, true);
+        let clamped_lo = self.allocate(clamped_lo_v, true);
+
+        // Verify up-branch (selected when is_up == 1)
+        let mut up_expected = Vec::with_capacity(64);
+        for i in 0..64 {
+            up_expected.push(self.choose(clamped_hi, total_coll[i], raw_up[i]));
+        }
+        // Verify down-branch (selected when is_up == 0):
+        // down_diff = clamped_lo ? 0 : (long_margin - q_abs)
+        let down_expected_v = if !is_up_v && lm_v > q_abs_v {
+            lm_v - q_abs_v
+        } else {
+            0
+        };
+        let down_exp_bytes = self.input_bytes(&down_expected_v.to_le_bytes());
+        let down_expected = le_bits(&down_exp_bytes);
+        constrain_bound(self, &down_expected, 51);
+
+        // Enforce long_payout == (is_up ? up_expected : down_expected)
+        for i in 0..64 {
+            let exp_bit = self.choose(is_up, up_expected[i], down_expected[i]);
+            self.equal(long_payout[i], exp_bit);
+        }
+
+        // Enforce clamp threshold inequalities unconditionally via muxed slack:
+        // 1. Up branch (`is_up == 1`):
+        //    if clamped_hi == 1 -> raw_up >= total_coll; if clamped_hi == 0 -> total_coll >= raw_up
+        //    When is_up == 0, compare 0 >= 0 (trivially satisfied).
+        let mut up_lhs = Vec::with_capacity(64);
+        let mut up_rhs = Vec::with_capacity(64);
+        for i in 0..64 {
+            let a_i = self.choose(clamped_hi, raw_up[i], total_coll[i]);
+            let b_i = self.choose(clamped_hi, total_coll[i], raw_up[i]);
+            up_lhs.push(self.bit_and(is_up, a_i));
+            up_rhs.push(self.bit_and(is_up, b_i));
+        }
+        // Up branch uses 52-bit width (since raw_up = long_margin + q_abs < 2^52)
+        let up_lhs_v = Self::bits_u64_val(&up_lhs);
+        let up_rhs_v = Self::bits_u64_val(&up_rhs);
+        let up_slack_bytes = self.input_bytes(&up_lhs_v.wrapping_sub(up_rhs_v).to_le_bytes());
+        let up_slack = le_bits(&up_slack_bytes);
+        constrain_bound(self, &up_slack, 52);
+        let up_check = self.add(&[up_rhs, up_slack]);
+        constrain_bound(self, &up_check, 52);
+        bind_equal_bits(self, &up_check, &up_lhs);
+
+        // 2. Down branch (`not_up == 1`):
+        //    if clamped_lo == 1 -> q_abs >= long_margin AND down_expected == 0
+        //    if clamped_lo == 0 -> down_expected + q_abs == long_margin (implies long_margin >= q_abs!)
+        let not_up = self.bit_not(is_up);
+        let down_and_clamped = self.bit_and(not_up, clamped_lo);
+        let not_clamped_lo = self.bit_not(clamped_lo);
+        let down_and_unclamped = self.bit_and(not_up, not_clamped_lo);
+
+        // If down_and_clamped: down_expected == 0 AND q_abs >= long_margin
+        let mut dc_lhs = Vec::with_capacity(64);
+        let mut dc_rhs = Vec::with_capacity(64);
+        for i in 0..64 {
+            let zero_chk = self.bit_and(down_and_clamped, down_expected[i]);
+            self.equal(zero_chk, Bit::constant(false));
+            dc_lhs.push(self.bit_and(down_and_clamped, q_abs[i]));
+            dc_rhs.push(self.bit_and(down_and_clamped, long_margin[i]));
+        }
+        self.assert_ge_u64(&dc_lhs, &dc_rhs, 51);
+
+        // If down_and_unclamped: down_expected + q_abs == long_margin
+        let down_sum = self.add(&[down_expected, q_abs]);
+        constrain_bound(self, &down_sum, 52);
+        for i in 0..64 {
+            let lhs_m = self.bit_and(down_and_unclamped, down_sum[i]);
+            let rhs_m = self.bit_and(down_and_unclamped, long_margin[i]);
+            self.equal(lhs_m, rhs_m);
+        }
+    }
+
     pub fn constant_equal(&mut self, actual: &[Byte], expected: &[u8]) {
         assert_eq!(actual.len(), expected.len());
         for (a, b) in actual.iter().zip(Self::constant_bytes(expected)) {
