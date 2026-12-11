@@ -811,6 +811,45 @@ impl Builder {
             .collect()
     }
 
+    pub(crate) fn const_col() -> usize {
+        CONST
+    }
+
+    pub(crate) fn public_col(public_index: usize) -> usize {
+        CONST - 1 - public_index
+    }
+
+    pub(crate) fn num_constraints(&self) -> usize {
+        self.constraints
+    }
+
+    pub(crate) fn alloc_field_wire(&mut self, value: F) -> usize {
+        let idx = self.witness.len();
+        self.witness.push(value);
+        idx
+    }
+
+    pub(crate) fn push_public_field(&mut self, value: F) -> usize {
+        let idx = self.public.len();
+        self.public.push(value);
+        idx
+    }
+
+    pub(crate) fn constrain_raw(&mut self, a: Vec<Term>, b: Vec<Term>, c: Vec<Term>) {
+        self.constrain(a, b, c);
+    }
+
+    pub(crate) fn linear_zero_raw(&mut self, expr: Vec<Term>) {
+        self.linear_zero(expr);
+    }
+
+    pub(crate) fn bit_from_wire(wire: usize, value: bool) -> Bit {
+        Bit {
+            wire: Some(wire),
+            value,
+        }
+    }
+
     pub fn finish(self) -> (R1csShape<F>, R1csWitness<F>, Vec<F>) {
         let num_vars = self.witness.len();
         let num_io = self.public.len();

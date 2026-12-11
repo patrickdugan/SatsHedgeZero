@@ -18,7 +18,9 @@
 #![recursion_limit = "256"]
 
 pub mod auction_relations;
+pub mod clearing_ledger_v2;
 pub mod experimental_micro;
+pub mod field_gadgets;
 pub mod r1cs;
 pub mod shard;
 pub mod synthetic;

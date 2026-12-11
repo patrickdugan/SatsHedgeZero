@@ -210,6 +210,158 @@ pub fn build_auction_proof_workload(
     })
 }
 
+/// Build an SHZ-AUCTION-02 workload with explicit integer-satoshi fees (`fee_bps`) matching the
+/// exact `round_half_even` inverse DLC payoff + fee-pool clamping formula verified inside
+/// `clearing_ledger_v2`, ensuring strictly increasing `fill_id`s and exact conservation.
+pub fn build_auction_proof_workload_with_fee_bps(
+    workload_id: &str,
+    regime: &str,
+    fills: &[AuctionFill],
+    maturity: &OracleMaturitySpec,
+    count: usize,
+    fee_bps: u64,
+    max_unique_accounts: Option<usize>,
+) -> Result<AuctionProofWorkload, String> {
+    let selected: Vec<&AuctionFill> = fills
+        .iter()
+        .filter(|f| f.maturity_id == maturity.maturity_id)
+        .filter(|f| {
+            if let Some(cap) = max_unique_accounts {
+                (f.long_account_id as usize) < cap && (f.short_account_id as usize) < cap
+            } else {
+                true
+            }
+        })
+        .take(count)
+        .collect();
+    if selected.len() < count {
+        return Err(format!(
+            "requested {} fills for maturity {} (max_accts={:?}), only {} available",
+            count,
+            maturity.maturity_id,
+            max_unique_accounts,
+            selected.len()
+        ));
+    }
+
+    let mut settled = Vec::with_capacity(count);
+    let mut deltas: BTreeMap<u32, (u64, i64)> = BTreeMap::new();
+    let mut total_coll = 0u64;
+    let mut total_pay = 0u64;
+    let mut total_fee = 0u64;
+
+    for f in selected {
+        let p0 = f.clearing_price_usd;
+        let pt = maturity.settlement_price_usd;
+        let lm = f.long_margin_sats;
+        let sm = f.short_margin_sats;
+        let coll = lm + sm;
+        let fee_sats = if fee_bps == 0 {
+            0
+        } else {
+            ((coll.saturating_mul(fee_bps)) / 10_000)
+                .max(10)
+                .min(coll / 10)
+        };
+        let qn = (f.qty_usd as u128) * 100_000_000u128;
+        let den = (p0 as u128) * (pt as u128);
+        let num = qn * (pt.abs_diff(p0) as u128);
+        let q = num / den;
+        let r = num % den;
+        let pnl_abs = if r * 2 > den || (r * 2 == den && (q & 1) == 1) {
+            q + 1
+        } else {
+            q
+        } as i128;
+        let pnl = if pt >= p0 { pnl_abs } else { -pnl_abs };
+        let pool = (coll - fee_sats) as i128;
+        let lp = (lm as i128 + pnl).clamp(0, pool) as u64;
+        let sp = (coll - fee_sats) - lp;
+        if coll != lp + sp + fee_sats {
+            return Err(format!("conservation mismatch on fill {}", f.fill_id));
+        }
+        total_coll += coll;
+        total_pay += lp + sp;
+        total_fee += fee_sats;
+
+        // Export 1-indexed account IDs (`1..=N`) so `account_id == 0` stays strictly reserved for
+        // inactive padding slots in `clearing_ledger_v2`!
+        let la_id = f.long_account_id + 1;
+        let sa_id = f.short_account_id + 1;
+        let l_pnl = lp as i64 - lm as i64;
+        let s_pnl = sp as i64 - sm as i64;
+        let le = deltas.entry(la_id).or_insert((0, 0));
+        le.0 += lm;
+        le.1 += l_pnl;
+        let se = deltas.entry(sa_id).or_insert((0, 0));
+        se.0 += sm;
+        se.1 += s_pnl;
+
+        settled.push(SettledAuctionFill {
+            fill_id: f.fill_id,
+            auction_id: f.auction_id,
+            maturity_id: f.maturity_id,
+            oracle_event_id_hex: hex::encode(f.oracle_event_id),
+            clearing_price_usd: p0,
+            settlement_price_usd: pt,
+            qty_usd: f.qty_usd,
+            long_account_id: la_id,
+            short_account_id: sa_id,
+            bid_limit_usd: f.bid_limit_usd,
+            ask_limit_usd: f.ask_limit_usd,
+            long_margin_sats: lm,
+            short_margin_sats: sm,
+            long_payout_sats: lp,
+            short_payout_sats: sp,
+            fee_sats,
+        });
+    }
+
+    let mut account_deltas = Vec::with_capacity(deltas.len());
+    let mut sum_deltas: i128 = 0;
+    let mut root_h = Sha256::new();
+    root_h.update(b"SHZ-AUCTION-02/epoch-settlement-root/v2\0");
+    root_h.update(maturity.oracle_event_id);
+    for (aid, (gross_margin, delta)) in deltas {
+        sum_deltas += delta as i128;
+        let pre = gross_margin.max(delta.unsigned_abs() + 10_000);
+        let post = (pre as i128 + delta as i128) as u64;
+        root_h.update(aid.to_le_bytes());
+        root_h.update(pre.to_le_bytes());
+        root_h.update(post.to_le_bytes());
+        account_deltas.push(AccountDeltaRecord {
+            account_id: aid,
+            pre_balance_sats: pre,
+            delta_sats: delta,
+            post_balance_sats: post,
+        });
+    }
+    if sum_deltas + (total_fee as i128) != 0 {
+        return Err(format!(
+            "account deltas ({sum_deltas}) + total_fee ({total_fee}) != 0"
+        ));
+    }
+
+    Ok(AuctionProofWorkload {
+        schema: "shz-auction-proof-workload/v1".to_owned(),
+        workload_id: workload_id.to_owned(),
+        regime: regime.to_owned(),
+        maturity: maturity.clone(),
+        total_fills: settled.len(),
+        fills: settled,
+        account_deltas,
+        total_collateral_sats: total_coll,
+        total_payout_sats: total_pay,
+        total_fee_sats: total_fee,
+        epoch_settlement_root_hex: hex::encode(root_h.finalize()),
+        external_obligations: vec![
+            "Participant BIP-340/FROST order & net-settlement signatures remain outside the R1CS relation (verified natively before proving).".to_owned(),
+            "Oracle attestation signature over settlement_price_usd remains outside the R1CS relation (bound via public oracle_event_id & settlement_price_usd).".to_owned(),
+            "UTXO double-spend / nullifier non-membership and L1 Taproot custody remain enforced on Bitcoin L1 / UTXORef native checks.".to_owned(),
+        ],
+    })
+}
+
 /// Convert an [`AuctionProofWorkload`] into a canonical `shz-whir-prepared-batch/v1` JSON
 /// directly consumable by `whir_shard_prover` AND `zk-rusto-no-bitcoino/integrations/bitvm3-nova/whir-bitvm/scripts/whir_proving_shards.py`
 /// for **Relation 1** (`lnmarkets/sha256-transcript-accounting/v2`).
