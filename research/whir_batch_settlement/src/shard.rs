@@ -18,9 +18,11 @@ use spartan_whir::{
 };
 
 use crate::{
-    BatchProofInputs, WhirProfile, WhirProtocol, build_demo_batch_inputs, gc_tuned_spark_config,
-    r1cs, recommended_spark_config, spark_config_for_profile,
+    BatchProofInputs, WhirProfile, WhirProtocol, build_demo_batch_inputs,
+    r1cs, spark_config_for_profile,
 };
+#[cfg(test)]
+use crate::{gc_tuned_spark_config, recommended_spark_config};
 
 pub const DEFAULT_VRAM_CAP_MIB: u64 = 12 * 1024; // 12 GiB hard VRAM cap for WHIR-GPU-01
 
@@ -929,6 +931,23 @@ pub fn prove_journal_anchor_with_backend(
     key_cache_dir: Option<&Path>,
     backend: ProverBackend,
 ) -> Result<Value, String> {
+    let profile = if gc_tuned {
+        WhirProfile::GcTuned
+    } else {
+        WhirProfile::Recommended
+    };
+    prove_journal_anchor_with_profile(batch, out_dir, profile, key_cache_dir, backend)
+}
+
+/// Prove the `276B` `LNMJNL01` journal anchor using an explicit [`WhirProfile`] & [`ProverBackend`].
+pub fn prove_journal_anchor_with_profile(
+    batch: &PreparedBatchFile,
+    out_dir: &Path,
+    profile: WhirProfile,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<Value, String> {
+    let gc_tuned = matches!(profile, WhirProfile::GcTuned);
     let t_total = Instant::now();
     let journal = unhex_exact::<276>(&batch.journal_276b_hex)?;
     let journal_sha = unhex_exact::<32>(&batch.journal_sha256_hex)?;
@@ -949,12 +968,8 @@ pub fn prove_journal_anchor_with_backend(
     let num_cons = shape.num_cons;
     let num_vars = shape.num_vars;
     let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
-    let cfg = if gc_tuned {
-        gc_tuned_spark_config(&shape)?
-    } else {
-        recommended_spark_config(&shape)?
-    };
-    let tag = format!("anchor_gc{}", gc_tuned as u8);
+    let cfg = spark_config_for_profile(&shape, profile)?;
+    let tag = format!("anchor_{}", profile.cache_tag_suffix());
     let (pk, vk, setup_s, cache_hit, vk_cache_path, gpu_hydration) =
         load_or_setup_active_keys(&shape, &cfg, &tag, key_cache_dir, backend)?;
     drop(shape);
@@ -1009,7 +1024,7 @@ pub fn prove_journal_anchor_with_backend(
         "nonzero_matrix_entries": nnz,
         "public_field_elements": public.len(),
         "gc_tuned": gc_tuned,
-        "whir_profile": if gc_tuned { "r1_f6_4_p16" } else { "recommended" },
+        "whir_profile": profile.as_str(),
         "key_cache_hit": cache_hit,
         "proof_bytes": proof_bytes.len(),
         "proof_sha256": sha256_hex(&proof_bytes),
@@ -1421,6 +1436,90 @@ fn decode_public_state_from_field(public: &[F], kind: &str) -> Result<Value, Str
                 "transcript_shas_hex": shas,
             }))
         }
+        "rel2_shared_oracle" => {
+            if pub_u8.len() != 148 {
+                return Err(format!("expected 148 rel2 public bytes, got {}", pub_u8.len()));
+            }
+            let st = [
+                u64::from_le_bytes(pub_u8[96..104].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[104..112].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[112..120].try_into().unwrap()),
+            ];
+            let et = [
+                u64::from_le_bytes(pub_u8[120..128].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[128..136].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[136..144].try_into().unwrap()),
+            ];
+            Ok(json!({
+                "oracle_header_sha_hex": hex::encode(&pub_u8[0..32]),
+                "start_chain_hex": hex::encode(&pub_u8[32..64]),
+                "end_chain_hex": hex::encode(&pub_u8[64..96]),
+                "start_totals": st,
+                "end_totals": et,
+                "fill_count": u32::from_le_bytes(pub_u8[144..148].try_into().unwrap()),
+            }))
+        }
+        "rel3_account_accum" => {
+            if pub_u8.len() != 212 {
+                return Err(format!("expected 212 rel3 public bytes, got {}", pub_u8.len()));
+            }
+            let st = [
+                u64::from_le_bytes(pub_u8[160..168].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[168..176].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[176..184].try_into().unwrap()),
+            ];
+            let et = [
+                u64::from_le_bytes(pub_u8[184..192].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[192..200].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[200..208].try_into().unwrap()),
+            ];
+            Ok(json!({
+                "oracle_header_sha_hex": hex::encode(&pub_u8[0..32]),
+                "start_chain_hex": hex::encode(&pub_u8[32..64]),
+                "end_chain_hex": hex::encode(&pub_u8[64..96]),
+                "pre_acct_root_hex": hex::encode(&pub_u8[96..128]),
+                "post_acct_root_hex": hex::encode(&pub_u8[128..160]),
+                "start_totals": st,
+                "end_totals": et,
+                "fill_count": u32::from_le_bytes(pub_u8[208..212].try_into().unwrap()),
+            }))
+        }
+        "rel4_leaf" => {
+            if pub_u8.len() != 96 {
+                return Err(format!("expected 96 rel4_leaf public bytes, got {}", pub_u8.len()));
+            }
+            let tot = [
+                u64::from_le_bytes(pub_u8[64..72].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[72..80].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[80..88].try_into().unwrap()),
+            ];
+            Ok(json!({
+                "oracle_header_sha_hex": hex::encode(&pub_u8[0..32]),
+                "leaf_digest_hex": hex::encode(&pub_u8[32..64]),
+                "totals": tot,
+                "leaf_index": u32::from_le_bytes(pub_u8[88..92].try_into().unwrap()),
+                "fill_count": u32::from_le_bytes(pub_u8[92..96].try_into().unwrap()),
+            }))
+        }
+        "rel4_epoch" => {
+            if pub_u8.len() != 160 {
+                return Err(format!("expected 160 rel4_epoch public bytes, got {}", pub_u8.len()));
+            }
+            let tot = [
+                u64::from_le_bytes(pub_u8[128..136].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[136..144].try_into().unwrap()),
+                u64::from_le_bytes(pub_u8[144..152].try_into().unwrap()),
+            ];
+            Ok(json!({
+                "oracle_header_sha_hex": hex::encode(&pub_u8[0..32]),
+                "epoch_leaves_root_hex": hex::encode(&pub_u8[32..64]),
+                "epoch_settlement_root_hex": hex::encode(&pub_u8[64..96]),
+                "epoch_commitment_digest_hex": hex::encode(&pub_u8[96..128]),
+                "epoch_totals": tot,
+                "leaf_count": u32::from_le_bytes(pub_u8[152..156].try_into().unwrap()),
+                "total_fills": u32::from_le_bytes(pub_u8[156..160].try_into().unwrap()),
+            }))
+        }
         other => Err(format!("unknown artifact kind '{other}'")),
     }
 }
@@ -1443,6 +1542,7 @@ pub struct WarmProverState {
     backend: ProverBackend,
     active_key: Option<CachedProverEntry>,
     cached_batch: Option<(PathBuf, PreparedBatchFile)>,
+    cached_workload: Option<(PathBuf, crate::auction_relations::AuctionProofWorkloadJson)>,
     pub tasks_served: u64,
 }
 
@@ -1458,6 +1558,7 @@ impl WarmProverState {
             backend: ProverBackend::Cpu,
             active_key: None,
             cached_batch: None,
+            cached_workload: None,
             tasks_served: 0,
         }
     }
@@ -1468,6 +1569,7 @@ impl WarmProverState {
             backend,
             active_key: None,
             cached_batch: None,
+            cached_workload: None,
             tasks_served: 0,
         })
     }
@@ -1494,13 +1596,30 @@ impl WarmProverState {
         Ok(batch)
     }
 
+    fn load_workload(
+        &mut self,
+        wl_path: &Path,
+    ) -> Result<crate::auction_relations::AuctionProofWorkloadJson, String> {
+        if let Some((ref p, ref w)) = self.cached_workload {
+            if p == wl_path {
+                return Ok(w.clone());
+            }
+        }
+        let wl: crate::auction_relations::AuctionProofWorkloadJson = serde_json::from_slice(
+            &fs::read(wl_path).map_err(|e| format!("read workload: {e}"))?,
+        )
+        .map_err(|e| format!("parse workload: {e}"))?;
+        self.cached_workload = Some((wl_path.to_path_buf(), wl.clone()));
+        Ok(wl)
+    }
+
     /// Ensure the active in-memory hydrated PK/VK matches `tag`.
     /// Returns `(setup_or_load_seconds, disk_cache_hit, in_memory_hit)`.
-    fn ensure_key(
+    fn ensure_key_with_profile(
         &mut self,
         tag: &str,
         shape: &spartan_whir::R1csShape<F>,
-        gc_tuned: bool,
+        profile: WhirProfile,
         key_cache_dir: Option<&Path>,
     ) -> Result<(f64, bool, bool), String> {
         if let Some(ref cur) = self.active_key {
@@ -1510,11 +1629,7 @@ impl WarmProverState {
         }
         // Strictly drop prior hydrated PK/VK before allocating a different shape's key!
         self.active_key = None;
-        let cfg = if gc_tuned {
-            gc_tuned_spark_config(shape)?
-        } else {
-            recommended_spark_config(shape)?
-        };
+        let cfg = spark_config_for_profile(shape, profile)?;
         let (pk, vk, setup_s, disk_hit, vk_cache_path, gpu_hydration) =
             load_or_setup_active_keys(shape, &cfg, tag, key_cache_dir, self.backend)?;
         let (vk_sha256, vk_bytes_len) = if let Some(ref p) = vk_cache_path {
@@ -1546,6 +1661,22 @@ impl WarmProverState {
         gc_tuned: bool,
         key_cache_dir: Option<&Path>,
     ) -> Result<Value, String> {
+        let profile = if gc_tuned {
+            WhirProfile::GcTuned
+        } else {
+            WhirProfile::Recommended
+        };
+        self.prove_anchor_from_path_with_profile(batch_path, out_dir, profile, key_cache_dir)
+    }
+
+    pub fn prove_anchor_from_path_with_profile(
+        &mut self,
+        batch_path: &Path,
+        out_dir: &Path,
+        profile: WhirProfile,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<Value, String> {
+        let gc_tuned = matches!(profile, WhirProfile::GcTuned);
         let batch = self.load_batch(batch_path)?;
         let t_total = Instant::now();
         let journal = unhex_exact::<276>(&batch.journal_276b_hex)?;
@@ -1567,8 +1698,9 @@ impl WarmProverState {
         let num_cons = shape.num_cons;
         let num_vars = shape.num_vars;
         let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
-        let tag = format!("anchor_gc{}", gc_tuned as u8);
-        let (setup_s, disk_hit, mem_hit) = self.ensure_key(&tag, &shape, gc_tuned, key_cache_dir)?;
+        let tag = format!("anchor_{}", profile.cache_tag_suffix());
+        let (setup_s, disk_hit, mem_hit) =
+            self.ensure_key_with_profile(&tag, &shape, profile, key_cache_dir)?;
         drop(shape);
 
         let entry = self.active_key.as_ref().unwrap();
@@ -1625,7 +1757,7 @@ impl WarmProverState {
             "nonzero_matrix_entries": nnz,
             "public_field_elements": public.len(),
             "gc_tuned": gc_tuned,
-            "whir_profile": if gc_tuned { "r1_f6_4_p16" } else { "recommended" },
+            "whir_profile": profile.as_str(),
             "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
             "key_cache_hit": disk_hit,
             "key_in_memory_hit": mem_hit,
@@ -1672,6 +1804,31 @@ impl WarmProverState {
         gc_tuned: bool,
         key_cache_dir: Option<&Path>,
     ) -> Result<Value, String> {
+        let profile = if gc_tuned {
+            WhirProfile::GcTuned
+        } else {
+            WhirProfile::Recommended
+        };
+        self.prove_shard_from_path_with_profile(
+            batch_path,
+            start_row,
+            end_row,
+            out_dir,
+            profile,
+            key_cache_dir,
+        )
+    }
+
+    pub fn prove_shard_from_path_with_profile(
+        &mut self,
+        batch_path: &Path,
+        start_row: usize,
+        end_row: usize,
+        out_dir: &Path,
+        profile: WhirProfile,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<Value, String> {
+        let gc_tuned = matches!(profile, WhirProfile::GcTuned);
         let batch = self.load_batch(batch_path)?;
         if start_row >= end_row || end_row > batch.rows {
             return Err(format!("invalid shard range [{start_row}..{end_row}) for {} rows", batch.rows));
@@ -1716,8 +1873,9 @@ impl WarmProverState {
         let num_cons = shape.num_cons;
         let num_vars = shape.num_vars;
         let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
-        let tag = format!("shard_k{k}_gc{}", gc_tuned as u8);
-        let (setup_s, disk_hit, mem_hit) = self.ensure_key(&tag, &shape, gc_tuned, key_cache_dir)?;
+        let tag = format!("shard_k{k}_{}", profile.cache_tag_suffix());
+        let (setup_s, disk_hit, mem_hit) =
+            self.ensure_key_with_profile(&tag, &shape, profile, key_cache_dir)?;
         drop(shape);
 
         let entry = self.active_key.as_ref().unwrap();
@@ -1785,7 +1943,7 @@ impl WarmProverState {
             "nonzero_matrix_entries": nnz,
             "public_field_elements": public.len(),
             "gc_tuned": gc_tuned,
-            "whir_profile": if gc_tuned { "r1_f6_4_p16" } else { "recommended" },
+            "whir_profile": profile.as_str(),
             "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
             "key_cache_hit": disk_hit,
             "key_in_memory_hit": mem_hit,
@@ -1813,6 +1971,165 @@ impl WarmProverState {
                 "bitcoin_enforcement": false,
                 "experimental_gpu_backend": matches!(backend, ProverBackend::Gpu { .. }),
                 "production_ready": false,
+            }
+        });
+        fs::write(
+            out_dir.join("receipt.json"),
+            serde_json::to_string_pretty(&receipt).unwrap(),
+        )
+        .map_err(|e| format!("write receipt: {e}"))?;
+        Ok(receipt)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_auction_relation_from_path(
+        &mut self,
+        kind: crate::auction_relations::AuctionRelationKind,
+        workload_path: &Path,
+        start: usize,
+        end: usize,
+        leaf_index: u32,
+        leaf_size: usize,
+        out_dir: &Path,
+        profile: WhirProfile,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<Value, String> {
+        use crate::auction_relations::*;
+        let workload = self.load_workload(workload_path)?;
+        let t_total = Instant::now();
+        let t_synth = Instant::now();
+        let (shape, witness, public, flip_wire, cache_shape_tag, fills_covered) = match kind {
+            AuctionRelationKind::Rel2SharedOracle => {
+                let (s, w, p, fw) = synth_rel2_shared_oracle_batch(&workload, start, end)?;
+                (s, w, p, fw, format!("rel2_v2_m{}", end - start), end - start)
+            }
+            AuctionRelationKind::Rel3AccountAccum => {
+                let (s, w, p, fw) = synth_rel3_account_accum_validity(&workload, start, end)?;
+                (s, w, p, fw, format!("rel3_v2_m{}", end - start), end - start)
+            }
+            AuctionRelationKind::Rel4Leaf => {
+                let (s, w, p, fw) = synth_rel4_auction_leaf(&workload, leaf_index, start, end)?;
+                (s, w, p, fw, format!("rel4_leaf_v2_m{}", end - start), end - start)
+            }
+            AuctionRelationKind::Rel4Epoch => {
+                let (s, w, p, fw) = synth_rel4_epoch_agg(&workload, leaf_size)?;
+                let nl = workload.fills.len() / leaf_size;
+                (s, w, p, fw, format!("rel4_epoch_v2_l{nl}"), workload.fills.len())
+            }
+        };
+        validate_satisfaction(&shape, &witness, &public)
+            .map_err(|e| format!("{} R1CS failed: {e:?}", kind.kind_str()))?;
+        let synth_s = t_synth.elapsed().as_secs_f64();
+
+        let mut bad_w = witness.clone();
+        bad_w.w[flip_wire] += F::ONE;
+        if validate_satisfaction(&shape, &bad_w, &public).is_ok() {
+            return Err(format!("mutated {} witness unexpectedly satisfied", kind.kind_str()));
+        }
+        drop(bad_w);
+
+        let num_cons = shape.num_cons;
+        let num_vars = shape.num_vars;
+        let nnz = shape.a.entries.len() + shape.b.entries.len() + shape.c.entries.len();
+        let tag = format!("{cache_shape_tag}_{}", profile.cache_tag_suffix());
+        let (setup_s, disk_hit, mem_hit) =
+            self.ensure_key_with_profile(&tag, &shape, profile, key_cache_dir)?;
+        drop(shape);
+
+        let entry = self.active_key.as_ref().unwrap();
+        let t_prove = Instant::now();
+        let (proof, gpu_telemetry) = entry.pk.prove(witness, public.clone())?;
+        let prove_s = t_prove.elapsed().as_secs_f64();
+
+        let t_ver = Instant::now();
+        entry
+            .vk
+            .verify(&public, &proof)
+            .map_err(|e| format!("{} verify failed: {e:?}", kind.kind_str()))?;
+        let verify_s = t_ver.elapsed().as_secs_f64();
+
+        let mut bad_pub = public.clone();
+        bad_pub[32] += F::ONE;
+        if entry.vk.verify(&bad_pub, &proof).is_ok() {
+            return Err(format!("mutated {} public input passed verify", kind.kind_str()));
+        }
+
+        let proof_bytes = bincode::serialize(&proof).map_err(|e| format!("ser proof: {e}"))?;
+        let pub_bytes = bincode::serialize(&public).map_err(|e| format!("ser pub: {e}"))?;
+        fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+        fs::write(out_dir.join("spark_proof.bin"), &proof_bytes)
+            .map_err(|e| format!("write proof: {e}"))?;
+        fs::write(out_dir.join("public_inputs.bin"), &pub_bytes)
+            .map_err(|e| format!("write pub: {e}"))?;
+        fs::write(out_dir.join("spark_vk_compact.json"), &entry.compact_vk_json)
+            .map_err(|e| format!("write compact vk: {e}"))?;
+        let vk_file = if let Some(ref p) = entry.vk_bin_path {
+            p.clone()
+        } else {
+            let p = out_dir.join("spark_vk.bin");
+            let mut w = BufWriter::new(File::create(&p).map_err(|e| format!("create vk: {e}"))?);
+            bincode::serialize_into(&mut w, &entry.vk).map_err(|e| format!("ser vk: {e}"))?;
+            p
+        };
+
+        let gpu_hydration = if !mem_hit {
+            entry.gpu_hydration.clone()
+        } else {
+            None
+        };
+        let backend = self.backend;
+        self.tasks_served += 1;
+        let receipt = json!({
+            "schema": "shz-auction-01/relation-proof-receipt/v1",
+            "ok": true,
+            "kind": kind.kind_str(),
+            "relation_id": kind.relation_id(),
+            "experimental_relation": true,
+            "equivalent_to_shz_v2_600b_transcript": false,
+            "non_recursive_tier2_obligation": matches!(kind, AuctionRelationKind::Rel4Epoch),
+            "worker_mode": "warm",
+            "workload_id": workload.workload_id,
+            "regime": workload.regime,
+            "fills_covered": fills_covered,
+            "start_row": start,
+            "end_row": end,
+            "whir_profile": profile.as_str(),
+            "soundness_assumption": profile.soundness_assumption_name(),
+            "backend": backend.as_str(),
+            "vram_cap_mib": backend.vram_cap_mib(),
+            "constraints": num_cons,
+            "constraints_per_fill": (num_cons as f64) / (fills_covered.max(1) as f64),
+            "witness_variables": num_vars,
+            "nonzero_matrix_entries": nnz,
+            "public_field_elements": public.len(),
+            "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
+            "key_cache_tag": tag,
+            "key_cache_hit": disk_hit,
+            "key_in_memory_hit": mem_hit,
+            "proof_bytes": proof_bytes.len(),
+            "proof_sha256": sha256_hex(&proof_bytes),
+            "public_inputs_sha256": sha256_hex(&pub_bytes),
+            "vk_sha256": entry.vk_sha256,
+            "vk_bytes": entry.vk_bytes_len,
+            "vk_bin_path": vk_file.to_string_lossy(),
+            "current_rss_bytes": current_rss_bytes(),
+            "peak_rss_bytes": peak_rss_bytes(),
+            "gpu_hydration": gpu_hydration,
+            "gpu_telemetry": gpu_telemetry,
+            "timing_seconds": {
+                "synthesis": synth_s,
+                "setup": setup_s,
+                "prove": prove_s,
+                "native_verify": verify_s,
+                "total": t_total.elapsed().as_secs_f64(),
+            },
+            "capabilities": {
+                "native_verification": true,
+                "circuit_verification": false,
+                "garbled_verification": false,
+                "bitcoin_enforcement": false,
+                "production_ready": false,
+                "funded_verdict_binding": false,
             }
         });
         fs::write(
