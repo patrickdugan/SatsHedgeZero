@@ -22,6 +22,12 @@ use shz_whir_batch_settlement::{
         prove_auction_relation,
     },
     build_three_party_clearing_inputs,
+    clearing_ledger_v2::{
+        DEFAULT_FEE_ACCOUNT_ID, LedgerVariant, REL_WHIR_REC_PROBE_V1_ID,
+        build_chained_epoch_shard_witnesses, build_cleared_ledger_witness,
+        cold_verify_field_public_proof, prove_clearing_ledger_v2_witness,
+        prove_whir_recursive_probe_v1, synth_clearing_ledger_v2,
+    },
     experimental_micro::{
         cold_verify_micro_artifact, generate_micro_step_input, prove_micro_step_with_profile,
         synthesize_micro_r1cs,
@@ -88,6 +94,28 @@ enum WorkerRequest {
         leaf_index: u32,
         #[serde(default)]
         leaf_size: usize,
+        out_dir: PathBuf,
+        #[serde(default)]
+        whir_profile: Option<String>,
+        key_cache: Option<PathBuf>,
+    },
+    ProveLedgerV2 {
+        variant: String,
+        workload: PathBuf,
+        #[serde(default)]
+        start: usize,
+        #[serde(default)]
+        end: usize,
+        #[serde(default)]
+        epoch_id: u32,
+        #[serde(default)]
+        shard_index: u32,
+        #[serde(default)]
+        chained_total_fills: Option<usize>,
+        #[serde(default)]
+        acct_slots: Option<usize>,
+        #[serde(default = "default_true")]
+        sparse_poseidon: bool,
         out_dir: PathBuf,
         #[serde(default)]
         whir_profile: Option<String>,
@@ -262,6 +290,46 @@ fn run_warm_worker(role: &str, backend: ProverBackend) -> Result<(), String> {
                             end,
                             leaf_index,
                             leaf_size,
+                            &out_dir,
+                            p,
+                            key_cache.as_deref(),
+                        )
+                    });
+                    (res, false)
+                }
+            }
+            WorkerRequest::ProveLedgerV2 {
+                variant,
+                workload,
+                start,
+                end,
+                epoch_id,
+                shard_index,
+                chained_total_fills,
+                acct_slots,
+                sparse_poseidon,
+                out_dir,
+                whir_profile,
+                key_cache,
+            } => {
+                if role != "prover" {
+                    (Err("verifier worker refuses prove_ledger_v2".to_owned()), false)
+                } else {
+                    let res = LedgerVariant::parse(&variant).and_then(|v| {
+                        let p = match whir_profile {
+                            Some(ref s) => WhirProfile::parse(s)?,
+                            None => WhirProfile::R2F64P24,
+                        };
+                        prover.prove_ledger_v2_from_path(
+                            v,
+                            &workload,
+                            start,
+                            end,
+                            epoch_id,
+                            shard_index,
+                            chained_total_fills,
+                            acct_slots,
+                            sparse_poseidon,
                             &out_dir,
                             p,
                             key_cache.as_deref(),
@@ -512,6 +580,184 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                 backend,
             )?))
         }
+        "prove-ledger-v2" => {
+            let variant = LedgerVariant::parse(&flag_val(&args, "--variant")?)?;
+            let wl_path = PathBuf::from(flag_val(&args, "--workload")?);
+            let start: usize = flag_opt(&args, "--start")
+                .map(|s| s.parse().map_err(|_| "invalid --start".to_owned()))
+                .transpose()?
+                .unwrap_or(0);
+            let end: usize = flag_val(&args, "--end")?
+                .parse()
+                .map_err(|_| "invalid --end")?;
+            let epoch_id: u32 = flag_opt(&args, "--epoch-id")
+                .map(|s| s.parse().map_err(|_| "invalid --epoch-id".to_owned()))
+                .transpose()?
+                .unwrap_or(1);
+            let shard_index: u32 = flag_opt(&args, "--shard-index")
+                .map(|s| s.parse().map_err(|_| "invalid --shard-index".to_owned()))
+                .transpose()?
+                .unwrap_or(0);
+            let chained_total_fills: Option<usize> = flag_opt(&args, "--chained-total-fills")
+                .map(|s| s.parse().map_err(|_| "invalid --chained-total-fills".to_owned()))
+                .transpose()?;
+            let acct_slots: Option<usize> = flag_opt(&args, "--acct-slots")
+                .map(|s| s.parse().map_err(|_| "invalid --acct-slots".to_owned()))
+                .transpose()?;
+            let sparse_poseidon = !has_flag(&args, "--dense-poseidon");
+            let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => WhirProfile::R2F64P24,
+            };
+            let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
+            let wl: AuctionProofWorkloadJson = serde_json::from_slice(
+                &fs::read(&wl_path).map_err(|e| format!("read workload: {e}"))?,
+            )
+            .map_err(|e| format!("parse workload: {e}"))?;
+            let (ledger_w, eff_start, eff_end) = if let Some(total_f) = chained_total_fills {
+                let fills_per_shard = end.saturating_sub(start);
+                let shards = build_chained_epoch_shard_witnesses(
+                    &wl,
+                    total_f,
+                    fills_per_shard,
+                    epoch_id,
+                    DEFAULT_FEE_ACCOUNT_ID,
+                    acct_slots,
+                )?;
+                let idx = shard_index as usize;
+                let sw = shards
+                    .into_iter()
+                    .nth(idx)
+                    .ok_or_else(|| format!("shard_index {idx} out of range"))?;
+                (sw, idx * fills_per_shard, (idx + 1) * fills_per_shard)
+            } else {
+                let sw = build_cleared_ledger_witness(
+                    &wl,
+                    start,
+                    end,
+                    epoch_id,
+                    shard_index,
+                    DEFAULT_FEE_ACCOUNT_ID,
+                    acct_slots,
+                )?;
+                (sw, start, end)
+            };
+            Ok(Some(prove_clearing_ledger_v2_witness(
+                variant,
+                &wl.workload_id,
+                &wl.regime,
+                eff_start,
+                eff_end,
+                &ledger_w,
+                sparse_poseidon,
+                &out_dir,
+                profile,
+                key_cache.as_deref(),
+                backend,
+            )?))
+        }
+        "prove-rec-probe" => {
+            let queries: usize = flag_opt(&args, "--queries")
+                .map(|s| s.parse().map_err(|_| "invalid --queries".to_owned()))
+                .transpose()?
+                .unwrap_or(4);
+            let depth: usize = flag_opt(&args, "--depth")
+                .map(|s| s.parse().map_err(|_| "invalid --depth".to_owned()))
+                .transpose()?
+                .unwrap_or(18);
+            let sumcheck_rounds: usize = flag_opt(&args, "--sumcheck-rounds")
+                .map(|s| s.parse().map_err(|_| "invalid --sumcheck-rounds".to_owned()))
+                .transpose()?
+                .unwrap_or(8);
+            let sparse_poseidon = !has_flag(&args, "--dense-poseidon");
+            let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => WhirProfile::R2F64P24,
+            };
+            let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
+            Ok(Some(prove_whir_recursive_probe_v1(
+                queries,
+                depth,
+                sumcheck_rounds,
+                sparse_poseidon,
+                &out_dir,
+                profile,
+                key_cache.as_deref(),
+                backend,
+            )?))
+        }
+        "sweep-ledger-v2" => {
+            let wl_path = PathBuf::from(flag_val(&args, "--workload")?);
+            let out_json = flag_opt(&args, "--out").map(PathBuf::from);
+            let wl: AuctionProofWorkloadJson = serde_json::from_slice(
+                &fs::read(&wl_path).map_err(|e| format!("read workload: {e}"))?,
+            )
+            .map_err(|e| format!("parse workload: {e}"))?;
+            let mut variant_cmp_m8 = Vec::new();
+            let lw8 = build_cleared_ledger_witness(&wl, 0, 8, 1, 0, DEFAULT_FEE_ACCOUNT_ID, Some(16))?;
+            for v in [
+                LedgerVariant::V1Sha256Repaired,
+                LedgerVariant::V2P2FillsShaState,
+                LedgerVariant::V3P2StateDirectScan,
+                LedgerVariant::V4P2SortedMultiset,
+                LedgerVariant::V5P2SortedBtcSha,
+            ] {
+                let (s, w, p, _, b, _) = synth_clearing_ledger_v2(v, &lw8, true)?;
+                spartan_whir::validate_satisfaction(&s, &w, &p)
+                    .map_err(|e| format!("sweep m8 {} failed: {e:?}", v.kind_str()))?;
+                variant_cmp_m8.push(b);
+            }
+            let mut batch_sweep = Vec::new();
+            for &m in &[8usize, 16, 32, 64, 128, 256, 512] {
+                if m > wl.fills.len() {
+                    break;
+                }
+                let acct_cap = if m >= 128 { Some(256) } else { None };
+                let lw = build_cleared_ledger_witness(&wl, 0, m, 1, 0, DEFAULT_FEE_ACCOUNT_ID, acct_cap)?;
+                for v in [LedgerVariant::V4P2SortedMultiset, LedgerVariant::V5P2SortedBtcSha] {
+                    let (s, w, p, _, b, _) = synth_clearing_ledger_v2(v, &lw, true)?;
+                    spartan_whir::validate_satisfaction(&s, &w, &p)
+                        .map_err(|e| format!("sweep m={m} {} failed: {e:?}", v.kind_str()))?;
+                    batch_sweep.push(b);
+                }
+                if m <= 64 {
+                    let (s3, w3, p3, _, b3, _) =
+                        synth_clearing_ledger_v2(LedgerVariant::V3P2StateDirectScan, &lw, true)?;
+                    spartan_whir::validate_satisfaction(&s3, &w3, &p3)
+                        .map_err(|e| format!("sweep m={m} v3 failed: {e:?}"))?;
+                    batch_sweep.push(b3);
+                }
+                if m == 256 {
+                    // Preserve failed-efficiency control: unmaterialized Poseidon2 sums (`dense_poseidon`)
+                    // blows up `max_nnz` by ~3.8x and inflates SPARK `value_domain_size` by 4x!
+                    let (sd, wd, pd, _, bd, _) =
+                        synth_clearing_ledger_v2(LedgerVariant::V5P2SortedBtcSha, &lw, false)?;
+                    spartan_whir::validate_satisfaction(&sd, &wd, &pd)
+                        .map_err(|e| format!("sweep m=256 dense failed: {e:?}"))?;
+                    batch_sweep.push(bd);
+                }
+            }
+            let report = json!({
+                "schema": "shz-auction-02/native-sweep-report/v1",
+                "workload_id": wl.workload_id,
+                "regime": wl.regime,
+                "total_fills_available": wl.fills.len(),
+                "variant_comparison_m8_a16": variant_cmp_m8,
+                "batch_size_sweep": batch_sweep,
+            });
+            if let Some(p) = out_json {
+                if let Some(par) = p.parent() {
+                    fs::create_dir_all(par).map_err(|e| format!("mkdir: {e}"))?;
+                }
+                fs::write(&p, serde_json::to_string_pretty(&report).unwrap())
+                    .map_err(|e| format!("write sweep: {e}"))?;
+            }
+            Ok(Some(report))
+        }
         "prove-shard" => {
             let batch_path = PathBuf::from(flag_val(&args, "--batch")?);
             let start: usize = flag_val(&args, "--start")?
@@ -556,6 +802,14 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                 Ok(Some(cold_verify_micro_artifact(&artifact_dir, &vk_bin)?))
             } else if let Ok(ak) = AuctionRelationKind::parse(&kind) {
                 Ok(Some(cold_verify_auction_relation(&artifact_dir, &vk_bin, ak)?))
+            } else if LedgerVariant::parse(&kind).is_ok() {
+                Ok(Some(cold_verify_field_public_proof(&artifact_dir, &vk_bin, &kind)?))
+            } else if kind == "whir_recursive_probe_v1" {
+                Ok(Some(cold_verify_field_public_proof(
+                    &artifact_dir,
+                    &vk_bin,
+                    REL_WHIR_REC_PROBE_V1_ID,
+                )?))
             } else {
                 Ok(Some(cold_verify_artifact(&artifact_dir, &vk_bin, &kind)?))
             }
