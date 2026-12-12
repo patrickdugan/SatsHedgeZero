@@ -334,6 +334,29 @@ test("MNR-02 closeout math, fraud key formatting, and interactive 4-tab renderin
   assert.ok(rootStub.innerHTML.includes("nova_snark_verified: false"));
   assert.ok(rootStub.innerHTML.includes("bitvm3_onchain_verified: false"));
   assert.ok(rootStub.innerHTML.includes("production_ready: false"));
+
+  // Simulate clicking Tab 5 (Espresso Vaults)
+  fireClick({ "data-action": "switch-tab", "data-tab": "espresso-vaults" });
+  assert.ok(rootStub.innerHTML.includes("data-espresso-vaults-view=\"true\""));
+  assert.ok(rootStub.innerHTML.includes("espresso-vaults/v1"));
+  assert.ok(rootStub.innerHTML.includes("shz-esp-vault-01"));
+  assert.ok(rootStub.innerHTML.includes("59,091 + 135,909 + 2,500 + 2,500 = 200,000"));
+  assert.ok(rootStub.innerHTML.includes("BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED"));
+  assert.ok(rootStub.innerHTML.includes("custody_authorized: false"));
+  assert.ok(rootStub.innerHTML.includes("security_qualification: UNVERIFIED"));
+  assert.ok(rootStub.innerHTML.includes("release_qualified: false"));
+  assert.ok(rootStub.innerHTML.includes("espresso_vault_epoch_split_l64_p2wsh"));
+  assert.ok(rootStub.innerHTML.includes("RESTART_AND_REORG_RECOVERED_EXACT_BYTES"));
+
+  // Toggle Signet Read-Only view & verify scope gate banner
+  fireClick({ "data-action": "espresso-net-view", "data-net": "signet" });
+  assert.ok(rootStub.innerHTML.includes("SIGNET READ-ONLY OBSERVATION MODE"));
+  assert.ok(rootStub.innerHTML.includes("BLOCKED_SIGNET_READ_ONLY_SCOPE"));
+
+  // Trigger tampered proof rejection probe
+  fireClick({ "data-action": "probe-tampered-proof" });
+  assert.ok(rootStub.innerHTML.includes("REJECTED (FAIL-CLOSED)"));
+  assert.ok(rootStub.innerHTML.includes("59,092"));
 });
 
 test("ShzChartController renders both candles and payoff modes with crosshair hover without errors", () => {

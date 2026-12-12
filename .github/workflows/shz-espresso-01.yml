@@ -1,0 +1,43 @@
+name: SHZ-ESPRESSO-01 SatsHedgeZero Vaults & UI Integration
+
+on:
+  push:
+    branches: ["research/shz-espresso-01"]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/shz-espresso-vault/**"
+      - "bins/shz-cli/**"
+      - "ui/**"
+      - "integrations/espresso-vaults/**"
+      - ".github/workflows/shz-espresso-01.yml"
+  pull_request:
+    paths:
+      - "crates/shz-espresso-vault/**"
+      - "bins/shz-cli/**"
+      - "ui/**"
+      - "integrations/espresso-vaults/**"
+      - ".github/workflows/shz-espresso-01.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shz-espresso-01-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable + clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Strict clippy on shz-espresso-vault and shz-cli
+        run: cargo clippy -p shz-espresso-vault -p shz-cli --all-targets --locked -- -D warnings
+      - name: Execute single-command SHZ-ESPRESSO-01 integration demo & bundle verification
+        run: python3 integrations/espresso-vaults/run_demo.py

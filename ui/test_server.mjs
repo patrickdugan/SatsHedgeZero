@@ -213,4 +213,91 @@ describe("SatsHedgeZero Terminal HTTP API & Exact Protocol Parity", () => {
     const updatedPos = receipt.state.positions.find((p) => p.id === "pos-mnr02-ref");
     assert.equal(updatedPos.status, "MNR-02 Routed (Leaf 0 0x83)");
   });
+
+  it("GET /api/espresso-vault & POST /api/espresso-vault/verify-proof enforce real verifier receipts and fail closed on tamper/overclaims", async () => {
+    const getRes = await fetch(`${baseUrl}/api/espresso-vault`);
+    assert.equal(getRes.status, 200);
+    const ev = await getRes.json();
+
+    assert.equal(ev.schema, "espresso-vaults/v1");
+    assert.equal(ev.vault_id, "shz-esp-vault-01");
+    assert.equal(ev.network.signet_readonly, true);
+    assert.equal(ev.network.signet_broadcast_allowed, false);
+    assert.equal(ev.collateral.conservation_verified, true);
+    assert.equal(ev.position_and_epoch.settled_long_payout_sats, 59_091);
+    assert.equal(ev.position_and_epoch.settled_short_payout_sats, 90_909);
+    assert.equal(ev.authorization.custody_authorized, false);
+    assert.equal(ev.authorization.security_qualification, "UNVERIFIED");
+    assert.equal(ev.authorization.release_qualified, false);
+
+    const validReceipt = {
+      backend_id: "native_flock_circuit_mode",
+      statement_id: "shz-espresso-01-canonical-epoch-0001",
+      network: "regtest",
+      public_192b_sha256:
+        "2322645898ce279f216d4c03257d0c8df0a338b7da5f1e329093741dce73fbe7",
+      verifier_input_sha256:
+        "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+      policy_digest:
+        "1a72e4d2af9b90cb1b0029b2743c2757fe0fa2c60fa93267a31524e7cda0681c",
+      terminal_metadata_root:
+        "90eaa4a2567a108cd93400cfd5120023e1f6d56cae174d1ce35e92bf195a30e8",
+      payout_amount_sats: 59_091,
+      circuit_or_spec_digest:
+        "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+      proof_bytes: 163_207,
+      honest_verdict: "accepted",
+      negative_controls_checked: 3,
+      negative_controls_rejected: 3,
+      offchain_verification_only: true,
+      custody_authorized: false,
+      security_qualification: "UNVERIFIED",
+      release_qualified: false,
+    };
+
+    // Negative 1: mutated payout (+1 sat) MUST fail closed
+    const badPayout = await fetch(`${baseUrl}/api/espresso-vault/verify-proof`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validReceipt, payout_amount_sats: 59_092 }),
+    });
+    assert.equal(badPayout.status, 400);
+    const badPayoutJson = await badPayout.json();
+    assert.equal(badPayoutJson.ok, false);
+    assert.match(badPayoutJson.error, /payout_amount_sats mismatch/i);
+
+    // Negative 2: custody_authorized=true overclaim MUST fail closed
+    const badAuth = await fetch(`${baseUrl}/api/espresso-vault/verify-proof`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validReceipt, custody_authorized: true }),
+    });
+    assert.equal(badAuth.status, 400);
+
+    // Negative 3: security_qualification=VERIFIED overclaim MUST fail closed
+    const badQual = await fetch(`${baseUrl}/api/espresso-vault/verify-proof`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validReceipt, security_qualification: "VERIFIED" }),
+    });
+    assert.equal(badQual.status, 400);
+
+    // Positive: exact independent verifier receipt accepted off-chain, custody STILL blocked
+    const okRes = await fetch(`${baseUrl}/api/espresso-vault/verify-proof`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(validReceipt),
+    });
+    assert.equal(okRes.status, 200);
+    const okJson = await okRes.json();
+    assert.equal(okJson.ok, true);
+    assert.equal(okJson.espressoVault.proof_verification.active_backend.proof_accepted, true);
+    assert.equal(okJson.espressoVault.authorization.custody_authorized, false);
+    assert.equal(
+      okJson.espressoVault.authorization.authorization_status,
+      "BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED"
+    );
+    assert.equal(okJson.espressoVault.authorization.security_qualification, "UNVERIFIED");
+    assert.equal(okJson.espressoVault.authorization.release_qualified, false);
+  });
 });

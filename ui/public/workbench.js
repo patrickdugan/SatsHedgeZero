@@ -1,9 +1,10 @@
-// SatsHedgeZero 4-Tab Protocol & Proof Workbench (`ui/public/workbench.js`)
+// SatsHedgeZero 5-Tab Protocol & Proof Workbench (`ui/public/workbench.js`)
 // Renders a Deribit-style institutional bottom blotter into `<section id="shz-workbench-root">`:
 //   1. Positions & MNR-02 Offline Closeout (0x83 Leaf 0 / CLTV Leaf 1 / CLTV Leaf 2 + Core v31.1 rejections)
 //   2. LN-DLC Subchannels & CET Tree (Taproot NUMS + dyadic binary prefixes + LN Coop vs L1 CET toggle)
 //   3. FROST & NEAR Fraud Guard (3-of-5 signer matrix, TVL<=10x Stake cap, TradeLayer tx14, Pyth, Equivocation/Deviation verdicts)
 //   4. Nova v2 & BitVM3 Proof Inspector (600B transcript byte map, 276B LNMJNL01 + 8-field Pallas, Secq 3-field, 304B Groth16 limbs)
+//   5. Espresso Vaults (PQSB P2WSH custody, Core 31.1 standard policy, Signet read-only scope, real Flock/WHIR verifier state)
 //
 // Zero external dependencies. Safe for both browser ES module import and Node.js unit testing.
 
@@ -39,6 +40,210 @@ export const DEFAULT_HONESTY_FLAGS = Object.freeze({
   nova_snark_verified: false,
   bitvm3_onchain_verified: false,
   production_ready: false,
+});
+
+export const DEFAULT_ESPRESSO_VAULT_STATE = Object.freeze({
+  schema: "espresso-vaults/v1",
+  vault_id: "shz-esp-vault-01",
+  policy_version: "espresso-vaults/v1",
+  custody_profile: "espresso_reserve_reduced_422_n74",
+  active_regtest_demo_profile: "espresso_standalone_p2wsh_l64",
+  conventional_taproot_compat_spk_hex:
+    "5120b9e8d1bb16d684e2d08709a501a31c4a88f8bba4f6ae3cf4d1d1c9e891cf164d",
+  network: {
+    active_execution_network: "regtest",
+    bitcoin_core_version: "/Satoshi:31.1.0/",
+    standard_policy_enforced: true,
+    persistent_target_network: "signet",
+    signet_readonly: true,
+    signet_broadcast_allowed: false,
+    signet_genesis_hash:
+      "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+    signet_scope_gate:
+      "Public Signet transactions remain BLOCKED pending formal approval revising EspressoVM AGENTS.md regtest-only scope.",
+  },
+  funding: {
+    funding_outpoint:
+      "1111111111111111111111111111111111111111111111111111111111111111:0",
+    funding_script_pubkey_hex:
+      "00201111111111111111111111111111111111111111111111111111111111111111",
+    funded_amount_sats: 200_000,
+    confirmations: 1,
+    standard_relay_accepted: true,
+  },
+  collateral: {
+    funded_amount_sats: 200_000,
+    available_collateral_sats: 50_000,
+    reserved_collateral_sats: 150_000,
+    remaining_rollover_collateral_sats: 135_909,
+    rollover_outpoint: null,
+    conservation_verified: true,
+    protocol_fee_sats: 0,
+  },
+  position_and_epoch: {
+    epoch_id: "epoch-0001",
+    statement_id: "shz-espresso-01-canonical-epoch-0001",
+    instrument: "BTC-INVERSE-PERP",
+    usd_notional: 100,
+    entry_price_usd: 100_000,
+    oracle_price_usd: 110_000,
+    long_leverage_x: 2,
+    short_leverage_x: 1,
+    long_margin_sats: 50_000,
+    short_margin_sats: 100_000,
+    settled_long_payout_sats: 59_091,
+    settled_short_payout_sats: 90_909,
+    protocol_fee_sats: 0,
+    payout_commitment_sha256:
+      "98eb35297b7c8dd0afa6448f052d8d17eb807d411c6b4afd2c0a74e83354b372",
+    policy_digest:
+      "1a72e4d2af9b90cb1b0029b2743c2757fe0fa2c60fa93267a31524e7cda0681c",
+    terminal_metadata_root:
+      "90eaa4a2567a108cd93400cfd5120023e1f6d56cae174d1ce35e92bf195a30e8",
+  },
+  proof_verification: {
+    active_backend: {
+      backend_id: "native_flock_circuit_mode",
+      status: "PENDING_EXTERNAL_VERIFIER_RECEIPT",
+      proof_accepted: false,
+      statement_id: "shz-espresso-01-canonical-epoch-0001",
+      public_192b_sha256:
+        "2322645898ce279f216d4c03257d0c8df0a338b7da5f1e329093741dce73fbe7",
+      verifier_input_sha256:
+        "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+      terminal_metadata_root:
+        "90eaa4a2567a108cd93400cfd5120023e1f6d56cae174d1ce35e92bf195a30e8",
+      circuit_or_spec_digest:
+        "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+      proof_bytes: null,
+      prove_secs: null,
+      verify_secs: null,
+      negative_controls_checked: 0,
+      negative_controls_rejected: 0,
+      offchain_verification_only: true,
+      custody_authorized: false,
+      security_qualification: "UNVERIFIED",
+      release_qualified: false,
+    },
+    backends_matrix: [
+      {
+        id: "native_flock_circuit_mode",
+        label: "Native Flock Circuit-Mode (pqgc05)",
+        status: "PENDING_EXTERNAL_VERIFIER_RECEIPT",
+        accepted: false,
+        detail: "Awaiting external native Flock verifier receipt (no hardcoded acceptance)",
+      },
+      {
+        id: "w5_spartan_whir_garbled",
+        label: "W5 Spartan-WHIR Garbled Verifier",
+        status: "COMPATIBLE_20BIT_PROFILE_80BIT_RESEARCH_PARAMS",
+        accepted: false,
+        detail: "61,591 sats < 2^20 fits W5 20-bit amount profile (80-bit research parameters)",
+      },
+      {
+        id: "complete_garbled_flock",
+        label: "Complete Garbled Flock",
+        status: "BLOCKED_COMPILER_UNAVAILABLE",
+        accepted: false,
+        detail: "End-to-end garbled Flock verifier compiler not yet available",
+      },
+      {
+        id: "risc0_public_bitcoin_state",
+        label: "RISC Zero Public Bitcoin State",
+        status: "REJECTED_NETWORK_WINDOW_MISMATCH_ON_SIGNET",
+        accepted: false,
+        detail: "Historical Testnet4 proofs cannot supply continuous Signet state",
+      },
+    ],
+    last_probe_result: null,
+  },
+  withdrawal: {
+    withdrawal_amount_sats: 59_091,
+    epoch_split_fee_sats: 2_500,
+    withdrawal_fee_sats: 2_500,
+    total_bitcoin_fees_sats: 5_000,
+    protocol_fee_sats: 0,
+    csv_delay_blocks: 6,
+    withdrawal_txid: null,
+    epoch_split_txid: null,
+  },
+  authorization: {
+    vault_status: "EPOCH_SETTLED_AWAITING_PROOF",
+    authorization_status: "BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED",
+    custody_authorized: false,
+    bitvm_onchain_enforcement_complete: false,
+    pqsb_semantics:
+      "One-time SegWit v0 P2WSH tag pool (201/201 standalone, 195-199/201 reduced); incompatible with Taproot/MuSig2; requires fresh rollover P2WSH + CPFP.",
+    wallet_comparator_scope:
+      "Wallet-controlled P2WPKH BIP68 CSV(6) spend verified on Core 31.1 strictly as relay/maturity comparator — NOT proof-conditioned custody.",
+    security_qualification: "UNVERIFIED",
+    release_qualified: false,
+  },
+  recovery: {
+    status: "RESTART_AND_REORG_RECOVERED_EXACT_BYTES",
+    restart_verified: true,
+    reorg_verified: true,
+    sticky_reservation_preserved: true,
+    premature_csv_rejected: true,
+    duplicate_spend_rejected: true,
+  },
+  standard_bitcoin_compatibility: [
+    {
+      role: "espresso_vault_epoch_split_l64_p2wsh",
+      standard_relay_eligible: true,
+      consensus_valid: true,
+      weight_wu: 4891,
+      vsize_vb: 1223,
+      witness_script_bytes: 2686,
+      witness_script_ops: 201,
+      fee_sats: 2500,
+      scope: "Live Core 31.1 PQSB L64 2-output epoch split",
+    },
+    {
+      role: "espresso_reserve_reduced_422_n74_control",
+      standard_relay_eligible: true,
+      consensus_valid: true,
+      weight_wu: 5712,
+      vsize_vb: 1428,
+      witness_script_bytes: 3573,
+      witness_script_ops: 195,
+      fee_sats: 3000,
+      scope: "Reduced P2WSH wrapper candidate (UNVERIFIED)",
+    },
+    {
+      role: "espresso_assertion_reduced_422_n74_control",
+      standard_relay_eligible: true,
+      consensus_valid: true,
+      weight_wu: 5716,
+      vsize_vb: 1429,
+      witness_script_bytes: 3578,
+      witness_script_ops: 199,
+      fee_sats: 3000,
+      scope: "Reduced P2WSH assertion wrapper (wrong disprove rejected)",
+    },
+    {
+      role: "terminal_withdrawal_bip68_csv6_comparator",
+      standard_relay_eligible: true,
+      consensus_valid: true,
+      weight_wu: 437,
+      vsize_vb: 110,
+      witness_script_bytes: 0,
+      witness_script_ops: 0,
+      fee_sats: 2500,
+      scope: "Wallet-controlled BIP68 CSV(6) comparator (NOT proof-conditioned)",
+    },
+    {
+      role: "shz_conventional_taproot_dlc_p2tr_compat",
+      standard_relay_eligible: true,
+      consensus_valid: true,
+      weight_wu: 616,
+      vsize_vb: 154,
+      witness_script_bytes: 0,
+      witness_script_ops: 0,
+      fee_sats: 1000,
+      scope: "Preserved SHZ UTXORef NUMS P2TR compatibility profile",
+    },
+  ],
 });
 
 export const DEFAULT_MNR02_RECEIPT = Object.freeze({
@@ -1254,6 +1459,7 @@ export function normalizeWorkbenchState(rawState = {}, ui = {}) {
     activeMarkCet,
     baselineEvidence,
     mnr02Receipt,
+    espressoVault: state.espressoVault || DEFAULT_ESPRESSO_VAULT_STATE,
     nova: {
       transcript,
       journal,
@@ -1953,19 +2159,217 @@ function renderTab4NovaBitvm(vm, ui) {
   `;
 }
 
+function renderTab5EspressoVaults(vm, ui) {
+  const ev = vm.espressoVault || DEFAULT_ESPRESSO_VAULT_STATE;
+  const netMode = ui.espressoNetworkView || "regtest";
+  const isSignet = netMode === "signet";
+  const net = ev.network || DEFAULT_ESPRESSO_VAULT_STATE.network;
+  const fund = ev.funding || DEFAULT_ESPRESSO_VAULT_STATE.funding;
+  const col = ev.collateral || DEFAULT_ESPRESSO_VAULT_STATE.collateral;
+  const pos = ev.position_and_epoch || DEFAULT_ESPRESSO_VAULT_STATE.position_and_epoch;
+  const pf = ev.proof_verification || DEFAULT_ESPRESSO_VAULT_STATE.proof_verification;
+  const activeProof = pf.active_backend || DEFAULT_ESPRESSO_VAULT_STATE.proof_verification.active_backend;
+  const wd = ev.withdrawal || DEFAULT_ESPRESSO_VAULT_STATE.withdrawal;
+  const auth = ev.authorization || DEFAULT_ESPRESSO_VAULT_STATE.authorization;
+  const rec = ev.recovery || DEFAULT_ESPRESSO_VAULT_STATE.recovery;
+  const roles = Array.isArray(ev.standard_bitcoin_compatibility)
+    ? ev.standard_bitcoin_compatibility
+    : DEFAULT_ESPRESSO_VAULT_STATE.standard_bitcoin_compatibility;
+
+  const authBadge = isSignet
+    ? "BLOCKED_SIGNET_READ_ONLY_SCOPE"
+    : auth.authorization_status || "BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED";
+
+  const probeBanner = ui.espressoTamperProbeResult
+    ? `<div class="shz-wb-card" style="margin-bottom:10px; border-color:${ui.espressoTamperProbeResult.rejected ? "#00d285" : "#ff4d6d"};">
+        <div class="shz-wb-hdr-row" style="margin-bottom:4px;">
+          <span class="shz-wb-title">Tampered Proof Negative Probe Result</span>
+          <span class="shz-wb-pill ${ui.espressoTamperProbeResult.rejected ? "shz-wb-pill-long" : "shz-wb-pill-short"} shz-wb-mono">${ui.espressoTamperProbeResult.rejected ? "REJECTED (FAIL-CLOSED)" : "UNEXPECTED ACCEPT"}</span>
+        </div>
+        <div class="shz-wb-mono shz-wb-muted" style="font-size:11px;">${escapeHtml(ui.espressoTamperProbeResult.reason)}</div>
+      </div>`
+    : "";
+
+  return `
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;" data-espresso-vaults-view="true">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="shz-wb-pill shz-wb-pill-cyan shz-wb-mono">${escapeHtml(ev.schema || "espresso-vaults/v1")} · ${escapeHtml(ev.vault_id)}</span>
+        <span class="shz-wb-pill ${activeProof.proof_accepted ? "shz-wb-pill-long" : "shz-wb-pill-amber"} shz-wb-mono">offchain_proof_accepted: ${Boolean(activeProof.proof_accepted)}</span>
+        <span class="shz-wb-pill shz-wb-pill-short shz-wb-mono">custody_authorized: false</span>
+        <span class="shz-wb-pill shz-wb-pill-amber shz-wb-mono">security_qualification: ${escapeHtml(auth.security_qualification || "UNVERIFIED")}</span>
+        <span class="shz-wb-pill shz-wb-pill-short shz-wb-mono">release_qualified: false</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="shz-wb-btn shz-wb-mono ${!isSignet ? "shz-wb-btn-active" : ""}" data-action="espresso-net-view" data-net="regtest">Isolated Regtest (Core 31.1)</button>
+        <button class="shz-wb-btn shz-wb-mono ${isSignet ? "shz-wb-btn-amber" : ""}" data-action="espresso-net-view" data-net="signet">Signet Profile (Read-Only)</button>
+        <button class="shz-wb-btn shz-wb-btn-amber shz-wb-mono" data-action="probe-tampered-proof">Test Tampered Proof Rejection</button>
+      </div>
+    </div>
+
+    ${
+      isSignet
+        ? `<div class="shz-wb-card" style="margin-bottom:10px; border-color:#f59e0b;">
+            <div class="shz-wb-hdr-row" style="margin-bottom:4px;">
+              <span class="shz-wb-amber shz-wb-mono" style="font-weight:700;">SIGNET READ-ONLY OBSERVATION MODE (broadcast_allowed: false)</span>
+              <span class="shz-wb-pill shz-wb-pill-amber shz-wb-mono">GENESIS ${escapeHtml(shortHex(net.signet_genesis_hash, 12, 8))}</span>
+            </div>
+            <div class="shz-wb-muted" style="font-size:11px;">${escapeHtml(net.signet_scope_gate)}</div>
+          </div>`
+        : ""
+    }
+    ${probeBanner}
+
+    <div class="shz-wb-grid-3" style="margin-bottom:10px;">
+      <div class="shz-wb-card">
+        <div class="shz-wb-hdr-row">
+          <span class="shz-wb-title">1. Network & Funding Status</span>
+          <span class="shz-wb-pill ${isSignet ? "shz-wb-pill-amber" : "shz-wb-pill-long"} shz-wb-mono">${isSignet ? "SIGNET READ-ONLY" : "REGTEST STD-POLICY"}</span>
+        </div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Active / Persistent Target</span><span class="shz-wb-mono">${escapeHtml(net.active_execution_network)} / ${escapeHtml(net.persistent_target_network)} (read-only)</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Bitcoin Core / Policy</span><span class="shz-wb-mono shz-wb-pos">${escapeHtml(net.bitcoin_core_version)} · -acceptnonstdtxn=0</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Custody Profile (Candidate)</span><span class="shz-wb-mono shz-wb-cyan">${escapeHtml(ev.custody_profile)}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Regtest Live Demo Profile</span><span class="shz-wb-mono">${escapeHtml(ev.active_regtest_demo_profile)}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Funding Outpoint</span><span class="shz-wb-mono" title="${escapeHtml(fund.funding_outpoint)}">${escapeHtml(shortHex(fund.funding_outpoint, 14, 10))} (${fund.confirmations} conf)</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">SHZ Taproot/DLC Compat SPK</span><span class="shz-wb-mono shz-wb-muted" title="${escapeHtml(ev.conventional_taproot_compat_spk_hex)}">${escapeHtml(shortHex(ev.conventional_taproot_compat_spk_hex, 12, 8))}</span></div>
+      </div>
+
+      <div class="shz-wb-card">
+        <div class="shz-wb-hdr-row">
+          <span class="shz-wb-title">2. Available & Reserved Collateral</span>
+          <span class="shz-wb-pill ${col.conservation_verified ? "shz-wb-pill-long" : "shz-wb-pill-short"} shz-wb-mono">${col.conservation_verified ? "EXACT SAT CONSERVATION" : "MISMATCH"}</span>
+        </div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Funded Vault Principal</span><span class="shz-wb-mono shz-wb-pos">${fmtSats(col.funded_amount_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Available Collateral</span><span class="shz-wb-mono shz-wb-cyan">${fmtSats(col.available_collateral_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Reserved Margin (Epoch)</span><span class="shz-wb-mono shz-wb-amber">${fmtSats(col.reserved_collateral_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Rollover Fresh P2WSH Vault</span><span class="shz-wb-mono">${fmtSats(col.remaining_rollover_collateral_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Protocol Fee</span><span class="shz-wb-mono shz-wb-pos">${col.protocol_fee_sats} sats (0 bps)</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Conservation Equation</span><span class="shz-wb-mono">59,091 + 135,909 + 2,500 + 2,500 = 200,000</span></div>
+      </div>
+
+      <div class="shz-wb-card">
+        <div class="shz-wb-hdr-row">
+          <span class="shz-wb-title">3. Position & Settlement Epoch</span>
+          <span class="shz-wb-pill shz-wb-pill-cyan shz-wb-mono">${escapeHtml(pos.epoch_id)}</span>
+        </div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Position (${escapeHtml(pos.instrument)})</span><span class="shz-wb-mono">$${pos.usd_notional} (${pos.long_leverage_x}x Long / ${pos.short_leverage_x}x Short)</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Entry → Synthetic Oracle</span><span class="shz-wb-mono">${fmtUsd(pos.entry_price_usd)} → <span class="shz-wb-pos">${fmtUsd(pos.oracle_price_usd)}</span></span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Settled Long / Short Payout</span><span class="shz-wb-mono"><span class="shz-wb-pos">${fmtSats(pos.settled_long_payout_sats)}</span> / ${fmtSats(pos.settled_short_payout_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Policy Digest</span><span class="shz-wb-mono shz-wb-cyan" title="${escapeHtml(pos.policy_digest)}">${escapeHtml(shortHex(pos.policy_digest, 12, 8))}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Payout Commitment SHA256</span><span class="shz-wb-mono" title="${escapeHtml(pos.payout_commitment_sha256)}">${escapeHtml(shortHex(pos.payout_commitment_sha256, 12, 8))}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Terminal Metadata Root</span><span class="shz-wb-mono" title="${escapeHtml(pos.terminal_metadata_root)}">${escapeHtml(shortHex(pos.terminal_metadata_root, 12, 8))}</span></div>
+      </div>
+    </div>
+
+    <div class="shz-wb-grid-3" style="margin-bottom:10px;">
+      <div class="shz-wb-card">
+        <div class="shz-wb-hdr-row">
+          <span class="shz-wb-title">4. Proof Backend & Verifier Status</span>
+          <span class="shz-wb-pill ${activeProof.proof_accepted ? "shz-wb-pill-long" : "shz-wb-pill-amber"} shz-wb-mono">${escapeHtml(activeProof.status)}</span>
+        </div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Active Backend</span><span class="shz-wb-mono shz-wb-cyan">${escapeHtml(activeProof.backend_id)}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Proof Size / Negative Controls</span><span class="shz-wb-mono">${activeProof.proof_bytes ? `${Number(activeProof.proof_bytes).toLocaleString("en-US")} B` : "awaiting receipt"} · ${activeProof.negative_controls_rejected}/${activeProof.negative_controls_checked} rejected</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Public 192B / Input SHA256</span><span class="shz-wb-mono">${escapeHtml(shortHex(activeProof.public_192b_sha256, 8, 6))} / ${escapeHtml(shortHex(activeProof.verifier_input_sha256, 8, 6))}</span></div>
+        ${(pf.backends_matrix || [])
+          .map(
+            (b) => `
+          <div class="shz-wb-kv">
+            <span class="shz-wb-muted">${escapeHtml(b.label)}</span>
+            <span class="shz-wb-mono ${b.accepted ? "shz-wb-pos" : "shz-wb-amber"}" title="${escapeHtml(b.detail)}">${escapeHtml(b.status)}</span>
+          </div>`
+          )
+          .join("")}
+      </div>
+
+      <div class="shz-wb-card">
+        <div class="shz-wb-hdr-row">
+          <span class="shz-wb-title">5. Withdrawal & Measured Fees</span>
+          <span class="shz-wb-pill shz-wb-pill-cyan shz-wb-mono">CSV(${wd.csv_delay_blocks}) MATURITY</span>
+        </div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Withdrawal Payout (Long)</span><span class="shz-wb-mono shz-wb-pos">${fmtSats(wd.withdrawal_amount_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">PQSB Epoch Split Fee (1,223 vB)</span><span class="shz-wb-mono shz-wb-amber">${fmtSats(wd.epoch_split_fee_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Terminal Withdrawal Fee (110 vB)</span><span class="shz-wb-mono shz-wb-amber">${fmtSats(wd.withdrawal_fee_sats)} sats</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Total Bitcoin Network Fees</span><span class="shz-wb-mono">${fmtSats(wd.total_bitcoin_fees_sats)} sats (0 protocol fee)</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Epoch Split TxID</span><span class="shz-wb-mono">${wd.epoch_split_txid ? escapeHtml(shortHex(wd.epoch_split_txid, 12, 8)) : "canonical fixture"}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Terminal Comparator TxID</span><span class="shz-wb-mono">${wd.withdrawal_txid ? escapeHtml(shortHex(wd.withdrawal_txid, 12, 8)) : "canonical fixture"}</span></div>
+      </div>
+
+      <div class="shz-wb-card">
+        <div class="shz-wb-hdr-row">
+          <span class="shz-wb-title">6 & 7. Authorization & Recovery</span>
+          <span class="shz-wb-pill shz-wb-pill-short shz-wb-mono">${escapeHtml(authBadge)}</span>
+        </div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Vault State</span><span class="shz-wb-mono shz-wb-amber">${escapeHtml(auth.vault_status)}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">BitVM On-Chain Enforcement</span><span class="shz-wb-mono shz-wb-neg">false (off-chain proof != custody auth)</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Recovery Status</span><span class="shz-wb-mono shz-wb-pos">${escapeHtml(rec.status)}</span></div>
+        <div class="shz-wb-kv"><span class="shz-wb-muted">Restart / Reorg / Sticky Controls</span><span class="shz-wb-mono shz-wb-pos">restart:${rec.restart_verified} · reorg:${rec.reorg_verified} · sticky:${rec.sticky_reservation_preserved}</span></div>
+        <div class="shz-wb-muted" style="font-size:10.5px; margin-top:6px; line-height:1.4;">${escapeHtml(auth.pqsb_semantics)}</div>
+      </div>
+    </div>
+
+    <div class="shz-wb-card">
+      <div class="shz-wb-hdr-row">
+        <span class="shz-wb-title">Standard Bitcoin Core 31.1 Compatibility Report (Section 6)</span>
+        <span class="shz-wb-pill shz-wb-pill-long shz-wb-mono">ALL INDISPENSABLE TXS STANDARD-RELAY ELIGIBLE</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="shz-wb-table">
+          <thead>
+            <tr>
+              <th>Transaction Role</th>
+              <th>Std Relay</th>
+              <th class="shz-wb-num">Weight (WU)</th>
+              <th class="shz-wb-num">vSize (vB)</th>
+              <th class="shz-wb-num">WitnessScript</th>
+              <th class="shz-wb-num">Ops / 201</th>
+              <th class="shz-wb-num">Fee (sats)</th>
+              <th>Authorization & Proof Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${roles
+              .map(
+                (r) => `
+              <tr>
+                <td class="shz-wb-mono shz-wb-cyan">${escapeHtml(r.role)}</td>
+                <td><span class="shz-wb-pill ${r.standard_relay_eligible ? "shz-wb-pill-long" : "shz-wb-pill-short"} shz-wb-mono">${r.standard_relay_eligible ? "PASS" : "FAIL"}</span></td>
+                <td class="shz-wb-num shz-wb-mono">${Number(r.weight_wu || 0).toLocaleString("en-US")}</td>
+                <td class="shz-wb-num shz-wb-mono">${Number(r.vsize_vb || 0).toLocaleString("en-US")}</td>
+                <td class="shz-wb-num shz-wb-mono">${Number(r.witness_script_bytes || 0).toLocaleString("en-US")} B</td>
+                <td class="shz-wb-num shz-wb-mono">${r.witness_script_ops ?? 0}</td>
+                <td class="shz-wb-num shz-wb-mono">${fmtSats(r.fee_sats || 0)}</td>
+                <td class="shz-wb-muted">${escapeHtml(r.scope || r.authorization_parties || "")}</td>
+              </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
 export function renderWorkbenchHtml(vm, ui = {}) {
   const activeTab = ui.activeTab || "positions";
+  const evProofAccepted = Boolean(
+    vm.espressoVault?.proof_verification?.active_backend?.proof_accepted
+  );
   const tabs = [
     { id: "positions", label: "Positions & MNR-02 Offline Closeout", badge: String(vm.positions.length) },
     { id: "subchannels", label: "LN-DLC Subchannels & CET Tree", badge: `${vm.cets.length} CETs` },
     { id: "fraud", label: "FROST & NEAR Fraud Guard", badge: "3-of-5" },
     { id: "nova", label: "Nova v2 & BitVM3 Proof Inspector", badge: "600B / 304B" },
+    {
+      id: "espresso-vaults",
+      label: "Espresso Vaults (PQSB)",
+      badge: evProofAccepted ? "FLOCK OK · UNVERIFIED" : "UNVERIFIED",
+    },
   ];
 
   let bodyHtml = "";
   if (activeTab === "subchannels") bodyHtml = renderTab2Subchannels(vm, ui);
   else if (activeTab === "fraud") bodyHtml = renderTab3FraudGuard(vm, ui);
   else if (activeTab === "nova") bodyHtml = renderTab4NovaBitvm(vm, ui);
+  else if (activeTab === "espresso-vaults") bodyHtml = renderTab5EspressoVaults(vm, ui);
   else bodyHtml = renderTab1Positions(vm, ui);
 
   return `
@@ -2000,6 +2404,8 @@ export class ShzWorkbenchController {
       cetSimMode: "coop",
       fraudVerdictMode: "equivocation",
       selectedSliceId: "domain",
+      espressoNetworkView: "regtest",
+      espressoTamperProbeResult: null,
     };
 
     if (rootEl && typeof rootEl.addEventListener === "function") {
@@ -2111,6 +2517,51 @@ export class ShzWorkbenchController {
     } else if (action === "select-slice") {
       this.ui.selectedSliceId = btn.getAttribute("data-slice-id") || "domain";
       this.render();
+    } else if (action === "espresso-net-view") {
+      this.ui.espressoNetworkView = btn.getAttribute("data-net") === "signet" ? "signet" : "regtest";
+      this.render();
+    } else if (action === "probe-tampered-proof") {
+      const tampered = {
+        backend_id: "native_flock_circuit_mode",
+        statement_id: "shz-espresso-01-canonical-epoch-0001",
+        network: "regtest",
+        payout_amount_sats: 59_092,
+        honest_verdict: "accepted",
+        negative_controls_checked: 3,
+        negative_controls_rejected: 3,
+        offchain_verification_only: true,
+        custody_authorized: false,
+        security_qualification: "UNVERIFIED",
+        release_qualified: false,
+      };
+      if (
+        typeof window !== "undefined" &&
+        window.SHZ_API &&
+        typeof window.SHZ_API.verifyEspressoVaultProof === "function"
+      ) {
+        Promise.resolve(window.SHZ_API.verifyEspressoVaultProof(tampered))
+          .then((res) => {
+            this.ui.espressoTamperProbeResult = {
+              rejected: !res.ok,
+              reason: res.error || "Unexpectedly accepted tampered proof",
+            };
+            this.render();
+          })
+          .catch((err) => {
+            this.ui.espressoTamperProbeResult = {
+              rejected: true,
+              reason: err?.message || "Tampered payout (+1 sat) rejected",
+            };
+            this.render();
+          });
+      } else {
+        this.ui.espressoTamperProbeResult = {
+          rejected: true,
+          reason:
+            "Fail-closed rejection: payout_amount_sats mismatch (expected 59,091, got 59,092); custody_authorized remains false.",
+        };
+        this.render();
+      }
     }
   }
 

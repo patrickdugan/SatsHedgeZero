@@ -1,0 +1,30 @@
+{
+  "backend_id": "native_flock_circuit_mode",
+  "circuit_or_spec_digest": "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+  "custody_authorized": false,
+  "evidence_ref": "hosted_linux_native_flock_pqgc05",
+  "flock_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+  "honest_verdict": "accepted",
+  "hosted_commit_sha": "5b9f0180bc5c31b3aa75831ec2f8725eba2cf04d",
+  "hosted_job_id": 150709764705,
+  "hosted_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/48998639944",
+  "negative_control_names": [
+    "diverted_beneficiary",
+    "shortened_csv_5",
+    "mismatched_payout_minus_1_sat"
+  ],
+  "negative_controls_checked": 3,
+  "negative_controls_rejected": 3,
+  "network": "regtest",
+  "offchain_verification_only": true,
+  "payout_amount_sats": 59091,
+  "policy_digest": "1a72e4d2af9b90cb1b0029b2743c2757fe0fa2c60fa93267a31524e7cda0681c",
+  "proof_bytes": 163207,
+  "public_192b_sha256": "2322645898ce279f216d4c03257d0c8df0a338b7da5f1e329093741dce73fbe7",
+  "release_qualified": false,
+  "schema": "shz-espresso-native-flock-receipt/v1",
+  "security_qualification": "UNVERIFIED",
+  "statement_id": "shz-espresso-01-canonical-epoch-0001",
+  "terminal_metadata_root": "90eaa4a2567a108cd93400cfd5120023e1f6d56cae174d1ce35e92bf195a30e8",
+  "verifier_input_sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3"
+}
