@@ -9,6 +9,7 @@ members = [
     "crates/shz-utxoref",
     "crates/shz-dex",
     "crates/shz-nova-bitvm",
+    "crates/shz-espresso-vault",
     "crates/shz-ln-testnet4",
     "crates/shz-relay",
     "crates/shz-venue",
@@ -33,6 +34,7 @@ shz-oracle = { path = "crates/shz-oracle" }
 shz-utxoref = { path = "crates/shz-utxoref" }
 shz-dex = { path = "crates/shz-dex" }
 shz-nova-bitvm = { path = "crates/shz-nova-bitvm" }
+shz-espresso-vault = { path = "crates/shz-espresso-vault" }
 shz-ln-testnet4 = { path = "crates/shz-ln-testnet4" }
 
 borsh = { version = "1.5", features = ["derive"] }

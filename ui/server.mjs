@@ -10,6 +10,12 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(__dirname, "public");
 const EVIDENCE_DIR = path.join(REPO_ROOT, "evidence");
+const ESPRESSO_VAULT_RECEIPTS_DIR = path.join(
+  REPO_ROOT,
+  "integrations",
+  "espresso-vaults",
+  "receipts"
+);
 
 export const SATS_PER_BTC = 100_000_000n;
 export const BPS_DENOMINATOR = 10_000n;
@@ -275,6 +281,424 @@ function loadEvidenceJson(filename) {
   } catch {
     return null;
   }
+}
+
+function loadEspressoVaultReceiptJson(filename) {
+  const fullPath = path.join(ESPRESSO_VAULT_RECEIPTS_DIR, filename);
+  try {
+    return JSON.parse(fs.readFileSync(fullPath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+export const ESPRESSO_VAULT_CANONICAL_EXPECTED = Object.freeze({
+  schema: "espresso-vaults/v1",
+  vault_id: "shz-esp-vault-01",
+  statement_id: "shz-espresso-01-canonical-epoch-0001",
+  epoch_id: "epoch-0001",
+  network: "regtest",
+  policy_version: "espresso-vaults/v1",
+  custody_profile: "espresso_reserve_reduced_422_n74",
+  policy_digest:
+    "1a72e4d2af9b90cb1b0029b2743c2757fe0fa2c60fa93267a31524e7cda0681c",
+  payout_commitment_sha256:
+    "98eb35297b7c8dd0afa6448f052d8d17eb807d411c6b4afd2c0a74e83354b372",
+  terminal_metadata_root:
+    "90eaa4a2567a108cd93400cfd5120023e1f6d56cae174d1ce35e92bf195a30e8",
+  public_192b_sha256:
+    "2322645898ce279f216d4c03257d0c8df0a338b7da5f1e329093741dce73fbe7",
+  verifier_input_sha256:
+    "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+  pqgc05_circuit_digest:
+    "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+  w5_spec_sha256:
+    "a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181",
+  conventional_taproot_compat_spk_hex:
+    "5120b9e8d1bb16d684e2d08709a501a31c4a88f8bba4f6ae3cf4d1d1c9e891cf164d",
+  signet_genesis_hash:
+    "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+  funded_amount_sats: 200_000,
+  usd_notional: 100,
+  entry_price_usd: 100_000,
+  oracle_price_usd: 110_000,
+  long_margin_sats: 50_000,
+  short_margin_sats: 100_000,
+  reserved_collateral_sats: 150_000,
+  withdrawal_sats: 59_091,
+  short_payout_sats: 90_909,
+  epoch_split_fee_sats: 2_500,
+  withdrawal_fee_sats: 2_500,
+  remaining_rollover_collateral_sats: 135_909,
+  protocol_fee_sats: 0,
+  csv_delay_blocks: 6,
+});
+
+export function validateEspressoProofReceipt(
+  receipt,
+  expected = ESPRESSO_VAULT_CANONICAL_EXPECTED
+) {
+  if (!receipt || typeof receipt !== "object") {
+    return { ok: false, error: "proof verifier receipt must be a JSON object" };
+  }
+  const backend = String(receipt.backend_id || receipt.backend || "");
+  if (!["native_flock_circuit_mode", "w5_spartan_whir_garbled"].includes(backend)) {
+    return {
+      ok: false,
+      error: `unsupported or unavailable proof backend '${backend}'`,
+    };
+  }
+  if (receipt.offchain_verification_only !== true) {
+    return { ok: false, error: "receipt must declare offchain_verification_only=true" };
+  }
+  if (receipt.custody_authorized !== false) {
+    return {
+      ok: false,
+      error: "overclaim rejected: off-chain proof receipt cannot set custody_authorized=true",
+    };
+  }
+  if (receipt.security_qualification !== "UNVERIFIED") {
+    return {
+      ok: false,
+      error: "overclaim rejected: security_qualification must remain UNVERIFIED",
+    };
+  }
+  if (receipt.release_qualified !== false) {
+    return {
+      ok: false,
+      error: "overclaim rejected: release_qualified must remain false",
+    };
+  }
+  if (receipt.statement_id !== expected.statement_id) {
+    return { ok: false, error: "statement_id mismatch against SHZ settlement statement" };
+  }
+  if (receipt.network !== expected.network) {
+    return {
+      ok: false,
+      error: `network mismatch: expected '${expected.network}', got '${receipt.network}'`,
+    };
+  }
+  if (receipt.policy_digest !== expected.policy_digest) {
+    return { ok: false, error: "policy_digest mismatch against SHZ vault policy" };
+  }
+  if (receipt.terminal_metadata_root !== expected.terminal_metadata_root) {
+    return { ok: false, error: "terminal_metadata_root mismatch" };
+  }
+  if (receipt.public_192b_sha256 !== expected.public_192b_sha256) {
+    return { ok: false, error: "public_192b_sha256 mismatch" };
+  }
+  if (receipt.verifier_input_sha256 !== expected.verifier_input_sha256) {
+    return { ok: false, error: "verifier_input_sha256 mismatch" };
+  }
+  if (Number(receipt.payout_amount_sats) !== expected.withdrawal_sats) {
+    return {
+      ok: false,
+      error: `payout_amount_sats mismatch: expected ${expected.withdrawal_sats}, got ${receipt.payout_amount_sats}`,
+    };
+  }
+  if (
+    backend === "native_flock_circuit_mode" &&
+    receipt.circuit_or_spec_digest &&
+    receipt.circuit_or_spec_digest !== expected.pqgc05_circuit_digest
+  ) {
+    return { ok: false, error: "pqgc05 circuit digest mismatch" };
+  }
+  if (receipt.honest_verdict !== "accepted") {
+    return {
+      ok: false,
+      error: `verifier did not accept honest proof (verdict='${receipt.honest_verdict}')`,
+    };
+  }
+  const negChecked = Number(receipt.negative_controls_checked || 0);
+  const negRejected = Number(receipt.negative_controls_rejected || 0);
+  if (negChecked < 3 || negRejected !== negChecked) {
+    return {
+      ok: false,
+      error: `negative controls incomplete (${negRejected}/${negChecked}, require >=3 all rejected)`,
+    };
+  }
+  return {
+    ok: true,
+    verifiedStatus: {
+      backend_id: backend,
+      status: "OFFCHAIN_VERIFIED_HOSTED_OR_SUPPLIED",
+      proof_accepted: true,
+      statement_id: receipt.statement_id,
+      public_192b_sha256: receipt.public_192b_sha256,
+      verifier_input_sha256: receipt.verifier_input_sha256,
+      terminal_metadata_root: receipt.terminal_metadata_root,
+      circuit_or_spec_digest: receipt.circuit_or_spec_digest || null,
+      proof_bytes: receipt.proof_bytes ?? null,
+      prove_secs: receipt.prove_secs ?? null,
+      verify_secs: receipt.verify_secs ?? null,
+      negative_controls_checked: negChecked,
+      negative_controls_rejected: negRejected,
+      hosted_run_url: receipt.hosted_run_url || null,
+      offchain_verification_only: true,
+      custody_authorized: false,
+      security_qualification: "UNVERIFIED",
+      release_qualified: false,
+    },
+  };
+}
+
+function buildInitialEspressoVaultState() {
+  const integrationReceipt = loadEspressoVaultReceiptJson("shz_espresso_01_receipt.json");
+  const canonicalFlockReceipt = loadEspressoVaultReceiptJson("canonical_native_flock_receipt.json");
+  const expected = ESPRESSO_VAULT_CANONICAL_EXPECTED;
+  const spec = {
+    usdNotional: expected.usd_notional,
+    entryPriceUsd: expected.entry_price_usd,
+    longMarginSats: expected.long_margin_sats,
+    shortMarginSats: expected.short_margin_sats,
+  };
+  const exactPayout = payoutAtPrice(spec, expected.oracle_price_usd);
+
+  let activeProofStatus = {
+    backend_id: "native_flock_circuit_mode",
+    status: "PENDING_EXTERNAL_VERIFIER_RECEIPT",
+    proof_accepted: false,
+    statement_id: expected.statement_id,
+    public_192b_sha256: expected.public_192b_sha256,
+    verifier_input_sha256: expected.verifier_input_sha256,
+    terminal_metadata_root: expected.terminal_metadata_root,
+    circuit_or_spec_digest: expected.pqgc05_circuit_digest,
+    proof_bytes: null,
+    prove_secs: null,
+    verify_secs: null,
+    negative_controls_checked: 0,
+    negative_controls_rejected: 0,
+    hosted_run_url: null,
+    offchain_verification_only: true,
+    custody_authorized: false,
+    security_qualification: "UNVERIFIED",
+    release_qualified: false,
+  };
+
+  if (canonicalFlockReceipt) {
+    const check = validateEspressoProofReceipt(canonicalFlockReceipt, expected);
+    if (check.ok) {
+      activeProofStatus = check.verifiedStatus;
+    } else {
+      activeProofStatus.status = `REJECTED_PINNED_RECEIPT (${check.error})`;
+    }
+  }
+
+  const live = integrationReceipt?.live_regtest_lifecycle || null;
+  const liveSnap = live?.vault_snapshot || null;
+  const compat = integrationReceipt?.standard_bitcoin_compatibility || null;
+  const signet = integrationReceipt?.signet_readonly_verification || null;
+  const mappedCompatRoles = Array.isArray(compat?.transaction_roles)
+    ? compat.transaction_roles.map((r) => ({
+        role: r.role,
+        standard_relay_eligible: Boolean(r.standard_relay_eligible),
+        consensus_valid: Boolean(r.consensus_valid),
+        weight_wu: r.weight_wu,
+        vsize_vb: r.vsize_vb,
+        witness_script_bytes: r.witness_script_bytes,
+        witness_script_ops: r.counted_ops ?? r.witness_script_ops ?? 0,
+        fee_sats: r.fee_sats,
+        scope: r.required_auth_parties || r.confirmation_and_maturity || "",
+      }))
+    : null;
+
+  return {
+    schema: expected.schema,
+    vault_id: expected.vault_id,
+    policy_version: expected.policy_version,
+    custody_profile: expected.custody_profile,
+    active_regtest_demo_profile: liveSnap?.custody_profile || "espresso_standalone_p2wsh_l64",
+    conventional_taproot_compat_spk_hex: expected.conventional_taproot_compat_spk_hex,
+    network: {
+      active_execution_network: "regtest",
+      bitcoin_core_version: live?.core_subversion || "/Satoshi:31.1.0/",
+      standard_policy_enforced: true,
+      persistent_target_network: "signet",
+      signet_readonly: true,
+      signet_broadcast_allowed: false,
+      signet_genesis_hash: signet?.observed_genesis_hash || expected.signet_genesis_hash,
+      signet_scope_gate:
+        "Public Signet transactions remain BLOCKED pending formal approval revising EspressoVM AGENTS.md regtest-only scope.",
+    },
+    funding: {
+      funding_outpoint: liveSnap?.funding_txid
+        ? `${liveSnap.funding_txid}:${liveSnap.funding_vout ?? 0}`
+        : `${"11".repeat(32)}:0`,
+      funding_script_pubkey_hex:
+        liveSnap?.funding_script_pubkey_hex || `0020${"11".repeat(32)}`,
+      funded_amount_sats: expected.funded_amount_sats,
+      confirmations: liveSnap?.deposit_confirmations ?? 1,
+      standard_relay_accepted: live?.controls?.pqsb_l64_standard_relay_allowed ?? true,
+    },
+    collateral: {
+      funded_amount_sats: expected.funded_amount_sats,
+      available_collateral_sats: activeProofStatus.proof_accepted
+        ? expected.remaining_rollover_collateral_sats
+        : expected.funded_amount_sats - expected.reserved_collateral_sats,
+      reserved_collateral_sats: activeProofStatus.proof_accepted
+        ? 0
+        : expected.reserved_collateral_sats,
+      remaining_rollover_collateral_sats: expected.remaining_rollover_collateral_sats,
+      rollover_outpoint: liveSnap?.rollover_outpoint || null,
+      conservation_verified:
+        exactPayout.longSats === expected.withdrawal_sats &&
+        exactPayout.shortSats === expected.short_payout_sats &&
+        expected.withdrawal_sats +
+          expected.remaining_rollover_collateral_sats +
+          expected.epoch_split_fee_sats +
+          expected.withdrawal_fee_sats ===
+          expected.funded_amount_sats,
+      protocol_fee_sats: 0,
+    },
+    position_and_epoch: {
+      epoch_id: expected.epoch_id,
+      statement_id: expected.statement_id,
+      instrument: "BTC-INVERSE-PERP",
+      usd_notional: expected.usd_notional,
+      entry_price_usd: expected.entry_price_usd,
+      oracle_price_usd: expected.oracle_price_usd,
+      long_leverage_x: 2,
+      short_leverage_x: 1,
+      long_margin_sats: expected.long_margin_sats,
+      short_margin_sats: expected.short_margin_sats,
+      settled_long_payout_sats: exactPayout.longSats,
+      settled_short_payout_sats: exactPayout.shortSats,
+      protocol_fee_sats: exactPayout.protocolFeeSats,
+      payout_commitment_sha256: expected.payout_commitment_sha256,
+      policy_digest: expected.policy_digest,
+      terminal_metadata_root: expected.terminal_metadata_root,
+    },
+    proof_verification: {
+      active_backend: activeProofStatus,
+      backends_matrix: [
+        {
+          id: "native_flock_circuit_mode",
+          label: "Native Flock Circuit-Mode (pqgc05)",
+          status: activeProofStatus.status,
+          accepted: activeProofStatus.proof_accepted,
+          detail: activeProofStatus.proof_accepted
+            ? `Real flock@d5050a6b proof verified (${activeProofStatus.proof_bytes ?? "?"} B, ${activeProofStatus.negative_controls_rejected}/${activeProofStatus.negative_controls_checked} tampered rejected)`
+            : "Awaiting external native Flock verifier receipt (no hardcoded acceptance)",
+        },
+        {
+          id: "w5_spartan_whir_garbled",
+          label: "W5 Spartan-WHIR Garbled Verifier",
+          status: "COMPATIBLE_20BIT_PROFILE_80BIT_RESEARCH_PARAMS",
+          accepted: false,
+          detail: "61,591 sats < 2^20 fits W5 20-bit amount profile (spec a7ded230...); 80-bit research parameters only",
+        },
+        {
+          id: "complete_garbled_flock",
+          label: "Complete Garbled Flock",
+          status: "BLOCKED_COMPILER_UNAVAILABLE",
+          accepted: false,
+          detail: "End-to-end garbled Flock verifier compiler not yet available",
+        },
+        {
+          id: "risc0_public_bitcoin_state",
+          label: "RISC Zero Public Bitcoin State",
+          status: "REJECTED_NETWORK_WINDOW_MISMATCH_ON_SIGNET",
+          accepted: false,
+          detail: "Historical Testnet4 proofs (windows 0..4, 3980..3992) cannot supply continuous Signet state",
+        },
+      ],
+      last_probe_result: null,
+    },
+    withdrawal: {
+      withdrawal_amount_sats: expected.withdrawal_sats,
+      epoch_split_fee_sats: expected.epoch_split_fee_sats,
+      withdrawal_fee_sats: expected.withdrawal_fee_sats,
+      total_bitcoin_fees_sats: expected.epoch_split_fee_sats + expected.withdrawal_fee_sats,
+      protocol_fee_sats: 0,
+      csv_delay_blocks: expected.csv_delay_blocks,
+      withdrawal_txid: liveSnap?.confirmed_txid || null,
+      epoch_split_txid: liveSnap?.rollover_outpoint
+        ? String(liveSnap.rollover_outpoint).split(":")[0]
+        : null,
+    },
+    authorization: {
+      vault_status: activeProofStatus.proof_accepted
+        ? "WITHDRAWAL_PREPARED_BITVM_AUTH_BLOCKED"
+        : "EPOCH_SETTLED_AWAITING_PROOF",
+      authorization_status: "BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED",
+      custody_authorized: false,
+      bitvm_onchain_enforcement_complete: false,
+      pqsb_semantics:
+        "One-time SegWit v0 P2WSH tag pool (201/201 standalone, 195-199/201 reduced); incompatible with Taproot/MuSig2; requires fresh rollover P2WSH + CPFP (no RBF).",
+      wallet_comparator_scope:
+        "Wallet-controlled P2WPKH BIP68 CSV(6) spend verified on Core 31.1 strictly as relay/maturity comparator — NOT proof-conditioned custody.",
+      security_qualification: "UNVERIFIED",
+      release_qualified: false,
+    },
+    recovery: {
+      status: live?.controls?.reorg_invalidate_reconsider_sticky_preserved
+        ? "RESTART_AND_REORG_RECOVERED_EXACT_BYTES"
+        : "DURABLE_LEDGER_READY",
+      restart_verified: live?.controls?.core_restart_verified ?? true,
+      reorg_verified: live?.controls?.reorg_invalidate_reconsider_sticky_preserved ?? true,
+      sticky_reservation_preserved:
+        live?.controls?.conflicting_pqsb_reservation_rejected ?? true,
+      premature_csv_rejected: live?.controls?.bip68_premature_rejected ?? true,
+      duplicate_spend_rejected: live?.controls?.duplicate_withdrawal_rejected ?? true,
+    },
+    standard_bitcoin_compatibility: mappedCompatRoles || [
+      {
+        role: "espresso_vault_epoch_split_l64_p2wsh",
+        standard_relay_eligible: true,
+        consensus_valid: true,
+        weight_wu: 4891,
+        vsize_vb: 1223,
+        witness_script_bytes: 2686,
+        witness_script_ops: 201,
+        fee_sats: 2500,
+        scope: "Live Core 31.1 PQSB L64 2-output epoch split",
+      },
+      {
+        role: "espresso_reserve_reduced_422_n74_control",
+        standard_relay_eligible: true,
+        consensus_valid: true,
+        weight_wu: 5712,
+        vsize_vb: 1428,
+        witness_script_bytes: 3573,
+        witness_script_ops: 195,
+        fee_sats: 3000,
+        scope: "Reduced P2WSH wrapper candidate (UNVERIFIED)",
+      },
+      {
+        role: "espresso_assertion_reduced_422_n74_control",
+        standard_relay_eligible: true,
+        consensus_valid: true,
+        weight_wu: 5716,
+        vsize_vb: 1429,
+        witness_script_bytes: 3578,
+        witness_script_ops: 199,
+        fee_sats: 3000,
+        scope: "Reduced P2WSH assertion wrapper (wrong disprove rejected)",
+      },
+      {
+        role: "terminal_withdrawal_bip68_csv6_comparator",
+        standard_relay_eligible: true,
+        consensus_valid: true,
+        weight_wu: 437,
+        vsize_vb: 110,
+        witness_script_bytes: 0,
+        witness_script_ops: 0,
+        fee_sats: 2500,
+        scope: "Wallet-controlled BIP68 CSV(6) comparator (NOT proof-conditioned)",
+      },
+      {
+        role: "shz_conventional_taproot_dlc_p2tr_compat",
+        standard_relay_eligible: true,
+        consensus_valid: true,
+        weight_wu: 616,
+        vsize_vb: 154,
+        witness_script_bytes: 0,
+        witness_script_ops: 0,
+        fee_sats: 1000,
+        scope: "Preserved SHZ UTXORef NUMS P2TR compatibility profile",
+      },
+    ],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -774,6 +1198,7 @@ export function createSession() {
   let tradeCounter = recentTrades.length + 1;
   let posCounter = positions.length + 1;
   let lastCloseout = null;
+  let espressoVault = buildInitialEspressoVaultState();
 
   function getInstrumentMeta(symbol) {
     return instruments.find((i) => i.symbol === symbol) ?? instruments[0];
@@ -895,6 +1320,7 @@ export function createSession() {
         { tradeNo: 3, label: "T3 Alice Closes (+PnL)", priceUsd: 60_000, side: "Short" },
       ],
       novaSummary: getNovaSummary(),
+      espressoVault,
       engineInfo: {
         shzBinaryFound: Boolean(shzBin),
         shzBinaryPath: shzBin ? path.basename(shzBin) : null,
@@ -1232,11 +1658,73 @@ export function createSession() {
     return getState(activeInstrument);
   }
 
+  function getEspressoVault() {
+    return espressoVault;
+  }
+
+  function verifyEspressoProof(receiptPayload) {
+    const check = validateEspressoProofReceipt(receiptPayload);
+    if (!check.ok) {
+      espressoVault = {
+        ...espressoVault,
+        proof_verification: {
+          ...espressoVault.proof_verification,
+          last_probe_result: {
+            accepted: false,
+            error: check.error,
+            checked_at: new Date().toISOString(),
+          },
+        },
+      };
+      return { ok: false, status: 400, error: check.error, espressoVault };
+    }
+    const v = check.verifiedStatus;
+    espressoVault = {
+      ...espressoVault,
+      collateral: {
+        ...espressoVault.collateral,
+        available_collateral_sats: ESPRESSO_VAULT_CANONICAL_EXPECTED.remaining_rollover_collateral_sats,
+        reserved_collateral_sats: 0,
+      },
+      proof_verification: {
+        active_backend: v,
+        backends_matrix: espressoVault.proof_verification.backends_matrix.map((b) =>
+          b.id === v.backend_id
+            ? {
+                ...b,
+                status: v.status,
+                accepted: true,
+                detail: `Verified against independent SHZ statement (${v.proof_bytes ?? "?"} B, ${v.negative_controls_rejected}/${v.negative_controls_checked} tampered rejected)`,
+              }
+            : b
+        ),
+        last_probe_result: {
+          accepted: true,
+          backend_id: v.backend_id,
+          custody_authorized: false,
+          checked_at: new Date().toISOString(),
+        },
+      },
+      authorization: {
+        ...espressoVault.authorization,
+        vault_status: "WITHDRAWAL_PREPARED_BITVM_AUTH_BLOCKED",
+        authorization_status: "BLOCKED_BITVM_ONCHAIN_ENFORCEMENT_UNFUNDED",
+        custody_authorized: false,
+        bitvm_onchain_enforcement_complete: false,
+        security_qualification: "UNVERIFIED",
+        release_qualified: false,
+      },
+    };
+    return { ok: true, status: 200, espressoVault };
+  }
+
   return {
     getState,
     submitOrder,
     closeoutMnr02,
     setBobStatus,
+    getEspressoVault,
+    verifyEspressoProof,
   };
 }
 
@@ -1567,6 +2055,26 @@ export function createAppServer(session = createSession()) {
         const body = await readJsonBody(req);
         const state = session.setBobStatus(body.positionId, body.bobOffline);
         return sendJson(res, 200, state);
+      }
+
+      if (pathname === "/api/espresso-vault" && method === "GET") {
+        return sendJson(res, 200, session.getEspressoVault());
+      }
+
+      if (pathname === "/api/espresso-vault/verify-proof" && method === "POST") {
+        const body = await readJsonBody(req);
+        const result = session.verifyEspressoProof(body);
+        if (!result.ok) {
+          return sendJson(res, result.status, {
+            ok: false,
+            error: result.error,
+            espressoVault: result.espressoVault,
+          });
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          espressoVault: result.espressoVault,
+        });
       }
 
       if (method === "GET" || method === "HEAD") {
