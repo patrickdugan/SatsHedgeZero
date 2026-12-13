@@ -1,0 +1,80 @@
+{
+  "canonical_authoritative_accepted": true,
+  "canonical_fm06_frame_bytes": 167360,
+  "canonical_fm06_frame_sha256": "6a747497c7e694bd3ebef57e214044b725f5634be76113265bdefcb11b728b61",
+  "canonical_prove_ms": 1889,
+  "canonical_shz_circuit_digest": "f42aa1d23be87bcfa3bcf8e77fb46af64492f97645b7f6241976a8a78fd840b4",
+  "canonical_shz_rows": 30,
+  "canonical_shz_statement_id": "shz-espresso-01-canonical-epoch-0001",
+  "canonical_verify_ms": 1381,
+  "custody_authorized": false,
+  "dual_copy_outpoint_substitution_attack": {
+    "authoritative_verifier_exit_code": 3,
+    "authoritative_verifier_rejects_substitution": true,
+    "authoritative_verifier_status": "crypto_rejected",
+    "canonical_sha256_messages_unchanged": true,
+    "mutated_words": [
+      23,
+      28
+    ],
+    "raw_relation_accepts_peer_record": true
+  },
+  "flock_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+  "malformed_fm06_parser_controls": {
+    "all_classified_parser_rejected": true,
+    "controls_tested": 15,
+    "separate_process_bad_magic_exit_code": 2
+  },
+  "milestone": "PQGC-06-B",
+  "numeric_boundary_controls": [
+    {
+      "case": "payout_1_sat_valid",
+      "expected_accept": true,
+      "observed_status": "accepted"
+    },
+    {
+      "case": "fee_equals_max_fee_valid",
+      "expected_accept": true,
+      "observed_status": "accepted"
+    },
+    {
+      "case": "fee_exceeds_max_fee_rejected",
+      "expected_accept": false,
+      "observed_status": "crypto_rejected"
+    },
+    {
+      "case": "csv_below_dispute_window_rejected",
+      "expected_accept": false,
+      "observed_status": "crypto_rejected"
+    },
+    {
+      "case": "payout_above_max_money_rejected",
+      "expected_accept": false,
+      "observed_status": "record_rejected"
+    }
+  ],
+  "offchain_verification_only": true,
+  "pqgc05_29row_reference_circuit_digest": "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1",
+  "release_qualified": false,
+  "schema": "pqgc06-authoritative-flock-boundary/v1",
+  "security_qualification": "UNVERIFIED",
+  "semantic_negative_controls": [
+    {
+      "authoritative_verify_status": "crypto_rejected",
+      "name": "diverted_beneficiary",
+      "self_verify_status": "crypto_rejected"
+    },
+    {
+      "authoritative_verify_status": "crypto_rejected",
+      "name": "shortened_csv_5",
+      "self_verify_status": "crypto_rejected"
+    },
+    {
+      "authoritative_verify_status": "crypto_rejected",
+      "name": "mismatched_payout_minus_1_sat",
+      "self_verify_status": "crypto_rejected"
+    }
+  ],
+  "separate_os_processes": true,
+  "wire_codec": "FM06_strict_bounded_bincode_max_336KiB"
+}

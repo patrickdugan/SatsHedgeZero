@@ -594,17 +594,34 @@ function buildInitialEspressoVaultState() {
   const compat = integrationReceipt?.standard_bitcoin_compatibility || null;
   const signet = integrationReceipt?.signet_readonly_verification || null;
   const mappedCompatRoles = Array.isArray(compat?.transaction_roles)
-    ? compat.transaction_roles.map((r) => ({
-        role: r.role,
-        standard_relay_eligible: Boolean(r.standard_relay_eligible),
-        consensus_valid: Boolean(r.consensus_valid),
-        weight_wu: r.weight_wu,
-        vsize_vb: r.vsize_vb,
-        witness_script_bytes: r.witness_script_bytes,
-        witness_script_ops: r.counted_ops ?? r.witness_script_ops ?? 0,
-        fee_sats: r.fee_sats,
-        scope: r.required_auth_parties || r.confirmation_and_maturity || "",
-      }))
+    ? [
+        ...compat.transaction_roles.map((r) => ({
+          role: r.role,
+          standard_relay_eligible: Boolean(r.standard_relay_eligible),
+          consensus_valid: Boolean(r.consensus_valid),
+          weight_wu: r.weight_wu,
+          vsize_vb: r.vsize_vb,
+          witness_script_bytes: r.witness_script_bytes,
+          witness_script_ops: r.counted_ops ?? r.witness_script_ops ?? 0,
+          fee_sats: r.fee_sats,
+          scope: r.required_auth_parties || r.confirmation_and_maturity || "",
+        })),
+        ...(Array.isArray(signetDisputeRaw?.transaction_roles)
+          ? signetDisputeRaw.transaction_roles
+              .filter((r) => String(r.role).startsWith("3"))
+              .map((r) => ({
+                role: r.role,
+                standard_relay_eligible: Boolean(r.standard_relay_eligible),
+                consensus_valid: Boolean(r.consensus_valid),
+                weight_wu: r.weight_wu,
+                vsize_vb: r.vsize_vb,
+                witness_script_bytes: r.witness_script_bytes,
+                witness_script_ops: r.counted_ops ?? 0,
+                fee_sats: r.fee_sats,
+                scope: r.confirmation_and_maturity || "Isolated BIP-325 Signet causal BitVM staging",
+              }))
+          : []),
+      ]
     : null;
 
   return {

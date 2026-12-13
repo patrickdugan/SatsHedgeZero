@@ -32,6 +32,8 @@ pub const TESTNET4_GENESIS_HASH: &str =
     "00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043";
 pub const PQGC05_GOLDEN_CIRCUIT_DIGEST: &str =
     "8201823c95df8c1ec11116c0d4999e2d8d35eba0e1e02fdf3aeb47e12b39eac1";
+pub const SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST: &str =
+    "f42aa1d23be87bcfa3bcf8e77fb46af64492f97645b7f6241976a8a78fd840b4";
 pub const W5_VERIFIER_SPEC_SHA256: &str =
     "a7ded230f71d21671acd425da3018fd1f295950671cccbe11f30919a2332d181";
 pub const W5_MAX_AMOUNT_SATS: u64 = (1u64 << 20) - 1;
@@ -1323,9 +1325,13 @@ pub fn verify_pqgc06_receipt_json(
             }))
         }
         "pqgc06-authoritative-flock-boundary/v1" => {
+            let cdig = v
+                .get("canonical_shz_circuit_digest")
+                .and_then(|x| x.as_str())
+                .unwrap_or("");
             if v.get("separate_os_processes").and_then(|x| x.as_bool()) != Some(true)
-                || v.get("canonical_shz_circuit_digest").and_then(|x| x.as_str())
-                    != Some(PQGC05_GOLDEN_CIRCUIT_DIGEST)
+                || (cdig != SHZ_CANONICAL_30ROW_CIRCUIT_DIGEST
+                    && cdig != PQGC05_GOLDEN_CIRCUIT_DIGEST)
                 || v.get("canonical_authoritative_accepted").and_then(|x| x.as_bool()) != Some(true)
                 || v.pointer("/dual_copy_outpoint_substitution_attack/authoritative_verifier_rejects_substitution")
                     .and_then(|x| x.as_bool())

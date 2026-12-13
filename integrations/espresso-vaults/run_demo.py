@@ -140,8 +140,8 @@ def rebuild_bundle(espressovm_commit: str, pqsb_commit: str, zk_rusto_commit: st
         "hosted_native_flock_run_url": hosted_run_url,
         "files": entries,
     }
-    BUNDLE_PATH.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    SHA256SUMS_PATH.write_text("\n".join(sha_lines) + "\n", encoding="utf-8")
+    BUNDLE_PATH.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    SHA256SUMS_PATH.write_text("\n".join(sha_lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def run_demo(toolchain: str | None = None, skip_bundle: bool = False) -> dict:

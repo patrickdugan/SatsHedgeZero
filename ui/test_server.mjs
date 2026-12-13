@@ -308,6 +308,19 @@ describe("SatsHedgeZero Terminal HTTP API & Exact Protocol Parity", () => {
       "VERIFIED_REAL_GSV_AUTHORITY_GYM"
     );
     assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.pqgc06_flock_boundary.status,
+      "VERIFIED_AUTHORITATIVE_FLOCK_FM06_BOUNDARY"
+    );
+    assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.pqgc06_flock_boundary.dual_copy_outpoint_rejected,
+      true
+    );
+    assert.ok(
+      okJson.espressoVault.standard_bitcoin_compatibility.some(
+        (r) => r.role === "3b_signet_bitvm_causal_disprove_slash" && r.standard_relay_eligible === true
+      )
+    );
+    assert.equal(
       okJson.espressoVault.signet_staging_and_assurance.lean_formal_verification.status,
       "VERIFIED_6_OF_6_ARRANGEMENT_AND_QROM_GAP"
     );
