@@ -26,7 +26,7 @@ use shz_whir_batch_settlement::{
         DEFAULT_FEE_ACCOUNT_ID, LedgerVariant, REL_WHIR_REC_PROBE_V1_ID,
         build_chained_epoch_shard_witnesses, build_cleared_ledger_witness,
         cold_verify_field_public_proof, prove_clearing_ledger_v2_witness,
-        prove_whir_recursive_probe_v1, synth_clearing_ledger_v2,
+        prove_bip340_auth_v1, prove_whir_recursive_probe_v1, prove_whir_recursive_probe_v2, synth_clearing_ledger_v2, REL_WHIR_REC_PROBE_V2_ID,
     },
     experimental_micro::{
         cold_verify_micro_artifact, generate_micro_step_input, prove_micro_step_with_profile,
@@ -658,6 +658,65 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                 backend,
             )?))
         }
+        "prove-bip340-auth" => {
+            let mode = flag_opt(&args, "--mode").unwrap_or_else(|| "oracle_frost".to_owned());
+            let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => WhirProfile::R2F64P24,
+            };
+            let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
+            Ok(Some(prove_bip340_auth_v1(
+                &mode,
+                &out_dir,
+                profile,
+                key_cache.as_deref(),
+                backend,
+            )?))
+        }
+        "prove-rec-probe-v2" => {
+            let queries: usize = flag_opt(&args, "--queries")
+                .map(|s| s.parse().map_err(|_| "invalid --queries".to_owned()))
+                .transpose()?
+                .unwrap_or(32);
+            let depth: usize = flag_opt(&args, "--depth")
+                .map(|s| s.parse().map_err(|_| "invalid --depth".to_owned()))
+                .transpose()?
+                .unwrap_or(18);
+            let sumcheck_rounds: usize = flag_opt(&args, "--sumcheck-rounds")
+                .map(|s| s.parse().map_err(|_| "invalid --sumcheck-rounds".to_owned()))
+                .transpose()?
+                .unwrap_or(8);
+            let out_dir = PathBuf::from(flag_val(&args, "--out-dir")?);
+            let profile = match flag_opt(&args, "--whir-profile") {
+                Some(p) => WhirProfile::parse(&p)?,
+                None => WhirProfile::R2F64P24,
+            };
+            let key_cache = flag_opt(&args, "--key-cache").map(PathBuf::from);
+            let backend = parse_backend_flags(&args)?;
+            Ok(Some(prove_whir_recursive_probe_v2(
+                queries,
+                depth,
+                sumcheck_rounds,
+                &out_dir,
+                profile,
+                key_cache.as_deref(),
+                backend,
+            )?))
+        }
+        "equivalence-audit" => {
+            let rep = shz_whir_batch_settlement::equivalence_audit::run_canonical_equivalence_audit()?;
+            if let Some(p) = flag_opt(&args, "--out") {
+                let p = PathBuf::from(p);
+                if let Some(par) = p.parent() {
+                    fs::create_dir_all(par).map_err(|e| format!("mkdir: {e}"))?;
+                }
+                fs::write(&p, serde_json::to_string_pretty(&rep).unwrap())
+                    .map_err(|e| format!("write eq audit: {e}"))?;
+            }
+            Ok(Some(rep))
+        }
         "prove-rec-probe" => {
             let queries: usize = flag_opt(&args, "--queries")
                 .map(|s| s.parse().map_err(|_| "invalid --queries".to_owned()))
@@ -809,6 +868,30 @@ fn run() -> Result<Option<serde_json::Value>, String> {
                     &artifact_dir,
                     &vk_bin,
                     REL_WHIR_REC_PROBE_V1_ID,
+                )?))
+            } else if kind == "whir_recursive_probe_v2" {
+                Ok(Some(cold_verify_field_public_proof(
+                    &artifact_dir,
+                    &vk_bin,
+                    REL_WHIR_REC_PROBE_V2_ID,
+                )?))
+            } else if kind == "bip340_single" {
+                Ok(Some(cold_verify_field_public_proof(
+                    &artifact_dir,
+                    &vk_bin,
+                    shz_whir_batch_settlement::bip340_r1cs::REL_BIP340_SINGLE_V1_ID,
+                )?))
+            } else if kind == "bip340_oracle_frost" {
+                Ok(Some(cold_verify_field_public_proof(
+                    &artifact_dir,
+                    &vk_bin,
+                    shz_whir_batch_settlement::bip340_r1cs::REL_BIP340_ORACLE_FROST_AUTH_V1_ID,
+                )?))
+            } else if kind == "bip340_dynamic" {
+                Ok(Some(cold_verify_field_public_proof(
+                    &artifact_dir,
+                    &vk_bin,
+                    shz_whir_batch_settlement::bip340_r1cs::REL_BIP340_DYNAMIC_PUBKEY_V1_ID,
                 )?))
             } else {
                 Ok(Some(cold_verify_artifact(&artifact_dir, &vk_bin, &kind)?))

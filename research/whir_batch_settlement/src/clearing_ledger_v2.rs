@@ -78,8 +78,12 @@ pub const REL_V2_P2FILLS_SHASTATE_ID: &str = "experimental/shz-auction-ledger-p2
 pub const REL_V3_P2STATE_DIRECT_ID: &str = "experimental/shz-auction-ledger-p2state-naive/v2";
 pub const REL_V4_P2_SORTED_ID: &str = "experimental/shz-auction-ledger-p2-sorted/v2";
 pub const REL_V5_P2_SORTED_BTC_ID: &str = "experimental/shz-auction-ledger-p2-btc/v2";
+pub const REL_V5_P2_SORTED_BTC_V3_ID: &str = "experimental/shz-auction-ledger-p2-btc/v3";
 pub const REL_EPOCH_MERGER_V2_ID: &str = "experimental/shz-auction-epoch-merger/v2";
 pub const REL_WHIR_REC_PROBE_V1_ID: &str = "experimental/shz-whir-recursive-probe/v1";
+pub const REL_V6_P2_SORTED_BTC_BIP340_ID: &str = "experimental/shz-auction-ledger-p2-btc-bip340/v3";
+pub const REL_V5_LNMJNL01_BRIDGE_ID: &str = "experimental/shz-auction-ledger-lnmjnl01-bridge/v3";
+pub const REL_WHIR_REC_PROBE_V2_ID: &str = "experimental/shz-whir-recursive-probe/v2";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LedgerVariant {
@@ -93,6 +97,12 @@ pub enum LedgerVariant {
     V4P2SortedMultiset,
     /// Gate B #5: Variant 4 + shared-oracle epoch settlement with a Bitcoin-facing SHA-256 commitment.
     V5P2SortedBtcSha,
+    /// Gate B/C v3: 3-way (A,B,C)-balanced nnz-sparse Variant 5 (M=256<=2^21 vdom, M=512<=2^20 cons).
+    V5P2SortedBtcShaV3,
+    /// SHZ-AUCTION-03: V5v3 clearing ledger + REAL in-circuit BIP-340 Oracle Attestation AND FROST Vault Auth.
+    V6P2SortedBtcBip340,
+    /// SHZ-AUCTION-03: V5v3 clearing ledger + canonical 276B LNMJNL01 journal header verified & bound in-circuit.
+    V5LnmJournalBridge,
 }
 
 impl LedgerVariant {
@@ -103,6 +113,9 @@ impl LedgerVariant {
             "v3_p2state_direct" => Ok(Self::V3P2StateDirectScan),
             "v4_p2_sorted" => Ok(Self::V4P2SortedMultiset),
             "v5_p2_sorted_btc" => Ok(Self::V5P2SortedBtcSha),
+            "v5_p2_sorted_btc_v3" => Ok(Self::V5P2SortedBtcShaV3),
+            "v6_p2_sorted_btc_bip340" => Ok(Self::V6P2SortedBtcBip340),
+            "v5_lnmjnl01_bridge" => Ok(Self::V5LnmJournalBridge),
             other => Err(format!(
                 "unknown v2 ledger variant '{other}' (expected v1_sha256_repaired | v2_p2fills_shastate | v3_p2state_direct | v4_p2_sorted | v5_p2_sorted_btc)"
             )),
@@ -116,6 +129,9 @@ impl LedgerVariant {
             Self::V3P2StateDirectScan => "v3_p2state_direct",
             Self::V4P2SortedMultiset => "v4_p2_sorted",
             Self::V5P2SortedBtcSha => "v5_p2_sorted_btc",
+            Self::V5P2SortedBtcShaV3 => "v5_p2_sorted_btc_v3",
+            Self::V6P2SortedBtcBip340 => "v6_p2_sorted_btc_bip340",
+            Self::V5LnmJournalBridge => "v5_lnmjnl01_bridge",
         }
     }
 
@@ -126,6 +142,9 @@ impl LedgerVariant {
             Self::V3P2StateDirectScan => REL_V3_P2STATE_DIRECT_ID,
             Self::V4P2SortedMultiset => REL_V4_P2_SORTED_ID,
             Self::V5P2SortedBtcSha => REL_V5_P2_SORTED_BTC_ID,
+            Self::V5P2SortedBtcShaV3 => REL_V5_P2_SORTED_BTC_V3_ID,
+            Self::V6P2SortedBtcBip340 => REL_V6_P2_SORTED_BTC_BIP340_ID,
+            Self::V5LnmJournalBridge => REL_V5_LNMJNL01_BRIDGE_ID,
         }
     }
 
@@ -144,7 +163,7 @@ impl LedgerVariant {
     pub fn emits_btc_sha256_commit(self) -> bool {
         matches!(
             self,
-            Self::V1Sha256Repaired | Self::V2P2FillsShaState | Self::V5P2SortedBtcSha
+            Self::V1Sha256Repaired | Self::V2P2FillsShaState | Self::V5P2SortedBtcSha | Self::V5P2SortedBtcShaV3 | Self::V6P2SortedBtcBip340 | Self::V5LnmJournalBridge
         )
     }
 }
@@ -183,6 +202,28 @@ pub struct ClearedLedgerWitness {
     pub override_total_payout: Option<u64>,
     pub override_total_fee: Option<u64>,
     pub override_btc_commit_hex: Option<String>,
+    #[serde(default)]
+    pub override_oracle_sig64: Option<Vec<u8>>,
+    #[serde(default)]
+    pub override_frost_sig64: Option<Vec<u8>>,
+    #[serde(default)]
+    pub override_lnm_journal_276b: Option<Vec<u8>>,
+}
+
+/// Deterministic synthetic test BIP-340 keypair for pinned Oracle attestation (`V6P2SortedBtcBip340`).
+/// Contains zero real secrets.
+pub fn shz03_synth_oracle_keypair() -> ([u8; 32], [u8; 32]) {
+    let sk: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/synth-oracle-sk/v1").into();
+    let pk = crate::bip340_r1cs::bip340_pubkey_from_seckey(&sk).expect("valid synth oracle sk");
+    (sk, pk)
+}
+
+/// Deterministic synthetic test BIP-340 keypair for pinned FROST vault aggregate auth (`V6P2SortedBtcBip340`).
+/// Contains zero real secrets.
+pub fn shz03_synth_frost_vault_keypair() -> ([u8; 32], [u8; 32]) {
+    let sk: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/synth-frost-vault-sk/v1").into();
+    let pk = crate::bip340_r1cs::bip340_pubkey_from_seckey(&sk).expect("valid synth frost sk");
+    (sk, pk)
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -375,6 +416,9 @@ pub fn build_cleared_ledger_witness(
         override_total_payout: None,
         override_total_fee: None,
         override_btc_commit_hex: None,
+        override_oracle_sig64: None,
+        override_frost_sig64: None,
+        override_lnm_journal_276b: None,
     })
 }
 
@@ -534,6 +578,9 @@ pub fn build_chained_epoch_shard_witnesses(
             override_total_payout: None,
             override_total_fee: None,
             override_btc_commit_hex: None,
+            override_oracle_sig64: None,
+            override_frost_sig64: None,
+            override_lnm_journal_276b: None,
         });
     }
     Ok(out)
@@ -590,6 +637,9 @@ pub fn synth_clearing_ledger_v2(
     }
 
     let mut b = Builder::default();
+    if matches!(variant, LedgerVariant::V5P2SortedBtcShaV3 | LedgerVariant::V6P2SortedBtcBip340 | LedgerVariant::V5LnmJournalBridge) {
+        b.set_route_linear_to_c(true);
+    }
 
     // -------------------------------------------------------------------------
     // Component 1: Shared Oracle Header & Epoch Metadata
@@ -1211,7 +1261,6 @@ pub fn synth_clearing_ledger_v2(
     );
 
     let btc_sha_commit_bytes_opt: Option<[u8; 32]> = if variant.emits_btc_sha256_commit() {
-        // Compress into canonical 8-felt bridge preimage -> `SHA256("SHZ02BTC" || 8x4B)` = 40 bytes = STRICTLY 1 SHA-256 BLOCK!
         let mut bridge_in = Vec::with_capacity(16);
         bridge_in.extend_from_slice(&oracle_hdr_digest);
         bridge_in.extend_from_slice(&settlement_alloc_root);
@@ -1222,24 +1271,152 @@ pub fn synth_clearing_ledger_v2(
             &bridge_in,
             sparse_poseidon,
         );
-        let mut btc_msg = Builder::constant_bytes(b"SHZ02BTC");
-        for x in &btc_pre_felts {
-            btc_msg.extend_from_slice(&canonical_field_to_le_bytes(&mut b, x));
-        }
-        let btc_digest = b.sha256(&btc_msg);
 
-        let mut h = Sha256::new();
-        h.update(b"SHZ02BTC");
-        for x in &btc_pre_felts {
-            h.update(x.val.as_canonical_u32().to_le_bytes());
-        }
-        let expected_btc: [u8; 32] = if let Some(ref ov) = w.override_btc_commit_hex {
-            let raw = hex::decode(ov).map_err(|e| format!("override hex: {e}"))?;
-            raw.try_into().map_err(|_| "override must be 32 bytes")?
+        let (btc_digest, expected_btc) = if matches!(variant, LedgerVariant::V5LnmJournalBridge) {
+            // Canonical 276B LNMJNL01 header ingested & cryptographically bound inside R1CS!
+            let j_bytes_raw: [u8; 276] = if let Some(ref ov) = w.override_lnm_journal_276b {
+                ov.clone().try_into().map_err(|_| "override_lnm_journal_276b must be 276 bytes".to_owned())?
+            } else {
+                crate::equivalence_audit::build_canonical_lnmjnl01_for_ledger(w)
+            };
+            let j_bytes = b.input_bytes(&j_bytes_raw);
+            // 1. Canonical 8B magic "LNMJNL01"
+            b.constant_equal(&j_bytes[0..8], b"LNMJNL01");
+            // 2. Helper binding 8 LE journal bytes (64-bit u64) to (lo20, hi20) clearing ledger wires + upper 24 zero bits
+            let bind_u64_le_to_limbs20 = |b: &mut Builder, jb: &[crate::r1cs::Byte], lo: &Lc, hi: &Lc| {
+                let mut bits = Vec::with_capacity(64);
+                for byte in jb {
+                    bits.extend_from_slice(byte);
+                }
+                let mut lo_expr = Vec::with_capacity(22);
+                for i in 0..20 {
+                    if let Some(t) = bits[i].term(F::from_u32(1u32 << i)) {
+                        lo_expr.push(t);
+                    }
+                }
+                for &(col, coeff) in &lo.terms {
+                    lo_expr.push((col, -coeff));
+                }
+                b.linear_zero_raw(lo_expr);
+                let mut hi_expr = Vec::with_capacity(22);
+                for i in 0..20 {
+                    if let Some(t) = bits[20 + i].term(F::from_u32(1u32 << i)) {
+                        hi_expr.push(t);
+                    }
+                }
+                for &(col, coeff) in &hi.terms {
+                    hi_expr.push((col, -coeff));
+                }
+                b.linear_zero_raw(hi_expr);
+                for bit in &bits[40..64] {
+                    b.equal(*bit, crate::r1cs::Bit::constant(false));
+                }
+            };
+            // 3. Bind epoch (bytes 40..48), row_count (bytes 88..92), and cumulative (coll, pay, fee) (bytes 252..276)
+            {
+                let mut ep_bits = Vec::with_capacity(64);
+                for byte in &j_bytes[40..48] {
+                    ep_bits.extend_from_slice(byte);
+                }
+                let mut ep_expr = Vec::with_capacity(32);
+                for i in 0..30 {
+                    if let Some(t) = ep_bits[i].term(F::from_u32(1u32 << i)) {
+                        ep_expr.push(t);
+                    }
+                }
+                for &(col, coeff) in &epoch_id_lc.terms {
+                    ep_expr.push((col, -coeff));
+                }
+                b.linear_zero_raw(ep_expr);
+                for bit in &ep_bits[30..64] {
+                    b.equal(*bit, crate::r1cs::Bit::constant(false));
+                }
+            }
+            b.constant_equal(&j_bytes[88..92], &(w.fills.len() as u32).to_le_bytes());
+            bind_u64_le_to_limbs20(&mut b, &j_bytes[252..260], &tot_coll_lo, &tot_coll_hi);
+            bind_u64_le_to_limbs20(&mut b, &j_bytes[260..268], &tot_pay_lo, &tot_pay_hi);
+            bind_u64_le_to_limbs20(&mut b, &j_bytes[268..276], &tot_fee_lo, &tot_fee_hi);
+
+            // 4. Canonical 5-block SHA256(journal_276b) folded into public Bitcoin-facing commitment
+            let lnm_j_sha = b.sha256(&j_bytes);
+            let lnm_j_sha_native: [u8; 32] = Sha256::digest(&j_bytes_raw).into();
+            let mut btc_msg = Builder::constant_bytes(b"SHZ03JNL");
+            for x in &btc_pre_felts {
+                btc_msg.extend_from_slice(&canonical_field_to_le_bytes(&mut b, x));
+            }
+            btc_msg.extend_from_slice(&lnm_j_sha);
+            let dig = b.sha256(&btc_msg);
+
+            let mut h = Sha256::new();
+            h.update(b"SHZ03JNL");
+            for x in &btc_pre_felts {
+                h.update(x.val.as_canonical_u32().to_le_bytes());
+            }
+            h.update(&lnm_j_sha_native);
+            let exp: [u8; 32] = if let Some(ref ov) = w.override_btc_commit_hex {
+                let raw = hex::decode(ov).map_err(|e| format!("override hex: {e}"))?;
+                raw.try_into().map_err(|_| "override must be 32 bytes")?
+            } else {
+                h.finalize().into()
+            };
+            (dig, exp)
         } else {
-            h.finalize().into()
+            let mut btc_msg = Builder::constant_bytes(b"SHZ02BTC");
+            for x in &btc_pre_felts {
+                btc_msg.extend_from_slice(&canonical_field_to_le_bytes(&mut b, x));
+            }
+            let dig = b.sha256(&btc_msg);
+
+            let mut h = Sha256::new();
+            h.update(b"SHZ02BTC");
+            for x in &btc_pre_felts {
+                h.update(x.val.as_canonical_u32().to_le_bytes());
+            }
+            let exp: [u8; 32] = if let Some(ref ov) = w.override_btc_commit_hex {
+                let raw = hex::decode(ov).map_err(|e| format!("override hex: {e}"))?;
+                raw.try_into().map_err(|_| "override must be 32 bytes")?
+            } else {
+                h.finalize().into()
+            };
+            (dig, exp)
         };
         b.bind_public_bytes(&btc_digest, &expected_btc);
+
+        // SHZ-AUCTION-03 V6: Real in-circuit BIP-340 Oracle Attestation + FROST Vault Aggregate Auth!
+        if matches!(variant, LedgerVariant::V6P2SortedBtcBip340) {
+            let (ora_sk, ora_pk) = shz03_synth_oracle_keypair();
+            let (fr_sk, fr_pk) = shz03_synth_frost_vault_keypair();
+            // 1-block SHA-256 oracle attestation message derived directly from in-circuit oracle_hdr_digest
+            let mut ora_msg = Builder::constant_bytes(b"SHZ03ORA");
+            for x in &oracle_hdr_digest {
+                ora_msg.extend_from_slice(&canonical_field_to_le_bytes(&mut b, x));
+            }
+            let ora_digest_b = b.sha256(&ora_msg);
+            let mut ho = Sha256::new();
+            ho.update(b"SHZ03ORA");
+            for x in &oracle_hdr_digest {
+                ho.update(x.val.as_canonical_u32().to_le_bytes());
+            }
+            let ora_digest_native: [u8; 32] = ho.finalize().into();
+
+            let aux_o: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/aux-oracle/v1").into();
+            let aux_f: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/aux-frost/v1").into();
+            let ora_sig: [u8; 64] = if let Some(ref ov) = w.override_oracle_sig64 {
+                ov.clone().try_into().map_err(|_| "override_oracle_sig64 must be 64 bytes".to_owned())?
+            } else {
+                crate::bip340_r1cs::bip340_sign(&ora_digest_native, &ora_sk, &aux_o)
+                    .ok_or("oracle bip340_sign failed")?
+            };
+            let fr_sig: [u8; 64] = if let Some(ref ov) = w.override_frost_sig64 {
+                ov.clone().try_into().map_err(|_| "override_frost_sig64 must be 64 bytes".to_owned())?
+            } else {
+                crate::bip340_r1cs::bip340_sign(&expected_btc, &fr_sk, &aux_f)
+                    .ok_or("frost bip340_sign failed")?
+            };
+            crate::bip340_r1cs::bip340_verify_pinned_r1cs(&mut b, &ora_pk, &ora_digest_b, &ora_sig)?;
+            crate::bip340_r1cs::bip340_verify_pinned_r1cs(&mut b, &fr_pk, &btc_digest, &fr_sig)?;
+        }
+
         Some(expected_btc)
     } else {
         None
@@ -1931,6 +2108,388 @@ pub fn cold_verify_field_public_proof(
     }))
 }
 
+/// Prove a standalone real in-circuit BIP-340 Schnorr verifier (`single`, `oracle_frost`, or `dynamic`).
+pub fn prove_bip340_auth_v1(
+    mode: &str,
+    out_dir: &Path,
+    profile: WhirProfile,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<Value, String> {
+    let t_total = Instant::now();
+    let t_synth = Instant::now();
+    let (ora_sk, ora_pk) = shz03_synth_oracle_keypair();
+    let (fr_sk, fr_pk) = shz03_synth_frost_vault_keypair();
+    let ora_msg: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/standalone-oracle-msg/v1").into();
+    let fr_msg: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/standalone-frost-msg/v1").into();
+    let aux_o: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/aux-oracle/v1").into();
+    let aux_f: [u8; 32] = Sha256::digest(b"SHZ-AUCTION-03/aux-frost/v1").into();
+    let ora_sig = crate::bip340_r1cs::bip340_sign(&ora_msg, &ora_sk, &aux_o).ok_or("oracle sign failed")?;
+    let fr_sig = crate::bip340_r1cs::bip340_sign(&fr_msg, &fr_sk, &aux_f).ok_or("frost sign failed")?;
+
+    let (shape, witness, public, flip_wire, summary, relation_id) = match mode {
+        "single" => {
+            let (s, w, p, f, sum) = crate::bip340_r1cs::synth_bip340_single_v1(&ora_pk, &ora_msg, &ora_sig)?;
+            (s, w, p, f, sum, crate::bip340_r1cs::REL_BIP340_SINGLE_V1_ID)
+        }
+        "oracle_frost" => {
+            let (s, w, p, f, sum) = crate::bip340_r1cs::synth_bip340_oracle_frost_auth_v1(
+                &ora_pk, &ora_msg, &ora_sig, &fr_pk, &fr_msg, &fr_sig,
+            )?;
+            (s, w, p, f, sum, crate::bip340_r1cs::REL_BIP340_ORACLE_FROST_AUTH_V1_ID)
+        }
+        "dynamic" => {
+            let (s, w, p, f, sum) = crate::bip340_r1cs::synth_bip340_dynamic_pubkey_v1(&ora_pk, &ora_msg, &ora_sig)?;
+            (s, w, p, f, sum, crate::bip340_r1cs::REL_BIP340_DYNAMIC_PUBKEY_V1_ID)
+        }
+        other => return Err(format!("unknown bip340 auth mode '{other}' (expected single|oracle_frost|dynamic)")),
+    };
+    validate_satisfaction(&shape, &witness, &public)
+        .map_err(|e| format!("bip340_auth({mode}) R1CS satisfaction failed: {e:?}"))?;
+    let synth_s = t_synth.elapsed().as_secs_f64();
+
+    let mut bad_w = witness.clone();
+    bad_w.w[flip_wire] += F::ONE;
+    if validate_satisfaction(&shape, &bad_w, &public).is_ok() {
+        return Err(format!("mutated bip340_auth({mode}) witness unexpectedly satisfied"));
+    }
+    drop(bad_w);
+
+    let cfg = spark_config_for_profile(&shape, profile)?;
+    let cache_tag = format!("shz03_bip340_{mode}_{}", profile.cache_tag_suffix());
+    let (pk, vk, setup_s, cache_hit, vk_cache_path, gpu_hydration) =
+        load_or_setup_active_keys_pub(&shape, &cfg, &cache_tag, key_cache_dir, backend)?;
+    drop(shape);
+
+    let t_prove = Instant::now();
+    let (proof, gpu_telemetry) = pk.prove(witness, public.clone())?;
+    let prove_s = t_prove.elapsed().as_secs_f64();
+    drop(pk);
+
+    let t_ver = Instant::now();
+    vk.verify(&public, &proof)
+        .map_err(|e| format!("bip340_auth({mode}) native verify failed: {e:?}"))?;
+    let verify_s = t_ver.elapsed().as_secs_f64();
+
+    let proof_bytes = bincode::serialize(&proof).map_err(|e| format!("ser proof: {e}"))?;
+    let vk_bytes = bincode::serialize(&vk).map_err(|e| format!("ser vk: {e}"))?;
+    let vk_sha = sha256_hex(&vk_bytes);
+    let vk_len = vk_bytes.len();
+    let pub_bytes = bincode::serialize(&public).map_err(|e| format!("ser pub: {e}"))?;
+    let compact_vk = export_compact_vk_json(&vk, &vk_sha, vk_len)?;
+
+    fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+    fs::write(out_dir.join("spark_proof.bin"), &proof_bytes).map_err(|e| format!("write proof: {e}"))?;
+    fs::write(out_dir.join("public_inputs.bin"), &pub_bytes).map_err(|e| format!("write pub: {e}"))?;
+    fs::write(
+        out_dir.join("spark_vk_compact.json"),
+        serde_json::to_string_pretty(&compact_vk).unwrap(),
+    )
+    .map_err(|e| format!("write compact vk: {e}"))?;
+    let vk_file = if let Some(p) = vk_cache_path {
+        p
+    } else {
+        let p = out_dir.join("spark_vk.bin");
+        let mut bw = BufWriter::new(File::create(&p).map_err(|e| format!("create vk: {e}"))?);
+        bincode::serialize_into(&mut bw, &vk).map_err(|e| format!("ser vk: {e}"))?;
+        p
+    };
+
+    let receipt = json!({
+        "schema": "shz-auction-03/bip340-auth-receipt/v1",
+        "ok": true,
+        "mode": mode,
+        "relation_id": relation_id,
+        "experimental_relation": true,
+        "whir_profile": profile.as_str(),
+        "soundness_assumption": profile.soundness_assumption_name(),
+        "backend": backend.as_str(),
+        "vram_cap_mib": backend.vram_cap_mib(),
+        "summary": summary,
+        "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
+        "key_cache_tag": cache_tag,
+        "key_cache_hit": cache_hit,
+        "proof_bytes": proof_bytes.len(),
+        "proof_sha256": sha256_hex(&proof_bytes),
+        "public_inputs_sha256": sha256_hex(&pub_bytes),
+        "vk_sha256": vk_sha,
+        "vk_bytes": vk_len,
+        "vk_bin_path": vk_file.to_string_lossy(),
+        "peak_rss_bytes": peak_rss_bytes(),
+        "gpu_hydration": gpu_hydration,
+        "gpu_telemetry": gpu_telemetry,
+        "timing_seconds": {
+            "synthesis": synth_s,
+            "setup": setup_s,
+            "prove": prove_s,
+            "native_verify": verify_s,
+            "total": t_total.elapsed().as_secs_f64(),
+        },
+        "capabilities": {
+            "in_circuit_bip340_verified": true,
+            "native_verification": true,
+            "production_ready": false,
+            "funded_verdict_binding": false,
+        }
+    });
+    fs::write(
+        out_dir.join("receipt.json"),
+        serde_json::to_string_pretty(&receipt).unwrap(),
+    )
+    .map_err(|e| format!("write receipt: {e}"))?;
+    Ok(receipt)
+}
+
+/// 3-way (A,B,C)-balanced WHIR recursive verifier probe (`experimental/shz-whir-recursive-probe/v2`)
+/// scaling to larger `K` Merkle openings under the 6 GiB RSS ceiling, plus higher-rate profile analysis.
+pub fn synth_whir_recursive_probe_v2(
+    num_queries: usize,
+    merkle_depth: usize,
+    sumcheck_rounds: usize,
+) -> Result<(R1csShape<F>, R1csWitness<F>, Vec<F>, usize, Value), String> {
+    let mut b = Builder::default();
+    b.set_route_linear_to_c(true);
+
+    let c0 = b.num_constraints();
+    let vk_digest: [Lc; 8] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(0x1100 + i as u32)));
+    let oracle_hdr: [Lc; 8] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(0x2200 + i as u32)));
+    let pre_root_0: [Lc; 8] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(0x3300 + i as u32)));
+    let mid_root: [Lc; 8] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(0x4400 + i as u32)));
+    let post_root_1: [Lc; 8] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(0x5500 + i as u32)));
+
+    let (c0_start_fid, _) = alloc_range_checked_u30(&mut b, 1, 28);
+    let (c0_end_fid, _) = alloc_range_checked_u30(&mut b, 512, 28);
+    let (c1_start_fid, _) = alloc_range_checked_u30(&mut b, 513, 28);
+    let (c1_end_fid, _) = alloc_range_checked_u30(&mut b, 1024, 28);
+    let (fid_gap, _) = alloc_range_checked_u30(&mut b, 0, 28);
+    assert_lc_eq(&mut b, &c1_start_fid, &c0_end_fid.add(&fid_gap).add_const(F::ONE));
+
+    let mut stmt0 = Vec::with_capacity(34);
+    stmt0.extend_from_slice(&vk_digest);
+    stmt0.extend_from_slice(&oracle_hdr);
+    stmt0.extend_from_slice(&pre_root_0);
+    stmt0.extend_from_slice(&mid_root);
+    stmt0.push(c0_start_fid.clone());
+    stmt0.push(c0_end_fid.clone());
+    let child0_hash = poseidon2_24_sponge_r1cs(&mut b, DOMAIN_REC_PROBE_VK, SCHEMA_VERSION_V2, &stmt0, true);
+
+    let mut stmt1 = Vec::with_capacity(34);
+    stmt1.extend_from_slice(&vk_digest);
+    stmt1.extend_from_slice(&oracle_hdr);
+    stmt1.extend_from_slice(&mid_root);
+    stmt1.extend_from_slice(&post_root_1);
+    stmt1.push(c1_start_fid.clone());
+    stmt1.push(c1_end_fid.clone());
+    let child1_hash = poseidon2_24_sponge_r1cs(&mut b, DOMAIN_REC_PROBE_VK, SCHEMA_VERSION_V2, &stmt1, true);
+    let child_stmt_cons = b.num_constraints() - c0;
+
+    let mut per_leaf_cons = 0usize;
+    let mut per_merkle_cons = 0usize;
+    let mut last_root = child0_hash.clone();
+    for q in 0..num_queries {
+        let cl0 = b.num_constraints();
+        let leaf_row: [Lc; 16] = std::array::from_fn(|i| {
+            alloc_lc(&mut b, F::from_u32(100 + (q as u32) * 31 + i as u32))
+        });
+        let mut cur = poseidon2_24_sponge_r1cs(&mut b, 0x7777, 1, &leaf_row, true);
+        let cl_end = b.num_constraints();
+        if q == 0 {
+            per_leaf_cons = cl_end - cl0;
+        }
+        let cm0 = b.num_constraints();
+        for lvl in 0..merkle_depth {
+            let dir = alloc_bool_lc(&mut b, ((q + lvl) & 1) == 1);
+            let sib: [Lc; 8] = std::array::from_fn(|i| {
+                alloc_lc(&mut b, F::from_u32(9000 + (lvl as u32) * 17 + i as u32))
+            });
+            let left: [Lc; 8] = std::array::from_fn(|i| mux_lc(&mut b, &dir, &sib[i], &cur[i]));
+            let right: [Lc; 8] = std::array::from_fn(|i| mux_lc(&mut b, &dir, &cur[i], &sib[i]));
+            cur = poseidon2_16_compress_r1cs(&mut b, &left, &right, true);
+        }
+        let cm_end = b.num_constraints();
+        if q == 0 {
+            per_merkle_cons = cm_end - cm0;
+        }
+        last_root = cur;
+    }
+
+    let cs0 = b.num_constraints();
+    let mut claim: [Lc; 5] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(55 + i as u32)));
+    for r in 0..sumcheck_rounds {
+        let c0_ef: [Lc; 5] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(11 + (r as u32) + i as u32)));
+        let c1_ef: [Lc; 5] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(23 + (r as u32) + i as u32)));
+        let c2_ef: [Lc; 5] = std::array::from_fn(|i| {
+            let v = claim[i].val - c0_ef[i].val.double() - c1_ef[i].val;
+            alloc_lc(&mut b, v)
+        });
+        for i in 0..5 {
+            assert_lc_eq(&mut b, &c0_ef[i].scale(F::TWO).add(&c1_ef[i]).add(&c2_ef[i]), &claim[i]);
+        }
+        let chal_r: [Lc; 5] = std::array::from_fn(|i| alloc_lc(&mut b, F::from_u32(77 + (r as u32) * 3 + i as u32)));
+        let c2_r = ef5_mul_r1cs(&mut b, &c2_ef, &chal_r);
+        let c1_plus = std::array::from_fn(|i| c1_ef[i].add(&c2_r[i]));
+        let tail = ef5_mul_r1cs(&mut b, &c1_plus, &chal_r);
+        claim = std::array::from_fn(|i| materialize_lc(&mut b, &c0_ef[i].add(&tail[i])));
+    }
+    let pow_hi = alloc_range_checked_u30(&mut b, 5, 7).0;
+    let _ = materialize_lc(&mut b, &pow_hi.scale(F::from_u32(1 << 24)));
+    let per_sumcheck_cons = (b.num_constraints() - cs0) / sumcheck_rounds.max(1);
+
+    let mut final_msg = Vec::with_capacity(34);
+    final_msg.extend_from_slice(&vk_digest);
+    final_msg.extend_from_slice(&child0_hash);
+    final_msg.extend_from_slice(&child1_hash);
+    final_msg.extend_from_slice(&last_root);
+    final_msg.extend_from_slice(&claim);
+    let outer_digest = poseidon2_24_sponge_r1cs(&mut b, DOMAIN_EPOCH_MERGER, SCHEMA_VERSION_V2, &final_msg, true);
+    for x in &vk_digest { bind_public_lc(&mut b, x, x.val); }
+    for x in &oracle_hdr { bind_public_lc(&mut b, x, x.val); }
+    for x in &pre_root_0 { bind_public_lc(&mut b, x, x.val); }
+    for x in &post_root_1 { bind_public_lc(&mut b, x, x.val); }
+    for x in &outer_digest { bind_public_lc(&mut b, x, x.val); }
+    let flip_wire = outer_digest[0].first_wire().unwrap_or(0);
+    let (shape, witness, public) = b.finish();
+    let max_nnz = shape.a.entries.len().max(shape.b.entries.len()).max(shape.c.entries.len());
+    let per_lvl = per_merkle_cons / merkle_depth.max(1);
+
+    // Profile sensitivity across WHIR rates (rate=2, 3, 4, 4+p26, 6) at 116-bit classical JohnsonBound
+    let profile_est = |name: &str, m_steps: usize, leaves: usize| -> Value {
+        let est1 = child_stmt_cons + m_steps * per_lvl + leaves * per_leaf_cons * 2 + 80 * per_sumcheck_cons + 600 * 355;
+        json!({
+            "profile": name,
+            "est_merkle_steps": m_steps,
+            "est_leaf_hashes": leaves,
+            "est_1child_cons": est1,
+            "est_1child_pow2": est1.next_power_of_two(),
+            "est_2to1_cons": 2 * est1,
+            "est_2to1_pow2": (2 * est1).next_power_of_two(),
+            "fits_6gib_rss_transparent_whir": est1 <= (1 << 20),
+        })
+    };
+    let info = json!({
+        "relation_id": REL_WHIR_REC_PROBE_V2_ID,
+        "balanced_3way_abc": true,
+        "bounded_merkle_queries": num_queries,
+        "merkle_depth": merkle_depth,
+        "sumcheck_rounds_checked": sumcheck_rounds,
+        "num_cons": shape.num_cons,
+        "padded_cons_pow2": shape.num_cons.next_power_of_two(),
+        "nnz_a": shape.a.entries.len(),
+        "nnz_b": shape.b.entries.len(),
+        "nnz_c": shape.c.entries.len(),
+        "max_nnz": max_nnz,
+        "value_domain_size": max_nnz.next_power_of_two(),
+        "per_merkle_level_cons": per_lvl,
+        "per_leaf_hash_cons": per_leaf_cons,
+        "profile_recursion_sensitivity": [
+            profile_est("r2_f6_4_p24", 17_411, 1_092),
+            profile_est("r3_f6_4_p24", 11_600, 728),
+            profile_est("r4_f6_4_p24", 8_705, 546),
+            profile_est("r4_f6_4_p26", 8_520, 534),
+            profile_est("r6_f7_4_p24", 5_800, 364),
+        ],
+    });
+    Ok((shape, witness, public, flip_wire, info))
+}
+
+pub fn prove_whir_recursive_probe_v2(
+    num_queries: usize,
+    merkle_depth: usize,
+    sumcheck_rounds: usize,
+    out_dir: &Path,
+    profile: WhirProfile,
+    key_cache_dir: Option<&Path>,
+    backend: ProverBackend,
+) -> Result<Value, String> {
+    let t_total = Instant::now();
+    let t_synth = Instant::now();
+    let (shape, witness, public, flip_wire, info) =
+        synth_whir_recursive_probe_v2(num_queries, merkle_depth, sumcheck_rounds)?;
+    validate_satisfaction(&shape, &witness, &public)
+        .map_err(|e| format!("recursive probe v2 R1CS failed: {e:?}"))?;
+    let synth_s = t_synth.elapsed().as_secs_f64();
+
+    let mut bad_w = witness.clone();
+    bad_w.w[flip_wire] += F::ONE;
+    if validate_satisfaction(&shape, &bad_w, &public).is_ok() {
+        return Err("mutated recursive probe v2 witness unexpectedly satisfied".into());
+    }
+    drop(bad_w);
+
+    let cfg = spark_config_for_profile(&shape, profile)?;
+    let cache_tag = format!("shz03_recprobev2_q{num_queries}_d{merkle_depth}_r{sumcheck_rounds}_{}", profile.cache_tag_suffix());
+    let (pk, vk, setup_s, cache_hit, vk_cache_path, gpu_hydration) =
+        load_or_setup_active_keys_pub(&shape, &cfg, &cache_tag, key_cache_dir, backend)?;
+    drop(shape);
+
+    let t_prove = Instant::now();
+    let (proof, gpu_telemetry) = pk.prove(witness, public.clone())?;
+    let prove_s = t_prove.elapsed().as_secs_f64();
+    drop(pk);
+
+    let t_ver = Instant::now();
+    vk.verify(&public, &proof).map_err(|e| format!("recprobe v2 verify failed: {e:?}"))?;
+    let verify_s = t_ver.elapsed().as_secs_f64();
+
+    let proof_bytes = bincode::serialize(&proof).map_err(|e| format!("ser proof: {e}"))?;
+    let vk_bytes = bincode::serialize(&vk).map_err(|e| format!("ser vk: {e}"))?;
+    let vk_sha = sha256_hex(&vk_bytes);
+    let vk_len = vk_bytes.len();
+    let pub_bytes = bincode::serialize(&public).map_err(|e| format!("ser pub: {e}"))?;
+    let compact_vk = export_compact_vk_json(&vk, &vk_sha, vk_len)?;
+
+    fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+    fs::write(out_dir.join("spark_proof.bin"), &proof_bytes).map_err(|e| format!("write proof: {e}"))?;
+    fs::write(out_dir.join("public_inputs.bin"), &pub_bytes).map_err(|e| format!("write pub: {e}"))?;
+    fs::write(out_dir.join("spark_vk_compact.json"), serde_json::to_string_pretty(&compact_vk).unwrap())
+        .map_err(|e| format!("write compact vk: {e}"))?;
+    let vk_file = if let Some(p) = vk_cache_path { p } else {
+        let p = out_dir.join("spark_vk.bin");
+        let mut bw = BufWriter::new(File::create(&p).map_err(|e| format!("create vk: {e}"))?);
+        bincode::serialize_into(&mut bw, &vk).map_err(|e| format!("ser vk: {e}"))?;
+        p
+    };
+
+    let receipt = json!({
+        "schema": "shz-auction-03/recursive-probe-v2-receipt/v1",
+        "ok": true,
+        "relation_id": REL_WHIR_REC_PROBE_V2_ID,
+        "whir_profile": profile.as_str(),
+        "soundness_assumption": profile.soundness_assumption_name(),
+        "backend": backend.as_str(),
+        "vram_cap_mib": backend.vram_cap_mib(),
+        "info": info,
+        "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
+        "key_cache_tag": cache_tag,
+        "key_cache_hit": cache_hit,
+        "proof_bytes": proof_bytes.len(),
+        "proof_sha256": sha256_hex(&proof_bytes),
+        "public_inputs_sha256": sha256_hex(&pub_bytes),
+        "vk_sha256": vk_sha,
+        "vk_bytes": vk_len,
+        "vk_bin_path": vk_file.to_string_lossy(),
+        "peak_rss_bytes": peak_rss_bytes(),
+        "gpu_hydration": gpu_hydration,
+        "gpu_telemetry": gpu_telemetry,
+        "timing_seconds": {
+            "synthesis": synth_s,
+            "setup": setup_s,
+            "prove": prove_s,
+            "native_verify": verify_s,
+            "total": t_total.elapsed().as_secs_f64(),
+        },
+        "capabilities": {
+            "native_verification": true,
+            "full_1child_recursive_fits_6gib_rss": false,
+            "production_ready": false,
+            "funded_verdict_binding": false,
+        }
+    });
+    fs::write(out_dir.join("receipt.json"), serde_json::to_string_pretty(&receipt).unwrap())
+        .map_err(|e| format!("write receipt: {e}"))?;
+    Ok(receipt)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2261,5 +2820,100 @@ mod tests {
             s0["post_acct_root_felts"], s1_bad["pre_acct_root_felts"],
             "1-sat tampered carryover MUST break post_acct_root == pre_acct_root continuity!"
         );
+    }
+
+    #[test]
+    fn v5_v3_balanced_c_routing_halves_spark_domain_and_satisfies() {
+        let wl = sample_workload_with_fees(512, 100);
+        for &m in &[64usize, 128, 256, 512] {
+            let lw = build_cleared_ledger_witness(&wl, 0, m, 1, 0, DEFAULT_FEE_ACCOUNT_ID, None).unwrap();
+            let (s2, w2, p2, _, b2, sum2) = synth_clearing_ledger_v2(LedgerVariant::V5P2SortedBtcSha, &lw, true).unwrap();
+            validate_satisfaction(&s2, &w2, &p2).expect("V5 v2 must satisfy");
+            let (s3, w3, p3, _, b3, sum3) = synth_clearing_ledger_v2(LedgerVariant::V5P2SortedBtcShaV3, &lw, true).unwrap();
+            validate_satisfaction(&s3, &w3, &p3).expect("V5 v3 must satisfy");
+            assert_eq!(sum2, sum3);
+            assert_eq!(p2, p3);
+            assert!(b3.max_nnz < b2.max_nnz);
+            if m == 256 {
+                assert!(b3.max_nnz <= (1 << 21), "M=256 v3 must fit inside vdom 2^21!");
+            }
+            if m == 512 {
+                assert!(b3.max_nnz <= (1 << 22), "M=512 v3 must fit inside vdom 2^22!");
+            }
+            eprintln!("V5_v3_full M={m:3} (A={:3}): cons={} (2^{}) nnz=({},{},{}) max={} (vdom=2^{})",
+                b3.account_slots, b3.total_constraints, b3.padded_cons_pow2.ilog2(),
+                s3.a.entries.len(), s3.b.entries.len(), s3.c.entries.len(),
+                b3.max_nnz, b3.max_nnz.next_power_of_two().ilog2());
+        }
+    }
+
+    #[test]
+    fn v6_bip340_oracle_frost_and_v5_lnmjnl01_bridge_satisfy_and_reject_forgeries() {
+        let wl = sample_workload_with_fees(64, 32);
+        let lw64 = build_cleared_ledger_witness(&wl, 0, 64, 3, 0, DEFAULT_FEE_ACCOUNT_ID, None).unwrap();
+
+        // 1. V6P2SortedBtcBip340 (M=64 clearing + BOTH real BIP-340 Oracle + FROST sigs in ONE proof!)
+        let (s6, w6, p6, _, b6, sum6) =
+            synth_clearing_ledger_v2(LedgerVariant::V6P2SortedBtcBip340, &lw64, true).unwrap();
+        validate_satisfaction(&s6, &w6, &p6).expect("V6 M=64 with real BIP-340 Oracle+FROST MUST satisfy");
+        let dec6 = decode_v2_ledger_public_inputs(&p6, LedgerVariant::V6P2SortedBtcBip340).unwrap();
+        assert_eq!(dec6, sum6);
+        eprintln!(
+            "V6P2SortedBtcBip340 M=64: cons={} (2^{}) nnz=({},{},{}) max={} (vdom=2^{})",
+            b6.total_constraints, b6.padded_cons_pow2.ilog2(),
+            s6.a.entries.len(), s6.b.entries.len(), s6.c.entries.len(),
+            b6.max_nnz, b6.max_nnz.next_power_of_two().ilog2()
+        );
+
+        // V6 negative controls (smaller M=8 for snappy negative-control verification)
+        let lw8 = build_cleared_ledger_witness(&wl, 0, 8, 3, 0, DEFAULT_FEE_ACCOUNT_ID, Some(16)).unwrap();
+        {
+            let mut atk = lw8.clone();
+            atk.override_oracle_sig64 = Some(vec![0x42u8; 64]);
+            let (s, w, p, _, _, _) = synth_clearing_ledger_v2(LedgerVariant::V6P2SortedBtcBip340, &atk, true).unwrap();
+            assert!(validate_satisfaction(&s, &w, &p).is_err(), "V6 forged oracle BIP-340 sig MUST fail");
+        }
+        {
+            let mut atk = lw8.clone();
+            atk.override_frost_sig64 = Some(vec![0x55u8; 64]);
+            let (s, w, p, _, _, _) = synth_clearing_ledger_v2(LedgerVariant::V6P2SortedBtcBip340, &atk, true).unwrap();
+            assert!(validate_satisfaction(&s, &w, &p).is_err(), "V6 forged FROST BIP-340 sig MUST fail");
+        }
+
+        // 2. V5LnmJournalBridge (M=64 clearing + canonical 276B LNMJNL01 header bound in-circuit!)
+        let (sj, wj, pj, _, bj, sumj) =
+            synth_clearing_ledger_v2(LedgerVariant::V5LnmJournalBridge, &lw64, true).unwrap();
+        validate_satisfaction(&sj, &wj, &pj).expect("V5LnmJournalBridge M=64 MUST satisfy");
+        assert_eq!(decode_v2_ledger_public_inputs(&pj, LedgerVariant::V5LnmJournalBridge).unwrap(), sumj);
+        eprintln!(
+            "V5LnmJournalBridge M=64: cons={} (2^{}) max_nnz={} (vdom=2^{})",
+            bj.total_constraints, bj.padded_cons_pow2.ilog2(),
+            bj.max_nnz, bj.max_nnz.next_power_of_two().ilog2()
+        );
+
+        // LNMJNL01 bridge negative controls
+        let honest_j = crate::equivalence_audit::build_canonical_lnmjnl01_for_ledger(&lw8);
+        for (name, mutator) in [
+            ("bad_magic", Box::new(|j: &mut [u8; 276]| { j[0] ^= 1; }) as Box<dyn Fn(&mut [u8; 276])>),
+            ("bad_epoch", Box::new(|j: &mut [u8; 276]| { j[40] ^= 1; })),
+            ("bad_row_count", Box::new(|j: &mut [u8; 276]| { j[88] ^= 1; })),
+            ("bad_total_fee", Box::new(|j: &mut [u8; 276]| { j[268] ^= 1; })),
+        ] {
+            let mut bad_j = honest_j;
+            mutator(&mut bad_j);
+            let mut atk = lw8.clone();
+            atk.override_lnm_journal_276b = Some(bad_j.to_vec());
+            let (s, w, p, _, _, _) = synth_clearing_ledger_v2(LedgerVariant::V5LnmJournalBridge, &atk, true).unwrap();
+            assert!(validate_satisfaction(&s, &w, &p).is_err(), "LNMJNL01 bridge {name} MUST fail");
+        }
+
+        // 3. Recursive probe v2 (K=32, K=64 3-way balanced)
+        for &kq in &[16usize, 32, 64] {
+            let (sr, wr, pr, _, info) = synth_whir_recursive_probe_v2(kq, 18, 8).unwrap();
+            validate_satisfaction(&sr, &wr, &pr).expect("recprobe v2 must satisfy");
+            eprintln!("RecProbe v2 K={kq:2}: cons={} (2^{}) max_nnz={} (vdom=2^{})",
+                sr.num_cons, sr.num_cons.next_power_of_two().ilog2(),
+                info["max_nnz"], info["value_domain_size"].as_u64().unwrap().ilog2());
+        }
     }
 }

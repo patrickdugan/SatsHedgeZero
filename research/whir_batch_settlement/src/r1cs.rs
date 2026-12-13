@@ -19,10 +19,13 @@ pub struct Bit {
 }
 
 impl Bit {
-    fn constant(value: bool) -> Self {
+    pub(crate) fn constant(value: bool) -> Self {
         Self { wire: None, value }
     }
-    fn term(self, coefficient: F) -> Option<Term> {
+    pub(crate) fn value(self) -> bool {
+        self.value
+    }
+    pub(crate) fn term(self, coefficient: F) -> Option<Term> {
         match self.wire {
             Some(wire) => Some((wire, coefficient)),
             None if self.value => Some((CONST, coefficient)),
@@ -39,6 +42,7 @@ pub struct Builder {
     b: Vec<SparseMatEntry<F>>,
     c: Vec<SparseMatEntry<F>>,
     constraints: usize,
+    route_linear_to_c: bool,
 }
 
 fn terms(bits: &[(Bit, F)]) -> Vec<Term> {
@@ -48,7 +52,16 @@ fn terms(bits: &[(Bit, F)]) -> Vec<Term> {
 }
 
 impl Builder {
-    fn constrain(&mut self, a: Vec<Term>, b: Vec<Term>, c: Vec<Term>) {
+    fn constrain(&mut self, mut a: Vec<Term>, mut b: Vec<Term>, c: Vec<Term>) {
+        if self.route_linear_to_c && !a.is_empty() && !b.is_empty() {
+            let a_bigger = a.len() > b.len();
+            let b_bigger = b.len() > a.len();
+            if (a_bigger && self.a.len() > self.b.len())
+                || (b_bigger && self.b.len() > self.a.len())
+            {
+                std::mem::swap(&mut a, &mut b);
+            }
+        }
         let row = self.constraints;
         for (dst, src) in [(&mut self.a, a), (&mut self.b, b), (&mut self.c, c)] {
             dst.extend(
@@ -61,7 +74,18 @@ impl Builder {
     }
 
     fn linear_zero(&mut self, expression: Vec<Term>) {
-        self.constrain(expression, vec![(CONST, F::ONE)], vec![]);
+        if self.route_linear_to_c {
+            let (na, nb, nc) = (self.a.len(), self.b.len(), self.c.len());
+            if nc <= na && nc <= nb {
+                self.constrain(vec![], vec![], expression);
+            } else if na <= nb {
+                self.constrain(expression, vec![(CONST, F::ONE)], vec![]);
+            } else {
+                self.constrain(vec![(CONST, F::ONE)], expression, vec![]);
+            }
+        } else {
+            self.constrain(expression, vec![(CONST, F::ONE)], vec![]);
+        }
     }
 
     fn allocate(&mut self, value: bool, boolean: bool) -> Bit {
@@ -752,6 +776,17 @@ impl Builder {
             0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
             0x5be0cd19,
         ];
+        self.sha256_from_midstate(INITIAL, 0, message)
+    }
+
+    /// SHA-256 continuing from a precomputed 64-byte-aligned `midstate` (after `prefix_bytes` bytes).
+    pub fn sha256_from_midstate(
+        &mut self,
+        midstate: [u32; 8],
+        prefix_bytes: u64,
+        message: &[Byte],
+    ) -> Vec<Byte> {
+        assert_eq!(prefix_bytes % 64, 0, "midstate prefix must be 64-byte aligned");
         const K: [u32; 64] = [
             0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
             0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
@@ -765,14 +800,14 @@ impl Builder {
             0xc67178f2,
         ];
         let word = |n: u32| std::array::from_fn(|i| Bit::constant(n & (1 << i) != 0));
-        let mut state: [Word; 8] = INITIAL.map(word);
+        let mut state: [Word; 8] = midstate.map(word);
         let mut padded = message.to_vec();
         padded.extend(Self::constant_bytes(&[0x80]));
         while padded.len() % 64 != 56 {
             padded.extend(Self::constant_bytes(&[0]));
         }
         padded.extend(Self::constant_bytes(
-            &((message.len() as u64) * 8).to_be_bytes(),
+            &((prefix_bytes + message.len() as u64) * 8).to_be_bytes(),
         ));
         for block in padded.chunks_exact(64) {
             let mut schedule = Vec::<Word>::with_capacity(64);
@@ -841,6 +876,22 @@ impl Builder {
 
     pub(crate) fn linear_zero_raw(&mut self, expr: Vec<Term>) {
         self.linear_zero(expr);
+    }
+
+    pub(crate) fn set_route_linear_to_c(&mut self, enable: bool) {
+        self.route_linear_to_c = enable;
+    }
+
+    pub(crate) fn is_route_linear_to_c(&self) -> bool {
+        self.route_linear_to_c
+    }
+
+    pub(crate) fn nnz_counts(&self) -> (usize, usize, usize) {
+        (self.a.len(), self.b.len(), self.c.len())
+    }
+
+    pub(crate) fn allocate_bit(&mut self, value: bool, boolean: bool) -> Bit {
+        self.allocate(value, boolean)
     }
 
     pub(crate) fn bit_from_wire(wire: usize, value: bool) -> Bit {

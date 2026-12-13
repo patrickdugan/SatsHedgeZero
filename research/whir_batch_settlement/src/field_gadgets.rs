@@ -750,18 +750,24 @@ pub fn assert_inverse_dlc_payoff_u40_compact(
         acc
     };
 
-    let p0_l = [pack_bits(&p0_bits[..14]), pack_bits(&p0_bits[14..20])];
-    let pt_l = [pack_bits(&pt_bits[..14]), pack_bits(&pt_bits[14..20])];
-    let dp_l = [pack_bits(&diff_p_bits[..14]), pack_bits(&diff_p_bits[14..20])];
-    let q_l = [pack_bits(&qty_bits[..14]), pack_bits(&qty_bits[14..26])];
+    let maybe_mat = |b: &mut Builder, x: Lc| -> Lc {
+        if b.is_route_linear_to_c() && x.terms.len() > 2 {
+            materialize_lc(b, &x)
+        } else {
+            x
+        }
+    };
+    let p0_l = [maybe_mat(b, pack_bits(&p0_bits[..14])), maybe_mat(b, pack_bits(&p0_bits[14..20]))];
+    let pt_l = [maybe_mat(b, pack_bits(&pt_bits[..14])), maybe_mat(b, pack_bits(&pt_bits[14..20]))];
+    let dp_l = [maybe_mat(b, pack_bits(&diff_p_bits[..14])), maybe_mat(b, pack_bits(&diff_p_bits[14..20]))];
+    let q_l = [maybe_mat(b, pack_bits(&qty_bits[..14])), maybe_mat(b, pack_bits(&qty_bits[14..26]))];
 
     // 4. `den = clearing_p * settle_p` (40 bits -> 3 base-2^14 limbs: 14, 14, 12; ONLY 2 carries: 14b + 8b!)
     let den_v = (p0_v as u128) * (pt_v as u128);
-    let den_l: [Lc; 3] = [
-        alloc_range_checked_u30(b, (den_v & 0x3fff) as u32, 14).0,
-        alloc_range_checked_u30(b, ((den_v >> 14) & 0x3fff) as u32, 14).0,
-        alloc_range_checked_u30(b, ((den_v >> 28) & 0x0fff) as u32, 12).0,
-    ];
+    let den_l0 = alloc_range_checked_u30(b, (den_v & 0x3fff) as u32, 14).0;
+    let den_l1 = alloc_range_checked_u30(b, ((den_v >> 14) & 0x3fff) as u32, 14).0;
+    let den_l2 = alloc_range_checked_u30(b, ((den_v >> 28) & 0x0fff) as u32, 12).0;
+    let den_l: [Lc; 3] = [maybe_mat(b, den_l0), maybe_mat(b, den_l1), maybe_mat(b, den_l2)];
     let pp00 = mul_lc(b, &p0_l[0], &pt_l[0]);
     let pp01 = mul_lc(b, &p0_l[0], &pt_l[1]);
     let pp10 = mul_lc(b, &p0_l[1], &pt_l[0]);
@@ -811,7 +817,7 @@ pub fn assert_inverse_dlc_payoff_u40_compact(
     // Universal bound: |1/p0 - 1/pt| < 1 for all p0,pt >= 1 => qf < qty * 10^8 < 2^26 * 10^8 < 2^53 (11 top bits!)
     let (qf_3, _) = alloc_range_checked_u30(b, ((qf_v >> 42) & 0x07ff) as u32, 11);
     let qf_bit0 = qf_0_bits[0].clone();
-    let qf_l = [qf_0.clone(), qf_1, qf_2, qf_3.clone()];
+    let qf_l = [maybe_mat(b, qf_0.clone()), maybe_mat(b, qf_1), maybe_mat(b, qf_2), maybe_mat(b, qf_3.clone())];
 
     let (rem_0, _) = alloc_range_checked_u30(b, (rem_v & 0x3fff) as u32, 14);
     let (rem_1, rem_1_bits) = alloc_range_checked_u30(b, ((rem_v >> 14) & 0x3fff) as u32, 14);
@@ -1597,6 +1603,14 @@ fn external_linear_r1cs<const W: usize>(b: &mut Builder, s: &mut [Lc; W], materi
 
 #[inline]
 fn sbox_cube_r1cs(b: &mut Builder, x: &Lc) -> Lc {
+    if b.is_route_linear_to_c() && x.terms.len() > 3 {
+        let (na, nb, nc) = b.nnz_counts();
+        if nc + x.terms.len() <= na.max(nb) + 256 {
+            let xm = materialize_lc(b, x);
+            let sq = mul_lc(b, &xm, &xm);
+            return mul_lc(b, &sq, &xm);
+        }
+    }
     let sq = mul_lc(b, x, x);
     mul_lc(b, &sq, x)
 }
@@ -1619,9 +1633,15 @@ pub fn poseidon2_permute_16_r1cs(b: &mut Builder, s: &mut [Lc; 16], materialize_
         }
         external_linear_r1cs(b, s, materialize_sums);
     }
+    let mat_internal = materialize_sums && b.is_route_linear_to_c();
     for r in 0..20 {
         let x0 = s[0].add_const(F::from_u32(RC16_INT[r]));
-        s[0] = sbox_cube_r1cs(b, &x0);
+        let x0_m = if mat_internal && x0.terms.len() > 2 {
+            materialize_lc(b, &x0)
+        } else {
+            x0
+        };
+        s[0] = sbox_cube_r1cs(b, &x0_m);
         let mut sum = Lc::zero();
         for lane in s.iter() {
             sum = sum.add(lane);
@@ -1631,6 +1651,13 @@ pub fn poseidon2_permute_16_r1cs(b: &mut Builder, s: &mut [Lc; 16], materialize_
         }
         for i in 0..16 {
             s[i] = sum.add(&s[i].scale(F::from_u32(DIAG16[i])));
+        }
+        if mat_internal && (r == 6 || r == 13 || r == 19) {
+            for lane in s.iter_mut() {
+                if lane.terms.len() > 2 {
+                    *lane = materialize_lc(b, lane);
+                }
+            }
         }
     }
     for r in 0..4 {
@@ -1659,9 +1686,15 @@ pub fn poseidon2_permute_24_r1cs(b: &mut Builder, s: &mut [Lc; 24], materialize_
         }
         external_linear_r1cs(b, s, materialize_sums);
     }
+    let mat_internal = materialize_sums && b.is_route_linear_to_c();
     for r in 0..23 {
         let x0 = s[0].add_const(F::from_u32(RC24_INT[r]));
-        s[0] = sbox_cube_r1cs(b, &x0);
+        let x0_m = if mat_internal && x0.terms.len() > 2 {
+            materialize_lc(b, &x0)
+        } else {
+            x0
+        };
+        s[0] = sbox_cube_r1cs(b, &x0_m);
         let mut sum = Lc::zero();
         for lane in s.iter() {
             sum = sum.add(lane);
@@ -1671,6 +1704,13 @@ pub fn poseidon2_permute_24_r1cs(b: &mut Builder, s: &mut [Lc; 24], materialize_
         }
         for i in 0..24 {
             s[i] = sum.add(&s[i].scale(F::from_u32(DIAG24[i])));
+        }
+        if mat_internal && (r == 7 || r == 15 || r == 22) {
+            for lane in s.iter_mut() {
+                if lane.terms.len() > 2 {
+                    *lane = materialize_lc(b, lane);
+                }
+            }
         }
     }
     for r in 0..4 {
