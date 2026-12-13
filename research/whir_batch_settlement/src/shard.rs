@@ -2139,6 +2139,182 @@ impl WarmProverState {
         .map_err(|e| format!("write receipt: {e}"))?;
         Ok(receipt)
     }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn prove_ledger_v2_from_path(
+        &mut self,
+        variant: crate::clearing_ledger_v2::LedgerVariant,
+        workload_path: &Path,
+        start: usize,
+        end: usize,
+        epoch_id: u32,
+        shard_index: u32,
+        chained_total_fills: Option<usize>,
+        acct_slots_override: Option<usize>,
+        sparse_poseidon: bool,
+        out_dir: &Path,
+        profile: WhirProfile,
+        key_cache_dir: Option<&Path>,
+    ) -> Result<Value, String> {
+        use crate::clearing_ledger_v2::*;
+        let workload = self.load_workload(workload_path)?;
+        let t_total = Instant::now();
+        let t_synth = Instant::now();
+        let (ledger_w, eff_start, eff_end) = if let Some(total_f) = chained_total_fills {
+            let fills_per_shard = end.saturating_sub(start);
+            let shards = build_chained_epoch_shard_witnesses(
+                &workload,
+                total_f,
+                fills_per_shard,
+                epoch_id,
+                DEFAULT_FEE_ACCOUNT_ID,
+                acct_slots_override,
+            )?;
+            let idx = shard_index as usize;
+            let sw = shards
+                .into_iter()
+                .nth(idx)
+                .ok_or_else(|| format!("shard_index {idx} out of range for chained epoch"))?;
+            (sw, idx * fills_per_shard, (idx + 1) * fills_per_shard)
+        } else {
+            let sw = build_cleared_ledger_witness(
+                &workload,
+                start,
+                end,
+                epoch_id,
+                shard_index,
+                DEFAULT_FEE_ACCOUNT_ID,
+                acct_slots_override,
+            )?;
+            (sw, start, end)
+        };
+        let (shape, witness, public, flip_wire, breakdown, pub_summary) =
+            synth_clearing_ledger_v2(variant, &ledger_w, sparse_poseidon)?;
+        validate_satisfaction(&shape, &witness, &public)
+            .map_err(|e| format!("{} R1CS failed: {e:?}", variant.kind_str()))?;
+        let synth_s = t_synth.elapsed().as_secs_f64();
+
+        let mut bad_w = witness.clone();
+        bad_w.w[flip_wire] += F::ONE;
+        if validate_satisfaction(&shape, &bad_w, &public).is_ok() {
+            return Err(format!("mutated {} witness unexpectedly satisfied", variant.kind_str()));
+        }
+        drop(bad_w);
+
+        let tag = format!(
+            "shz02_{}_m{}_a{}_sp{}_{}",
+            variant.kind_str(),
+            breakdown.fills,
+            breakdown.account_slots,
+            sparse_poseidon as u8,
+            profile.cache_tag_suffix()
+        );
+        let (setup_s, disk_hit, mem_hit) =
+            self.ensure_key_with_profile(&tag, &shape, profile, key_cache_dir)?;
+        drop(shape);
+
+        let entry = self.active_key.as_ref().unwrap();
+        let t_prove = Instant::now();
+        let (proof, gpu_telemetry) = entry.pk.prove(witness, public.clone())?;
+        let prove_s = t_prove.elapsed().as_secs_f64();
+
+        let t_ver = Instant::now();
+        entry
+            .vk
+            .verify(&public, &proof)
+            .map_err(|e| format!("{} verify failed: {e:?}", variant.kind_str()))?;
+        let verify_s = t_ver.elapsed().as_secs_f64();
+
+        let mut bad_pub = public.clone();
+        bad_pub[0] += F::ONE;
+        if entry.vk.verify(&bad_pub, &proof).is_ok() {
+            return Err(format!("mutated {} public input passed verify", variant.kind_str()));
+        }
+
+        let proof_bytes = bincode::serialize(&proof).map_err(|e| format!("ser proof: {e}"))?;
+        let pub_bytes = bincode::serialize(&public).map_err(|e| format!("ser pub: {e}"))?;
+        fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+        fs::write(out_dir.join("spark_proof.bin"), &proof_bytes)
+            .map_err(|e| format!("write proof: {e}"))?;
+        fs::write(out_dir.join("public_inputs.bin"), &pub_bytes)
+            .map_err(|e| format!("write pub: {e}"))?;
+        fs::write(out_dir.join("spark_vk_compact.json"), &entry.compact_vk_json)
+            .map_err(|e| format!("write compact vk: {e}"))?;
+        let vk_file = if let Some(ref p) = entry.vk_bin_path {
+            p.clone()
+        } else {
+            let p = out_dir.join("spark_vk.bin");
+            let mut w = BufWriter::new(File::create(&p).map_err(|e| format!("create vk: {e}"))?);
+            bincode::serialize_into(&mut w, &entry.vk).map_err(|e| format!("ser vk: {e}"))?;
+            p
+        };
+
+        let gpu_hydration = if !mem_hit {
+            entry.gpu_hydration.clone()
+        } else {
+            None
+        };
+        let backend = self.backend;
+        self.tasks_served += 1;
+        let receipt = json!({
+            "schema": "shz-auction-02/ledger-proof-receipt/v2",
+            "ok": true,
+            "variant": variant.kind_str(),
+            "relation_id": variant.relation_id(),
+            "experimental_relation": true,
+            "equivalent_to_shz_v2_600b_transcript": false,
+            "worker_mode": "warm",
+            "chained_epoch_total_fills": chained_total_fills,
+            "workload_id": workload.workload_id,
+            "regime": workload.regime,
+            "fills_covered": breakdown.fills,
+            "start_row": eff_start,
+            "end_row": eff_end,
+            "whir_profile": profile.as_str(),
+            "soundness_assumption": profile.soundness_assumption_name(),
+            "backend": backend.as_str(),
+            "vram_cap_mib": backend.vram_cap_mib(),
+            "component_breakdown": breakdown,
+            "public_summary": pub_summary,
+            "key_cache_schema": KEY_CACHE_SCHEMA_VERSION,
+            "key_cache_tag": tag,
+            "key_cache_hit": disk_hit,
+            "key_in_memory_hit": mem_hit,
+            "proof_bytes": proof_bytes.len(),
+            "proof_bytes_per_fill": (proof_bytes.len() as f64) / (breakdown.fills as f64),
+            "proof_sha256": sha256_hex(&proof_bytes),
+            "public_inputs_sha256": sha256_hex(&pub_bytes),
+            "vk_sha256": entry.vk_sha256,
+            "vk_bytes": entry.vk_bytes_len,
+            "vk_bin_path": vk_file.to_string_lossy(),
+            "current_rss_bytes": current_rss_bytes(),
+            "peak_rss_bytes": peak_rss_bytes(),
+            "gpu_hydration": gpu_hydration,
+            "gpu_telemetry": gpu_telemetry,
+            "timing_seconds": {
+                "synthesis": synth_s,
+                "setup": setup_s,
+                "prove": prove_s,
+                "native_verify": verify_s,
+                "total": t_total.elapsed().as_secs_f64(),
+            },
+            "capabilities": {
+                "native_verification": true,
+                "circuit_verification": false,
+                "garbled_verification": false,
+                "bitcoin_enforcement": false,
+                "experimental_gpu_backend": matches!(backend, ProverBackend::Gpu { .. }),
+                "production_ready": false,
+                "funded_verdict_binding": false,
+            }
+        });
+        fs::write(
+            out_dir.join("receipt.json"),
+            serde_json::to_string_pretty(&receipt).unwrap(),
+        )
+        .map_err(|e| format!("write receipt: {e}"))?;
+        Ok(receipt)
+    }
 }
 
 /// Strictly isolated persistent verifier retaining ONLY authenticated `PoseidonVerifyingKey`s
@@ -2206,7 +2382,16 @@ impl WarmVerifierState {
             .map_err(|e| format!("warm isolated SPARK verify FAILED: {e:?}"))?;
         let verify_s = t_ver.elapsed().as_secs_f64();
 
-        let decoded = decode_public_state_from_field(&public, kind)?;
+        let decoded = if let Ok(lv) = crate::clearing_ledger_v2::LedgerVariant::parse(kind) {
+            crate::clearing_ledger_v2::decode_v2_ledger_public_inputs(&public, lv)?
+        } else if kind == "whir_recursive_probe_v1" {
+            json!({
+                "relation_id": crate::clearing_ledger_v2::REL_WHIR_REC_PROBE_V1_ID,
+                "public_field_elements": public.len(),
+            })
+        } else {
+            decode_public_state_from_field(&public, kind)?
+        };
         self.tasks_served += 1;
         Ok(json!({
             "schema": "shz-whir-cold-verify/v1",

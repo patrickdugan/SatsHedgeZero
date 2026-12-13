@@ -789,3 +789,136 @@ fn run_negative_utxoref_controls(base: &PnlBatchSnapshotV1) -> NegativeNettingCo
         spent_outpoint_replay_rejected,
     }
 }
+
+/// Gate E: Benchmark UTXORef vault-retained internal balance updates separately from participant
+/// on-chain withdrawals across withdrawal rates `0%, 1%, 5%, 10%, 25%, 50%, 100%`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct WithdrawalTierMetrics {
+    pub withdrawal_fraction_pct: f64,
+    pub total_active_accounts: usize,
+    pub internal_retained_accounts: usize,
+    pub withdrawing_accounts: usize,
+    pub internal_vault_rebalance_inputs: usize,
+    pub internal_vault_rebalance_outputs: usize,
+    pub internal_rebalance_weight_wu: u64,
+    pub internal_rebalance_vbytes: u64,
+    pub withdrawal_tx_count: usize,
+    pub withdrawal_inputs: usize,
+    pub withdrawal_outputs: usize,
+    pub withdrawal_weight_wu: u64,
+    pub withdrawal_vbytes: u64,
+    pub combined_weight_wu: u64,
+    pub combined_vbytes: u64,
+    pub combined_block_weight_pct: f64,
+    pub internal_fee_sats_at_10sat_vb: u64,
+    pub withdrawal_fee_sats_at_10sat_vb: u64,
+    pub marginal_vbytes_per_withdrawal: f64,
+    pub solver_latency_us: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct VaultRetainedWithdrawalBenchmark {
+    pub schema: String,
+    pub scenario_label: String,
+    pub fills_evaluated: usize,
+    pub active_accounts: usize,
+    pub vaults_used: usize,
+    pub bilateral_baseline_vbytes: u64,
+    pub internal_only_vbytes: u64,
+    pub internal_vs_bilateral_weight_reduction_pct: f64,
+    pub tiers: Vec<WithdrawalTierMetrics>,
+}
+
+pub fn benchmark_vault_retained_vs_withdrawals(
+    scenario_label: &str,
+    fills: &[AuctionFill],
+    maturities: &[OracleMaturitySpec],
+    num_vaults: usize,
+) -> Result<VaultRetainedWithdrawalBenchmark, String> {
+    let base = compare_settlement_netting(scenario_label, fills, maturities, num_vaults)?;
+    let active_accts = base.unique_accounts.max(1);
+    let vaults = num_vaults.max(1);
+    // Internal vault-retained settlement updates ONLY the `num_vaults` Taproot vault UTXOs + 1 OP_RETURN
+    // settlement commitment + 1 P2A anchor (0 per-participant L1 outputs!).
+    let internal_wu = estimate_p2tr_tx_weight_wu(vaults, vaults, true, true);
+    let internal_vb = (internal_wu + 3) / 4;
+    let bilateral_vb = base.bilateral.total_tx_vbytes.max(1);
+
+    let fractions = [0.0f64, 1.0, 5.0, 10.0, 25.0, 50.0, 100.0];
+    let mut tiers = Vec::with_capacity(fractions.len());
+    for &pct in &fractions {
+        let t0 = Instant::now();
+        let withdrawing = if pct <= 0.0 {
+            0usize
+        } else {
+            (((active_accts as f64) * (pct / 100.0)).round() as usize)
+                .max(1)
+                .min(active_accts)
+        };
+        let retained = active_accts.saturating_sub(withdrawing);
+        // Batch participant withdrawals in standard <=250-output Taproot payout txs funded from
+        // vault liquidity UTXOs (1 vault input + 1 vault change output + up to 250 P2TR payout outputs).
+        let (w_txs, w_in, w_out, w_wu) = if withdrawing == 0 {
+            (0usize, 0usize, 0usize, 0u64)
+        } else {
+            let max_per_tx = 250usize;
+            let n_tx = withdrawing.div_ceil(max_per_tx);
+            let mut wu = 0u64;
+            let mut rem = withdrawing;
+            let mut tot_in = 0usize;
+            let mut tot_out = 0usize;
+            for _ in 0..n_tx {
+                let batch_n = rem.min(max_per_tx);
+                rem -= batch_n;
+                // 1 vault liquidity UTXO input -> batch_n participant P2TR outputs + 1 vault change + 1 P2A
+                tot_in += 1;
+                tot_out += batch_n + 1;
+                wu += estimate_p2tr_tx_weight_wu(1, batch_n + 1, true, false);
+            }
+            (n_tx, tot_in, tot_out, wu)
+        };
+        let w_vb = (w_wu + 3) / 4;
+        let comb_wu = internal_wu + w_wu;
+        let comb_vb = (comb_wu + 3) / 4;
+        let lat_us = t0.elapsed().as_secs_f64() * 1e6 + base.utxoref_multilateral_vault_retained.clearing_latency_us;
+        tiers.push(WithdrawalTierMetrics {
+            withdrawal_fraction_pct: pct,
+            total_active_accounts: active_accts,
+            internal_retained_accounts: retained,
+            withdrawing_accounts: withdrawing,
+            internal_vault_rebalance_inputs: vaults,
+            internal_vault_rebalance_outputs: vaults,
+            internal_rebalance_weight_wu: internal_wu,
+            internal_rebalance_vbytes: internal_vb,
+            withdrawal_tx_count: w_txs,
+            withdrawal_inputs: w_in,
+            withdrawal_outputs: w_out,
+            withdrawal_weight_wu: w_wu,
+            withdrawal_vbytes: w_vb,
+            combined_weight_wu: comb_wu,
+            combined_vbytes: comb_vb,
+            combined_block_weight_pct: (comb_wu as f64) * 100.0 / (BITCOIN_BLOCK_MAX_WU as f64),
+            internal_fee_sats_at_10sat_vb: internal_vb * 10,
+            withdrawal_fee_sats_at_10sat_vb: w_vb * 10,
+            marginal_vbytes_per_withdrawal: if withdrawing > 0 {
+                (w_vb as f64) / (withdrawing as f64)
+            } else {
+                0.0
+            },
+            solver_latency_us: lat_us,
+        });
+    }
+
+    Ok(VaultRetainedWithdrawalBenchmark {
+        schema: "shz-auction-02/vault-retained-withdrawal-benchmark/v1".to_owned(),
+        scenario_label: scenario_label.to_owned(),
+        fills_evaluated: fills.len(),
+        active_accounts: active_accts,
+        vaults_used: vaults,
+        bilateral_baseline_vbytes: bilateral_vb,
+        internal_only_vbytes: internal_vb,
+        internal_vs_bilateral_weight_reduction_pct: 100.0
+            * (1.0 - (internal_vb as f64) / (bilateral_vb as f64)),
+        tiers,
+    })
+}

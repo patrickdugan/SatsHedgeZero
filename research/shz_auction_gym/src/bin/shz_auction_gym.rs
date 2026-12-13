@@ -5,8 +5,11 @@ use std::{fs, path::PathBuf, process::ExitCode};
 
 use serde_json::json;
 use shz_auction_gym::{
-    adapter::{build_auction_proof_workload, export_relation1_prepared_batch},
-    netting::compare_settlement_netting,
+    adapter::{
+        build_auction_proof_workload, build_auction_proof_workload_with_fee_bps,
+        export_relation1_prepared_batch,
+    },
+    netting::{benchmark_vault_retained_vs_withdrawals, compare_settlement_netting},
     workload::{MarketRegime, SessionConfig, run_market_session},
 };
 
@@ -213,13 +216,170 @@ fn run_full_matrix(out_dir: &PathBuf) -> Result<(), String> {
     Ok(())
 }
 
+fn run_export_auction_02(out_dir: &PathBuf) -> Result<(), String> {
+    fs::create_dir_all(out_dir).map_err(|e| format!("mkdir: {e}"))?;
+    let wl_dir = out_dir.join("workloads");
+    fs::create_dir_all(&wl_dir).map_err(|e| format!("mkdir workloads: {e}"))?;
+
+    // 1. Calibration 8,192-fill concentrated liquidity session with 256 active accounts & 5 bps fee
+    //    (enables BOTH 1,024-fill 2x512 and 8,192-fill 16x512 bit-exact chained account-state epochs!)
+    let conc_cfg = SessionConfig {
+        session_id: "shz02_conc_8192_a256".to_owned(),
+        seed: 2026_0201,
+        regime: MarketRegime::ConcentratedLiquidity,
+        duration_secs: 60,
+        simulated_orders_per_sec: 10_000,
+        auction_interval_ms: 100,
+        num_accounts: 256,
+        num_vaults: 16,
+        deposit_sats_per_account: 2_000_000_000,
+        base_price_usd: 100_000,
+        max_retained_fills: 32_768,
+    };
+    let conc_exec = run_market_session(conc_cfg);
+    let wl_8192 = build_auction_proof_workload_with_fee_bps(
+        "shz_auction_02_conc_8192",
+        conc_exec.summary.config.regime.as_str(),
+        &conc_exec.fills,
+        &conc_exec.maturities[0],
+        8_192,
+        5, // 5 bps realistic non-zero fee exercising authenticated fee_account_id!
+        Some(256),
+    )?;
+    fs::write(
+        wl_dir.join("shz_auction_02_conc_8192.workload.json"),
+        serde_json::to_vec(&wl_8192).unwrap(),
+    )
+    .map_err(|e| format!("write conc_8192: {e}"))?;
+
+    let wl_1024 = build_auction_proof_workload_with_fee_bps(
+        "shz_auction_02_conc_1024",
+        conc_exec.summary.config.regime.as_str(),
+        &conc_exec.fills,
+        &conc_exec.maturities[0],
+        1_024,
+        5,
+        Some(256),
+    )?;
+    fs::write(
+        wl_dir.join("shz_auction_02_conc_1024.workload.json"),
+        serde_json::to_vec_pretty(&wl_1024).unwrap(),
+    )
+    .map_err(|e| format!("write conc_1024: {e}"))?;
+
+    // 2. Held-out VolatilityShock 512-fill workload (256 accounts, 5 bps fee, distinct seed)
+    let vol_cfg = SessionConfig {
+        session_id: "shz02_volshock_heldout_512".to_owned(),
+        seed: 2026_0299,
+        regime: MarketRegime::VolatilityShock,
+        duration_secs: 60,
+        simulated_orders_per_sec: 10_000,
+        auction_interval_ms: 100,
+        num_accounts: 256,
+        num_vaults: 16,
+        deposit_sats_per_account: 2_000_000_000,
+        base_price_usd: 100_000,
+        max_retained_fills: 8_192,
+    };
+    let vol_exec = run_market_session(vol_cfg);
+    let wl_vol512 = build_auction_proof_workload_with_fee_bps(
+        "shz_auction_02_volshock_heldout_512",
+        vol_exec.summary.config.regime.as_str(),
+        &vol_exec.fills,
+        &vol_exec.maturities[0],
+        512,
+        5,
+        Some(256),
+    )?;
+    fs::write(
+        wl_dir.join("shz_auction_02_volshock_heldout_512.workload.json"),
+        serde_json::to_vec_pretty(&wl_vol512).unwrap(),
+    )
+    .map_err(|e| format!("write volshock_512: {e}"))?;
+
+    // 3. Gate E UTXORef Vault-Retained vs Separate Participant Withdrawal Benchmarks
+    //    (both 256-account concentrated epoch AND full 2,000-account balanced 10k ops epoch!)
+    let bal2k_cfg = SessionConfig {
+        session_id: "shz02_bal_10k_2k_withdrawals".to_owned(),
+        seed: 105,
+        regime: MarketRegime::Balanced,
+        duration_secs: 60,
+        simulated_orders_per_sec: 10_000,
+        auction_interval_ms: 100,
+        num_accounts: 2_000,
+        num_vaults: 16,
+        deposit_sats_per_account: 1_000_000_000,
+        base_price_usd: 100_000,
+        max_retained_fills: 16_384,
+    };
+    let bal2k_exec = run_market_session(bal2k_cfg);
+    let wd_conc = benchmark_vault_retained_vs_withdrawals(
+        "conc_8192_a256",
+        &conc_exec.fills[..8_192.min(conc_exec.fills.len())],
+        &conc_exec.maturities,
+        16,
+    )?;
+    let wd_bal2k = benchmark_vault_retained_vs_withdrawals(
+        "bal_10k_100ms_2k_8192",
+        &bal2k_exec.fills[..8_192.min(bal2k_exec.fills.len())],
+        &bal2k_exec.maturities,
+        16,
+    )?;
+
+    let wd_report = json!({
+        "schema": "shz-auction-02/gate-e-withdrawal-economics/v1",
+        "production_ready": false,
+        "funded_verdict_binding": false,
+        "workloads": [
+            {
+                "workload_id": wl_1024.workload_id,
+                "split": "calibration",
+                "fills": wl_1024.total_fills,
+                "unique_accounts": wl_1024.account_deltas.len(),
+                "total_collateral_sats": wl_1024.total_collateral_sats,
+                "total_payout_sats": wl_1024.total_payout_sats,
+                "total_fee_sats": wl_1024.total_fee_sats,
+            },
+            {
+                "workload_id": wl_8192.workload_id,
+                "split": "calibration",
+                "fills": wl_8192.total_fills,
+                "unique_accounts": wl_8192.account_deltas.len(),
+                "total_collateral_sats": wl_8192.total_collateral_sats,
+                "total_payout_sats": wl_8192.total_payout_sats,
+                "total_fee_sats": wl_8192.total_fee_sats,
+            },
+            {
+                "workload_id": wl_vol512.workload_id,
+                "split": "held_out",
+                "fills": wl_vol512.total_fills,
+                "unique_accounts": wl_vol512.account_deltas.len(),
+                "total_collateral_sats": wl_vol512.total_collateral_sats,
+                "total_payout_sats": wl_vol512.total_payout_sats,
+                "total_fee_sats": wl_vol512.total_fee_sats,
+            },
+        ],
+        "withdrawal_benchmarks": [wd_conc, wd_bal2k],
+    });
+    fs::write(
+        out_dir.join("shz_auction_02_withdrawal_benchmark.json"),
+        serde_json::to_vec_pretty(&wd_report).unwrap(),
+    )
+    .map_err(|e| format!("write wd_report: {e}"))?;
+    println!("{}", serde_json::to_string_pretty(&wd_report).unwrap());
+    Ok(())
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let res = match args.first().map(String::as_str) {
         Some("run-matrix") => flag_val(&args, "--out-dir")
             .map(PathBuf::from)
             .and_then(|d| run_full_matrix(&d)),
-        _ => Err("usage: shz_auction_gym run-matrix --out-dir <dir>".to_owned()),
+        Some("export-auction-02") => flag_val(&args, "--out-dir")
+            .map(PathBuf::from)
+            .and_then(|d| run_export_auction_02(&d)),
+        _ => Err("usage: shz_auction_gym <run-matrix|export-auction-02> --out-dir <dir>".to_owned()),
     };
     match res {
         Ok(()) => ExitCode::SUCCESS,

@@ -18,7 +18,11 @@
 #![recursion_limit = "256"]
 
 pub mod auction_relations;
+pub mod bip340_r1cs;
+pub mod clearing_ledger_v2;
+pub mod equivalence_audit;
 pub mod experimental_micro;
+pub mod field_gadgets;
 pub mod r1cs;
 pub mod shard;
 pub mod synthetic;
@@ -161,6 +165,14 @@ pub enum WhirProfile {
     R1F64P16Unique,
     /// Stronger proximity + PoW + rate (`r2_f6_4_p24_unique`, 116-bit `UniqueDecoding`, `pow_bits = 24`, `rate = 2`).
     R2F64P24Unique,
+    /// Rate-3 (`1/8`) JohnsonBound + 24-bit CUDA PoW (`r3_f6_4_p24`, 116-bit classical).
+    R3F64P24,
+    /// Rate-4 (`1/16`) JohnsonBound + 24-bit CUDA PoW (`r4_f6_4_p24`, 116-bit classical).
+    R4F64P24,
+    /// Rate-4 (`1/16`) JohnsonBound + 26-bit CUDA PoW (`r4_f6_4_p26`, 116-bit classical).
+    R4F64P26,
+    /// Rate-3 (`1/8`) zero-conjecture UniqueDecoding + 24-bit CUDA PoW (`r3_f6_4_p24_unique`, 116-bit).
+    R3F64P24Unique,
     /// Upstream `spartan-whir` recommended defaults.
     Recommended,
 }
@@ -173,6 +185,10 @@ impl WhirProfile {
             "r6_f7_4_p24" | "r6-f7-4-p24" => Ok(Self::R6F74P24),
             "r1_f6_4_p16_unique" | "r1-f6-4-p16-unique" => Ok(Self::R1F64P16Unique),
             "r2_f6_4_p24_unique" | "r2-f6-4-p24-unique" => Ok(Self::R2F64P24Unique),
+            "r3_f6_4_p24" | "r3-f6-4-p24" => Ok(Self::R3F64P24),
+            "r4_f6_4_p24" | "r4-f6-4-p24" => Ok(Self::R4F64P24),
+            "r4_f6_4_p26" | "r4-f6-4-p26" => Ok(Self::R4F64P26),
+            "r3_f6_4_p24_unique" | "r3-f6-4-p24-unique" => Ok(Self::R3F64P24Unique),
             "recommended" => Ok(Self::Recommended),
             other => Err(format!(
                 "unknown --whir-profile '{other}' (expected gc-tuned | r2_f6_4_p24 | r6_f7_4_p24 | r1_f6_4_p16_unique | r2_f6_4_p24_unique | recommended)"
@@ -187,6 +203,10 @@ impl WhirProfile {
             Self::R6F74P24 => "r6_f7_4_p24",
             Self::R1F64P16Unique => "r1_f6_4_p16_unique",
             Self::R2F64P24Unique => "r2_f6_4_p24_unique",
+            Self::R3F64P24 => "r3_f6_4_p24",
+            Self::R4F64P24 => "r4_f6_4_p24",
+            Self::R4F64P26 => "r4_f6_4_p26",
+            Self::R3F64P24Unique => "r3_f6_4_p24_unique",
             Self::Recommended => "recommended",
         }
     }
@@ -198,13 +218,17 @@ impl WhirProfile {
             Self::R6F74P24 => "r6_f7_4_p24",
             Self::R1F64P16Unique => "r1_f6_4_p16_unique",
             Self::R2F64P24Unique => "r2_f6_4_p24_unique",
+            Self::R3F64P24 => "r3_f6_4_p24",
+            Self::R4F64P24 => "r4_f6_4_p24",
+            Self::R4F64P26 => "r4_f6_4_p26",
+            Self::R3F64P24Unique => "r3_f6_4_p24_unique",
             Self::Recommended => "gc0",
         }
     }
 
     pub fn soundness_assumption_name(self) -> &'static str {
         match self {
-            Self::R1F64P16Unique | Self::R2F64P24Unique => "UniqueDecoding",
+            Self::R1F64P16Unique | Self::R2F64P24Unique | Self::R3F64P24Unique => "UniqueDecoding",
             _ => "JohnsonBound",
         }
     }
@@ -227,6 +251,18 @@ pub fn spark_config_for_profile(
         }
         WhirProfile::R2F64P24Unique => {
             custom_spark_config(2, 6, 4, 2, 4, 24, 116, SoundnessAssumption::UniqueDecoding)
+        }
+        WhirProfile::R3F64P24 => {
+            custom_spark_config(3, 6, 4, 3, 4, 24, 116, SoundnessAssumption::JohnsonBound)
+        }
+        WhirProfile::R4F64P24 => {
+            custom_spark_config(4, 6, 4, 4, 4, 24, 116, SoundnessAssumption::JohnsonBound)
+        }
+        WhirProfile::R4F64P26 => {
+            custom_spark_config(4, 6, 4, 4, 4, 26, 116, SoundnessAssumption::JohnsonBound)
+        }
+        WhirProfile::R3F64P24Unique => {
+            custom_spark_config(3, 6, 4, 3, 4, 24, 116, SoundnessAssumption::UniqueDecoding)
         }
     }
 }
