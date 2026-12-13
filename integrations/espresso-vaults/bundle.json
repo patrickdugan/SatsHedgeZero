@@ -6,6 +6,11 @@
       "sha256": "c4f91bde17e467421532bf9dc28d896d0a0959076bf0f09b4c9b00696132338e"
     },
     {
+      "bytes": 5195,
+      "path": "receipts/gsv_authority_gym_receipt.json",
+      "sha256": "26f7415c3ffd1220cd9d1df49ca578bb4de0539df0c6952cbd3a9c96914695a9"
+    },
+    {
       "bytes": 1800,
       "path": "receipts/hosted_linux_live_summary.json",
       "sha256": "b9934535e8a5f9d9cefe48677098ed3c1b8d72fdb7097de0e81bc3f56a05cfc1"
@@ -21,6 +26,11 @@
       "sha256": "ed448a2101d3b98b2ced4497dd09c5323542e67373a3128373c9088479fccd39"
     },
     {
+      "bytes": 6314,
+      "path": "receipts/signet_causal_dispute_receipt.json",
+      "sha256": "c099f41bd7e7712357c5589bfbb1dd8e24a593861b2d8ea7ebd6433649444270"
+    },
+    {
       "bytes": 5830,
       "path": "receipts/standard_bitcoin_compatibility.json",
       "sha256": "1e4ce0d79a42d0fc2b6d2a989cfa6866bb28754fbab043f34be2817c9dbfb6ab"
@@ -33,9 +43,9 @@
   ],
   "hosted_native_flock_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/48998639944",
   "pinned_commits": {
-    "espressovm": "f7103b47b1d6c45a84a31b6f76bddca2498ee65c",
+    "espressovm": "d5b5aaca1f49b862cf3e85b1fb43ec5d8d952daa",
     "pqsb": "3580b122962cca4089b92ae11cbd0ab1791682c5",
-    "zk_rusto_no_bitcoino": "b899bbfabced1707812c2cf5cf73888aeee963e8"
+    "zk_rusto_no_bitcoino": "0ef5d7928f4c0218a428a522a88c531a1676bd36"
   },
   "release_qualified": false,
   "schema": "shz-espresso-01-satshedgezero-bundle/v1",

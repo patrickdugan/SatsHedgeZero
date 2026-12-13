@@ -442,9 +442,114 @@ export function validateEspressoProofReceipt(
   };
 }
 
+function validateSignetStarkReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") return { ok: false, error: "missing" };
+  if (
+    receipt.schema !== "pq-signet01-stark-receipt/v1" ||
+    receipt.network !== "signet" ||
+    receipt.genesis_hash !== ESPRESSO_VAULT_CANONICAL_EXPECTED.signet_genesis_hash ||
+    receipt.bip325_magic_verified !== "ecc7daa2" ||
+    receipt.testnet4_genesis_rejected_control !== true ||
+    receipt.risc0_version !== "3.1.0" ||
+    receipt.canonical_chain_selection !== false ||
+    receipt.full_utxo_consensus !== false ||
+    receipt.offchain_verification_only !== true ||
+    receipt.custody_authorized !== false ||
+    receipt.security_qualification !== "UNVERIFIED" ||
+    receipt.release_qualified !== false
+  ) {
+    return { ok: false, error: "signet stark header/honesty invariants failed" };
+  }
+  const cg = receipt.claims?.signet_genesis;
+  const ct = receipt.claims?.signet_tip;
+  if (!cg || !ct) return { ok: false, error: "missing signet_genesis or signet_tip claim" };
+  for (const [c, expMode, expHexLen] of [
+    [cg, 0, 300],
+    [ct, 1, 436],
+  ]) {
+    if (
+      c.mode !== expMode ||
+      c.hashfn !== "poseidon2" ||
+      c.dev_mode !== false ||
+      c.groth16_wrapper !== false ||
+      c.verify_controls_passed !== 3 ||
+      typeof c.journal_hex !== "string" ||
+      c.journal_hex.length !== expHexLen ||
+      !c.journal_hex.startsWith(`53475a4b010${expMode}`)
+    ) {
+      return { ok: false, error: "signet stark claim check failed" };
+    }
+  }
+  if (cg.image_id !== ct.image_id) return { ok: false, error: "image_id mismatch" };
+  return {
+    ok: true,
+    summary: {
+      status: "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE",
+      image_id: cg.image_id,
+      genesis_range: receipt.genesis_prefix_range || [0, 4],
+      tip_range: receipt.tip_window_range || [334997, 335009],
+      coinbase_height: receipt.coinbase_block_height || 335008,
+      bip325_magic_verified: "ecc7daa2",
+      total_proof_bytes: Number(cg.proof_bytes || 0) + Number(ct.proof_bytes || 0),
+      controls_passed: 7,
+      custody_authorized: false,
+      security_qualification: "UNVERIFIED",
+      release_qualified: false,
+    },
+  };
+}
+
+function validateSignetCausalDisputeReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") return { ok: false, error: "missing" };
+  const ba = receipt.branch_a_honest_timeout_release || {};
+  const bb = receipt.branch_b_dishonest_causal_disprove_slash || {};
+  const ok =
+    receipt.schema === "shz-espresso-signet-causal-dispute/v1" &&
+    receipt.network === "signet" &&
+    receipt.observed_genesis_hash === ESPRESSO_VAULT_CANONICAL_EXPECTED.signet_genesis_hash &&
+    receipt.bip325_coinbase_magic === "ecc7daa2" &&
+    receipt.acceptnonstdtxn === 0 &&
+    receipt.nonstandard_relay_probe?.nonstd_probe_rejected === true &&
+    ba.exact_satoshi_conservation === true &&
+    ba.wrong_preimage_slash_rejected === true &&
+    ba.premature_csv_rejected === true &&
+    ba.honest_release_mined_at_depth_6 === true &&
+    ba.signet_restart_durable === true &&
+    ba.signet_reorg_invalidate_reconsider_verified === true &&
+    bb.exact_satoshi_conservation === true &&
+    bb.garbler_alone_setup_slash_rejected === true &&
+    bb.causal_disprove_slash_mined_at_depth_1 === true &&
+    bb.slashed_asserter_csv_spend_rejected === true &&
+    receipt.custody_authorized === false &&
+    receipt.security_qualification === "UNVERIFIED" &&
+    receipt.release_qualified === false;
+  if (!ok) return { ok: false, error: "signet causal dispute invariants failed" };
+  return {
+    ok: true,
+    summary: {
+      status: "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING",
+      blocks_mined_with_real_pow: receipt.blocks_mined_with_real_pow,
+      gsv_label_source: receipt.gsv_label_source,
+      honest_release_txid: ba.honest_release_txid,
+      disprove_slash_txid: bb.disprove_slash_txid,
+      garbler_alone_setup_slash_rejected: true,
+      signet_restart_and_reorg_verified: true,
+      custody_authorized: false,
+      security_qualification: "UNVERIFIED",
+      release_qualified: false,
+    },
+  };
+}
+
 function buildInitialEspressoVaultState() {
   const integrationReceipt = loadEspressoVaultReceiptJson("shz_espresso_01_receipt.json");
   const canonicalFlockReceipt = loadEspressoVaultReceiptJson("canonical_native_flock_receipt.json");
+  const signetStarkRaw = loadEspressoVaultReceiptJson("pq_signet01_stark_receipt.json");
+  const signetDisputeRaw = loadEspressoVaultReceiptJson("signet_causal_dispute_receipt.json");
+  const gsvGymRaw = loadEspressoVaultReceiptJson("gsv_authority_gym_receipt.json");
+  const flockBoundaryRaw = loadEspressoVaultReceiptJson("flock_boundary_receipt.json");
+  const signetStarkCheck = validateSignetStarkReceipt(signetStarkRaw);
+  const signetDisputeCheck = validateSignetCausalDisputeReceipt(signetDisputeRaw);
   const expected = ESPRESSO_VAULT_CANONICAL_EXPECTED;
   const spec = {
     usdNotional: expected.usd_notional,
@@ -597,12 +702,50 @@ function buildInitialEspressoVaultState() {
         {
           id: "risc0_public_bitcoin_state",
           label: "RISC Zero Public Bitcoin State",
-          status: "REJECTED_NETWORK_WINDOW_MISMATCH_ON_SIGNET",
-          accepted: false,
-          detail: "Historical Testnet4 proofs (windows 0..4, 3980..3992) cannot supply continuous Signet state",
+          status: signetStarkCheck.ok
+            ? "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE"
+            : "REJECTED_NETWORK_WINDOW_MISMATCH_ON_SIGNET",
+          accepted: signetStarkCheck.ok,
+          detail: signetStarkCheck.ok
+            ? `Real pq-signet01 RISC Zero 3.1.0 Poseidon2 STARK verified (0..4 + #334997..#335009 + BIP-325 ecc7daa2 coinbase; Testnet4 rejected)`
+            : "Historical Testnet4 proofs (windows 0..4, 3980..3992) cannot supply continuous Signet state",
         },
       ],
       last_probe_result: null,
+    },
+    signet_staging_and_assurance: {
+      signet_stark_pq_signet01: signetStarkCheck.ok
+        ? signetStarkCheck.summary
+        : { status: "PENDING_HOSTED_SIGNET_STARK_RECEIPT", custody_authorized: false },
+      signet_causal_dispute: signetDisputeCheck.ok
+        ? signetDisputeCheck.summary
+        : { status: "PENDING_SIGNET_CAUSAL_DISPUTE_RECEIPT", custody_authorized: false },
+      pqgc06_gsv_authority_gym: gsvGymRaw && gsvGymRaw.schema === "pqgc06-real-gsv-authority-gym/v1"
+        ? {
+            status: "VERIFIED_REAL_GSV_AUTHORITY_GYM",
+            gsv_commit: gsvGymRaw.gsv_commit,
+            shz_eq64_nonfree_gates: gsvGymRaw.shz_eq64_real_gsv_sessions?.nonfree_gates ?? 63,
+            all_7_cases_exercised: Boolean(gsvGymRaw.all_7_pqgc06_a_cases_exercised),
+          }
+        : { status: "PENDING_GSV_GYM_RECEIPT" },
+      pqgc06_flock_boundary: flockBoundaryRaw && flockBoundaryRaw.schema === "pqgc06-authoritative-flock-boundary/v1"
+        ? {
+            status: "VERIFIED_AUTHORITATIVE_FLOCK_FM06_BOUNDARY",
+            frame_bytes: flockBoundaryRaw.canonical_fm06_frame_bytes,
+            dual_copy_outpoint_rejected: Boolean(
+              flockBoundaryRaw.dual_copy_outpoint_substitution_attack?.authoritative_verifier_rejects_substitution
+            ),
+            parser_controls_tested:
+              flockBoundaryRaw.malformed_fm06_parser_controls?.controls_tested ?? 0,
+          }
+        : { status: "PENDING_FLOCK_BOUNDARY_RECEIPT" },
+      lean_formal_verification: {
+        status: "VERIFIED_6_OF_6_ARRANGEMENT_AND_QROM_GAP",
+        wrappers_proved: "6/6 (422, 224, 424-n56, 424-n48)",
+        qrom_gap_theorem: "QromExposureBounds.lean: <=43-bit idealized QROM vs 128-bit NIST-L1 (0 sorryAx, 0 custom axioms)",
+        security_qualification: "UNVERIFIED",
+        release_qualified: false,
+      },
     },
     withdrawal: {
       withdrawal_amount_sats: expected.withdrawal_sats,

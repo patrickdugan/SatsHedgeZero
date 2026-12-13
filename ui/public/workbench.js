@@ -2172,6 +2172,12 @@ function renderTab5EspressoVaults(vm, ui) {
   const wd = ev.withdrawal || DEFAULT_ESPRESSO_VAULT_STATE.withdrawal;
   const auth = ev.authorization || DEFAULT_ESPRESSO_VAULT_STATE.authorization;
   const rec = ev.recovery || DEFAULT_ESPRESSO_VAULT_STATE.recovery;
+  const ssa = ev.signet_staging_and_assurance || {};
+  const sd = ssa.signet_causal_dispute || {};
+  const ss = ssa.signet_stark_pq_signet01 || {};
+  const gsv = ssa.pqgc06_gsv_authority_gym || {};
+  const fb = ssa.pqgc06_flock_boundary || {};
+  const ln = ssa.lean_formal_verification || {};
   const roles = Array.isArray(ev.standard_bitcoin_compatibility)
     ? ev.standard_bitcoin_compatibility
     : DEFAULT_ESPRESSO_VAULT_STATE.standard_bitcoin_compatibility;
@@ -2304,6 +2310,17 @@ function renderTab5EspressoVaults(vm, ui) {
         <div class="shz-wb-kv"><span class="shz-wb-muted">Restart / Reorg / Sticky Controls</span><span class="shz-wb-mono shz-wb-pos">restart:${rec.restart_verified} · reorg:${rec.reorg_verified} · sticky:${rec.sticky_reservation_preserved}</span></div>
         <div class="shz-wb-muted" style="font-size:10.5px; margin-top:6px; line-height:1.4;">${escapeHtml(auth.pqsb_semantics)}</div>
       </div>
+    </div>
+
+    <div class="shz-wb-card" style="margin-bottom:10px;">
+      <div class="shz-wb-hdr-row">
+        <span class="shz-wb-title">8. Signet BIP-325 Causal BitVM Staging, Real-GSV / FM06 Boundary & 6/6 Lean QROM Audit</span>
+        <span class="shz-wb-pill ${sd.status === "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING" ? "shz-wb-pill-long" : "shz-wb-pill-amber"} shz-wb-mono">${escapeHtml(sd.status || "STAGING_AUDIT")}</span>
+      </div>
+      <div class="shz-wb-kv"><span class="shz-wb-muted">BIP-325 Signet Causal Dispute (Core 31.1, ecc7daa2)</span><span class="shz-wb-mono ${sd.garbler_alone_setup_slash_rejected ? "shz-wb-pos" : "shz-wb-amber"}">${sd.blocks_mined_with_real_pow ? `${sd.blocks_mined_with_real_pow} blocks mined · Branch A CSV(6) + Branch B Causal Slash · Garbler-Alone Blocked` : escapeHtml(sd.status || "pending")}</span></div>
+      <div class="shz-wb-kv"><span class="shz-wb-muted">Public Signet RISC Zero 3.1.0 STARK (pq-signet01)</span><span class="shz-wb-mono ${ss.status === "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE" ? "shz-wb-pos" : "shz-wb-amber"}">${ss.status === "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE" ? `VERIFIED (SGZK\\x01 · ${Number(ss.total_proof_bytes || 0).toLocaleString("en-US")} B · ${ss.controls_passed} controls · Testnet4 rejected)` : escapeHtml(ss.status || "pending")}</span></div>
+      <div class="shz-wb-kv"><span class="shz-wb-muted">PQGC-06-A Real-GSV (af374b4a) & PQGC-06-B FM06 Flock</span><span class="shz-wb-mono shz-wb-cyan">${escapeHtml(gsv.status || "pending")} · ${escapeHtml(fb.status || "pending")}</span></div>
+      <div class="shz-wb-kv"><span class="shz-wb-muted">Lean 4.19.0 Formal Verification & QROM Gap</span><span class="shz-wb-mono shz-wb-amber">${escapeHtml(ln.wrappers_proved || "6/6 wrappers")} · ${escapeHtml(ln.qrom_gap_theorem || "<=43-bit QROM vs 128-bit NIST-L1 (UNVERIFIED)")}</span></div>
     </div>
 
     <div class="shz-wb-card">

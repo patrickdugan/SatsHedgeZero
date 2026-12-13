@@ -347,6 +347,8 @@ test("MNR-02 closeout math, fraud key formatting, and interactive 4-tab renderin
   assert.ok(rootStub.innerHTML.includes("release_qualified: false"));
   assert.ok(rootStub.innerHTML.includes("espresso_vault_epoch_split_l64_p2wsh"));
   assert.ok(rootStub.innerHTML.includes("RESTART_AND_REORG_RECOVERED_EXACT_BYTES"));
+  assert.ok(rootStub.innerHTML.includes("Signet BIP-325 Causal BitVM Staging"));
+  assert.ok(rootStub.innerHTML.includes("Lean 4.19.0 Formal Verification"));
 
   // Toggle Signet Read-Only view & verify scope gate banner
   fireClick({ "data-action": "espresso-net-view", "data-net": "signet" });

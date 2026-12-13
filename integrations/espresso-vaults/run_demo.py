@@ -170,15 +170,26 @@ def run_demo(toolchain: str | None = None, skip_bundle: bool = False) -> dict:
     assert pending["security_qualification"] == "UNVERIFIED"
     assert pending["release_qualified"] is False
 
-    # 3. Real hosted native Flock verifier receipt run + negative tampered-receipt CLI control
+    # 3. Real hosted native Flock + Signet STARK + Signet Causal Dispute + PQGC-06 receipts + tampered CLI controls
     flock_receipt_path = RECEIPTS_DIR / "canonical_native_flock_receipt.json"
+    signet_stark_path = RECEIPTS_DIR / "pq_signet01_stark_receipt.json"
+    signet_dispute_path = RECEIPTS_DIR / "signet_causal_dispute_receipt.json"
+    gsv_gym_path = RECEIPTS_DIR / "gsv_authority_gym_receipt.json"
+    flock_boundary_path = RECEIPTS_DIR / "flock_boundary_receipt.json"
     verified_demo = None
     tampered_cli_rejected = False
+    tampered_signet_dispute_rejected = False
     if flock_receipt_path.exists():
-        verified_out = subprocess.check_output(
-            [str(shz_bin), "espresso-vault-demo", "--verifier-receipt", str(flock_receipt_path)],
-            text=True,
-        )
+        cli_args = [str(shz_bin), "espresso-vault-demo", "--verifier-receipt", str(flock_receipt_path)]
+        if signet_stark_path.exists():
+            cli_args += ["--signet-stark-receipt", str(signet_stark_path)]
+        if signet_dispute_path.exists():
+            cli_args += ["--signet-dispute-receipt", str(signet_dispute_path)]
+        if gsv_gym_path.exists():
+            cli_args += ["--gsv-gym-receipt", str(gsv_gym_path)]
+        if flock_boundary_path.exists():
+            cli_args += ["--flock-boundary-receipt", str(flock_boundary_path)]
+        verified_out = subprocess.check_output(cli_args, text=True)
         verified_demo = json.loads(verified_out)
         v = verified_demo["vault"]
         assert verified_demo["proof_receipt_supplied"] is True
@@ -196,8 +207,19 @@ def run_demo(toolchain: str | None = None, skip_bundle: bool = False) -> dict:
         assert v["recovery_status"] == "REORG_RECONFIRMED_EXACT_BYTES"
         assert v["security_qualification"] == "UNVERIFIED"
         assert v["release_qualified"] is False
+        if signet_stark_path.exists():
+            assert verified_demo["signet_stark_audit"]["status"] == "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE"
+            assert verified_demo["signet_stark_audit"]["custody_authorized"] is False
+        if signet_dispute_path.exists():
+            assert verified_demo["signet_causal_dispute_audit"]["status"] == "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING"
+            assert verified_demo["signet_causal_dispute_audit"]["garbler_alone_setup_slash_rejected"] is True
+            assert verified_demo["signet_causal_dispute_audit"]["custody_authorized"] is False
+        if gsv_gym_path.exists():
+            assert verified_demo["pqgc06_gsv_gym_audit"]["status"] == "VERIFIED_REAL_GSV_AUTHORITY_GYM"
+        if flock_boundary_path.exists():
+            assert verified_demo["pqgc06_flock_boundary_audit"]["status"] == "VERIFIED_AUTHORITATIVE_FLOCK_FM06_BOUNDARY"
 
-        # Negative CLI control: mutate payout_amount_sats (+1 sat) and verify CLI rejects non-zero!
+        # Negative CLI control 1: mutate payout_amount_sats (+1 sat) and verify CLI rejects non-zero!
         tampered = json.loads(flock_receipt_path.read_text(encoding="utf-8"))
         tampered["payout_amount_sats"] = int(tampered["payout_amount_sats"]) + 1
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
@@ -215,6 +237,32 @@ def run_demo(toolchain: str | None = None, skip_bundle: bool = False) -> dict:
         finally:
             tmp_path.unlink(missing_ok=True)
 
+        # Negative CLI control 2: mutate garbler_alone_setup_slash_rejected -> false MUST exit non-zero!
+        if signet_dispute_path.exists():
+            bad_disp = json.loads(signet_dispute_path.read_text(encoding="utf-8"))
+            bad_disp["branch_b_dishonest_causal_disprove_slash"]["garbler_alone_setup_slash_rejected"] = False
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf2:
+                json.dump(bad_disp, tf2)
+                tmp_path2 = Path(tf2.name)
+            try:
+                neg2 = subprocess.run(
+                    [
+                        str(shz_bin),
+                        "espresso-vault-demo",
+                        "--verifier-receipt",
+                        str(flock_receipt_path),
+                        "--signet-dispute-receipt",
+                        str(tmp_path2),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                tampered_signet_dispute_rejected = neg2.returncode != 0
+                assert tampered_signet_dispute_rejected, "Tampered Signet dispute receipt MUST be rejected"
+            finally:
+                tmp_path2.unlink(missing_ok=True)
+
     # 4. Node.js Workbench UI Tab 5 + HTTP API test suite
     subprocess.run(
         [node, "--test", "test_server.mjs", "test_workbench.mjs", "test_explorer.mjs"],
@@ -231,6 +279,11 @@ def run_demo(toolchain: str | None = None, skip_bundle: bool = False) -> dict:
         "rust_pending_without_receipt_verified": True,
         "rust_verified_with_real_flock_receipt": verified_demo is not None,
         "tampered_receipt_cli_rejected": tampered_cli_rejected,
+        "tampered_signet_dispute_rejected": tampered_signet_dispute_rejected,
+        "signet_stark_audited": bool(verified_demo and "signet_stark_audit" in verified_demo),
+        "signet_causal_dispute_audited": bool(verified_demo and "signet_causal_dispute_audit" in verified_demo),
+        "pqgc06_gsv_gym_audited": bool(verified_demo and "pqgc06_gsv_gym_audit" in verified_demo),
+        "pqgc06_flock_boundary_audited": bool(verified_demo and "pqgc06_flock_boundary_audit" in verified_demo),
         "ui_workbench_and_api_tests_passed": True,
         "canonical_policy_digest": pending["canonical_policy_digest"],
         "canonical_terminal_metadata_root": pending["canonical_terminal_metadata_root"],

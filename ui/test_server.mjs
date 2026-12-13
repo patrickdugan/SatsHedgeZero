@@ -299,5 +299,17 @@ describe("SatsHedgeZero Terminal HTTP API & Exact Protocol Parity", () => {
     );
     assert.equal(okJson.espressoVault.authorization.security_qualification, "UNVERIFIED");
     assert.equal(okJson.espressoVault.authorization.release_qualified, false);
+    assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.signet_causal_dispute.status,
+      "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING"
+    );
+    assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.pqgc06_gsv_authority_gym.status,
+      "VERIFIED_REAL_GSV_AUTHORITY_GYM"
+    );
+    assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.lean_formal_verification.status,
+      "VERIFIED_6_OF_6_ARRANGEMENT_AND_QROM_GAP"
+    );
   });
 });

@@ -134,6 +134,7 @@ pub enum AuthorizationStatus {
     BLOCKED_SIGNET_READ_ONLY_SCOPE,
     PQSB_ONE_TIME_RESERVED_OFFCHAIN_PROOF_UNENFORCED,
     WALLET_COMPARATOR_ONLY_NOT_PROOF_ENFORCED,
+    BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING,
     QUARANTINED_CONFLICT,
 }
 
@@ -1061,6 +1062,294 @@ pub fn run_owned_shz_espresso_lifecycle(
     })
 }
 
+/// Fail-closed audit of a hosted `pq-signet01-stark-receipt/v1` Poseidon2 composite STARK receipt.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SignetStarkClaimReceipt {
+    pub mode: u8,
+    pub image_id: String,
+    pub journal_hex: String,
+    pub journal_sha256: String,
+    pub proof_sha256: String,
+    pub proof_bytes: u64,
+    pub segments: u32,
+    pub verify_controls_passed: u32,
+    pub hashfn: String,
+    pub dev_mode: bool,
+    pub groth16_wrapper: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SignetStarkReceipt {
+    pub schema: String,
+    pub network: String,
+    pub genesis_hash: String,
+    pub bip325_magic_verified: String,
+    pub testnet4_genesis_rejected_control: bool,
+    pub risc0_version: String,
+    pub claims: std::collections::BTreeMap<String, SignetStarkClaimReceipt>,
+    pub canonical_chain_selection: bool,
+    pub full_utxo_consensus: bool,
+    pub offchain_verification_only: bool,
+    pub custody_authorized: bool,
+    pub security_qualification: String,
+    pub release_qualified: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SignetStarkAuditSummary {
+    pub status: String,
+    pub image_id: String,
+    pub total_proof_bytes: u64,
+    pub controls_passed: u32,
+    pub bip325_magic_verified: String,
+    pub custody_authorized: bool,
+    pub security_qualification: String,
+    pub release_qualified: bool,
+}
+
+pub fn verify_signet_stark_receipt(
+    receipt: &SignetStarkReceipt,
+) -> Result<SignetStarkAuditSummary, EspressoVaultError> {
+    if receipt.schema != "pq-signet01-stark-receipt/v1" {
+        return Err(EspressoVaultError::ProofRejected("invalid pq-signet01 schema".into()));
+    }
+    if receipt.network != "signet" || receipt.genesis_hash != SIGNET_GENESIS_HASH {
+        return Err(EspressoVaultError::ProofRejected("Signet network or genesis mismatch".into()));
+    }
+    if receipt.bip325_magic_verified != "ecc7daa2" {
+        return Err(EspressoVaultError::ProofRejected("BIP-325 ecc7daa2 magic mismatch".into()));
+    }
+    if !receipt.testnet4_genesis_rejected_control {
+        return Err(EspressoVaultError::ProofRejected("missing Testnet4 rejection control".into()));
+    }
+    if receipt.risc0_version != "3.1.0" {
+        return Err(EspressoVaultError::ProofRejected("unexpected RISC Zero version".into()));
+    }
+    if receipt.canonical_chain_selection
+        || receipt.full_utxo_consensus
+        || !receipt.offchain_verification_only
+        || receipt.custody_authorized
+        || receipt.security_qualification != "UNVERIFIED"
+        || receipt.release_qualified
+    {
+        return Err(EspressoVaultError::ProofRejected(
+            "Signet STARK receipt overclaims canonical chain, UTXO consensus, or custody auth".into(),
+        ));
+    }
+
+    let mut image_id: Option<String> = None;
+    let mut total_bytes: u64 = 0;
+    let mut controls: u32 = 1; // +1 for Testnet4 rejection control
+    for (name, exp_mode, exp_len) in [("signet_genesis", 0u8, 150usize), ("signet_tip", 1u8, 218usize)] {
+        let c = receipt.claims.get(name).ok_or_else(|| {
+            EspressoVaultError::ProofRejected(format!("missing required Signet claim '{name}'"))
+        })?;
+        if c.mode != exp_mode
+            || c.hashfn != "poseidon2"
+            || c.dev_mode
+            || c.groth16_wrapper
+            || c.verify_controls_passed != 3
+            || c.proof_bytes == 0
+            || c.segments == 0
+            || c.image_id.len() != 64
+        {
+            return Err(EspressoVaultError::ProofRejected(format!(
+                "Signet claim '{name}' failed Poseidon2/dev-mode/control check"
+            )));
+        }
+        if let Some(ref existing) = image_id {
+            if existing != &c.image_id {
+                return Err(EspressoVaultError::ProofRejected("Signet claim image_id mismatch".into()));
+            }
+        } else {
+            image_id = Some(c.image_id.clone());
+        }
+        let jbytes = hex::decode(&c.journal_hex).map_err(|_| {
+            EspressoVaultError::ProofRejected(format!("invalid hex journal in '{name}'"))
+        })?;
+        if jbytes.len() != exp_len
+            || !jbytes.starts_with(b"SGZK\x01")
+            || jbytes.get(5).copied() != Some(exp_mode)
+        {
+            return Err(EspressoVaultError::ProofRejected(format!(
+                "invalid SGZK\\x01 journal header or length in '{name}'"
+            )));
+        }
+        let actual_jsha = hex::encode(Sha256::digest(&jbytes));
+        if actual_jsha != c.journal_sha256 {
+            return Err(EspressoVaultError::ProofRejected(format!(
+                "journal_sha256 mismatch in '{name}'"
+            )));
+        }
+        total_bytes = total_bytes.saturating_add(c.proof_bytes);
+        controls += c.verify_controls_passed;
+    }
+
+    Ok(SignetStarkAuditSummary {
+        status: "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE".to_string(),
+        image_id: image_id.unwrap(),
+        total_proof_bytes: total_bytes,
+        controls_passed: controls,
+        bip325_magic_verified: receipt.bip325_magic_verified.clone(),
+        custody_authorized: false,
+        security_qualification: "UNVERIFIED".to_string(),
+        release_qualified: false,
+    })
+}
+
+/// Fail-closed audit of a live Core 31.1 BIP-325 Signet causal BitVM dispute receipt.
+pub fn verify_signet_causal_dispute_json(
+    v: &serde_json::Value,
+) -> Result<serde_json::Value, EspressoVaultError> {
+    let req_str = |k: &str, want: &str| -> Result<(), EspressoVaultError> {
+        if v.get(k).and_then(|x| x.as_str()) != Some(want) {
+            return Err(EspressoVaultError::ProofRejected(format!(
+                "signet dispute field '{k}' != '{want}'"
+            )));
+        }
+        Ok(())
+    };
+    let req_bool = |obj: &serde_json::Value, k: &str, want: bool| -> Result<(), EspressoVaultError> {
+        if obj.get(k).and_then(|x| x.as_bool()) != Some(want) {
+            return Err(EspressoVaultError::ProofRejected(format!(
+                "signet dispute boolean '{k}' != {want}"
+            )));
+        }
+        Ok(())
+    };
+    req_str("schema", "shz-espresso-signet-causal-dispute/v1")?;
+    req_str("network", "signet")?;
+    req_str("observed_genesis_hash", SIGNET_GENESIS_HASH)?;
+    req_str("bip325_coinbase_magic", "ecc7daa2")?;
+    if v.get("acceptnonstdtxn").and_then(|x| x.as_u64()) != Some(0) {
+        return Err(EspressoVaultError::ProofRejected("acceptnonstdtxn must be 0".into()));
+    }
+    let probe = v
+        .get("nonstandard_relay_probe")
+        .ok_or_else(|| EspressoVaultError::ProofRejected("missing nonstandard_relay_probe".into()))?;
+    req_bool(probe, "nonstd_probe_rejected", true)?;
+
+    let ba = v
+        .get("branch_a_honest_timeout_release")
+        .ok_or_else(|| EspressoVaultError::ProofRejected("missing branch_a".into()))?;
+    for k in [
+        "exact_satoshi_conservation",
+        "wrong_preimage_slash_rejected",
+        "premature_csv_rejected",
+        "honest_release_mined_at_depth_6",
+        "rollover_utxo_unspent",
+        "signet_restart_durable",
+        "signet_reorg_invalidate_reconsider_verified",
+    ] {
+        req_bool(ba, k, true)?;
+    }
+
+    let bb = v
+        .get("branch_b_dishonest_causal_disprove_slash")
+        .ok_or_else(|| EspressoVaultError::ProofRejected("missing branch_b".into()))?;
+    for k in [
+        "exact_satoshi_conservation",
+        "garbler_alone_setup_slash_rejected",
+        "causal_disprove_slash_mined_at_depth_1",
+        "slashed_asserter_csv_spend_rejected",
+        "rollover_utxo_unspent",
+    ] {
+        req_bool(bb, k, true)?;
+    }
+
+    req_bool(v, "custody_authorized", false)?;
+    req_str("security_qualification", "UNVERIFIED")?;
+    req_bool(v, "release_qualified", false)?;
+
+    Ok(serde_json::json!({
+        "status": "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING",
+        "blocks_mined_with_real_pow": v.get("blocks_mined_with_real_pow").and_then(|x| x.as_u64()).unwrap_or(0),
+        "gsv_label_source": v.get("gsv_label_source").and_then(|x| x.as_str()).unwrap_or("unknown"),
+        "honest_release_mined_at_depth_6": true,
+        "causal_disprove_slash_mined_at_depth_1": true,
+        "garbler_alone_setup_slash_rejected": true,
+        "custody_authorized": false,
+        "security_qualification": "UNVERIFIED",
+        "release_qualified": false,
+    }))
+}
+
+/// Fail-closed audit of `pqgc06-real-gsv-authority-gym/v1` and `pqgc06-authoritative-flock-boundary/v1`.
+pub fn verify_pqgc06_receipt_json(
+    v: &serde_json::Value,
+) -> Result<serde_json::Value, EspressoVaultError> {
+    let schema = v.get("schema").and_then(|x| x.as_str()).unwrap_or("");
+    if v.get("security_qualification").and_then(|x| x.as_str()) != Some("UNVERIFIED")
+        || v.get("release_qualified").and_then(|x| x.as_bool()) != Some(false)
+    {
+        return Err(EspressoVaultError::ProofRejected("PQGC-06 qualification overclaim".into()));
+    }
+    match schema {
+        "pqgc06-real-gsv-authority-gym/v1" => {
+            if v.get("gsv_commit").and_then(|x| x.as_str())
+                != Some("af374b4a5bb5a805ecaea749c61ff446986e8f10")
+            {
+                return Err(EspressoVaultError::ProofRejected("GSV commit mismatch".into()));
+            }
+            let shz = v.get("shz_eq64_real_gsv_sessions").ok_or_else(|| {
+                EspressoVaultError::ProofRejected("missing shz_eq64_real_gsv_sessions".into())
+            })?;
+            let hon_ok = shz
+                .pointer("/honest_59091_eq_59091/decoded_accept")
+                .and_then(|x| x.as_bool())
+                == Some(true)
+                && shz
+                    .pointer("/honest_59091_eq_59091/active_label_matches_h_reject")
+                    .and_then(|x| x.as_bool())
+                    == Some(false);
+            let dis_ok = shz
+                .pointer("/dishonest_59092_ne_59091/decoded_reject")
+                .and_then(|x| x.as_bool())
+                == Some(true)
+                && shz
+                    .pointer("/dishonest_59092_ne_59091/active_label_matches_h_reject")
+                    .and_then(|x| x.as_bool())
+                    == Some(true);
+            if !(hon_ok && dis_ok) {
+                return Err(EspressoVaultError::ProofRejected("GSV shz_eq64 sessions invalid".into()));
+            }
+            Ok(serde_json::json!({
+                "milestone": "PQGC-06-A",
+                "status": "VERIFIED_REAL_GSV_AUTHORITY_GYM",
+                "gsv_commit": "af374b4a5bb5a805ecaea749c61ff446986e8f10",
+                "shz_eq64_nonfree_gates": 63,
+                "security_qualification": "UNVERIFIED",
+                "release_qualified": false,
+            }))
+        }
+        "pqgc06-authoritative-flock-boundary/v1" => {
+            if v.get("separate_os_processes").and_then(|x| x.as_bool()) != Some(true)
+                || v.get("canonical_shz_circuit_digest").and_then(|x| x.as_str())
+                    != Some(PQGC05_GOLDEN_CIRCUIT_DIGEST)
+                || v.get("canonical_authoritative_accepted").and_then(|x| x.as_bool()) != Some(true)
+                || v.pointer("/dual_copy_outpoint_substitution_attack/authoritative_verifier_rejects_substitution")
+                    .and_then(|x| x.as_bool())
+                    != Some(true)
+                || v.get("custody_authorized").and_then(|x| x.as_bool()) != Some(false)
+            {
+                return Err(EspressoVaultError::ProofRejected(
+                    "Flock authoritative boundary receipt invalid".into(),
+                ));
+            }
+            Ok(serde_json::json!({
+                "milestone": "PQGC-06-B",
+                "status": "VERIFIED_AUTHORITATIVE_FLOCK_FM06_BOUNDARY",
+                "dual_copy_outpoint_attack_rejected": true,
+                "parser_controls_tested": v.pointer("/malformed_fm06_parser_controls/controls_tested").and_then(|x| x.as_u64()).unwrap_or(0),
+                "custody_authorized": false,
+                "security_qualification": "UNVERIFIED",
+                "release_qualified": false,
+            }))
+        }
+        _ => Err(EspressoVaultError::ProofRejected("unknown PQGC-06 receipt schema".into())),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1263,5 +1552,114 @@ mod tests {
             Err(EspressoVaultError::ReservationConflict(_))
         ));
         assert_eq!(v.status, VaultStatus::QUARANTINED);
+    }
+
+    #[test]
+    fn test_signet_stark_and_causal_dispute_auditors_fail_closed() {
+        let j0 = [b"SGZK\x01\x00".as_slice(), &[0x11u8; 144]].concat();
+        let j1 = [b"SGZK\x01\x01".as_slice(), &[0x22u8; 212]].concat();
+        let img = "ab".repeat(32);
+        let mut claims = std::collections::BTreeMap::new();
+        claims.insert(
+            "signet_genesis".to_string(),
+            SignetStarkClaimReceipt {
+                mode: 0,
+                image_id: img.clone(),
+                journal_hex: hex::encode(&j0),
+                journal_sha256: hex::encode(Sha256::digest(&j0)),
+                proof_sha256: "cc".repeat(32),
+                proof_bytes: 210_000,
+                segments: 1,
+                verify_controls_passed: 3,
+                hashfn: "poseidon2".to_string(),
+                dev_mode: false,
+                groth16_wrapper: false,
+            },
+        );
+        claims.insert(
+            "signet_tip".to_string(),
+            SignetStarkClaimReceipt {
+                mode: 1,
+                image_id: img,
+                journal_hex: hex::encode(&j1),
+                journal_sha256: hex::encode(Sha256::digest(&j1)),
+                proof_sha256: "dd".repeat(32),
+                proof_bytes: 230_000,
+                segments: 1,
+                verify_controls_passed: 3,
+                hashfn: "poseidon2".to_string(),
+                dev_mode: false,
+                groth16_wrapper: false,
+            },
+        );
+        let stark = SignetStarkReceipt {
+            schema: "pq-signet01-stark-receipt/v1".to_string(),
+            network: "signet".to_string(),
+            genesis_hash: SIGNET_GENESIS_HASH.to_string(),
+            bip325_magic_verified: "ecc7daa2".to_string(),
+            testnet4_genesis_rejected_control: true,
+            risc0_version: "3.1.0".to_string(),
+            claims,
+            canonical_chain_selection: false,
+            full_utxo_consensus: false,
+            offchain_verification_only: true,
+            custody_authorized: false,
+            security_qualification: "UNVERIFIED".to_string(),
+            release_qualified: false,
+        };
+        let summary = verify_signet_stark_receipt(&stark).unwrap();
+        assert_eq!(summary.status, "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE");
+        assert_eq!(summary.controls_passed, 7);
+        assert!(!summary.custody_authorized);
+
+        // Dev-mode STARK MUST fail closed
+        let mut bad_stark = stark;
+        bad_stark.claims.get_mut("signet_tip").unwrap().dev_mode = true;
+        assert!(matches!(
+            verify_signet_stark_receipt(&bad_stark),
+            Err(EspressoVaultError::ProofRejected(_))
+        ));
+
+        // Causal Signet dispute auditor + Garbler-alone tamper rejection
+        let mut dispute = serde_json::json!({
+            "schema": "shz-espresso-signet-causal-dispute/v1",
+            "network": "signet",
+            "observed_genesis_hash": SIGNET_GENESIS_HASH,
+            "bip325_coinbase_magic": "ecc7daa2",
+            "acceptnonstdtxn": 0,
+            "blocks_mined_with_real_pow": 118,
+            "gsv_label_source": "real_gsv_af374b4a_separate_process_evaluation",
+            "nonstandard_relay_probe": {"nonstd_probe_rejected": true},
+            "branch_a_honest_timeout_release": {
+                "exact_satoshi_conservation": true,
+                "wrong_preimage_slash_rejected": true,
+                "premature_csv_rejected": true,
+                "honest_release_mined_at_depth_6": true,
+                "rollover_utxo_unspent": true,
+                "signet_restart_durable": true,
+                "signet_reorg_invalidate_reconsider_verified": true
+            },
+            "branch_b_dishonest_causal_disprove_slash": {
+                "exact_satoshi_conservation": true,
+                "garbler_alone_setup_slash_rejected": true,
+                "causal_disprove_slash_mined_at_depth_1": true,
+                "slashed_asserter_csv_spend_rejected": true,
+                "rollover_utxo_unspent": true
+            },
+            "custody_authorized": false,
+            "security_qualification": "UNVERIFIED",
+            "release_qualified": false
+        });
+        let d_sum = verify_signet_causal_dispute_json(&dispute).unwrap();
+        assert_eq!(
+            d_sum["status"],
+            "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING"
+        );
+        dispute["branch_b_dishonest_causal_disprove_slash"]["garbler_alone_setup_slash_rejected"] =
+            serde_json::json!(false);
+        assert!(matches!(
+            verify_signet_causal_dispute_json(&dispute),
+            Err(EspressoVaultError::ProofRejected(_))
+        ));
     }
 }
