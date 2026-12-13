@@ -14,6 +14,10 @@ use shz_dex::{
     evaluate_position_telemetry,
 };
 use shz_dlc::{BtcOutPoint, pubkey_x_from_secret};
+use shz_espresso_vault::{
+    ProofVerifierReceipt, SignetStarkReceipt, run_owned_shz_espresso_lifecycle,
+    verify_pqgc06_receipt_json, verify_signet_causal_dispute_json, verify_signet_stark_receipt,
+};
 use shz_margin::{InverseContractSpec, compress_cet_ranges};
 use shz_nova_bitvm::{
     NovaBitvmDemoReport, ThreePartyClearingConfig, ThreePartyClearingReport,
@@ -498,6 +502,131 @@ fn main() {
             let report = run_clearing_demo();
             println!("{}", serde_json::to_string_pretty(&report).unwrap());
         }
+        "espresso-vault-demo" => {
+            let mut receipt_path: Option<PathBuf> = None;
+            let mut signet_stark_path: Option<PathBuf> = None;
+            let mut signet_dispute_path: Option<PathBuf> = None;
+            let mut gsv_gym_path: Option<PathBuf> = None;
+            let mut flock_boundary_path: Option<PathBuf> = None;
+            let mut idx = 1;
+            while idx < args.len() {
+                if args[idx] == "--verifier-receipt" && idx + 1 < args.len() {
+                    receipt_path = Some(PathBuf::from(&args[idx + 1]));
+                    idx += 2;
+                } else if args[idx] == "--signet-stark-receipt" && idx + 1 < args.len() {
+                    signet_stark_path = Some(PathBuf::from(&args[idx + 1]));
+                    idx += 2;
+                } else if args[idx] == "--signet-dispute-receipt" && idx + 1 < args.len() {
+                    signet_dispute_path = Some(PathBuf::from(&args[idx + 1]));
+                    idx += 2;
+                } else if args[idx] == "--gsv-gym-receipt" && idx + 1 < args.len() {
+                    gsv_gym_path = Some(PathBuf::from(&args[idx + 1]));
+                    idx += 2;
+                } else if args[idx] == "--flock-boundary-receipt" && idx + 1 < args.len() {
+                    flock_boundary_path = Some(PathBuf::from(&args[idx + 1]));
+                    idx += 2;
+                } else {
+                    eprintln!("espresso-vault-demo: unexpected arg '{}'", args[idx]);
+                    std::process::exit(1);
+                }
+            }
+            let receipt: Option<ProofVerifierReceipt> = match receipt_path {
+                Some(path) => {
+                    let raw = match std::fs::read_to_string(&path) {
+                        Ok(s) => s,
+                        Err(e) => {
+                            eprintln!("espresso-vault-demo: failed reading {}: {e}", path.display());
+                            std::process::exit(1);
+                        }
+                    };
+                    match serde_json::from_str(&raw) {
+                        Ok(r) => Some(r),
+                        Err(e) => {
+                            eprintln!("espresso-vault-demo: invalid verifier receipt JSON {}: {e}", path.display());
+                            std::process::exit(1);
+                        }
+                    }
+                }
+                None => None,
+            };
+            let report = match run_owned_shz_espresso_lifecycle(receipt.as_ref()) {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("espresso-vault-demo: {e}");
+                    std::process::exit(1);
+                }
+            };
+            let mut out = serde_json::to_value(&report).unwrap();
+            if let Some(p) = signet_stark_path {
+                let raw = std::fs::read_to_string(&p).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: failed reading {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                let parsed: SignetStarkReceipt = serde_json::from_str(&raw).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: invalid Signet STARK receipt {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                match verify_signet_stark_receipt(&parsed) {
+                    Ok(audit) => out["signet_stark_audit"] = serde_json::to_value(audit).unwrap(),
+                    Err(e) => {
+                        eprintln!("espresso-vault-demo: Signet STARK audit failed: {e}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+            if let Some(p) = signet_dispute_path {
+                let raw = std::fs::read_to_string(&p).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: failed reading {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                let parsed: serde_json::Value = serde_json::from_str(&raw).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: invalid Signet dispute JSON {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                match verify_signet_causal_dispute_json(&parsed) {
+                    Ok(audit) => out["signet_causal_dispute_audit"] = audit,
+                    Err(e) => {
+                        eprintln!("espresso-vault-demo: Signet dispute audit failed: {e}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+            if let Some(p) = gsv_gym_path {
+                let raw = std::fs::read_to_string(&p).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: failed reading {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                let parsed: serde_json::Value = serde_json::from_str(&raw).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: invalid GSV gym JSON {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                match verify_pqgc06_receipt_json(&parsed) {
+                    Ok(audit) => out["pqgc06_gsv_gym_audit"] = audit,
+                    Err(e) => {
+                        eprintln!("espresso-vault-demo: GSV gym audit failed: {e}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+            if let Some(p) = flock_boundary_path {
+                let raw = std::fs::read_to_string(&p).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: failed reading {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                let parsed: serde_json::Value = serde_json::from_str(&raw).unwrap_or_else(|e| {
+                    eprintln!("espresso-vault-demo: invalid Flock boundary JSON {}: {e}", p.display());
+                    std::process::exit(1);
+                });
+                match verify_pqgc06_receipt_json(&parsed) {
+                    Ok(audit) => out["pqgc06_flock_boundary_audit"] = audit,
+                    Err(e) => {
+                        eprintln!("espresso-vault-demo: Flock boundary audit failed: {e}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+            println!("{}", serde_json::to_string_pretty(&out).unwrap());
+        }
         "verify-all" => {
             let nova_demo = run_nova_demo();
             let clearing_demo = run_clearing_demo();
@@ -627,7 +756,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: shz [quote [usd] [price] [long_x] [short_x] | demo-dex | demo-fraud | nova-demo | clearing-demo | verify-all | mnr02-regtest [bitcoind_path] | dlc-refund-plan --event FILE --tip-height H --tip-time UNIX [--block-secs N] [--attest-window-secs N] [--grace-blocks N] [--refund-delay-blocks N] [--fast-factor N] [--min-gap-secs N] [--force] | dlc-oracle-regtest [bitcoind_path] | dlc-testnet4-demo originate|settle ... | testnet-clearing [bitcoind_path] [lnm_nova_path] [bundle_out_dir] | testnet4-live [wallet] [lnm_nova_path] [bundle_out_dir] | mnr03-regtest [bitcoind_path] [lnm_nova_path] [bundle_out_dir] | mnr03-testnet4-live [wallet] [lnm_nova_path] [bundle_out_dir]]\n  testnet4-live env: SHZ_CHAIN (default testnet4; e.g. signet), SHZ_BITCOIN_CLI_DIRECT=1, SHZ_WSL_BITCOIN_CLI, SHZ_WSL_BITCOIN_DATADIR, SHZ_BITCOIN_CLI_EXTRA_ARGS"
+                "Usage: shz [quote [usd] [price] [long_x] [short_x] | demo-dex | demo-fraud | nova-demo | clearing-demo | espresso-vault-demo [--verifier-receipt PATH] | verify-all | mnr02-regtest [bitcoind_path] | dlc-refund-plan --event FILE --tip-height H --tip-time UNIX [--block-secs N] [--attest-window-secs N] [--grace-blocks N] [--refund-delay-blocks N] [--fast-factor N] [--min-gap-secs N] [--force] | dlc-oracle-regtest [bitcoind_path] | dlc-testnet4-demo originate|settle ... | testnet-clearing [bitcoind_path] [lnm_nova_path] [bundle_out_dir] | testnet4-live [wallet] [lnm_nova_path] [bundle_out_dir] | mnr03-regtest [bitcoind_path] [lnm_nova_path] [bundle_out_dir] | mnr03-testnet4-live [wallet] [lnm_nova_path] [bundle_out_dir]]\n  testnet4-live env: SHZ_CHAIN (default testnet4; e.g. signet), SHZ_BITCOIN_CLI_DIRECT=1, SHZ_WSL_BITCOIN_CLI, SHZ_WSL_BITCOIN_DATADIR, SHZ_BITCOIN_CLI_EXTRA_ARGS"
             );
             std::process::exit(1);
         }

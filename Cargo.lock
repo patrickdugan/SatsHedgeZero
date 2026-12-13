@@ -1064,6 +1064,7 @@ dependencies = [
  "serde_json",
  "shz-dex",
  "shz-dlc",
+ "shz-espresso-vault",
  "shz-margin",
  "shz-nova-bitvm",
  "shz-oracle",
@@ -1099,6 +1100,22 @@ dependencies = [
  "serde_json",
  "sha2",
  "shz-margin",
+ "thiserror",
+]
+
+[[package]]
+name = "shz-espresso-vault"
+version = "0.2.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shz-dex",
+ "shz-dlc",
+ "shz-margin",
+ "shz-nova-bitvm",
+ "shz-utxoref",
  "thiserror",
 ]
 

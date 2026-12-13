@@ -44,6 +44,7 @@ window.SHZ_STATE = {
   baselineEvidence: null,
   mnr02Receipt: null,
   novaSummary: null,
+  espressoVault: null,
   chartMode: "candles",
   engineInfo: null,
 };
@@ -220,6 +221,20 @@ async function closePositionPtlc(positionId) {
   return data;
 }
 
+async function verifyEspressoVaultProof(receiptPayload) {
+  const res = await fetch("/api/espresso-vault/verify-proof", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(receiptPayload),
+  });
+  const data = await res.json();
+  if (data.espressoVault) {
+    window.SHZ_STATE.espressoVault = data.espressoVault;
+    emitState();
+  }
+  return { status: res.status, ...data };
+}
+
 window.SHZ_API = {
   refreshState,
   triggerMnr02Closeout,
@@ -228,6 +243,7 @@ window.SHZ_API = {
   requestQuote,
   submitOrder,
   closePositionPtlc,
+  verifyEspressoVaultProof,
 };
 
 // ---------------------------------------------------------------------------
