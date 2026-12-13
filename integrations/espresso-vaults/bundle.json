@@ -6,19 +6,24 @@
       "sha256": "c4f91bde17e467421532bf9dc28d896d0a0959076bf0f09b4c9b00696132338e"
     },
     {
-      "bytes": 2634,
+      "bytes": 2877,
       "path": "receipts/flock_boundary_receipt.json",
-      "sha256": "6858524c7aff0b1d10208f48a4fc65158dd26dc8f259255b44e51eb2df507da4"
+      "sha256": "eacbc031027a2766a23f56d95af329cb98ab74dd4795eeacd1d728140284ae88"
     },
     {
-      "bytes": 5195,
+      "bytes": 5325,
       "path": "receipts/gsv_authority_gym_receipt.json",
-      "sha256": "26f7415c3ffd1220cd9d1df49ca578bb4de0539df0c6952cbd3a9c96914695a9"
+      "sha256": "93f41d83c2d83839f6442ca7a3a25ddb119243d753b95474c82ef16e1ff2e0b1"
     },
     {
       "bytes": 1800,
       "path": "receipts/hosted_linux_live_summary.json",
       "sha256": "b9934535e8a5f9d9cefe48677098ed3c1b8d72fdb7097de0e81bc3f56a05cfc1"
+    },
+    {
+      "bytes": 3012,
+      "path": "receipts/pq_signet01_stark_receipt.json",
+      "sha256": "2cfc425bcf2ca65a7976128dc7bcc481496fab1484ed05ff7fbbff2c3ab462da"
     },
     {
       "bytes": 26362,
@@ -31,9 +36,9 @@
       "sha256": "ed448a2101d3b98b2ced4497dd09c5323542e67373a3128373c9088479fccd39"
     },
     {
-      "bytes": 6314,
+      "bytes": 6480,
       "path": "receipts/signet_causal_dispute_receipt.json",
-      "sha256": "c099f41bd7e7712357c5589bfbb1dd8e24a593861b2d8ea7ebd6433649444270"
+      "sha256": "5e94b0046c87e263fba1f38a3ace676312e8a986b5da699a925bcb8d4425ec05"
     },
     {
       "bytes": 5830,
@@ -46,9 +51,9 @@
       "sha256": "023b1c4273373b64892c4cc90f507dcf20535f97a5a6dc47e3b15c509e0f95b2"
     }
   ],
-  "hosted_native_flock_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/48998639944",
+  "hosted_native_flock_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/49148596586",
   "pinned_commits": {
-    "espressovm": "530795aec39b12a19291f20024de6b2355ae703a",
+    "espressovm": "6826c8fe2120cdc7bc982f125aa11345604c37ca",
     "pqsb": "3580b122962cca4089b92ae11cbd0ab1791682c5",
     "zk_rusto_no_bitcoino": "0ef5d7928f4c0218a428a522a88c531a1676bd36"
   },

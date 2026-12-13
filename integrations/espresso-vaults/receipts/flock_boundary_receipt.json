@@ -1,12 +1,13 @@
 {
+  "build_mode": "hosted_linux_ubuntu_latest_cargo_locked",
   "canonical_authoritative_accepted": true,
   "canonical_fm06_frame_bytes": 167360,
   "canonical_fm06_frame_sha256": "6a747497c7e694bd3ebef57e214044b725f5634be76113265bdefcb11b728b61",
-  "canonical_prove_ms": 1889,
+  "canonical_prove_ms": 1389,
   "canonical_shz_circuit_digest": "f42aa1d23be87bcfa3bcf8e77fb46af64492f97645b7f6241976a8a78fd840b4",
   "canonical_shz_rows": 30,
   "canonical_shz_statement_id": "shz-espresso-01-canonical-epoch-0001",
-  "canonical_verify_ms": 1381,
+  "canonical_verify_ms": 967,
   "custody_authorized": false,
   "dual_copy_outpoint_substitution_attack": {
     "authoritative_verifier_exit_code": 3,
@@ -20,6 +21,8 @@
     "raw_relation_accepts_peer_record": true
   },
   "flock_commit": "d5050a6baaccec3270c0609dd74c9f8d75dd5f24",
+  "hosted_pr_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/49148601297",
+  "hosted_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/49148596586",
   "malformed_fm06_parser_controls": {
     "all_classified_parser_rejected": true,
     "controls_tested": 15,

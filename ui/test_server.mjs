@@ -300,6 +300,14 @@ describe("SatsHedgeZero Terminal HTTP API & Exact Protocol Parity", () => {
     assert.equal(okJson.espressoVault.authorization.security_qualification, "UNVERIFIED");
     assert.equal(okJson.espressoVault.authorization.release_qualified, false);
     assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.signet_stark_pq_signet01.status,
+      "VERIFIED_SIGNET_STARK_HEADER_EVIDENCE"
+    );
+    assert.equal(
+      okJson.espressoVault.signet_staging_and_assurance.signet_stark_pq_signet01.image_id,
+      "bf27675e29cab7db5ec8bc024666ca12f6619fa2e0694aac2508df9138562e19"
+    );
+    assert.equal(
       okJson.espressoVault.signet_staging_and_assurance.signet_causal_dispute.status,
       "BITVM_CAUSAL_DISPUTE_EXECUTED_SIGNET_STAGING"
     );

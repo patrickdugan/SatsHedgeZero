@@ -66,6 +66,8 @@
   "final_signet_height": 118,
   "gsv_commit": "af374b4a5bb5a805ecaea749c61ff446986e8f10",
   "gsv_label_source": "real_gsv_af374b4a_separate_process_evaluation",
+  "hosted_linux_ci_verified_check_run_id": 151189996480,
+  "hosted_linux_ci_verified_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/49148596586",
   "network": "signet",
   "nonstandard_relay_probe": {
     "nonstd_probe_rejected": true,

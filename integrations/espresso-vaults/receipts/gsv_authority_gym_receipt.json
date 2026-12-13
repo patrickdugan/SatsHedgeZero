@@ -112,6 +112,8 @@
       "nonfree_gates": 1
     }
   ],
+  "hosted_check_run_id": 151189996480,
+  "hosted_run_url": "https://github.com/patrickdugan/EspressoVM/actions/runs/49148596586",
   "milestone": "PQGC-06-A",
   "pre_hmac_swapped_output_attacks": [
     {
@@ -143,15 +145,15 @@
     "circuit": "shz_eq64",
     "dishonest_59092_ne_59091": {
       "active_label_matches_h_reject": true,
-      "ciphertext_sha256": "d82aae1e5bb8064d75d657b11982d91c628082d23074976f61198db1472e9ea8",
+      "ciphertext_sha256": "568c9563505c1ed10c0f97d8f792ee61987ec532787819f2c2d80bb9a20ed9f4",
       "decoded_reject": true,
-      "setup_sha256": "417d7d68fab7b8241d39cea8f15b30b35307acf7916bf4b1576928a04e547ab9"
+      "setup_sha256": "eae3d26946849d6eab04fe6ff74e9c14b1cbae12a3a5c6de36658b48be8c65d5"
     },
     "honest_59091_eq_59091": {
       "active_label_matches_h_reject": false,
-      "ciphertext_sha256": "f2feddd6358030feb178330aa6ea28e27c9beccaa5ba6decbddc4ede6b7ba1c5",
+      "ciphertext_sha256": "f80e83fea296bb970454b0c168998ee8483056bcccd91bc818e7f075ab3599bd",
       "decoded_accept": true,
-      "setup_sha256": "fe99ea2b27bae62a0031e81a73237d735449931c7b6054609ef38147132d0948"
+      "setup_sha256": "c7af534ea1dd86121342d9e70116ef71ca2146bc75820e6f3936cbffc3c70e6f"
     },
     "nonfree_gates": 63
   },

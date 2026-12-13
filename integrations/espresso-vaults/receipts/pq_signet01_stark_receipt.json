@@ -1,0 +1,62 @@
+{
+  "bip325_magic_verified": "ecc7daa2",
+  "canonical_chain_selection": false,
+  "claims": {
+    "signet_genesis": {
+      "dev_mode": false,
+      "groth16_wrapper": false,
+      "hashfn": "poseidon2",
+      "image_id": "bf27675e29cab7db5ec8bc024666ca12f6619fa2e0694aac2508df9138562e19",
+      "journal_hex": "53475a4b0100f61eee3b63a380a477a063af32b2bbc97c9ff9f01f2c4225e97398810800000000000000f61eee3b63a380a477a063af32b2bbc97c9ff9f01f2c4225e973988108000000040000007ed403758a4f228a1939418a155e2ebd4ae6b26e5ffd0ae433123f769401000064247101000000002d07d829c412d47e66388c8698886ca5ebb7b4fa2c43e3b36337666f7d401236",
+      "journal_sha256": "8c23caf19a33c22a7b1ad91f2c7a2a6a57989a26a99e39ae62b2032ba218705f",
+      "mode": 0,
+      "proof_bytes": 568166,
+      "proof_sha256": "c5d7f367bee68593c17ec0014a6fde84c6dd688f17fbdb58d796c1d534dc48e1",
+      "prove_ms": 24431,
+      "segments": 1,
+      "total_cycles": 65536,
+      "user_cycles": 16019,
+      "verify_controls_passed": 3
+    },
+    "signet_tip": {
+      "dev_mode": false,
+      "groth16_wrapper": false,
+      "hashfn": "poseidon2",
+      "image_id": "bf27675e29cab7db5ec8bc024666ca12f6619fa2e0694aac2508df9138562e19",
+      "journal_hex": "53475a4b0101f61eee3b63a380a477a063af32b2bbc97c9ff9f01f2c4225e973988108000000951c0500544636f849d3e1239e3c9f2877613a90674ac064862310692738247907000000a11c050006143449277dbd25164dd3a60e97e4e6dce2c2bde2db6bff2878b359060000007cd2e11800000000a01c0500f43d75d878a504015391cde7f3d7fe001c68a4be7937cf5f67590a2e06000000a81f46e4624a2b0d93ff1c43e6fc8d681fa92b47706099bdf14f498657c5e1ebdd4cb635ac57d52d7a34666e66bfc649e9f0ceed415b55fd89d5e41faa05e24b",
+      "journal_sha256": "17dd1d1047804b935f6c75ee1f2ea7a58306032a6a3d434c357e00f8cb055a8e",
+      "mode": 1,
+      "proof_bytes": 628399,
+      "proof_sha256": "32943e050280ec6a55048ea22cea6027f37d32efa3c47b6895d40411d2448e20",
+      "prove_ms": 49739,
+      "segments": 1,
+      "total_cycles": 131072,
+      "user_cycles": 44673,
+      "verify_controls_passed": 3
+    }
+  },
+  "coinbase_block_hash": "000000062e0a59675fcf3779bea4681c00fed7f3e7cd91530104a578d8753df4",
+  "coinbase_block_height": 335008,
+  "coinbase_txid": "ebe1c55786494ff1bd996070472ba91f688dfce6431cff930d2b4a62e4461fa8",
+  "custody_authorized": false,
+  "evidence_ref": "zk-rusto-no-bitcoino@0ef5d792/integrations/pq-signet01",
+  "full_utxo_consensus": false,
+  "genesis_hash": "00000008819873e925422c1ff0f99f7cc9bbb232af63a077a480a3633bee1ef6",
+  "genesis_prefix_range": [
+    0,
+    4
+  ],
+  "hosted_push_run_url": "https://github.com/patrickdugan/zk-rusto-no-bitcoino/actions/runs/49141398817",
+  "hosted_run_url": "https://github.com/patrickdugan/zk-rusto-no-bitcoino/actions/runs/49142750676",
+  "network": "signet",
+  "offchain_verification_only": true,
+  "release_qualified": false,
+  "risc0_version": "3.1.0",
+  "schema": "pq-signet01-stark-receipt/v1",
+  "security_qualification": "UNVERIFIED",
+  "testnet4_genesis_rejected_control": true,
+  "tip_window_range": [
+    334997,
+    335009
+  ]
+}
