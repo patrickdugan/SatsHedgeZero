@@ -1,0 +1,59 @@
+name: shz-whir-production-prover-ci
+
+on:
+  push:
+    branches: ["main", "feat/whir-*", "research/whir-*"]
+    paths:
+      - "crates/shz-whir/**"
+      - "crates/shz-whir-cuda/**"
+      - "crates/shz-whir-receipt/**"
+      - "bins/shz-cli/**"
+      - ".github/workflows/shz-whir-ci.yml"
+  pull_request:
+    paths:
+      - "crates/shz-whir/**"
+      - "crates/shz-whir-cuda/**"
+      - "crates/shz-whir-receipt/**"
+      - "bins/shz-cli/**"
+      - ".github/workflows/shz-whir-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  whir-cpu-prover-and-zero-cuda-verifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Test and clippy root shz-whir-receipt crate
+        run: |
+          cargo test --locked -p shz-whir-receipt
+          cargo clippy --locked -p shz-whir-receipt --all-targets -- -D warnings
+
+      - name: Build pure-CPU shz-whir-verifier and audit zero CUDA linkage
+        run: |
+          cargo build --manifest-path crates/shz-whir/Cargo.toml --locked --release --bin shz-whir-verifier --bin shz-whir-prover
+          ldd crates/shz-whir/target/release/shz-whir-verifier
+          if ldd crates/shz-whir/target/release/shz-whir-verifier | grep -iq cuda; then
+            echo "ERROR: CUDA linkage detected in pure-CPU shz-whir-verifier" >&2
+            exit 1
+          fi
+
+      - name: Run pure-CPU self-test, fail-closed GPU check, and SHZW01 parser controls
+        run: |
+          crates/shz-whir/target/release/shz-whir-prover self-test --backend cpu
+          if crates/shz-whir/target/release/shz-whir-prover self-test --backend gpu; then
+            echo "ERROR: CPU-only shz-whir-prover must fail closed on --backend gpu" >&2
+            exit 1
+          fi
+
+      - name: Run locked pure-CPU unit tests (key-cache v4, R1CS, BIP-340, clearing ledger)
+        run: |
+          cargo test --manifest-path crates/shz-whir/Cargo.toml --locked --lib -- --test-threads=2

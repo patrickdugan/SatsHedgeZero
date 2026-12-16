@@ -1068,6 +1068,7 @@ dependencies = [
  "shz-nova-bitvm",
  "shz-oracle",
  "shz-utxoref",
+ "shz-whir-receipt",
 ]
 
 [[package]]
@@ -1271,6 +1272,17 @@ dependencies = [
  "k256",
  "sha2",
  "shz-dlc",
+]
+
+[[package]]
+name = "shz-whir-receipt"
+version = "0.2.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
 ]
 
 [[package]]

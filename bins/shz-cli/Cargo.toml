@@ -23,3 +23,4 @@ shz-margin.workspace = true
 shz-nova-bitvm.workspace = true
 shz-oracle.workspace = true
 shz-utxoref.workspace = true
+shz-whir-receipt.workspace = true

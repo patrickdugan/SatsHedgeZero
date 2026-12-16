@@ -625,6 +625,119 @@ fn main() {
             );
             println!("{}", serde_json::to_string_pretty(&receipt).unwrap());
         }
+        "whir-verify-receipt" => {
+            if args.len() < 4 {
+                eprintln!("Usage: shz whir-verify-receipt <receipt.json> <expected_relation_id> <expected_statement_sha256> [expected_vk_sha256]");
+                std::process::exit(1);
+            }
+            let raw = match std::fs::read_to_string(&args[1]) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("failed to read receipt '{}': {e}", args[1]);
+                    std::process::exit(2);
+                }
+            };
+            let rcpt: shz_whir_receipt::ShzWhirReceiptV1 = match serde_json::from_str(&raw) {
+                Ok(r) => r,
+                Err(e) => {
+                    println!(
+                        "{}",
+                        serde_json::json!({"status": "parser_rejected", "error": e.to_string()})
+                    );
+                    std::process::exit(shz_whir_receipt::VerifyExitCode::ParserRejected.as_i32());
+                }
+            };
+            let pin = args.get(4).map(String::as_str);
+            match rcpt.audit_against_pins(&args[2], pin, &args[3]) {
+                Ok(()) => {
+                    println!(
+                        "{}",
+                        serde_json::json!({
+                            "status": "accepted",
+                            "relation_id": rcpt.relation_id,
+                            "profile_id": rcpt.profile_id,
+                            "vk_sha256": rcpt.vk_sha256,
+                            "statement_sha256": rcpt.statement_sha256,
+                            "proof_bytes": rcpt.proof_bytes,
+                            "offchain_whir_proof_verified": rcpt.honesty.offchain_whir_proof_verified,
+                            "custody_authorized": rcpt.honesty.custody_authorized,
+                        })
+                    );
+                }
+                Err(e) => {
+                    let code = e.exit_code();
+                    println!(
+                        "{}",
+                        serde_json::json!({"status": code.status_str(), "error": e.to_string()})
+                    );
+                    std::process::exit(code.as_i32());
+                }
+            }
+        }
+        "whir-inspect-envelope" => {
+            if args.len() < 2 {
+                eprintln!("Usage: shz whir-inspect-envelope <envelope.shzw01>");
+                std::process::exit(1);
+            }
+            let raw = match std::fs::read(&args[1]) {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("failed to read envelope '{}': {e}", args[1]);
+                    std::process::exit(2);
+                }
+            };
+            match shz_whir_receipt::Shzw01Envelope::decode(&raw) {
+                Ok(env) => {
+                    println!(
+                        "{}",
+                        serde_json::json!({
+                            "status": "ok",
+                            "version": env.version,
+                            "flags": env.flags,
+                            "relation_id": env.relation_id,
+                            "profile_id": env.profile_id,
+                            "vk_sha256": env.vk_sha256_hex(),
+                            "statement_sha256": env.statement_sha256_hex(),
+                            "envelope_bytes": raw.len(),
+                            "envelope_sha256": shz_whir_receipt::sha256_hex(&raw),
+                            "public_inputs_bytes": env.public_inputs_bytes.len(),
+                            "proof_bytes": env.proof_bytes.len(),
+                        })
+                    );
+                }
+                Err(e) => {
+                    let code = e.exit_code();
+                    println!(
+                        "{}",
+                        serde_json::json!({"status": code.status_str(), "error": e.to_string()})
+                    );
+                    std::process::exit(code.as_i32());
+                }
+            }
+        }
+        "whir-parser-controls" => {
+            if args.len() < 2 {
+                eprintln!("Usage: shz whir-parser-controls <envelope.shzw01>");
+                std::process::exit(1);
+            }
+            let raw = std::fs::read(&args[1]).expect("read envelope");
+            match shz_whir_receipt::run_shzw01_parser_controls(&raw) {
+                Ok(n) => {
+                    println!(
+                        "{}",
+                        serde_json::json!({
+                            "status": "ok",
+                            "envelope_bytes": raw.len(),
+                            "parser_negatives_rejected": n,
+                        })
+                    );
+                }
+                Err(e) => {
+                    eprintln!("parser-controls failed: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
         _ => {
             eprintln!(
                 "Usage: shz [quote [usd] [price] [long_x] [short_x] | demo-dex | demo-fraud | nova-demo | clearing-demo | verify-all | mnr02-regtest [bitcoind_path] | dlc-refund-plan --event FILE --tip-height H --tip-time UNIX [--block-secs N] [--attest-window-secs N] [--grace-blocks N] [--refund-delay-blocks N] [--fast-factor N] [--min-gap-secs N] [--force] | dlc-oracle-regtest [bitcoind_path] | dlc-testnet4-demo originate|settle ... | testnet-clearing [bitcoind_path] [lnm_nova_path] [bundle_out_dir] | testnet4-live [wallet] [lnm_nova_path] [bundle_out_dir] | mnr03-regtest [bitcoind_path] [lnm_nova_path] [bundle_out_dir] | mnr03-testnet4-live [wallet] [lnm_nova_path] [bundle_out_dir]]\n  testnet4-live env: SHZ_CHAIN (default testnet4; e.g. signet), SHZ_BITCOIN_CLI_DIRECT=1, SHZ_WSL_BITCOIN_CLI, SHZ_WSL_BITCOIN_DATADIR, SHZ_BITCOIN_CLI_EXTRA_ARGS"
