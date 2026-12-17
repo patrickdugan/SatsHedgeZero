@@ -54,6 +54,10 @@ jobs:
             exit 1
           fi
 
-      - name: Run locked pure-CPU unit tests (key-cache v4, R1CS, BIP-340, clearing ledger)
+      - name: Run pinned theorem-backed WHIR soundness release gate (all production relations + negative controls)
+        run: |
+          crates/shz-whir/target/release/shz-whir-verifier soundness-gate --all-production
+
+      - name: Run locked pure-CPU unit tests (soundness gate, key-cache v4, R1CS, BIP-340, clearing ledger)
         run: |
           cargo test --manifest-path crates/shz-whir/Cargo.toml --locked --lib -- --test-threads=2

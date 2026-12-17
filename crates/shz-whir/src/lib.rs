@@ -26,6 +26,7 @@ pub mod experimental_micro;
 pub mod field_gadgets;
 pub mod r1cs;
 pub mod shard;
+pub mod soundness_gate;
 pub mod synthetic;
 
 use std::{fs, path::Path, time::Instant};
@@ -172,7 +173,7 @@ pub enum WhirProfile {
     R4F64P24,
     /// Rate-4 (`1/16`) JohnsonBound + 26-bit CUDA PoW (`r4_f6_4_p26`, 116-bit classical).
     R4F64P26,
-    /// Rate-3 (`1/8`) zero-conjecture UniqueDecoding + 24-bit CUDA PoW (`r3_f6_4_p24_unique`, 116-bit).
+    /// Rate-3 (`1/8`) proved UniqueDecoding (ACFY24, ePrint 2024/1586) + 24-bit CUDA PoW (`r3_f6_4_p24_unique`, 116-bit).
     R3F64P24Unique,
     /// Upstream `spartan-whir` recommended defaults.
     Recommended,

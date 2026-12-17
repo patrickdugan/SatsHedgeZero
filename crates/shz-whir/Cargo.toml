@@ -29,6 +29,8 @@ shz-whir-receipt = { path = "../shz-whir-receipt" }
 shz-whir-cuda = { path = "../shz-whir-cuda", optional = true }
 spartan-whir = { git = "https://github.com/ethereum/spartan-whir", rev = "14d6da4211eda59e65cfd0af5e2dcd89d523edc3", features = ["parallel"] }
 p3-field = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
+p3-security = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
+p3-whir = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
 bincode = "1.3"
 hex = "0.4"
 serde = { version = "1.0", features = ["derive"] }

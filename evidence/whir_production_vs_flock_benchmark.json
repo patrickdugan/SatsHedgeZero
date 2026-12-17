@@ -20,7 +20,10 @@
     "all_whir_profiles_verified_in_separate_cpu_process": true,
     "bitvm3_onchain_verified": false,
     "custody_authorized": false,
-    "mainnet_funded_verdict_binding": false
+    "mainnet_funded_verdict_binding": false,
+    "pinned_soundness_release_gate_enforced": true,
+    "unconditionally_sound_noninteractive": false,
+    "meets_128bit_pq_collision_bound": false
   },
   "axis_1_exact_statement_parity_espqgcstmtv1": {
     "statement_id": "shz-espresso-01-canonical-epoch-0001",
@@ -2434,6 +2437,78 @@
           "process_peak_rss_mib": 1474.21
         }
       ]
+    }
+  },
+  "soundness_release_gate": {
+    "report_path": "evidence/whir_soundness_release_gate.json",
+    "report_sha256": "e61f440513a76a6c3f6eef9cd0fc958fcac06b2e8eec7c248b4001277617ec94",
+    "schema": "shz-whir-soundness-release-gate-suite/v1",
+    "all_passed": true,
+    "production_passed": 21,
+    "production_total": 21,
+    "negative_controls_rejected": 2,
+    "negative_controls_total": 2,
+    "policy": {
+      "allow_capacity_bound": false,
+      "max_pow_bits": 24,
+      "min_algebraic_bits": 100.0,
+      "min_classical_merkle_bits": 100.0,
+      "min_interactive_union_bound_bits": 80.0,
+      "min_rom_with_pow_union_bound_bits": 100.0,
+      "policy_name": "shz-whir-production-gate/v1",
+      "require_pure_cpu_zero_cuda_verifier": true
+    },
+    "by_regime": {
+      "JohnsonBound": {
+        "count": 17,
+        "all_passed": true,
+        "min_interactive_union_bound_bits": 92.9514,
+        "max_interactive_union_bound_bits": 100.6206,
+        "min_rom_with_pow_union_bound_bits": 113.5961,
+        "max_rom_with_pow_union_bound_bits": 114.0763,
+        "min_algebraic_bits": 129.4839,
+        "min_classical_merkle_bits": 119.7848,
+        "min_quantum_bht_merkle_bits": 81.2465
+      },
+      "UniqueDecoding": {
+        "count": 4,
+        "all_passed": true,
+        "min_interactive_union_bound_bits": 92.2639,
+        "max_interactive_union_bound_bits": 92.3782,
+        "min_rom_with_pow_union_bound_bits": 116.2578,
+        "max_rom_with_pow_union_bound_bits": 116.365,
+        "min_algebraic_bits": 130.4839,
+        "min_classical_merkle_bits": 119.7848,
+        "min_quantum_bht_merkle_bits": 81.2465
+      }
+    },
+    "negative_control_summaries": [
+      {
+        "label": "negative_capacity_bound",
+        "expected_pass": false,
+        "gate_passed": false,
+        "failures": [
+          "unproved regime 'CapacityBound' rejected by release gate (Kambire arXiv:2604.09724 invalidates capacity-regime soundness arguments; use proved UniqueDecoding [ACFY24] or JohnsonBound [Bordage et al. CCC 2026])"
+        ]
+      },
+      {
+        "label": "negative_weak_interactive_100b_p24",
+        "expected_pass": false,
+        "gate_passed": false,
+        "failures": [
+          "interactive (zero-PoW) union-bound soundness 76.78b < policy minimum 80.00b (binding: witness:r2_queries)",
+          "ROM+PoW union-bound soundness 99.59b < policy minimum 100.00b (binding: fixed_value:r3_folding)"
+        ]
+      }
+    ],
+    "threat_model_clarifications": {
+      "proximity_gap_counterexample_scope": "A counterexample to a proximity-gap conjecture invalidates a soundness argument; it does not by itself demonstrate a forged proof against a deployed verifier. Kambire (arXiv:2604.09724) applies to a family of prime-field Reed-Solomon codes near capacity.",
+      "proved_whir_regimes": [
+        "UniqueDecoding: original WHIR paper (ACFY24, ePrint 2024/1586) proves mutual correlated agreement in the unique-decoding regime.",
+        "JohnsonBound: Bordage et al. (CCC 2026, LIPIcs.CCC.2026.24) prove the stronger agreement property WHIR needs up to the Johnson bound for Reed-Solomon codes (not just ordinary proximity gaps), paired with BCSS25 Theorem 1.5 (ePrint 2025/2055)."
+      ],
+      "external_benchmark_non_transferability": "The May EVM WHIR benchmark (ethresear.ch #24902) used a Johnson-regime configuration targeting 100 bits; that is a useful reference point, not a security rating that transfers to another build.",
+      "layered_accounting": "Computationally unbounded prover soundness is a claim about the interactive RS-IOP layer under its theorem's hypotheses; it does not make the deployed non-interactive verifier unconditionally sound. Fiat-Shamir/ROM + PoW grinding, Poseidon2-16 Merkle commitment binding (classical birthday + quantum BHT), and the deployed verifier implementation are audited separately."
     }
   }
 }

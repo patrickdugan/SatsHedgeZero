@@ -1123,6 +1123,8 @@ dependencies = [
  "bincode",
  "hex",
  "p3-field",
+ "p3-security",
+ "p3-whir",
  "serde",
  "serde_json",
  "sha2",

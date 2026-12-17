@@ -15,13 +15,54 @@
 | `crates/shz-whir-receipt` (root workspace) | Strict bounded `SHZW01` binary envelope codec (`<= 4 MiB`), `ShzWhirReceiptV1`, 16 deterministic parser negative controls, exit codes `0/2/3/4` | `#![forbid(unsafe_code)]`, zero CUDA / Plonky3 / GPU deps; wired into `bins/shz-cli` (`shz whir-verify-receipt`, `shz whir-inspect-envelope`, `shz whir-parser-controls`) |
 | `crates/shz-whir-cuda` (standalone) | Zero-fork Blackwell `sm_120` CUDA SPARK WHIR engine (GPU DFT, GPU Poseidon2-16 MMCS, GPU 24-bit PoW grinding, GPU-native `setup_on_gpu`) | Fails closed on CUDA error or VRAM cap breach; zero silent CPU fallback; byte-for-byte identical `PoseidonVerifyingKey` to unmodified CPU `spartan-whir` |
 | `crates/shz-whir` (standalone) | Production prover & verifier library + Key-Cache v4 (`vk_only`) + `ESPQGCSTMTv1` (`shz/espresso-release-pqgc05/v1`), canonical `LNMJNL01`, `V5P2SortedBtcShaV3`, `V6P2SortedBtcBip340`, `V5LnmJournalBridge` | Dedicated `.github/workflows/shz-whir-ci.yml` verifying pure-CPU build, zero-CUDA `ldd`, fail-closed GPU rejection, and 21 locked unit tests |
-| `shz-whir-verifier` | Separate pure-CPU authoritative verifier binary (`verify`, persistent JSONL `serve` warm-VK daemon, `parser-controls`) | `#![forbid(unsafe_code)]`; `ldd` links only `libc.so.6` + `libgcc_s.so.1`; authenticates VK via unmodified `spartan-whir@14d6da42` |
+| `shz-whir-verifier` | Separate pure-CPU authoritative verifier binary (`verify`, persistent JSONL `serve` warm-VK daemon, `parser-controls`, `soundness-gate`) | `#![forbid(unsafe_code)]`; `ldd` links only `libc.so.6`, `libm.so.6`, `libgcc_s.so.1`; enforces pinned theorem-backed soundness gate on every loaded VK + authenticates VK via unmodified `spartan-whir@14d6da42` |
 | `shz-whir-prover` | Prover CLI (`prove-espresso`, `prove-clearing`, `prove-lnmjnl01`, `self-test`) | CPU-only builds reject `--backend gpu` fail-closed; GPU builds (`--features gpu`) allocate zero CPU `ProvingKey` via `setup_on_gpu` and persist only VK-only Key-Cache v4 (`26–182 MB` vs. `2.5+ GiB` v3 PKs) |
 
 ### Key Production Engineering Upgrades Shipped Here
 1. **GPU-Native Setup (`GpuSparkProvingKey::setup_on_gpu`) & Key-Cache v4 (`shz-whir-keycache/v4`)**: Commits SPARK fixed tables directly on RTX 5080 and persists only canonical `.vk.bin` + SHA-256-bound `.meta.json` (`vk_only: true`), cutting cache footprint **~24x** (`105.9 MB` vs. `~2.5 GiB` on `ESPQGCSTMTv1`) and cutting host RSS by **~2+ GiB**. Verified byte-for-byte identical to unmodified CPU `PoseidonVerifyingKey` (`gpu_setup_on_gpu_matches_cpu_vk_byte_for_byte`).
 2. **OOD Transcript Interleaving Root-Cause Fix (`gpu_spark.rs`)**: `spartan-whir`'s `parse_plain_initial_commitment` interleaves `sample(pt_i) -> observe(eval_i)` per out-of-domain sample, whereas the legacy GPU prover batched all `sample` calls before `observe`. That was invisible for `ood <= 1` (`r1_f6_4_p16`, `r2_f6_4_p24`) but triggered `TranscriptMismatch` whenever `commitment_ood_samples >= 2` (large `r3_f6_4_p24` JohnsonBound circuits). Interleaving all three sites (`witness`, `fixed_value`, `fixed_audit`) fixed `r3_f6_4_p24` bit-exact across all workloads.
-3. **Separate Pure-CPU Zero-CUDA Verifier Daemon (`shz-whir-verifier serve`)**: Authenticates the fixed circuit VK once on startup (`vk.authenticate()`), then verifies every arriving `SHZW01` envelope in **21.8–59.9 ms** on 4 CPU threads with strict exit-code parity (`0` accepted, `2` parser_rejected, `3` crypto_rejected, `4` statement_rejected).
+3. **Separate Pure-CPU Zero-CUDA Verifier Daemon (`shz-whir-verifier serve`) + Pinned Theorem-Backed Soundness Release Gate (`crates/shz-whir/src/soundness_gate.rs`)**: Authenticates the fixed circuit VK once on startup (`vk.authenticate()`), enforces the pinned 4-layer soundness release gate fail-closed on every loaded VK (`CapacityBound` and under-budget interactive schedules rejected with `exit 4`), and verifies every arriving `SHZW01` envelope in **17.2–59.9 ms** on 4 CPU threads with strict exit-code parity (`0` accepted, `2` parser_rejected, `3` crypto_rejected, `4` statement_rejected).
+
+---
+
+## 2.5 Pinned Theorem-Backed Soundness Release Gate & Threat Model
+
+### Accurate Threat Claim & Proved WHIR Regimes
+- **Scope of proximity-gap counterexamples**: A counterexample to a proximity-gap conjecture invalidates a soundness argument; it does **not** by itself demonstrate a forged proof against a deployed verifier. [Kambiré (arXiv:2604.09724)](https://arxiv.org/abs/2604.09724) applies to a family of prime-field Reed–Solomon codes near capacity, invalidating capacity-regime soundness arguments.
+- **Two proved options for WHIR** (both supported and gated in `crates/shz-whir/src/soundness_gate.rs`):
+  1. **`UniqueDecoding`**: The [original WHIR paper (Arnon, Chiesa, Fenzi, Yogev, ePrint 2024/1586)](https://eprint.iacr.org/2024/1586) proves mutual correlated agreement in the unique-decoding regime ($\delta = (1-\rho)/2$, list size $L^+ = 1$, $0$ OOD samples).
+  2. **`JohnsonBound`**: [Bordage et al. (CCC 2026, LIPIcs.CCC.2026.24)](https://drops.dagstuhl.de/storage/00lipics/lipics-vol383-ccc2026/html/LIPIcs.CCC.2026.24/LIPIcs.CCC.2026.24.html) prove the stronger mutual-correlated-agreement property WHIR requires up to the Johnson bound for Reed–Solomon codes (not just ordinary proximity gaps), combined in `p3-security@458ef546` with [BCSS25 Theorem 1.5 (ePrint 2025/2055)](https://eprint.iacr.org/2025/2055) proximity-gap error bounds at $\delta = 1 - \sqrt{\rho} - \eta$ ($\eta = \sqrt{\rho}/20$).
+  3. **`CapacityBound`**: Unproved conjectured regime — **unconditionally rejected** by our release gate (`allow_capacity_bound = false`).
+- **Non-transferability of external benchmarks**: The [May EVM WHIR benchmark (ethresear.ch #24902)](https://ethresear.ch/t/evm-verification-of-whir-over-a-31-bit-field/24902) used a Johnson-regime configuration targeting 100 bits. That is a useful reference point, **not** a security rating that transfers to another build, field, batching layout, or round schedule.
+
+### Four-Layer Soundness Decomposition (Enforced in CI & Verifier Load)
+Computationally unbounded prover soundness is a claim strictly about **Layer 1 (the interactive RS-IOP under its theorem's hypotheses)**; it does **not** make the deployed non-interactive verifier unconditionally sound. Our executable release gate (`shz-whir-verifier soundness-gate --all-production`, wired into `.github/workflows/shz-whir-ci.yml` and `shz-whir-verifier verify`/`serve`) checks the **actual** pinned fields (`KoalaBear` $p = 2^{31}-2^{24}+1$, two-adicity 24; `QuinticExtension` exact $\log_2|EF| = 154.94303\text{ bits}$ vs. ceiling `155`), actual SPARK column batching (`witness` + `fixed_value` + `[fixed_audit]` + `read[0..2]`), and actual derived `p3-whir` round schedules (`domain_size`, `log_inv_rate`, `folding_schedule`, `num_queries`, `ood_samples`, `pow_bits`, `folding_pow_bits`, `final_queries`), and accounts **separately** for:
+1. **Layer 1 — Interactive RS-IOP + Spartan/SPARK** (computationally unbounded prover, **zero PoW grinding credited**): exact union bound $-\log_2(\varepsilon_{\text{alg}} + \sum_a \varepsilon_{\text{interactive}, a})$ across all algebraic terms, OOD samples, $k_i$ sequential binary fold steps per round, and STIR queries. Policy floor: `>= 80.0` bits (with `r1_f6_4_p16` exceeding `100.3` bits purely interactively).
+2. **Layer 2 — Fiat–Shamir / Random Oracle Model (ROM) + PoW Grinding** (computationally bounded prover): credits per-step `pow_bits` (`<= 16` or `<= 24`) under the ROM heuristic instantiated with Poseidon2-16 duplex sponge + canonical domain separator (`unconditionally_sound_noninteractive = false`). Policy floor: `>= 100.0` bits union-bound.
+3. **Layer 3 — Hash Commitments / Merkle Binding**: 8-element KoalaBear Poseidon2-16 digest = `247.91` raw bits -> `123.95` bits single-digest classical collision bound -> **`119.78–120.05` bits** composed across `15–18` Merkle trees (`117` bits under `spartan-whir`'s 3-way split ceiling). Quantum BHT collision bound is **`81.25–81.33` bits** (`meets_128bit_pq_collision_bound = false`; requires widening to `>= 13` KoalaBear elements for `>= 128`-bit PQ collision resistance).
+4. **Layer 4 — Deployed Verifier Implementation**: pinned `spartan-whir@14d6da42` + `Plonky3@458ef546`, pure-CPU `#![forbid(unsafe_code)]` zero-CUDA `shz-whir-verifier`, strict `SHZW01` wire framing, mandatory VK authentication, and `bitvm3_onchain_verified = false`, `custody_authorized = false`, `mainnet_funded_verdict_binding = false`.
+
+### Live Executed Release Gate Matrix (`21/21` Production Pass, `2/2` Negatives Rejected)
+Full per-argument, per-round JSON report: [evidence/whir_soundness_release_gate.json](../evidence/whir_soundness_release_gate.json).
+
+| Config / Relation | Proved Regime | Layer 1: Algebraic | Layer 1: Interactive (0 PoW, Unbounded Prover) | Layer 2: ROM + PoW (`max pow`) | Layer 3: Classical Merkle (`trees`) | Layer 3: Quantum BHT Merkle | Gate Verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| `espresso_30b` `r1_f6_4_p16` | `JohnsonBound` (Bordage et al. CCC'26) | `130.48 b` | **`100.38 b`** (`witness:r0_q`) | `113.66 b` (`<=16`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `espresso_30b` `r2_f6_4_p24` | `JohnsonBound` | `130.48 b` | `92.96 b` (`witness:r0_q`) | `113.74 b` (`<=24`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `espresso_30b` `r3_f6_4_p24` | `JohnsonBound` (`ood=2`) | `130.48 b` | `93.06 b` (`witness:r2_q`) | `113.60 b` (`<=24`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `espresso_30b` `r2_f6_4_p24_unique` | `UniqueDecoding` (ACFY24) | `130.48 b` | `92.26 b` (`witness:r0_q`) | **`116.26 b`** (`<=24`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `espresso_30b` `r3_f6_4_p24_unique` | `UniqueDecoding` (ACFY24) | `130.48 b` | `92.38 b` (`witness:r0_q`) | **`116.36 b`** (`<=24`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `lnmjnl01_shard_k1` `r1_f6_4_p16` / `r2_f6_4_p24` | `JohnsonBound` | `131.48 b` | **`100.58 b`** / `93.07 b` | `113.80 b` / `113.98 b` | `119.95 b` (`16`) | `81.30 b` (`<128b PQ`) | **PASS** |
+| `v5v3_m256` `r1_f6_4_p16` | `JohnsonBound` | `130.48 b` | **`100.38 b`** (`witness:r0_q`) | `113.66 b` (`<=16`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `v5v3_m256` `r2_f6_4_p24` / `r3_f6_4_p24` | `JohnsonBound` | `130.48 b` | `92.96 b` / `93.06 b` | `113.74 b` / `113.60 b` | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `v5v3_m256` `r2_unique` / `r3_unique` | `UniqueDecoding` (ACFY24) | `130.48 b` | `92.26 b` / `92.38 b` | **`116.26 b` / `116.36 b`** | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `v5v3_m512` `r1_f6_4_p16` / `r2_f6_4_p24` | `JohnsonBound` | `129.48 b` | **`100.36 b`** / `92.95 b` | `113.60 b` / `113.79 b` | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `v6_bip340_m64` `r1_f6_4_p16` / `r2_f6_4_p24` | `JohnsonBound` | `129.70 b` | **`100.36 b`** / `92.95 b` | `113.60 b` / `113.79 b` | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| `v5_lnm_bridge_m128` `r2_f6_4_p24` | `JohnsonBound` | `130.62 b` | `92.96 b` (`witness:r0_q`) | `113.74 b` (`<=24`) | `119.78 b` (`18`) | `81.25 b` (`<128b PQ`) | **PASS** |
+| *Negative Control:* `CapacityBound` (`v5v3_m256`) | `CapacityBound` (unproved) | `130.48 b` | `93.23 b` | `114.32 b` (`<=24`) | `119.78 b` (`18`) | `81.25 b` | **REJECTED (`exit 4`)** |
+| *Negative Control:* `100b / p24` (`v5v3_m256`) | `JohnsonBound` (weak interactive) | `130.48 b` | `76.78 b` (`< 80b` floor!) | `99.59 b` (`< 100b` floor!) | `119.78 b` (`18`) | `81.25 b` | **REJECTED (`exit 4`)** |
+
+*(Key insight revealed by the 4-layer gate: moving from `p16` to `p24` shifts `~7.4` bits from Layer 1 interactive query soundness (`100.4b -> 93.0b`) into Layer 2 Fiat–Shamir PoW grinding while keeping Layer 2 ROM+PoW at `~113.6–116.4b`. Operators requiring `>= 100` bits purely interactively without PoW grinding should select `r1_f6_4_p16` or enforce `--strict-interactive`.)*
 
 ---
 
@@ -91,7 +132,7 @@ Where Flock excels at bitwise hash circuits, SatsHedgeZero's high-throughput cle
 | **`V5P2SortedBtcShaV3` `M=256`** (sub-4 GiB sweet spot) | `r2_f6_4_p24` | `646,457` (`2,525`) | `22.32 s` | **`13.16 s`** | **`19.3 fills/s`** | **`29.0 ms`** (`13.71 s`) | `721,368 B` (`2,818`) | **`3,964 MiB`** | `1,159 MiB` |
 | `V5P2SortedBtcShaV3` `M=256` | `r1_f6_4_p16` | `646,457` (`2,525`) | `21.68 s` | `13.92 s` | `18.4 fills/s` | `76.0 ms` (`9.78 s`) | `1,191,536 B` (`4,654`) | `3,290 MiB` | `581 MiB` |
 | **`V5P2SortedBtcShaV3` `M=256`** (smallest proof) | **`r3_f6_4_p24`** | `646,457` (`2,525`) | `24.91 s` | `16.10 s` | `15.5 fills/s` | **`21.8 ms`** (`26.10 s`) | **`562,488 B` (`2,197`)** | `5,412 MiB` | `2,315 MiB` |
-| `V5P2SortedBtcShaV3` `M=256` (zero list-decoding conjecture) | `r2_f6_4_p24_unique` | `646,457` (`2,525`) | `19.82 s` | **`13.11 s`** | **`18.9 fills/s`** | `44.3 ms` (`13.47 s`) | `1,248,776 B` (`4,878`) | `3,983 MiB` | `1,159 MiB` |
+| `V5P2SortedBtcShaV3` `M=256` (`UniqueDecoding` [ACFY24]) | `r2_f6_4_p24_unique` | `646,457` (`2,525`) | `19.82 s` | **`13.11 s`** | **`18.9 fills/s`** | `44.3 ms` (`13.47 s`) | `1,248,776 B` (`4,878`) | `3,983 MiB` | `1,159 MiB` |
 | `V5P2SortedBtcShaV3` `M=256` (UniqueDecoding) | `r3_f6_4_p24_unique` | `646,457` (`2,525`) | `22.28 s` | `17.82 s` | `14.5 fills/s` | `68.8 ms` (`28.01 s`) | `1,186,760 B` (`4,636`) | `5,389 MiB` | `2,315 MiB` |
 | `V5P2SortedBtcShaV3` `M=512` | `r2_f6_4_p24` | `1,253,986` (`2,449`) | `43.63 s` | `32.87 s` | `16.6 fills/s` | `41.7 ms` (`25.83 s`) | `763,168 B` (`1,491`) | `7,248 MiB` | `2,316 MiB` |
 | **`1,024`-Fill Chained Epoch (`2x512`)** | `r1_f6_4_p16` | `2 x 1,253,986` | warm key | **`40.31 s` total** | **`25.4 fills/s`** | `110.2 ms` total (`17.50 s`) | `2,780,648 B` (`2,715`) | `6,146 MiB` | `1,094 MiB` |
@@ -129,7 +170,7 @@ Our live matched-hardware data shows that **WHIR and Flock are strongly compleme
 | **Amortized Verifier Latency** (general application R1CS) | **`21.8–47.5 ms` warm CPU** (after 1x per-circuit VK auth) | `888 ms` (`2.67 s` wall) per call on generic R1CS | **WHIR** (`31.9x` faster steady-state verify) |
 | **Cold 1-Shot Verification** (unamortized single check) | `10.1–26.1 s` (dominated by `vk.authenticate()`) | **`2.67 s` wall (`888 ms` verify)** | **Flock** |
 | **GPU Acceleration (CUDA 12.8, arbitrary R1CS)** | **Native Blackwell `sm_120` (`5.54x–10.14x` vs. WHIR CPU)** | `cuda-ghash` needs CUDA 13.3 `clmad` & BLAKE3-only | **WHIR** |
-| **Post-Quantum / Assumption Posture** | Hash-based PCS (`116b` classical KoalaBear Poseidon2; both `JohnsonBound` & conjecture-free `UniqueDecoding` live-verified) | Hash-based Ligerito PCS over binary field (`GF(2)`); no discrete-log assumption | Tie (both hash-based; WHIR offers live `UniqueDecoding` profiles) |
+| **Theorem-Backed Soundness & PQ Posture** | Two proved RS-IOP regimes gated in CI (`UniqueDecoding` [ACFY24] & `JohnsonBound` [Bordage et al. CCC 2026 + BCSS25]); `CapacityBound` rejected; `92.3–100.6b` interactive (0 PoW), `113.6–116.4b` ROM+PoW, `119.8b` classical / `81.3b` BHT quantum Poseidon2 Merkle (`<128b` PQ until digest widened); non-interactive soundness relies on ROM + verifier implementation | Hash-based Ligerito PCS over binary field (`GF(2)`); no discrete-log assumption; SHA-256/BLAKE3 256-bit Merkle commitments | **WHIR** has pinned 4-layer CI gate across both proved regimes; **Flock** has 256-bit Merkle digests (`~85b` BHT / `128b` classical) |
 | **On-Chain Bitcoin L1 / BitVM3 Enforcement** | Trace-VM V2 + macro garbling pipeline exists (`bitvm3_onchain_verified = false`) | Separate PQGC-06 garbled-circuit track (`custody_authorized = false`) | **Neither yet custody-authorized** |
 
 ### Recommended Production Split for SatsHedgeZero
@@ -145,8 +186,9 @@ Our live matched-hardware data shows that **WHIR and Flock are strongly compleme
 cargo build --manifest-path crates/shz-whir/Cargo.toml --locked --release \
   --bin shz-whir-verifier --bin shz-whir-prover
 
-# 2. Verify zero CUDA linkage and fail-closed GPU rejection on CPU binary
+# 2. Verify zero CUDA linkage, fail-closed GPU rejection, and pinned 4-layer soundness release gate
 ldd crates/shz-whir/target/release/shz-whir-verifier
+crates/shz-whir/target/release/shz-whir-verifier soundness-gate --all-production
 crates/shz-whir/target/release/shz-whir-prover self-test --backend cpu
 ! crates/shz-whir/target/release/shz-whir-prover self-test --backend gpu
 
