@@ -1,0 +1,44 @@
+[package]
+name = "shz-whir"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+authors = ["Patrick Dugan"]
+repository = "https://github.com/patrickdugan/SatsHedgeZero"
+description = "Production Spartan-WHIR SPARK prover and zero-CUDA pure-CPU verifier for SatsHedgeZero settlement batches, Espresso vault releases, and Poseidon2 clearing epochs."
+
+[workspace]
+
+[features]
+default = []
+# Optional NVIDIA Blackwell (sm_120) CUDA prover acceleration.
+# Pure-CPU verifier builds MUST keep this disabled (verified zero CUDA linkage via ldd).
+gpu = ["dep:shz-whir-cuda"]
+
+[[bin]]
+name = "shz-whir-verifier"
+path = "src/bin/shz_whir_verifier.rs"
+
+[[bin]]
+name = "shz-whir-prover"
+path = "src/bin/shz_whir_prover.rs"
+
+[dependencies]
+shz-nova-bitvm = { path = "../shz-nova-bitvm" }
+shz-whir-receipt = { path = "../shz-whir-receipt" }
+shz-whir-cuda = { path = "../shz-whir-cuda", optional = true }
+spartan-whir = { git = "https://github.com/ethereum/spartan-whir", rev = "14d6da4211eda59e65cfd0af5e2dcd89d523edc3", features = ["parallel"] }
+p3-field = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
+p3-security = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
+p3-whir = { git = "https://github.com/Client-Side-Proving/Plonky3", rev = "458ef546a251ab4d9d73c453d24a414334786ca0" }
+bincode = "1.3"
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+
+[profile.test]
+opt-level = 3
