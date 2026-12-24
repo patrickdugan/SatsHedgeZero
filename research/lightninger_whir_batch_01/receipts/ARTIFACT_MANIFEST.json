@@ -1,0 +1,38 @@
+{
+  "schema": "lightninger-whir-batch-01/artifact-manifest/v1",
+  "branch": "research/lightninger-whir-batch-01",
+  "parent_commit": "3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8",
+  "all_artifacts_under_100mb_git_repo_published": true,
+  "artifacts": [
+    {
+      "path": "docs/LIGHTNINGER_WHIR_BATCH_01_REPORT.md",
+      "bytes": 34109,
+      "sha256": "3d021429958297f3478f9b6dc3fd4f068698950c02da5adc6ca2d26a4b656418"
+    },
+    {
+      "path": "research/lightninger_whir_batch_01/receipts/lightninger_whir_batch_01_receipt.json",
+      "bytes": 206992,
+      "sha256": "ff3ac84dc8231dd4dfbb3b734a69f091dda2307329f3ac47b9ec4512095c4185"
+    },
+    {
+      "path": "research/lightninger_whir_batch_01/receipts/batch01_domain_staircase.csv",
+      "bytes": 1475,
+      "sha256": "322c56e1a83bcd463f7620b48202c8149d7003a5cee27c7a88f5b61e88bf5e60"
+    },
+    {
+      "path": "research/lightninger_whir_batch_01/receipts/batch01_pareto_frontier.csv",
+      "bytes": 1704,
+      "sha256": "0484173676b9a294cca4b79bed125adfcdfef637af1984c35df983896dfac9c4"
+    },
+    {
+      "path": "research/lightninger_whir_batch_01/receipts/batch01_queue_simulation.csv",
+      "bytes": 16380,
+      "sha256": "05d2cc651ee6a57d3dbd1dc6460e8dc5b6d5cdad30efb6078ef8222a55e1f4c8"
+    },
+    {
+      "path": "research/lightninger_whir_batch_01/batch_bench/README.md",
+      "bytes": 2378,
+      "sha256": "033f764408ef601e3dd2048a59e8b2db59d8adff092eecab607cd1667b07477b"
+    }
+  ]
+}
