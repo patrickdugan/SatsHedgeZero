@@ -1,0 +1,48 @@
+{
+  "schema": "lightninger-beta-01/artifact-manifest/v1",
+  "branch": "beta/lightninger-beta-01-settlement-service",
+  "parent_commit": "c5671a89006cada8dfc0e0eb56a875d52d5598ec",
+  "all_artifacts_under_100mb_git_repo_published": true,
+  "artifacts": [
+    {
+      "path": "docs/LIGHTNINGER_BETA_01_TESTNET_READINESS_REPORT.md",
+      "bytes": 22179,
+      "sha256": "76ffda9c0fc9a7205e7dc5aede8842d52201204cde6628db46f7056f9be51dd2"
+    },
+    {
+      "path": "docs/LIGHTNINGER_BETA_01_RUNBOOK_AND_ROLLBACK.md",
+      "bytes": 7672,
+      "sha256": "567fdbe7a49aeebe573dbe569944bcf6a134963a6dfcf15e34b3343725c16e74"
+    },
+    {
+      "path": "research/lightninger_beta_01/config/regtest.pinned.json",
+      "bytes": 1112,
+      "sha256": "8f565f597b5b243df0bc94befe97c64a50bb7bd99f1d6d9c695a2ae4611799c4"
+    },
+    {
+      "path": "research/lightninger_beta_01/config/testnet4.pinned.json",
+      "bytes": 1114,
+      "sha256": "658744bd11d6a6aec6daad5c5e2dfac70779edd995fc213f5bfda67182ba5dfc"
+    },
+    {
+      "path": "research/lightninger_beta_01/receipts/lightninger_beta_01_receipt.json",
+      "bytes": 23118,
+      "sha256": "dbe7535cead42c9d53ccc952e000af8f614ded0014904620d14806da3329f97e"
+    },
+    {
+      "path": "research/lightninger_beta_01/receipts/beta01_live_workloads.csv",
+      "bytes": 2643,
+      "sha256": "a8f15490caccbfa3ff1e94ab51856f4fee87d988b29089d8ce2af4bafa41cf1b"
+    },
+    {
+      "path": "research/lightninger_beta_01/receipts/beta01_service_controls.csv",
+      "bytes": 3572,
+      "sha256": "5783421ac38e3cb833043f1b93ff1160142afdafe0b09bead92482dacc3c4970"
+    },
+    {
+      "path": "research/lightninger_beta_01/settlement_service/README.md",
+      "bytes": 2315,
+      "sha256": "9a3a0c056ea6f3808603d9babde61bd5f4145ec3472f16ae612cc1c2bfc7bc48"
+    }
+  ]
+}
