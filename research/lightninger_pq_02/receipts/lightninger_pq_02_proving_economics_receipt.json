@@ -1,0 +1,1844 @@
+{
+  "bitcoin_core_version": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "bitcoin_regtest_standard_policy": "-acceptnonstdtxn=0",
+  "boundary_flags": {
+    "bitvm3_onchain_verified": false,
+    "custody_authorized": false,
+    "offchain_four_predicates_verified": true,
+    "offchain_whir_proof_verified": true,
+    "output_binding_under_ecc_compromise_solved": false,
+    "production_ready": false,
+    "relies_on_external_oracle_honest_threshold": true,
+    "relies_on_offchain_data_availability": true,
+    "relies_on_optimistic_challenger_liveness": true,
+    "stock_consensus_enforces_utxo_exclusion_and_csv": true,
+    "stock_consensus_verifies_pq_signatures": false,
+    "stock_consensus_verifies_whir_proof": false,
+    "whir_poseidon2_meets_128bit_pq_collision_bound": false
+  },
+  "coordinator_peak_rss_mib": 18.51953125,
+  "execution_classification": "ACTUAL_LOCAL_EXECUTION_WITH_PINNED_GPU_REF_AND_MULTI_MACHINE_PROJECTION",
+  "gpu_hardware_availability_note": "Local RTX 5080 was actively occupied (12,043/16,003 MiB, sw_power_cap, 2 queued leases) in vramorama; per 'No new lease', zero new GPU lease was requested and CPU workloads were bit-exact VK-matched against pinned RTX 5080 Blackwell GPU reference receipts at SatsHedgeZero@c6e99c5a.",
+  "gpu_ref_pinned_commit": "c6e99c5a7e58848400b8e930a44ae4b9fc8ebf92",
+  "gpu_vram_used_mib": 0,
+  "new_gpu_lease_acquired": false,
+  "pinned_repos": {
+    "espressovm_shz_espresso_01": "6826c8fe2120cdc7bc982f125aa11345604c37ca",
+    "espressovm_shz_espresso_02_pqgc06c": "baf280e30cb599b2ab449b55167bd2f199cb9c39",
+    "plonky3_upstream": "458ef546a251ab4d9d73c453d24a414334786ca0",
+    "qproofvm_main": "1a8600e51e7f414fa20a417c5f658006dc74ecd9",
+    "qproofvm_pr13_qpvm15_head": "12699ed7d9b041bba755c2316f036eca8681aad0",
+    "qproofvm_qproof11_whir_slh": "8ab0729e6e3c18afdcacd3554430de28864987e8",
+    "satshedgezero_baseline_main": "9e96ed39a5e96ffdb0e067a49f6c3435b56753d0",
+    "satshedgezero_pq_review": "bd160b661d5b9a2995f172c45c25add3a6932dad",
+    "satshedgezero_shz_espresso_01": "fd47914261b9b4bd0f674228755fad60a876eb7c",
+    "satshedgezero_whir_production_prover": "c6e99c5a7e58848400b8e930a44ae4b9fc8ebf92",
+    "spartan_whir_upstream": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "tradelayer_rust_pqsb_legacy_bench": "3f9a522f36463ff096168b3e1124b4deec8cbb5d",
+    "zk_rusto_no_bitcoino_whir_bitvm": "c2060240"
+  },
+  "pq01_pinned_commit": "72390d4004d141d9fa4d2bf202cbd76fea62317c",
+  "pq01_predicates_modified": false,
+  "pq01_qualification_doc": "https://github.com/patrickdugan/SatsHedgeZero/blob/72390d4004d141d9fa4d2bf202cbd76fea62317c/docs/LIGHTNINGER_PQ_01_QUALIFICATION.md",
+  "schema": "lightninger-pq-02/proving-economics-receipt/v1",
+  "suite1_fine_grained_stage_attribution": {
+    "bitcoin_l1_regtest_settlement_ms": {
+      "assertion_confirm_ms": {
+        "max_ms": 252.88840000000002,
+        "mean_ms": 220.11915999999997,
+        "min_ms": 192.3387,
+        "p50_ms": 216.9572,
+        "p95_ms": 252.88840000000002,
+        "samples": 5
+      },
+      "final_payout_confirm_ms": {
+        "max_ms": 328.8532,
+        "mean_ms": 301.1916,
+        "min_ms": 260.31280000000004,
+        "p50_ms": 299.0546,
+        "p95_ms": 328.8532,
+        "samples": 5
+      },
+      "note": "Isolated Core 31.1 regtest mining time only; mainnet CSV(6) enforcement adds ~60 minutes of block delay and remains custody_authorized=false.",
+      "total_l1_regtest_ms": {
+        "max_ms": 580.1915,
+        "mean_ms": 521.31076,
+        "min_ms": 468.59610000000004,
+        "p50_ms": 516.0118,
+        "p95_ms": 580.1915,
+        "samples": 5
+      }
+    },
+    "circuit_metadata": {
+      "constraints": 262231,
+      "layer1_interactive_bits": 100.62058919660744,
+      "layer2_rom_pow_bits": 113.91634430228729,
+      "layer3_quantum_bht_bits": 81.33419563466187,
+      "nonzeros": 1429702,
+      "overhang_over_prev_pow2": 87,
+      "padded_constraints": 524288,
+      "padding_waste_pct": 49.98340606689453,
+      "relation_id": "shz/pq-proof-settlement-k1/v1",
+      "variables": 254247,
+      "vk_bytes": 28595037,
+      "vk_sha256": "630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e"
+    },
+    "cold_path_stages_ms": {
+      "prover_cold_setup_ms": 3218.476,
+      "prover_vk_write_ms": 41.447199999999995,
+      "verifier_cold_peak_rss_mib": {
+        "max_ms": 288.125,
+        "mean_ms": 288.0890625,
+        "min_ms": 288.046875,
+        "p50_ms": 288.0859375,
+        "p95_ms": 288.125,
+        "samples": 5
+      },
+      "verifier_cold_predicates_ms": {
+        "max_ms": 9.6994,
+        "mean_ms": 3.5767,
+        "min_ms": 0.9856,
+        "p50_ms": 2.3531,
+        "p95_ms": 9.6994,
+        "samples": 5
+      },
+      "verifier_cold_soundness_gate_ms": {
+        "max_ms": 0.6581,
+        "mean_ms": 0.44676,
+        "min_ms": 0.3801000000000001,
+        "p50_ms": 0.3989,
+        "p95_ms": 0.6581,
+        "samples": 5
+      },
+      "verifier_cold_vk_authenticate_ms": {
+        "max_ms": 2288.4954,
+        "mean_ms": 2213.49646,
+        "min_ms": 2107.2409,
+        "p50_ms": 2219.2135,
+        "p95_ms": 2288.4954,
+        "samples": 5
+      },
+      "verifier_cold_vk_deserialize_ms": {
+        "max_ms": 114.7061,
+        "mean_ms": 63.966179999999994,
+        "min_ms": 39.7925,
+        "p50_ms": 54.4187,
+        "p95_ms": 114.7061,
+        "samples": 5
+      },
+      "verifier_cold_vk_read_ms": {
+        "max_ms": 31.012,
+        "mean_ms": 20.33782,
+        "min_ms": 14.405,
+        "p50_ms": 18.055000000000003,
+        "p95_ms": 31.012,
+        "samples": 5
+      },
+      "verifier_cold_wall_ms": {
+        "max_ms": 2529.2911999999997,
+        "mean_ms": 2474.92328,
+        "min_ms": 2387.5505000000003,
+        "p50_ms": 2521.8911999999996,
+        "p95_ms": 2529.2911999999997,
+        "samples": 5
+      },
+      "verifier_cold_whir_verify_ms": {
+        "max_ms": 245.9939,
+        "mean_ms": 93.99526,
+        "min_ms": 47.2654,
+        "p50_ms": 59.559,
+        "p95_ms": 245.9939,
+        "samples": 5
+      }
+    },
+    "primary_profile": "r1_f6_4_p16",
+    "rayon_thread_strong_scaling_k1_r1_f6_4_p16": [
+      {
+        "parallel_efficiency_pct": 100.0,
+        "peak_rss_mib": 933.86328125,
+        "profile": "r1_f6_4_p16",
+        "prove_mean_ms": 16387.74895,
+        "prove_runs_ms": [
+          16167.731199999998,
+          16607.7667
+        ],
+        "setup_ms": 6472.873500000001,
+        "speedup_vs_1t": 1.0,
+        "threads": 1,
+        "witness_mean_ms": 96.55045
+      },
+      {
+        "parallel_efficiency_pct": 93.85927269163578,
+        "peak_rss_mib": 934.84375,
+        "profile": "r1_f6_4_p16",
+        "prove_mean_ms": 8729.95735,
+        "prove_runs_ms": [
+          9182.6016,
+          8277.313100000001
+        ],
+        "setup_ms": 4064.2006000000006,
+        "speedup_vs_1t": 1.8771854538327155,
+        "threads": 2,
+        "witness_mean_ms": 93.46809999999999
+      },
+      {
+        "parallel_efficiency_pct": 88.52978455416398,
+        "peak_rss_mib": 935.67578125,
+        "profile": "r1_f6_4_p16",
+        "prove_mean_ms": 4627.75015,
+        "prove_runs_ms": [
+          4893.7756,
+          4361.7247
+        ],
+        "setup_ms": 3223.7414000000003,
+        "speedup_vs_1t": 3.5411913821665593,
+        "threads": 4,
+        "witness_mean_ms": 90.3231
+      },
+      {
+        "parallel_efficiency_pct": 59.72691360156023,
+        "peak_rss_mib": 936.69921875,
+        "profile": "r1_f6_4_p16",
+        "prove_mean_ms": 3429.72455,
+        "prove_runs_ms": [
+          3731.4812,
+          3127.9678999999996
+        ],
+        "setup_ms": 2700.8457,
+        "speedup_vs_1t": 4.778153088124818,
+        "threads": 8,
+        "witness_mean_ms": 124.3775
+      },
+      {
+        "parallel_efficiency_pct": 62.426589921570155,
+        "peak_rss_mib": 937.921875,
+        "profile": "r1_f6_4_p16",
+        "prove_mean_ms": 2625.1232,
+        "prove_runs_ms": [
+          2696.317,
+          2553.9294
+        ],
+        "setup_ms": 2611.1656000000003,
+        "speedup_vs_1t": 6.242658992157016,
+        "threads": 10,
+        "witness_mean_ms": 149.40544999999997
+      },
+      {
+        "parallel_efficiency_pct": 34.69954961801622,
+        "peak_rss_mib": 938.8046875,
+        "profile": "r1_f6_4_p16",
+        "prove_mean_ms": 2951.7222,
+        "prove_runs_ms": [
+          3094.3388999999997,
+          2809.1055
+        ],
+        "setup_ms": 2491.5575,
+        "speedup_vs_1t": 5.551927938882596,
+        "threads": 16,
+        "witness_mean_ms": 82.72285
+      }
+    ],
+    "separate_assurance_arms_k1": [
+      {
+        "assurance_note": "Assurance tradeoff arm: shifts 7.51b from Layer-1 interactive (100.62b->93.11b) into 2^24 ROM PoW grinding; -40% proof bytes & warm verify at ~13.8x CPU prove penalty",
+        "cold_verify_vk_auth_ms": 2451.0008000000003,
+        "cold_verify_wall_ms": 2579.114,
+        "envelope_bytes": 614277,
+        "layer1_interactive_bits": 93.11416484108992,
+        "layer2_rom_pow_bits": 114.07630718537074,
+        "layer3_quantum_bht_bits": 81.33419563466187,
+        "profile": "r2_f6_4_p24",
+        "proof_bytes": 614017,
+        "prove_ms": {
+          "max_ms": 60380.7169,
+          "mean_ms": 42573.78215,
+          "min_ms": 24766.8474,
+          "p50_ms": 42573.78215,
+          "p95_ms": 60380.7169,
+          "samples": 2
+        },
+        "prover_peak_rss_mib": 1121.296875,
+        "setup_ms": 2619.6400999999996,
+        "vk_sha256": "6c2283a681cbabffbf7fc4d7798d926d0de221f66d29a72f066d38c7e97eb52d",
+        "warm_verify_ipc_ms": {
+          "max_ms": 38.946099999999994,
+          "mean_ms": 36.873599999999996,
+          "min_ms": 34.8011,
+          "p50_ms": 36.873599999999996,
+          "p95_ms": 38.946099999999994,
+          "samples": 2
+        },
+        "warm_whir_only_ms": {
+          "max_ms": 24.2899,
+          "mean_ms": 23.55395,
+          "min_ms": 22.818,
+          "p50_ms": 23.55395,
+          "p95_ms": 24.2899,
+          "samples": 2
+        },
+        "witness_ms": {
+          "max_ms": 84.2046,
+          "mean_ms": 79.98435,
+          "min_ms": 75.7641,
+          "p50_ms": 79.98435,
+          "p95_ms": 84.2046,
+          "samples": 2
+        }
+      },
+      {
+        "assurance_note": "Stronger theorem regime arm: UniqueDecoding [ACFY24] (no Johnson-bound hypothesis), L1=92.47b / L2=116.47b, 2^24 ROM PoW grinding",
+        "cold_verify_vk_auth_ms": 1864.128,
+        "cold_verify_wall_ms": 1992.1955,
+        "envelope_bytes": 973080,
+        "layer1_interactive_bits": 92.47059199718652,
+        "layer2_rom_pow_bits": 116.46880762834788,
+        "layer3_quantum_bht_bits": 81.33419563466187,
+        "profile": "r2_f6_4_p24_unique",
+        "proof_bytes": 972813,
+        "prove_ms": {
+          "max_ms": 61464.8488,
+          "mean_ms": 48035.2584,
+          "min_ms": 34605.668,
+          "p50_ms": 48035.2584,
+          "p95_ms": 61464.8488,
+          "samples": 2
+        },
+        "prover_peak_rss_mib": 1121.32421875,
+        "setup_ms": 2810.5146,
+        "vk_sha256": "9d2934a7f6a16b6e6d0584bd28a8fd8f9e7370f2f8dca1bf455732a3a62347fd",
+        "warm_verify_ipc_ms": {
+          "max_ms": 54.6551,
+          "mean_ms": 54.5406,
+          "min_ms": 54.4261,
+          "p50_ms": 54.5406,
+          "p95_ms": 54.6551,
+          "samples": 2
+        },
+        "warm_whir_only_ms": {
+          "max_ms": 37.1768,
+          "mean_ms": 36.27165,
+          "min_ms": 35.3665,
+          "p50_ms": 36.27165,
+          "p95_ms": 37.1768,
+          "samples": 2
+        },
+        "witness_ms": {
+          "max_ms": 92.6185,
+          "mean_ms": 81.0138,
+          "min_ms": 69.4091,
+          "p50_ms": 81.0138,
+          "p95_ms": 92.6185,
+          "samples": 2
+        }
+      }
+    ],
+    "warm_path_stages_ms": {
+      "bundle_json_bytes": {
+        "max_ms": 2127837.0,
+        "mean_ms": 2124843.4,
+        "min_ms": 2121506.0,
+        "p50_ms": 2124958.0,
+        "p95_ms": 2127837.0,
+        "samples": 10
+      },
+      "envelope_bytes": {
+        "max_ms": 1022141.0,
+        "mean_ms": 1020688.2,
+        "min_ms": 1018973.0,
+        "p50_ms": 1020749.0,
+        "p95_ms": 1022141.0,
+        "samples": 10
+      },
+      "initial_pq_ack_ms": {
+        "max_ms": 27.682900000000004,
+        "mean_ms": 8.83184,
+        "min_ms": 3.0959,
+        "p50_ms": 4.6088,
+        "p95_ms": 27.682900000000004,
+        "samples": 10
+      },
+      "proof_computation_ms": {
+        "max_ms": 8584.2188,
+        "mean_ms": 5115.25229,
+        "min_ms": 3463.3609,
+        "p50_ms": 4882.121150000001,
+        "p95_ms": 8584.2188,
+        "samples": 10
+      },
+      "prover_peak_rss_mib": 946.33984375,
+      "serialization_and_transfer_ms": {
+        "max_ms": 156.6393,
+        "mean_ms": 89.21660000000001,
+        "min_ms": 58.1521,
+        "p50_ms": 78.65815,
+        "p95_ms": 156.6393,
+        "samples": 10
+      },
+      "verifier_warm_daemon_startup_auth_ms": 2025.1446,
+      "verifier_warm_ipc_total_ms": {
+        "max_ms": 224.42870000000002,
+        "mean_ms": 140.06,
+        "min_ms": 78.1412,
+        "p50_ms": 124.37,
+        "p95_ms": 224.42870000000002,
+        "samples": 10
+      },
+      "verifier_warm_peak_rss_mib": {
+        "max_ms": 280.30859375,
+        "mean_ms": 280.30859375,
+        "min_ms": 280.30859375,
+        "p50_ms": 280.30859375,
+        "p95_ms": 280.30859375,
+        "samples": 1
+      },
+      "verifier_warm_predicates_ms": {
+        "max_ms": 14.629999999999999,
+        "mean_ms": 2.7771099999999995,
+        "min_ms": 0.7957,
+        "p50_ms": 1.11665,
+        "p95_ms": 14.629999999999999,
+        "samples": 10
+      },
+      "verifier_warm_whir_only_ms": {
+        "max_ms": 147.5245,
+        "mean_ms": 75.5933,
+        "min_ms": 45.258100000000006,
+        "p50_ms": 65.60055,
+        "p95_ms": 147.5245,
+        "samples": 10
+      },
+      "witness_construction_ms": {
+        "max_ms": 339.7446,
+        "mean_ms": 173.05719000000002,
+        "min_ms": 89.0435,
+        "p50_ms": 136.47395,
+        "p95_ms": 339.7446,
+        "samples": 10
+      }
+    }
+  },
+  "suite2_cpu_vs_gpu_reference_bit_exact_espqgcstmtv1": [
+    {
+      "bit_exact_vk_sha256_match": true,
+      "cpu_actual_local_execution": {
+        "canonical_record_bytes": 2383,
+        "canonical_record_sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+        "constraints": 967365,
+        "layer1_interactive_bits": 100.3774695117726,
+        "layer2_rom_pow_bits": 113.65765585503262,
+        "layer3_classical_merkle_bits": 119.78481374835474,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "nonzeros": 5297022,
+        "peak_rss_mib": 3611.296875,
+        "profile": "r1_f6_4_p16",
+        "proof_bytes": 1194756,
+        "prove_ms_runs": [
+          8847.7117,
+          8019.6603
+        ],
+        "rayon_num_threads": "10",
+        "regime": "JohnsonBound",
+        "relation_id": "shz/espresso-release-pqgc05/v1",
+        "serialize_ms_runs": [
+          0.7444,
+          0.7290000000000001
+        ],
+        "setup_ms": 6291.3561,
+        "sha256_blocks": 30,
+        "soundness_gate_passed": true,
+        "variables": 942275,
+        "vk_auth_ms": 6128.3454,
+        "vk_bytes": 105941437,
+        "vk_sha256": "45a20fa9fa62520d8846a8188bf466dee2ca7908938dfa6e6780c2c23fa9daf2",
+        "warm_verify_ms_runs": [
+          55.2159,
+          48.3164
+        ],
+        "witness_build_first_ms": 324.73229999999995,
+        "witness_ms_runs": [
+          297.6645,
+          321.7491
+        ],
+        "workload": "ESPQGCSTMTv1"
+      },
+      "cpu_prove_median_ms": 8433.686,
+      "cpu_threads": 10,
+      "gpu_pinned_reference_c6e99c5a": {
+        "cpu_verifier_cold_total_ms": 11510.27,
+        "cpu_verifier_warm_verify_median_ms": 40.84,
+        "expected_vk_sha256": "45a20fa9fa62520d8846a8188bf466dee2ca7908938dfa6e6780c2c23fa9daf2",
+        "gpu_cold_setup_ms": 21599.38,
+        "gpu_peak_rss_mib": 3219.24,
+        "gpu_peak_vram_mib": 580.87,
+        "gpu_proof_bytes": 1192292,
+        "gpu_warm_prove_median_ms": 12097.81,
+        "gpu_warm_prove_min_ms": 11467.62,
+        "num_cons": 967365,
+        "profile_id": "r1_f6_4_p16",
+        "soundness_assumption": "JohnsonBound"
+      },
+      "gpu_prove_median_ms": 12097.81,
+      "gpu_speedup_over_cpu": 0.6971250168418912,
+      "match_classification": "BIT_EXACT_WORKLOAD_AND_VK_MATCH",
+      "profile": "r1_f6_4_p16",
+      "workload": "ESPQGCSTMTv1"
+    },
+    {
+      "bit_exact_vk_sha256_match": true,
+      "cpu_actual_local_execution": {
+        "canonical_record_bytes": 2383,
+        "canonical_record_sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+        "constraints": 967365,
+        "layer1_interactive_bits": 100.3774695117726,
+        "layer2_rom_pow_bits": 113.65765585503262,
+        "layer3_classical_merkle_bits": 119.78481374835474,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "nonzeros": 5297022,
+        "peak_rss_mib": 3613.68359375,
+        "profile": "r1_f6_4_p16",
+        "proof_bytes": 1191108,
+        "prove_ms_runs": [
+          8643.0424,
+          7852.454500000001
+        ],
+        "rayon_num_threads": "16",
+        "regime": "JohnsonBound",
+        "relation_id": "shz/espresso-release-pqgc05/v1",
+        "serialize_ms_runs": [
+          0.7448999999999999,
+          0.8111
+        ],
+        "setup_ms": 6450.903,
+        "sha256_blocks": 30,
+        "soundness_gate_passed": true,
+        "variables": 942275,
+        "vk_auth_ms": 5956.0993,
+        "vk_bytes": 105941437,
+        "vk_sha256": "45a20fa9fa62520d8846a8188bf466dee2ca7908938dfa6e6780c2c23fa9daf2",
+        "warm_verify_ms_runs": [
+          47.4003,
+          44.9885
+        ],
+        "witness_build_first_ms": 306.135,
+        "witness_ms_runs": [
+          318.9406,
+          314.0129
+        ],
+        "workload": "ESPQGCSTMTv1"
+      },
+      "cpu_prove_median_ms": 8247.748450000001,
+      "cpu_threads": 16,
+      "gpu_pinned_reference_c6e99c5a": {
+        "cpu_verifier_cold_total_ms": 11510.27,
+        "cpu_verifier_warm_verify_median_ms": 40.84,
+        "expected_vk_sha256": "45a20fa9fa62520d8846a8188bf466dee2ca7908938dfa6e6780c2c23fa9daf2",
+        "gpu_cold_setup_ms": 21599.38,
+        "gpu_peak_rss_mib": 3219.24,
+        "gpu_peak_vram_mib": 580.87,
+        "gpu_proof_bytes": 1192292,
+        "gpu_warm_prove_median_ms": 12097.81,
+        "gpu_warm_prove_min_ms": 11467.62,
+        "num_cons": 967365,
+        "profile_id": "r1_f6_4_p16",
+        "soundness_assumption": "JohnsonBound"
+      },
+      "gpu_prove_median_ms": 12097.81,
+      "gpu_speedup_over_cpu": 0.6817554954161126,
+      "match_classification": "BIT_EXACT_WORKLOAD_AND_VK_MATCH",
+      "profile": "r1_f6_4_p16",
+      "workload": "ESPQGCSTMTv1"
+    },
+    {
+      "bit_exact_vk_sha256_match": true,
+      "cpu_actual_local_execution": {
+        "canonical_record_bytes": 2383,
+        "canonical_record_sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+        "constraints": 967365,
+        "layer1_interactive_bits": 92.95757024728697,
+        "layer2_rom_pow_bits": 113.74095137925092,
+        "layer3_classical_merkle_bits": 119.78481374835474,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "nonzeros": 5297022,
+        "peak_rss_mib": 4337.34765625,
+        "profile": "r2_f6_4_p24",
+        "proof_bytes": 724460,
+        "prove_ms_runs": [
+          49857.6748
+        ],
+        "rayon_num_threads": "10",
+        "regime": "JohnsonBound",
+        "relation_id": "shz/espresso-release-pqgc05/v1",
+        "serialize_ms_runs": [
+          0.7688
+        ],
+        "setup_ms": 7430.833299999999,
+        "sha256_blocks": 30,
+        "soundness_gate_passed": true,
+        "variables": 942275,
+        "vk_auth_ms": 7413.4094,
+        "vk_bytes": 105941437,
+        "vk_sha256": "a9c2ca5cbeeaedd881172a4d6a9ba20fab7c63dc016a2802caf836e952d64a29",
+        "warm_verify_ms_runs": [
+          36.8936
+        ],
+        "witness_build_first_ms": 297.19489999999996,
+        "witness_ms_runs": [
+          303.3096
+        ],
+        "workload": "ESPQGCSTMTv1"
+      },
+      "cpu_prove_median_ms": 49857.6748,
+      "cpu_threads": 10,
+      "gpu_pinned_reference_c6e99c5a": {
+        "cpu_verifier_cold_total_ms": 15535.03,
+        "cpu_verifier_warm_verify_median_ms": 47.52,
+        "expected_vk_sha256": "a9c2ca5cbeeaedd881172a4d6a9ba20fab7c63dc016a2802caf836e952d64a29",
+        "gpu_cold_setup_ms": 23054.28,
+        "gpu_peak_rss_mib": 3950.68,
+        "gpu_peak_vram_mib": 1158.87,
+        "gpu_proof_bytes": 724972,
+        "gpu_warm_prove_median_ms": 13644.6,
+        "gpu_warm_prove_min_ms": 12172.77,
+        "num_cons": 967365,
+        "profile_id": "r2_f6_4_p24",
+        "soundness_assumption": "JohnsonBound"
+      },
+      "gpu_prove_median_ms": 13644.6,
+      "gpu_speedup_over_cpu": 3.654022455770048,
+      "match_classification": "BIT_EXACT_WORKLOAD_AND_VK_MATCH",
+      "profile": "r2_f6_4_p24",
+      "workload": "ESPQGCSTMTv1"
+    },
+    {
+      "bit_exact_vk_sha256_match": true,
+      "cpu_actual_local_execution": {
+        "canonical_record_bytes": 2383,
+        "canonical_record_sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+        "constraints": 967365,
+        "layer1_interactive_bits": 92.95757024728697,
+        "layer2_rom_pow_bits": 113.74095137925092,
+        "layer3_classical_merkle_bits": 119.78481374835474,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "nonzeros": 5297022,
+        "peak_rss_mib": 4350.046875,
+        "profile": "r2_f6_4_p24",
+        "proof_bytes": 722828,
+        "prove_ms_runs": [
+          70125.5214,
+          49793.3239
+        ],
+        "rayon_num_threads": "16",
+        "regime": "JohnsonBound",
+        "relation_id": "shz/espresso-release-pqgc05/v1",
+        "serialize_ms_runs": [
+          0.5710999999999999,
+          1.1802
+        ],
+        "setup_ms": 6396.1062,
+        "sha256_blocks": 30,
+        "soundness_gate_passed": true,
+        "variables": 942275,
+        "vk_auth_ms": 6422.0753,
+        "vk_bytes": 105941437,
+        "vk_sha256": "a9c2ca5cbeeaedd881172a4d6a9ba20fab7c63dc016a2802caf836e952d64a29",
+        "warm_verify_ms_runs": [
+          44.699200000000005,
+          33.6288
+        ],
+        "witness_build_first_ms": 230.4942,
+        "witness_ms_runs": [
+          290.31960000000004,
+          390.202
+        ],
+        "workload": "ESPQGCSTMTv1"
+      },
+      "cpu_prove_median_ms": 59959.42265,
+      "cpu_threads": 16,
+      "gpu_pinned_reference_c6e99c5a": {
+        "cpu_verifier_cold_total_ms": 15535.03,
+        "cpu_verifier_warm_verify_median_ms": 47.52,
+        "expected_vk_sha256": "a9c2ca5cbeeaedd881172a4d6a9ba20fab7c63dc016a2802caf836e952d64a29",
+        "gpu_cold_setup_ms": 23054.28,
+        "gpu_peak_rss_mib": 3950.68,
+        "gpu_peak_vram_mib": 1158.87,
+        "gpu_proof_bytes": 724972,
+        "gpu_warm_prove_median_ms": 13644.6,
+        "gpu_warm_prove_min_ms": 12172.77,
+        "num_cons": 967365,
+        "profile_id": "r2_f6_4_p24",
+        "soundness_assumption": "JohnsonBound"
+      },
+      "gpu_prove_median_ms": 13644.6,
+      "gpu_speedup_over_cpu": 4.394370128109289,
+      "match_classification": "BIT_EXACT_WORKLOAD_AND_VK_MATCH",
+      "profile": "r2_f6_4_p24",
+      "workload": "ESPQGCSTMTv1"
+    },
+    {
+      "bit_exact_vk_sha256_match": true,
+      "cpu_actual_local_execution": {
+        "canonical_record_bytes": 2383,
+        "canonical_record_sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3",
+        "constraints": 967365,
+        "layer1_interactive_bits": 92.26393752114768,
+        "layer2_rom_pow_bits": 116.25776115010108,
+        "layer3_classical_merkle_bits": 119.78481374835474,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "nonzeros": 5297022,
+        "peak_rss_mib": 4341.75390625,
+        "profile": "r2_f6_4_p24_unique",
+        "proof_bytes": 1243164,
+        "prove_ms_runs": [
+          50356.4978,
+          81051.1235
+        ],
+        "rayon_num_threads": "16",
+        "regime": "UniqueDecoding",
+        "relation_id": "shz/espresso-release-pqgc05/v1",
+        "serialize_ms_runs": [
+          0.8231,
+          0.8049
+        ],
+        "setup_ms": 7369.1683,
+        "sha256_blocks": 30,
+        "soundness_gate_passed": true,
+        "variables": 942275,
+        "vk_auth_ms": 7295.634,
+        "vk_bytes": 105941437,
+        "vk_sha256": "68703f51904d803568333437b969fce0ae6a1699dccfd5c676e56433960ab376",
+        "warm_verify_ms_runs": [
+          48.8073,
+          51.695699999999995
+        ],
+        "witness_build_first_ms": 276.8485,
+        "witness_ms_runs": [
+          329.5299,
+          258.0919
+        ],
+        "workload": "ESPQGCSTMTv1"
+      },
+      "cpu_prove_median_ms": 65703.81065,
+      "cpu_threads": 16,
+      "gpu_pinned_reference_c6e99c5a": {
+        "cpu_verifier_cold_total_ms": 17500.0,
+        "cpu_verifier_warm_verify_median_ms": 50.5,
+        "expected_vk_sha256": "68703f51904d803568333437b969fce0ae6a1699dccfd5c676e56433960ab376",
+        "gpu_cold_setup_ms": 23556.04,
+        "gpu_peak_rss_mib": 3931.71,
+        "gpu_peak_vram_mib": 1158.87,
+        "gpu_proof_bytes": 1246524,
+        "gpu_warm_prove_median_ms": 13813.74,
+        "gpu_warm_prove_min_ms": 11100.98,
+        "num_cons": 967365,
+        "profile_id": "r2_f6_4_p24_unique",
+        "soundness_assumption": "UniqueDecoding"
+      },
+      "gpu_prove_median_ms": 13813.74,
+      "gpu_speedup_over_cpu": 4.756409969349358,
+      "match_classification": "BIT_EXACT_WORKLOAD_AND_VK_MATCH",
+      "profile": "r2_f6_4_p24_unique",
+      "workload": "ESPQGCSTMTv1"
+    }
+  ],
+  "suite3_serial_vs_parallel_vs_batch_scaling_n8": {
+    "fixed_contracts_count": 8,
+    "measured_single_host_arms": [
+      {
+        "aggregate_worker_peak_rss_mib": 947.51171875,
+        "arm_id": "S1_K1_W1x16T_P16",
+        "assurance_note": "Baseline primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b)",
+        "batch_k": 1,
+        "cold_pool_setup_wall_ms": 2239.169,
+        "cold_single_worker_setup_ms": 2176.5377,
+        "cold_verifier_sample_peak_rss_mib": 287.77734375,
+        "cold_verifier_sample_vk_auth_ms": 1338.2868,
+        "cold_verifier_sample_wall_ms": 1475.8619,
+        "cold_verifier_sample_whir_verify_ms": 44.8403,
+        "constraints_per_proof": 262231,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 7.1358999999999995,
+        "coordinator_and_io_overhead_ms": 145.53660000000195,
+        "coordinator_overhead_pct": 0.7102537112953351,
+        "e2e_throughput_contracts_per_sec": 0.3904192959271141,
+        "effective_wire_bandwidth_mb_per_sec": 0.8203090393299377,
+        "envelope_bytes_per_contract": 1020433,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.62058919660744,
+        "layer2_rom_pow_bits": 113.91634430228729,
+        "layer3_quantum_bht_bits": 81.33419563466187,
+        "max_worker_compute_ms": 19840.0245,
+        "measured_speedup_vs_s1": 1.0,
+        "num_batches": 8,
+        "num_workers": 1,
+        "overhang_over_prev_pow2": 87,
+        "padded_constraints_per_proof": 524288,
+        "per_batch_prove_ms": {
+          "max_ms": 2561.9282000000003,
+          "mean_ms": 2397.527,
+          "min_ms": 2235.5801,
+          "p50_ms": 2359.3726500000002,
+          "p95_ms": 2561.9282000000003,
+          "samples": 8
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 20.9819,
+          "mean_ms": 11.892325,
+          "min_ms": 9.726400000000002,
+          "p50_ms": 10.569749999999999,
+          "p95_ms": 20.9819,
+          "samples": 8
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 0.8282999999999999,
+          "mean_ms": 0.721725,
+          "min_ms": 0.6083000000000001,
+          "p50_ms": 0.7052499999999999,
+          "p95_ms": 0.8282999999999999,
+          "samples": 8
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 91.945,
+          "mean_ms": 63.0485625,
+          "min_ms": 55.7517,
+          "p50_ms": 59.109899999999996,
+          "p95_ms": 91.945,
+          "samples": 8
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 68.32549999999999,
+          "mean_ms": 41.9187125,
+          "min_ms": 34.6129,
+          "p50_ms": 38.21695,
+          "p95_ms": 68.32549999999999,
+          "samples": 8
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 111.7004,
+          "mean_ms": 82.47606250000001,
+          "min_ms": 71.2854,
+          "p50_ms": 79.91145,
+          "p95_ms": 111.7004,
+          "samples": 8
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 2716.4340999999995,
+          "mean_ms": 2560.2556624999997,
+          "min_ms": 2384.9516999999996,
+          "p50_ms": 2524.5625499999996,
+          "p95_ms": 2716.4340999999995,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          947.51171875
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 1020173,
+        "prove_throughput_contracts_per_sec": 0.4004319619746605,
+        "relation_id": "shz/pq-proof-settlement-k1/v1",
+        "threads_per_worker": 16,
+        "total_e2e_cold_incl_setup_wall_ms": 22729.959500000004,
+        "total_e2e_warm_wall_ms": 20490.790500000003,
+        "total_envelope_bytes": 8163464,
+        "total_proof_bytes": 8161384,
+        "total_prove_wall_ms": 19978.4252,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 505.22940000000006,
+        "total_wire_io_bytes": 17625284,
+        "vk_bytes": 28595037,
+        "vk_sha256": "630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e",
+        "warm_verifier_peak_rss_mib": 280.3671875,
+        "warm_verifier_startup_auth_ms": 1232.0003
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 1875.265625,
+        "arm_id": "P2_K1_W2x8T_P16",
+        "assurance_note": "Equivalent primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b)",
+        "batch_k": 1,
+        "cold_pool_setup_wall_ms": 2797.9395,
+        "cold_single_worker_setup_ms": 2721.1241,
+        "cold_verifier_sample_peak_rss_mib": 287.765625,
+        "cold_verifier_sample_vk_auth_ms": 1378.1125000000002,
+        "cold_verifier_sample_wall_ms": 1536.1671,
+        "cold_verifier_sample_whir_verify_ms": 38.548399999999994,
+        "constraints_per_proof": 262231,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 7.74,
+        "coordinator_and_io_overhead_ms": 86.0628999999992,
+        "coordinator_overhead_pct": 0.48979807357628485,
+        "e2e_throughput_contracts_per_sec": 0.45529311568751635,
+        "effective_wire_bandwidth_mb_per_sec": 0.9566109232649893,
+        "envelope_bytes_per_contract": 1020429,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.62058919660744,
+        "layer2_rom_pow_bits": 113.91634430228729,
+        "layer3_quantum_bht_bits": 81.33419563466187,
+        "max_worker_compute_ms": 17001.9481,
+        "measured_speedup_vs_s1": 1.1661644812056453,
+        "num_batches": 8,
+        "num_workers": 2,
+        "overhang_over_prev_pow2": 87,
+        "padded_constraints_per_proof": 524288,
+        "per_batch_prove_ms": {
+          "max_ms": 4415.3141,
+          "mean_ms": 4149.1036125,
+          "min_ms": 3946.1102,
+          "p50_ms": 4123.5553,
+          "p95_ms": 4415.3141,
+          "samples": 8
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 20.8402,
+          "mean_ms": 14.056062500000001,
+          "min_ms": 8.7075,
+          "p50_ms": 13.6872,
+          "p95_ms": 20.8402,
+          "samples": 8
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 0.9212,
+          "mean_ms": 0.8030125,
+          "min_ms": 0.6944,
+          "p50_ms": 0.784,
+          "p95_ms": 0.9212,
+          "samples": 8
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 63.26089999999999,
+          "mean_ms": 60.294200000000004,
+          "min_ms": 57.289699999999996,
+          "p50_ms": 59.96615,
+          "p95_ms": 63.26089999999999,
+          "samples": 8
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 41.0395,
+          "mean_ms": 39.37604999999999,
+          "min_ms": 36.962500000000006,
+          "p50_ms": 39.62475,
+          "p95_ms": 41.0395,
+          "samples": 8
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 129.6259,
+          "mean_ms": 88.4042625,
+          "min_ms": 71.7121,
+          "p50_ms": 81.9938,
+          "p95_ms": 129.6259,
+          "samples": 8
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 4564.579,
+          "mean_ms": 4318.1070125,
+          "min_ms": 4105.4746,
+          "p50_ms": 4296.6751,
+          "p95_ms": 4564.579,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          937.7109375,
+          937.5546875
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 1020169,
+        "prove_throughput_contracts_per_sec": 0.4683766434385028,
+        "relation_id": "shz/pq-proof-settlement-k1/v1",
+        "threads_per_worker": 8,
+        "total_e2e_cold_incl_setup_wall_ms": 20369.037600000003,
+        "total_e2e_warm_wall_ms": 17571.098100000003,
+        "total_envelope_bytes": 8163432,
+        "total_proof_bytes": 8161352,
+        "total_prove_wall_ms": 17080.271,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 483.08709999999996,
+        "total_wire_io_bytes": 17625204,
+        "vk_bytes": 28595037,
+        "vk_sha256": "630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e",
+        "warm_verifier_peak_rss_mib": 280.4921875,
+        "warm_verifier_startup_auth_ms": 1327.4053
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 3740.16796875,
+        "arm_id": "P4_K1_W4x4T_P16",
+        "assurance_note": "Equivalent primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b)",
+        "batch_k": 1,
+        "cold_pool_setup_wall_ms": 4244.0574,
+        "cold_single_worker_setup_ms": 4170.8971,
+        "cold_verifier_sample_peak_rss_mib": 287.84375,
+        "cold_verifier_sample_vk_auth_ms": 1879.1034,
+        "cold_verifier_sample_wall_ms": 2040.1972,
+        "cold_verifier_sample_whir_verify_ms": 45.773,
+        "constraints_per_proof": 262231,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 17.611700000000003,
+        "coordinator_and_io_overhead_ms": 93.05019999999656,
+        "coordinator_overhead_pct": 0.5547948499455562,
+        "e2e_throughput_contracts_per_sec": 0.47698541212857287,
+        "effective_wire_bandwidth_mb_per_sec": 1.00288705712967,
+        "envelope_bytes_per_contract": 1021197,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.62058919660744,
+        "layer2_rom_pow_bits": 113.91634430228729,
+        "layer3_quantum_bht_bits": 81.33419563466187,
+        "max_worker_compute_ms": 16051.799600000002,
+        "measured_speedup_vs_s1": 1.2217260189353434,
+        "num_batches": 8,
+        "num_workers": 4,
+        "overhang_over_prev_pow2": 87,
+        "padded_constraints_per_proof": 524288,
+        "per_batch_prove_ms": {
+          "max_ms": 8210.232100000001,
+          "mean_ms": 7798.780987500001,
+          "min_ms": 7492.8798,
+          "p50_ms": 7817.4373,
+          "p95_ms": 8210.232100000001,
+          "samples": 8
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 31.785,
+          "mean_ms": 19.5132625,
+          "min_ms": 13.221800000000002,
+          "p50_ms": 17.68745,
+          "p95_ms": 31.785,
+          "samples": 8
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 1.3762999999999999,
+          "mean_ms": 1.0175999999999998,
+          "min_ms": 0.8459,
+          "p50_ms": 0.9295999999999999,
+          "p95_ms": 1.3762999999999999,
+          "samples": 8
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 94.381,
+          "mean_ms": 78.3300625,
+          "min_ms": 69.7825,
+          "p50_ms": 76.9408,
+          "p95_ms": 94.381,
+          "samples": 8
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 59.7803,
+          "mean_ms": 49.7395,
+          "min_ms": 42.0757,
+          "p50_ms": 49.44409999999999,
+          "p95_ms": 59.7803,
+          "samples": 8
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 203.1603,
+          "mean_ms": 175.9647,
+          "min_ms": 128.6662,
+          "p50_ms": 175.25990000000002,
+          "p95_ms": 203.1603,
+          "samples": 8
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 8503.5663,
+          "mean_ms": 8081.0205,
+          "min_ms": 7778.1825,
+          "p50_ms": 8084.72445,
+          "p95_ms": 8503.5663,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          935.37890625,
+          934.9921875,
+          934.7265625,
+          935.0703125
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 1020937,
+        "prove_throughput_contracts_per_sec": 0.49605518008691146,
+        "relation_id": "shz/pq-proof-settlement-k1/v1",
+        "threads_per_worker": 4,
+        "total_e2e_cold_incl_setup_wall_ms": 21016.0588,
+        "total_e2e_warm_wall_ms": 16772.001399999997,
+        "total_envelope_bytes": 8169576,
+        "total_proof_bytes": 8167496,
+        "total_prove_wall_ms": 16127.238099999999,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 627.1516,
+        "total_wire_io_bytes": 17637492,
+        "vk_bytes": 28595037,
+        "vk_sha256": "630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e",
+        "warm_verifier_peak_rss_mib": 280.41015625,
+        "warm_verifier_startup_auth_ms": 1509.7099
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 7470.92578125,
+        "arm_id": "P8_K1_W8x2T_P16",
+        "assurance_note": "Equivalent primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b)",
+        "batch_k": 1,
+        "cold_pool_setup_wall_ms": 8935.7662,
+        "cold_single_worker_setup_ms": 6629.9442,
+        "cold_verifier_sample_peak_rss_mib": 287.99609375,
+        "cold_verifier_sample_vk_auth_ms": 1476.7152999999998,
+        "cold_verifier_sample_wall_ms": 1671.2264,
+        "cold_verifier_sample_whir_verify_ms": 68.8215,
+        "constraints_per_proof": 262231,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 9.157399999999999,
+        "coordinator_and_io_overhead_ms": 26.39069999999987,
+        "coordinator_overhead_pct": 0.11868896062646908,
+        "e2e_throughput_contracts_per_sec": 0.3597902613465188,
+        "effective_wire_bandwidth_mb_per_sec": 0.7562282607191864,
+        "envelope_bytes_per_contract": 1020833,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.62058919660744,
+        "layer2_rom_pow_bits": 113.91634430228729,
+        "layer3_quantum_bht_bits": 81.33419563466187,
+        "max_worker_compute_ms": 21564.135000000002,
+        "measured_speedup_vs_s1": 0.9215483586489708,
+        "num_batches": 8,
+        "num_workers": 8,
+        "overhang_over_prev_pow2": 87,
+        "padded_constraints_per_proof": 524288,
+        "per_batch_prove_ms": {
+          "max_ms": 21449.1582,
+          "mean_ms": 20743.918425000003,
+          "min_ms": 19699.6548,
+          "p50_ms": 20898.36635,
+          "p95_ms": 21449.1582,
+          "samples": 8
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 68.34270000000001,
+          "mean_ms": 28.006225000000004,
+          "min_ms": 10.8557,
+          "p50_ms": 17.187200000000004,
+          "p95_ms": 68.34270000000001,
+          "samples": 8
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 1.2146000000000001,
+          "mean_ms": 0.8691875000000001,
+          "min_ms": 0.6325999999999999,
+          "p50_ms": 0.7996000000000001,
+          "p95_ms": 1.2146000000000001,
+          "samples": 8
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 113.2495,
+          "mean_ms": 80.5071375,
+          "min_ms": 62.129400000000004,
+          "p50_ms": 73.50815,
+          "p95_ms": 113.2495,
+          "samples": 8
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 74.2255,
+          "mean_ms": 49.265499999999996,
+          "min_ms": 40.7396,
+          "p50_ms": 44.86925,
+          "p95_ms": 74.2255,
+          "samples": 8
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 271.8334,
+          "mean_ms": 176.9422,
+          "min_ms": 108.1705,
+          "p50_ms": 156.72475,
+          "p95_ms": 271.8334,
+          "samples": 8
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 21656.0549,
+          "mean_ms": 21036.20325,
+          "min_ms": 19946.178400000004,
+          "p50_ms": 21234.52375,
+          "p95_ms": 21656.0549,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          934.0390625,
+          933.9375,
+          933.2421875,
+          933.91796875,
+          934.02734375,
+          933.9453125,
+          933.875,
+          933.94140625
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 1020573,
+        "prove_throughput_contracts_per_sec": 0.37069011977336025,
+        "relation_id": "shz/pq-proof-settlement-k1/v1",
+        "threads_per_worker": 2,
+        "total_e2e_cold_incl_setup_wall_ms": 31170.942800000004,
+        "total_e2e_warm_wall_ms": 22235.176600000003,
+        "total_envelope_bytes": 8166664,
+        "total_proof_bytes": 8164584,
+        "total_prove_wall_ms": 21581.368300000002,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 644.6509,
+        "total_wire_io_bytes": 17631668,
+        "vk_bytes": 28595037,
+        "vk_sha256": "630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e",
+        "warm_verifier_peak_rss_mib": 280.32421875,
+        "warm_verifier_startup_auth_ms": 1564.9377
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 3717.98828125,
+        "arm_id": "B4_K4_W1x16T_P16",
+        "assurance_note": "Equivalent primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b, fixed K=4 batch)",
+        "batch_k": 4,
+        "cold_pool_setup_wall_ms": 11646.9005,
+        "cold_single_worker_setup_ms": 11229.4585,
+        "cold_verifier_sample_peak_rss_mib": 1111.92578125,
+        "cold_verifier_sample_vk_auth_ms": 6938.3403,
+        "cold_verifier_sample_wall_ms": 7381.6307,
+        "cold_verifier_sample_whir_verify_ms": 51.3964,
+        "constraints_per_proof": 1048924,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 5.6321,
+        "coordinator_and_io_overhead_ms": 58.79719999999835,
+        "coordinator_overhead_pct": 0.30028915187741545,
+        "e2e_throughput_contracts_per_sec": 0.40857612522694803,
+        "effective_wire_bandwidth_mb_per_sec": 0.2949294736954852,
+        "envelope_bytes_per_contract": 297521,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.37746951165916,
+        "layer2_rom_pow_bits": 113.657654726405,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "max_worker_compute_ms": 19316.756800000003,
+        "measured_speedup_vs_s1": 1.0465059731658948,
+        "num_batches": 2,
+        "num_workers": 1,
+        "overhang_over_prev_pow2": 348,
+        "padded_constraints_per_proof": 2097152,
+        "per_batch_prove_ms": {
+          "max_ms": 9260.8976,
+          "mean_ms": 9255.038250000001,
+          "min_ms": 9249.1789,
+          "p50_ms": 9255.038250000001,
+          "p95_ms": 9260.8976,
+          "samples": 2
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 15.520399999999999,
+          "mean_ms": 14.2606,
+          "min_ms": 13.0008,
+          "p50_ms": 14.2606,
+          "p95_ms": 15.520399999999999,
+          "samples": 2
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 3.9861,
+          "mean_ms": 3.6994499999999997,
+          "min_ms": 3.4128,
+          "p50_ms": 3.6994499999999997,
+          "p95_ms": 3.9861,
+          "samples": 2
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 109.4394,
+          "mean_ms": 102.2025,
+          "min_ms": 94.9656,
+          "p50_ms": 102.2025,
+          "p95_ms": 109.4394,
+          "samples": 2
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 59.2341,
+          "mean_ms": 55.43165,
+          "min_ms": 51.6292,
+          "p50_ms": 55.43165,
+          "p95_ms": 59.2341,
+          "samples": 2
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 408.3044,
+          "mean_ms": 403.34015,
+          "min_ms": 398.3759,
+          "p50_ms": 403.34015,
+          "p95_ms": 408.3044,
+          "samples": 2
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 9792.541099999999,
+          "mean_ms": 9786.9918,
+          "min_ms": 9781.4425,
+          "p50_ms": 9786.9918,
+          "p95_ms": 9792.541099999999,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          3717.98828125
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 297360,
+        "prove_throughput_contracts_per_sec": 0.41301147424863904,
+        "relation_id": "shz/pq-proof-settlement-k4/v1",
+        "threads_per_worker": 16,
+        "total_e2e_cold_incl_setup_wall_ms": 31227.095,
+        "total_e2e_warm_wall_ms": 19580.1945,
+        "total_envelope_bytes": 2380168,
+        "total_proof_bytes": 2378880,
+        "total_prove_wall_ms": 19369.9219,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 204.6405,
+        "total_wire_io_bytes": 6055292,
+        "vk_bytes": 114377157,
+        "vk_sha256": "4e3554bee164d02d2f77fbd2998b2bbd497f03a98bb16bc3b43bc2be5e09b67f",
+        "warm_verifier_peak_rss_mib": 1102.78125,
+        "warm_verifier_startup_auth_ms": 7714.9472
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 7429.0,
+        "arm_id": "B4_K4_W2x8T_P16",
+        "assurance_note": "Equivalent primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b, 2 parallel K=4 batches)",
+        "batch_k": 4,
+        "cold_pool_setup_wall_ms": 12630.0257,
+        "cold_single_worker_setup_ms": 12334.6588,
+        "cold_verifier_sample_peak_rss_mib": 1111.703125,
+        "cold_verifier_sample_vk_auth_ms": 6086.441,
+        "cold_verifier_sample_wall_ms": 6499.6080999999995,
+        "cold_verifier_sample_whir_verify_ms": 87.3086,
+        "constraints_per_proof": 1048924,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 5.4443,
+        "coordinator_and_io_overhead_ms": 31.810299999999984,
+        "coordinator_overhead_pct": 0.19986131477083002,
+        "e2e_throughput_contracts_per_sec": 0.5026329579308089,
+        "effective_wire_bandwidth_mb_per_sec": 0.3633607518513193,
+        "envelope_bytes_per_contract": 298081,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.37746951165916,
+        "layer2_rom_pow_bits": 113.657654726405,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "max_worker_compute_ms": 15713.5665,
+        "measured_speedup_vs_s1": 1.28741832991944,
+        "num_batches": 2,
+        "num_workers": 2,
+        "overhang_over_prev_pow2": 348,
+        "padded_constraints_per_proof": 2097152,
+        "per_batch_prove_ms": {
+          "max_ms": 15350.6268,
+          "mean_ms": 15347.0137,
+          "min_ms": 15343.4006,
+          "p50_ms": 15347.0137,
+          "p95_ms": 15350.6268,
+          "samples": 2
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 16.459100000000003,
+          "mean_ms": 15.85635,
+          "min_ms": 15.253599999999999,
+          "p50_ms": 15.85635,
+          "p95_ms": 16.459100000000003,
+          "samples": 2
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 2.8911999999999995,
+          "mean_ms": 2.8522499999999997,
+          "min_ms": 2.8133,
+          "p50_ms": 2.8522499999999997,
+          "p95_ms": 2.8911999999999995,
+          "samples": 2
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 85.7966,
+          "mean_ms": 85.29705,
+          "min_ms": 84.7975,
+          "p50_ms": 85.29705,
+          "p95_ms": 85.7966,
+          "samples": 2
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 54.4944,
+          "mean_ms": 54.18585,
+          "min_ms": 53.877300000000005,
+          "p50_ms": 54.18585,
+          "p95_ms": 54.4944,
+          "samples": 2
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 364.5928,
+          "mean_ms": 363.76625,
+          "min_ms": 362.9397,
+          "p50_ms": 363.76625,
+          "p95_ms": 364.5928,
+          "samples": 2
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 15825.413599999998,
+          "mean_ms": 15821.5387,
+          "min_ms": 15817.6638,
+          "p50_ms": 15821.5387,
+          "p95_ms": 15825.413599999998,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          3714.25390625,
+          3714.74609375
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 297920,
+        "prove_throughput_contracts_per_sec": 0.5082613918452319,
+        "relation_id": "shz/pq-proof-settlement-k4/v1",
+        "threads_per_worker": 8,
+        "total_e2e_cold_incl_setup_wall_ms": 28546.2124,
+        "total_e2e_warm_wall_ms": 15916.1867,
+        "total_envelope_bytes": 2384648,
+        "total_proof_bytes": 2383360,
+        "total_prove_wall_ms": 15739.9325,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 170.8099,
+        "total_wire_io_bytes": 6064248,
+        "vk_bytes": 114377157,
+        "vk_sha256": "4e3554bee164d02d2f77fbd2998b2bbd497f03a98bb16bc3b43bc2be5e09b67f",
+        "warm_verifier_peak_rss_mib": 1102.66015625,
+        "warm_verifier_startup_auth_ms": 6840.3796
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 7269.140625,
+        "arm_id": "B8_K8_W1x16T_P16",
+        "assurance_note": "Equivalent primary assurance (r1_f6_4_p16, JohnsonBound, L1>=100b, single K=8 batch)",
+        "batch_k": 8,
+        "cold_pool_setup_wall_ms": 20907.3889,
+        "cold_single_worker_setup_ms": 20382.0461,
+        "cold_verifier_sample_peak_rss_mib": 2137.76171875,
+        "cold_verifier_sample_vk_auth_ms": 11763.7809,
+        "cold_verifier_sample_wall_ms": 12425.317,
+        "cold_verifier_sample_whir_verify_ms": 64.61200000000001,
+        "constraints_per_proof": 2097848,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 4.8544,
+        "coordinator_and_io_overhead_ms": 37.846800000001,
+        "coordinator_overhead_pct": 0.22950686937878018,
+        "e2e_throughput_contracts_per_sec": 0.48512818918117073,
+        "effective_wire_bandwidth_mb_per_sec": 0.23612024558115224,
+        "envelope_bytes_per_contract": 174277,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION",
+        "layer1_interactive_bits": 100.35586770058038,
+        "layer2_rom_pow_bits": 113.59875927866132,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "max_worker_compute_ms": 16352.2462,
+        "measured_speedup_vs_s1": 1.2425825112694673,
+        "num_batches": 1,
+        "num_workers": 1,
+        "overhang_over_prev_pow2": 696,
+        "padded_constraints_per_proof": 4194304,
+        "per_batch_prove_ms": {
+          "max_ms": 15179.1894,
+          "mean_ms": 15179.1894,
+          "min_ms": 15179.1894,
+          "p50_ms": 15179.1894,
+          "p95_ms": 15179.1894,
+          "samples": 1
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 17.6407,
+          "mean_ms": 17.6407,
+          "min_ms": 17.6407,
+          "p50_ms": 17.6407,
+          "p95_ms": 17.6407,
+          "samples": 1
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 6.259000000000001,
+          "mean_ms": 6.259000000000001,
+          "min_ms": 6.259000000000001,
+          "p50_ms": 6.259000000000001,
+          "p95_ms": 6.259000000000001,
+          "samples": 1
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 100.2441,
+          "mean_ms": 100.2441,
+          "min_ms": 100.2441,
+          "p50_ms": 100.2441,
+          "p95_ms": 100.2441,
+          "samples": 1
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 56.8282,
+          "mean_ms": 56.8282,
+          "min_ms": 56.8282,
+          "p50_ms": 56.8282,
+          "p95_ms": 56.8282,
+          "samples": 1
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 1173.0567999999998,
+          "mean_ms": 1173.0567999999998,
+          "min_ms": 1173.0567999999998,
+          "p50_ms": 1173.0567999999998,
+          "p95_ms": 1173.0567999999998,
+          "samples": 1
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 16485.2028,
+          "mean_ms": 16485.2028,
+          "min_ms": 16485.2028,
+          "p50_ms": 16485.2028,
+          "p95_ms": 16485.2028,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          7269.140625
+        ],
+        "profile": "r1_f6_4_p16",
+        "proof_bytes_per_contract": 174132,
+        "prove_throughput_contracts_per_sec": 0.4882443396338458,
+        "relation_id": "shz/pq-proof-settlement-k8/v1",
+        "threads_per_worker": 16,
+        "total_e2e_cold_incl_setup_wall_ms": 37397.875700000004,
+        "total_e2e_warm_wall_ms": 16490.486800000002,
+        "total_envelope_bytes": 1394216,
+        "total_proof_bytes": 1393060,
+        "total_prove_wall_ms": 16385.2386,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 100.3938,
+        "total_wire_io_bytes": 4082880,
+        "vk_bytes": 228753317,
+        "vk_sha256": "92eab159acb79fb2f2cac13c6bd82adeecb8e3a38d77b6da982aef50302dd375",
+        "warm_verifier_peak_rss_mib": 2126.625,
+        "warm_verifier_startup_auth_ms": 13404.713
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 4451.15234375,
+        "arm_id": "B4_K4_W1x16T_P24_ASSURANCE_ARM",
+        "assurance_note": "Assurance mismatch arm: r2_f6_4_p24 shifts ~7.5b from Layer-1 interactive (92.96b) into 2^24 ROM PoW for ~40% smaller proofs (181 KB/c)",
+        "batch_k": 4,
+        "cold_pool_setup_wall_ms": 11473.7443,
+        "cold_single_worker_setup_ms": 11186.9773,
+        "cold_verifier_sample_peak_rss_mib": 1436.6796875,
+        "cold_verifier_sample_vk_auth_ms": 7764.097699999999,
+        "cold_verifier_sample_wall_ms": 8159.504999999999,
+        "cold_verifier_sample_whir_verify_ms": 29.8105,
+        "constraints_per_proof": 1048924,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 4.5779000000000005,
+        "coordinator_and_io_overhead_ms": 63.31330000000503,
+        "coordinator_overhead_pct": 0.08819443481447992,
+        "e2e_throughput_contracts_per_sec": 0.11143874644281426,
+        "effective_wire_bandwidth_mb_per_sec": 0.05564126016271089,
+        "envelope_bytes_per_contract": 180839,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION_SEPARATE_ASSURANCE_ARM",
+        "layer1_interactive_bits": 92.9575702472863,
+        "layer2_rom_pow_bits": 113.74095018354298,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "max_worker_compute_ms": 71615.549,
+        "measured_speedup_vs_s1": 0.28543350086779096,
+        "num_batches": 2,
+        "num_workers": 1,
+        "overhang_over_prev_pow2": 348,
+        "padded_constraints_per_proof": 2097152,
+        "per_batch_prove_ms": {
+          "max_ms": 41178.035,
+          "mean_ms": 35489.29285,
+          "min_ms": 29800.5507,
+          "p50_ms": 35489.29285,
+          "p95_ms": 41178.035,
+          "samples": 2
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 21.3415,
+          "mean_ms": 17.992150000000002,
+          "min_ms": 14.642800000000001,
+          "p50_ms": 17.992150000000002,
+          "p95_ms": 21.3415,
+          "samples": 2
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 4.1543,
+          "mean_ms": 3.7908,
+          "min_ms": 3.4273000000000002,
+          "p50_ms": 3.7908,
+          "p95_ms": 4.1543,
+          "samples": 2
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 54.6589,
+          "mean_ms": 54.62415,
+          "min_ms": 54.589400000000005,
+          "p50_ms": 54.62415,
+          "p95_ms": 54.6589,
+          "samples": 2
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 32.025999999999996,
+          "mean_ms": 31.028799999999997,
+          "min_ms": 30.031599999999997,
+          "p50_ms": 31.028799999999997,
+          "p95_ms": 32.025999999999996,
+          "samples": 2
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 334.7826,
+          "mean_ms": 318.48165,
+          "min_ms": 302.1807,
+          "p50_ms": 318.48165,
+          "p95_ms": 334.7826,
+          "samples": 2
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 41596.206699999995,
+          "mean_ms": 35891.55574999999,
+          "min_ms": 30186.9048,
+          "p50_ms": 35891.55575,
+          "p95_ms": 41596.206699999995,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          4451.15234375
+        ],
+        "profile": "r2_f6_4_p24",
+        "proof_bytes_per_contract": 180678,
+        "prove_throughput_contracts_per_sec": 0.11161604286627519,
+        "relation_id": "shz/pq-proof-settlement-k4/v1",
+        "threads_per_worker": 16,
+        "total_e2e_cold_incl_setup_wall_ms": 83262.0608,
+        "total_e2e_warm_wall_ms": 71788.3165,
+        "total_envelope_bytes": 1446712,
+        "total_proof_bytes": 1445424,
+        "total_prove_wall_ms": 71674.2844,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 109.4542,
+        "total_wire_io_bytes": 4188424,
+        "vk_bytes": 114377157,
+        "vk_sha256": "f0a2d52a61afd202cc2f421ef7f76560da4b5241290f61088dd4bdd3aef4ccdb",
+        "warm_verifier_peak_rss_mib": 1430.80078125,
+        "warm_verifier_startup_auth_ms": 7344.4835
+      },
+      {
+        "aggregate_worker_peak_rss_mib": 4451.515625,
+        "arm_id": "B4_K4_W1x16T_P24_UNIQUE_ASSURANCE_ARM",
+        "assurance_note": "Stronger theorem regime arm: UniqueDecoding [ACFY24] (L1=92.26b / L2=116.26b, 2^24 ROM PoW)",
+        "batch_k": 4,
+        "cold_pool_setup_wall_ms": 10998.5414,
+        "cold_single_worker_setup_ms": 10680.7646,
+        "cold_verifier_sample_peak_rss_mib": 1439.9296875,
+        "cold_verifier_sample_vk_auth_ms": 7025.0543,
+        "cold_verifier_sample_wall_ms": 7423.8962,
+        "cold_verifier_sample_whir_verify_ms": 46.4889,
+        "constraints_per_proof": 1048924,
+        "contracts_total": 8,
+        "coord_input_prep_ms": 5.0606,
+        "coordinator_and_io_overhead_ms": 72.97099999999338,
+        "coordinator_overhead_pct": 0.060105561348624346,
+        "e2e_throughput_contracts_per_sec": 0.06589528590659828,
+        "effective_wire_bandwidth_mb_per_sec": 0.04934567620400862,
+        "envelope_bytes_per_contract": 311668,
+        "execution_classification": "ACTUAL_LOCAL_EXECUTION_SEPARATE_ASSURANCE_ARM",
+        "layer1_interactive_bits": 92.26393752114728,
+        "layer2_rom_pow_bits": 116.25775430689694,
+        "layer3_quantum_bht_bits": 81.24651749938393,
+        "max_worker_compute_ms": 121168.98090000001,
+        "measured_speedup_vs_s1": 0.16878081230621353,
+        "num_batches": 2,
+        "num_workers": 1,
+        "overhang_over_prev_pow2": 348,
+        "padded_constraints_per_proof": 2097152,
+        "per_batch_prove_ms": {
+          "max_ms": 64499.01730000001,
+          "mean_ms": 60163.198650000006,
+          "min_ms": 55827.38,
+          "p50_ms": 60163.198650000006,
+          "p95_ms": 64499.01730000001,
+          "samples": 2
+        },
+        "per_batch_serialize_ms": {
+          "max_ms": 13.938699999999999,
+          "mean_ms": 13.24435,
+          "min_ms": 12.55,
+          "p50_ms": 13.24435,
+          "p95_ms": 13.938699999999999,
+          "samples": 2
+        },
+        "per_batch_warm_predicates_ms": {
+          "max_ms": 3.2102,
+          "mean_ms": 3.0176,
+          "min_ms": 2.825,
+          "p50_ms": 3.0176,
+          "p95_ms": 3.2102,
+          "samples": 2
+        },
+        "per_batch_warm_verify_ipc_ms": {
+          "max_ms": 83.37780000000001,
+          "mean_ms": 81.30055,
+          "min_ms": 79.2233,
+          "p50_ms": 81.30055,
+          "p95_ms": 83.37780000000001,
+          "samples": 2
+        },
+        "per_batch_warm_whir_only_ms": {
+          "max_ms": 54.462700000000005,
+          "mean_ms": 52.08945,
+          "min_ms": 49.7162,
+          "p50_ms": 52.08945,
+          "p95_ms": 54.462700000000005,
+          "samples": 2
+        },
+        "per_batch_witness_ms": {
+          "max_ms": 480.5843,
+          "mean_ms": 421.29179999999997,
+          "min_ms": 361.9993,
+          "p50_ms": 421.29179999999997,
+          "p95_ms": 480.5843,
+          "samples": 2
+        },
+        "per_channel_e2e_latency_ms": {
+          "max_ms": 64986.2745,
+          "mean_ms": 60699.58965,
+          "min_ms": 56412.9048,
+          "p50_ms": 60699.589649999994,
+          "p95_ms": 64986.2745,
+          "samples": 8
+        },
+        "per_worker_peak_rss_mib": [
+          4451.515625
+        ],
+        "profile": "r2_f6_4_p24_unique",
+        "proof_bytes_per_contract": 311506,
+        "prove_throughput_contracts_per_sec": 0.06598651544276277,
+        "relation_id": "shz/pq-proof-settlement-k4/v1",
+        "threads_per_worker": 16,
+        "total_e2e_cold_incl_setup_wall_ms": 132403.2806,
+        "total_e2e_warm_wall_ms": 121404.7392,
+        "total_envelope_bytes": 2493350,
+        "total_proof_bytes": 2492048,
+        "total_prove_wall_ms": 121236.8913,
+        "total_threads_allocated": 16,
+        "total_warm_verify_wall_ms": 162.7873,
+        "total_wire_io_bytes": 6281808,
+        "vk_bytes": 114377157,
+        "vk_sha256": "56f95796a6d0ab764e6e74391e41fc3c1cc495a7e0b6273aa9608172b9112e46",
+        "warm_verifier_peak_rss_mib": 1430.6640625,
+        "warm_verifier_startup_auth_ms": 6881.4005
+      }
+    ],
+    "multi_machine_horizontal_projections": [
+      {
+        "classification": "PROJECTION_MULTI_MACHINE",
+        "k1_p4_100mbps_wan_capped_cps": 0.49605518008691146,
+        "k1_p4_1gbps_lan_capped_cps": 0.49605518008691146,
+        "k1_p4_egress_mbps": 4.102166011922401,
+        "k1_p4_per_host_projected_cps": 0.49605518008691146,
+        "k1_single_warm_verifier_ceiling_cps": 12.99700548993512,
+        "k4_b4_100mbps_wan_capped_cps": 0.5082613918452319,
+        "k4_b4_1gbps_lan_capped_cps": 0.5082613918452319,
+        "k4_b4_egress_mbps": 1.2628506507254718,
+        "k4_b4_per_host_projected_cps": 0.5082613918452319,
+        "k4_single_warm_verifier_ceiling_cps": 46.89493950845897,
+        "machines": 1,
+        "modeled_coord_efficiency": 1.0
+      },
+      {
+        "classification": "PROJECTION_MULTI_MACHINE",
+        "k1_p4_100mbps_wan_capped_cps": 0.9774486307131262,
+        "k1_p4_1gbps_lan_capped_cps": 0.9774486307131262,
+        "k1_p4_egress_mbps": 8.08308573777813,
+        "k1_p4_per_host_projected_cps": 0.9774486307131262,
+        "k1_single_warm_verifier_ceiling_cps": 12.99700548993512,
+        "k4_b4_100mbps_wan_capped_cps": 1.001500279497994,
+        "k4_b4_1gbps_lan_capped_cps": 1.001500279497994,
+        "k4_b4_egress_mbps": 2.488375666454132,
+        "k4_b4_per_host_projected_cps": 1.001500279497994,
+        "k4_single_warm_verifier_ceiling_cps": 46.89493950845897,
+        "machines": 2,
+        "modeled_coord_efficiency": 0.9852216748768474
+      },
+      {
+        "classification": "PROJECTION_MULTI_MACHINE",
+        "k1_p4_100mbps_wan_capped_cps": 1.9264278838326658,
+        "k1_p4_1gbps_lan_capped_cps": 1.9264278838326658,
+        "k1_p4_egress_mbps": 15.930741793873402,
+        "k1_p4_per_host_projected_cps": 1.9264278838326658,
+        "k1_single_warm_verifier_ceiling_cps": 12.99700548993512,
+        "k4_b4_100mbps_wan_capped_cps": 1.9738306479426482,
+        "k4_b4_1gbps_lan_capped_cps": 1.9738306479426482,
+        "k4_b4_egress_mbps": 4.904274371749405,
+        "k4_b4_per_host_projected_cps": 1.9738306479426482,
+        "k4_single_warm_verifier_ceiling_cps": 46.89493950845897,
+        "machines": 4,
+        "modeled_coord_efficiency": 0.970873786407767
+      },
+      {
+        "classification": "PROJECTION_MULTI_MACHINE",
+        "k1_p4_100mbps_wan_capped_cps": 3.7975516178902318,
+        "k1_p4_1gbps_lan_capped_cps": 3.7975516178902318,
+        "k1_p4_egress_mbps": 31.40414171806623,
+        "k1_p4_per_host_projected_cps": 3.7975516178902318,
+        "k1_single_warm_verifier_ceiling_cps": 12.99700548993512,
+        "k4_b4_100mbps_wan_capped_cps": 3.8909963012075175,
+        "k4_b4_1gbps_lan_capped_cps": 3.8909963012075175,
+        "k4_b4_egress_mbps": 9.667756177802655,
+        "k4_b4_per_host_projected_cps": 3.8909963012075175,
+        "k4_single_warm_verifier_ceiling_cps": 46.89493950845897,
+        "machines": 8,
+        "modeled_coord_efficiency": 0.9569377990430623
+      },
+      {
+        "classification": "PROJECTION_MULTI_MACHINE",
+        "k1_p4_100mbps_wan_capped_cps": 7.487625359802436,
+        "k1_p4_1gbps_lan_capped_cps": 7.487625359802436,
+        "k1_p4_egress_mbps": 61.919486972413594,
+        "k1_p4_per_host_projected_cps": 7.487625359802436,
+        "k1_single_warm_verifier_ceiling_cps": 12.99700548993512,
+        "k4_b4_100mbps_wan_capped_cps": 7.671870065588405,
+        "k4_b4_1gbps_lan_capped_cps": 7.671870065588405,
+        "k4_b4_egress_mbps": 19.0618966147241,
+        "k4_b4_per_host_projected_cps": 7.671870065588405,
+        "k4_single_warm_verifier_ceiling_cps": 46.89493950845897,
+        "machines": 16,
+        "modeled_coord_efficiency": 0.9433962264150942
+      },
+      {
+        "classification": "PROJECTION_MULTI_MACHINE",
+        "k1_p4_100mbps_wan_capped_cps": 12.09251840723152,
+        "k1_p4_1gbps_lan_capped_cps": 14.76629373281969,
+        "k1_p4_egress_mbps": 122.11098826187612,
+        "k1_p4_per_host_projected_cps": 14.76629373281969,
+        "k1_single_warm_verifier_ceiling_cps": 12.99700548993512,
+        "k4_b4_100mbps_wan_capped_cps": 15.129641431672018,
+        "k4_b4_1gbps_lan_capped_cps": 15.129641431672018,
+        "k4_b4_egress_mbps": 37.591833323921016,
+        "k4_b4_per_host_projected_cps": 15.129641431672018,
+        "k4_single_warm_verifier_ceiling_cps": 46.89493950845897,
+        "machines": 32,
+        "modeled_coord_efficiency": 0.9302325581395349
+      }
+    ]
+  },
+  "suite4_batched_fail_closed_negative_controls": [
+    {
+      "control": "bn1_k4_slot2_payout_plus_1_sat_tamper",
+      "exit_code": 4,
+      "rejected": true,
+      "rejection_reason": "contract 'C3_PERP_5X_SHORT_WIN' Predicate 1 (state_validity) failed: net output fee allocation mismatch: expected (55607, 142563), got (55608, 142562)",
+      "wall_ms": 44.4571
+    },
+    {
+      "control": "bn2_k4_slot1_classical_only_downgrade",
+      "exit_code": 3,
+      "rejected": true,
+      "rejection_reason": "contract 'C2_SATSHEDGE_1X_COVERED' Predicate 2 (participant_authorization) failed: classical-only downgrade rejected in PQ proof-settlement mode",
+      "wall_ms": 47.245000000000005
+    },
+    {
+      "control": "bn3_k4_corrupted_whir_proof_byte",
+      "exit_code": 2,
+      "rejected": true,
+      "rejection_reason": "proof deserialize: io error: unexpected end of file",
+      "wall_ms": 318.1479
+    },
+    {
+      "control": "bn4_k4_wrong_k1_vk_pin",
+      "exit_code": 3,
+      "rejected": true,
+      "rejection_reason": "VK pin mismatch: supplied VK 630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e vs envelope 4e3554bee164d02d2f77fbd2998b2bbd497f03a98bb16bc3b43bc2be5e09b67f / expected 4e3554bee164d02d2f77fbd2998b2bbd497f03a98bb16bc3b43bc2be5e09b67f",
+      "wall_ms": 59.4239
+    },
+    {
+      "control": "bn5_k4_data_availability_withheld",
+      "exit_code": 4,
+      "rejected": true,
+      "rejection_reason": "DATA_UNAVAILABLE: missing WHIR SHZW01 proof envelope",
+      "wall_ms": 63.0189
+    }
+  ],
+  "total_bench_wall_secs": 931.2240033
+}

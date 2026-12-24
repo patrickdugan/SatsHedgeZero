@@ -1,0 +1,46 @@
+{
+  "schema": "lightninger-pq-02/artifact-manifest/v1",
+  "branch": "research/lightninger-pq-02-proving-economics",
+  "base_pq01_commit": "72390d4004d141d9fa4d2bf202cbd76fea62317c",
+  "base_pq01_doc_url": "https://github.com/patrickdugan/SatsHedgeZero/blob/72390d4004d141d9fa4d2bf202cbd76fea62317c/docs/LIGHTNINGER_PQ_01_QUALIFICATION.md",
+  "base_main_commit": "9e96ed39a5e96ffdb0e067a49f6c3435b56753d0",
+  "gpu_reference_commit": "c6e99c5a7e58848400b8e930a44ae4b9fc8ebf92",
+  "pq01_predicates_modified": false,
+  "new_gpu_lease_acquired": false,
+  "gpu_vram_used_mib": 0,
+  "bitcoin_core_version": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "bitcoin_policy": "-regtest -acceptnonstdtxn=0 -connect=0",
+  "verifier_binary_audit": {
+    "binary": "shz-pq02-verifier",
+    "forbid_unsafe_code": true,
+    "cuda_dll_imports": 0,
+    "modes": ["cold", "serve"]
+  },
+  "committed_artifacts": [
+    {
+      "path": "research/lightninger_pq_02/receipts/lightninger_pq_02_proving_economics_receipt.json",
+      "bytes": 68374,
+      "sha256": "21a196ae476e5ed885ed8f5337f399345c401985426cd6f9045640f4f76966bd"
+    },
+    {
+      "path": "research/lightninger_pq_02/receipts/pq02_scaling_curves.csv",
+      "bytes": 1902,
+      "sha256": "aa3c46dc463e07ec6b0f0269ef77f7d0fd1cbd471adb95c6784f88412fa6256c"
+    },
+    {
+      "path": "research/lightninger_pq_02/receipts/cold_verifier_profile_C1.json",
+      "bytes": 5487,
+      "sha256": "8538d4998adb21b1d819a96b4cb2f86266291c85eb3875e317804553126a838b"
+    },
+    {
+      "path": "research/lightninger_pq_02/proving_economics/fixtures/canonical_shz_pqgc05.bin",
+      "bytes": 2383,
+      "sha256": "8587073cf5f714d6a3353f23e152f4687df5bc644eb99551d8bda4563ad361a3"
+    }
+  ],
+  "reproduction_commands": {
+    "unit_tests": "cargo test --manifest-path research/lightninger_pq_02/proving_economics/Cargo.toml --release --lib -- --nocapture",
+    "build_bins": "cargo build --manifest-path research/lightninger_pq_02/proving_economics/Cargo.toml --release -j 1 --bins",
+    "full_pq02_benchmark": "shz-pq02-bench --bitcoind <path-to-bitcoind-31.1> --worker-bin <path-to-shz-pq02-worker> --verifier-bin <path-to-shz-pq02-verifier> --espresso-fixture research/lightninger_pq_02/proving_economics/fixtures/canonical_shz_pqgc05.bin --out-dir <out-dir>"
+  }
+}
