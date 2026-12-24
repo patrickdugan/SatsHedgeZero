@@ -23,6 +23,10 @@ path = "src/bin/shz_whir_verifier.rs"
 name = "shz-whir-prover"
 path = "src/bin/shz_whir_prover.rs"
 
+[[bin]]
+name = "tl-whir-channel"
+path = "src/bin/tl_whir_channel.rs"
+
 [dependencies]
 shz-nova-bitvm = { path = "../shz-nova-bitvm" }
 shz-whir-receipt = { path = "../shz-whir-receipt" }

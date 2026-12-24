@@ -28,6 +28,7 @@ pub mod r1cs;
 pub mod shard;
 pub mod soundness_gate;
 pub mod synthetic;
+pub mod tl_qproof_channel;
 
 use std::{fs, path::Path, time::Instant};
 
@@ -244,8 +245,12 @@ pub fn spark_config_for_profile(
     match profile {
         WhirProfile::GcTuned => gc_tuned_spark_config(shape),
         WhirProfile::Recommended => recommended_spark_config(shape),
-        WhirProfile::R2F64P24 => custom_spark_config(2, 6, 4, 2, 4, 24, 116, SoundnessAssumption::JohnsonBound),
-        WhirProfile::R6F74P24 => custom_spark_config(6, 7, 4, 4, 4, 24, 116, SoundnessAssumption::JohnsonBound),
+        WhirProfile::R2F64P24 => {
+            custom_spark_config(2, 6, 4, 2, 4, 24, 116, SoundnessAssumption::JohnsonBound)
+        }
+        WhirProfile::R6F74P24 => {
+            custom_spark_config(6, 7, 4, 4, 4, 24, 116, SoundnessAssumption::JohnsonBound)
+        }
         WhirProfile::R1F64P16Unique => {
             let mut cfg = gc_tuned_spark_config(shape)?;
             cfg.security.soundness_assumption = SoundnessAssumption::UniqueDecoding;
@@ -312,9 +317,21 @@ pub fn probe_security_ceiling(shape: &spartan_whir::R1csShape<F>) -> Value {
         (116, SoundnessAssumption::UniqueDecoding, "116b_unique"),
         (117, SoundnessAssumption::JohnsonBound, "117b_johnson_probe"),
         (120, SoundnessAssumption::JohnsonBound, "120b_johnson_probe"),
-        (123, SoundnessAssumption::JohnsonBound, "123b_max_raw_digest_probe"),
-        (128, SoundnessAssumption::JohnsonBound, "128b_classical_probe"),
-        (128, SoundnessAssumption::UniqueDecoding, "128b_unique_probe"),
+        (
+            123,
+            SoundnessAssumption::JohnsonBound,
+            "123b_max_raw_digest_probe",
+        ),
+        (
+            128,
+            SoundnessAssumption::JohnsonBound,
+            "128b_classical_probe",
+        ),
+        (
+            128,
+            SoundnessAssumption::UniqueDecoding,
+            "128b_unique_probe",
+        ),
     ] {
         let cfg = custom_spark_config(1, 6, 4, 2, 4, 16, bits, assumption).unwrap();
         let val_res = cfg.security.validate();
@@ -430,7 +447,15 @@ pub fn build_demo_batch_inputs(rows: usize) -> Result<BatchProofInputs, String> 
 /// Synthesize R1CS, validate satisfaction, and verify witness & public-input mutation rejection.
 pub fn synthesize_and_validate(
     inputs: &BatchProofInputs,
-) -> Result<(spartan_whir::R1csShape<F>, spartan_whir::R1csWitness<F>, Vec<F>, Vec<usize>), String> {
+) -> Result<
+    (
+        spartan_whir::R1csShape<F>,
+        spartan_whir::R1csWitness<F>,
+        Vec<F>,
+        Vec<usize>,
+    ),
+    String,
+> {
     let journal_sha = unhex_exact::<32>(&inputs.expected.journal_sha256_hex)?;
     let initial_chain =
         unhex_exact::<32>(&inputs.expected.initial_state.transcript_chain_digest_hex)?;
@@ -531,16 +556,12 @@ pub fn prove_and_export_spark_with_mode(
     let fixed_commits = vk
         .spark_fixed_commitments()
         .ok_or("missing spark fixed commitments")?;
-    let fixed_val_root: Vec<u32> = fixed_commits
-        .value
-        .clone()
-        .into_roots()[0]
+    let fixed_val_root: Vec<u32> = fixed_commits.value.clone().into_roots()[0]
         .iter()
         .map(|x| x.as_canonical_u32())
         .collect();
     let fixed_audit_root: Option<Vec<u32>> = fixed_commits.audit.as_ref().map(|r| {
-        r.clone()
-            .into_roots()[0]
+        r.clone().into_roots()[0]
             .iter()
             .map(|x| x.as_canonical_u32())
             .collect()
@@ -569,8 +590,8 @@ pub fn prove_and_export_spark_with_mode(
         "row_transcripts_hex": inputs.transcripts.iter().map(hex::encode).collect::<Vec<_>>(),
         "expected": inputs.expected,
     });
-    let export_bytes = serde_json::to_vec_pretty(&export_payload)
-        .map_err(|e| format!("serialize export: {e}"))?;
+    let export_bytes =
+        serde_json::to_vec_pretty(&export_payload).map_err(|e| format!("serialize export: {e}"))?;
     let export_sha = sha256_hex(&export_bytes);
 
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {e}", out_dir.display()))?;

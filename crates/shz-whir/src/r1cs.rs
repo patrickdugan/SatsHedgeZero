@@ -169,7 +169,10 @@ impl Builder {
 
     /// Pack up to 30 little-endian boolean bits into a single KoalaBear linear combination (`< 2^30 < p`).
     fn pack_le_terms(bits: &[Bit]) -> Vec<Term> {
-        assert!(bits.len() <= 30, "pack_le_terms width must stay strictly below KoalaBear prime");
+        assert!(
+            bits.len() <= 30,
+            "pack_le_terms width must stay strictly below KoalaBear prime"
+        );
         bits.iter()
             .enumerate()
             .filter_map(|(i, bit)| bit.term(F::from_u32(1u32 << i)))
@@ -231,6 +234,35 @@ impl Builder {
             }
         }
         self.constrain(lhs, vec![(inv_wire, F::ONE)], vec![(CONST, F::ONE)]);
+    }
+
+    /// Enforce `a != b` across equal-length byte arrays (`a.len() <= 256`) by proving the
+    /// Hamming distance (sum of bitwise XORs in `[0, 8 * len] << p_KoalaBear`) is non-zero.
+    pub fn assert_bytes_neq(&mut self, a: &[Byte], b: &[Byte]) {
+        assert_eq!(a.len(), b.len());
+        assert!(a.len() <= 256);
+        let mut diff_count: u32 = 0;
+        let mut sum_terms: Vec<Term> = Vec::with_capacity(a.len() * 8);
+        for (ab, bb) in a.iter().zip(b.iter()) {
+            for bit_i in 0..8 {
+                let d = self.xor(ab[bit_i], bb[bit_i]);
+                if d.value {
+                    diff_count += 1;
+                }
+                if let Some(t) = d.term(F::ONE) {
+                    sum_terms.push(t);
+                }
+            }
+        }
+        let delta = F::from_u32(diff_count);
+        let inv_val = if delta == F::ZERO {
+            F::ZERO
+        } else {
+            delta.inverse()
+        };
+        let inv_wire = self.witness.len();
+        self.witness.push(inv_val);
+        self.constrain(sum_terms, vec![(inv_wire, F::ONE)], vec![(CONST, F::ONE)]);
     }
 
     /// Exact unsigned integer multiplication over `\mathbb{Z}` using 13-bit limbs (`B = 2^13`).
@@ -786,7 +818,11 @@ impl Builder {
         prefix_bytes: u64,
         message: &[Byte],
     ) -> Vec<Byte> {
-        assert_eq!(prefix_bytes % 64, 0, "midstate prefix must be 64-byte aligned");
+        assert_eq!(
+            prefix_bytes % 64,
+            0,
+            "midstate prefix must be 64-byte aligned"
+        );
         const K: [u32; 64] = [
             0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
             0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
