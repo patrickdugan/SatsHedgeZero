@@ -29,6 +29,7 @@ pub mod shard;
 pub mod soundness_gate;
 pub mod synthetic;
 pub mod tl_qproof_channel;
+pub mod tl_qproof_channel_batch;
 
 use std::{fs, path::Path, time::Instant};
 

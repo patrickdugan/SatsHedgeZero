@@ -265,6 +265,73 @@ impl Builder {
         self.constrain(sum_terms, vec![(inv_wire, F::ONE)], vec![(CONST, F::ONE)]);
     }
 
+    /// Enforce `a != b` when `active == 1`, and leave unconstrained when `active == 0`.
+    pub fn assert_bytes_neq_if(&mut self, active: Bit, a: &[Byte], b: &[Byte]) {
+        assert_eq!(a.len(), b.len());
+        assert!(a.len() <= 256);
+        let mut diff_count: u32 = 0;
+        let mut sum_terms: Vec<Term> = Vec::with_capacity(a.len() * 8);
+        for (ab, bb) in a.iter().zip(b.iter()) {
+            for bit_i in 0..8 {
+                let d = self.xor(ab[bit_i], bb[bit_i]);
+                if d.value {
+                    diff_count += 1;
+                }
+                if let Some(t) = d.term(F::ONE) {
+                    sum_terms.push(t);
+                }
+            }
+        }
+        let inv_val = if active.value && diff_count > 0 {
+            F::from_u32(diff_count).inverse()
+        } else {
+            F::ZERO
+        };
+        let inv_wire = self.witness.len();
+        self.witness.push(inv_val);
+        let rhs = terms(&[(active, F::ONE)]);
+        self.constrain(sum_terms, vec![(inv_wire, F::ONE)], rhs);
+    }
+
+    /// Enforce `cond * (a - b) == 0` (i.e. `cond => a == b`) in 1 R1CS constraint.
+    pub fn assert_bit_eq_if(&mut self, cond: Bit, a: Bit, b: Bit) {
+        self.constrain(
+            terms(&[(cond, F::ONE)]),
+            terms(&[(a, F::ONE), (b, -F::ONE)]),
+            vec![],
+        );
+    }
+
+    /// Enforce `cond => a == b` across equal-length byte slices.
+    pub fn assert_bytes_eq_if(&mut self, cond: Bit, a: &[Byte], b: &[Byte]) {
+        assert_eq!(a.len(), b.len());
+        for (ab, bb) in a.iter().zip(b.iter()) {
+            for bit_i in 0..8 {
+                self.assert_bit_eq_if(cond, ab[bit_i], bb[bit_i]);
+            }
+        }
+    }
+
+    /// Enforce `cond => all bits of a == 0`.
+    pub fn assert_bytes_zero_if(&mut self, cond: Bit, a: &[Byte]) {
+        let zero = Bit::constant(false);
+        for ab in a {
+            for &bit in ab {
+                self.assert_bit_eq_if(cond, bit, zero);
+            }
+        }
+    }
+
+    /// Multiplexer over equal-length byte slices: returns `when_true` if `sel == 1`, else `when_false`.
+    pub fn choose_bytes(&mut self, sel: Bit, when_true: &[Byte], when_false: &[Byte]) -> Vec<Byte> {
+        assert_eq!(when_true.len(), when_false.len());
+        when_true
+            .iter()
+            .zip(when_false.iter())
+            .map(|(tb, fb)| std::array::from_fn(|bit_i| self.bit_choose(sel, tb[bit_i], fb[bit_i])))
+            .collect()
+    }
+
     /// Exact unsigned integer multiplication over `\mathbb{Z}` using 13-bit limbs (`B = 2^13`).
     ///
     /// Every partial product is `< 2^26`, and up to 16 terms + carry stay strictly below

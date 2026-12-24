@@ -27,6 +27,10 @@ path = "src/bin/shz_whir_prover.rs"
 name = "tl-whir-channel"
 path = "src/bin/tl_whir_channel.rs"
 
+[[bin]]
+name = "tl-whir-channel-batch"
+path = "src/bin/tl_whir_channel_batch.rs"
+
 [dependencies]
 shz-nova-bitvm = { path = "../shz-nova-bitvm" }
 shz-whir-receipt = { path = "../shz-whir-receipt" }
