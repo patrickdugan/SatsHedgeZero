@@ -1,0 +1,40 @@
+[package]
+name = "shz-beta-02-rc"
+version = "0.2.0-rc.1"
+edition = "2024"
+license = "MIT"
+authors = ["Patrick Dugan"]
+repository = "https://github.com/patrickdugan/SatsHedgeZero"
+description = "LIGHTNINGER-BETA-02 Release Candidate: Unified CPU-first PQ proof-settlement service with selectable latency-first & bandwidth-first zero-swap profiles, full channel lifecycle & payout ledger, operator dashboard/CLI/rollback, and residual classical dependency audit."
+
+# Standalone workspace preserving baseline SatsHedgeZero, PQ-01, PQ-02, WHIR-BATCH-01, and BETA-01 untouched.
+[workspace]
+
+[[bin]]
+name = "shz-rc-service"
+path = "src/bin/shz_rc_service.rs"
+
+[[bin]]
+name = "shz-rc-cli"
+path = "src/bin/shz_rc_cli.rs"
+
+[[bin]]
+name = "shz-rc-qual"
+path = "src/bin/shz_rc_qual.rs"
+
+[dependencies]
+shz-pq-proof-settlement = { path = "../../lightninger_pq_01/proof_settlement" }
+shz-whir-batch-01 = { path = "../../lightninger_whir_batch_01/batch_bench" }
+shz-margin = { path = "../../../crates/shz-margin" }
+shz-dlc = { path = "../../../crates/shz-dlc" }
+
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+
+[profile.test]
+opt-level = 3

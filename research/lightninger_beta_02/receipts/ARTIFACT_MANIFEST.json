@@ -1,0 +1,68 @@
+﻿{
+    "schema":  "lightninger-beta-02-rc/artifact-manifest/v1",
+    "branch":  "beta/lightninger-beta-02-rc",
+    "base_commit":  "beb17f46c56cefab8d509496a1dad2bb52f80f50",
+    "total_bytes":  125996,
+    "published_in_git_repo":  true,
+    "custody_authorized":  false,
+    "stock_consensus_verifies_whir_proof":  false,
+    "mainnet_allowed":  false,
+    "testnet4_broadcast_disabled_pending_approval":  true,
+    "artifacts":  [
+                      {
+                          "path":  "docs/LIGHTNINGER_BETA_02_RC_REPORT.md",
+                          "bytes":  31689,
+                          "sha256":  "cf33b846878c77552b6ff5665ca1fb194858d202bb1a45f3a4522d727ec9e6c1"
+                      },
+                      {
+                          "path":  "docs/LIGHTNINGER_BETA_02_ASSURANCE_AND_CLASSICAL_AUDIT.md",
+                          "bytes":  24104,
+                          "sha256":  "f852f5cf7d8caf5d6d9919b583ee487d8c285dde9babb1bdf2689ba8f51cc5d2"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/rc_service/README.md",
+                          "bytes":  5789,
+                          "sha256":  "d346e8a9aa54635870dc8e0970d0334b8f3134b72f0c9435c976a16ac5a2e0e1"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/rc_service/Cargo.toml",
+                          "bytes":  1208,
+                          "sha256":  "9f36d657a1b21f7f1dc7402ffdcfcdcd4794db36e96106fa3efe83fd0fd3ccef"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/config/regtest.latency_first.json",
+                          "bytes":  1180,
+                          "sha256":  "214ab1bffde7acb255b71e2abae52c99dd4b5d8f1c4432ca136e31d73eaaa93e"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/config/regtest.bandwidth_first.json",
+                          "bytes":  1194,
+                          "sha256":  "e1b78581898e32f5ddc5f29f8632678ffaedf824605e7ed26c71994330534c3c"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/config/testnet4.latency_first.json",
+                          "bytes":  1181,
+                          "sha256":  "f8a77ae1c1b5049e11f2c848628d493ea428670572b9ba7ecd615bf205a72e10"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/config/testnet4.bandwidth_first.json",
+                          "bytes":  1195,
+                          "sha256":  "96433c94e15dc235a8c33a4497308399ac20e87aed1f4edbf15bac58bcfc2830"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/receipts/lightninger_beta_02_rc_receipt.json",
+                          "bytes":  51819,
+                          "sha256":  "2b51168864a911d0ce6dfdf152d2b50128097fc7eea0b1bcad0ca5ae7a03628d"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/receipts/rc02_live_frontier.csv",
+                          "bytes":  3019,
+                          "sha256":  "57145a521ff68e82ad630d98a29d6692f6ae2b4c725b4ecc49006decd8bf83b7"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_02/receipts/rc02_controls.csv",
+                          "bytes":  3618,
+                          "sha256":  "789dc8bdacc2b996530b427ba5609c3fb2c9f566737452aa66941f619ee96a84"
+                      }
+                  ]
+}
