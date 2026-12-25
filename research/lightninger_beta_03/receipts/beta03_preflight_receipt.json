@@ -1,0 +1,198 @@
+{
+  "schema": "lightninger-beta-03/preflight-report/v1",
+  "all_passed": true,
+  "host_free_ram_mib": 771,
+  "host_free_commit_mib": 7617,
+  "bitcoind_version": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "binary_audits": [
+    {
+      "name": "shz-batch01-worker",
+      "bytes": 3858432,
+      "sha256": "71b348f2aac37c4328c2105fd70d2126d479b5809533c31cb6fcef8173a00ce3",
+      "cuda_dll_matches": 0,
+      "zero_cuda_verified": true
+    },
+    {
+      "name": "shz-batch01-verifier",
+      "bytes": 2366976,
+      "sha256": "d26e72c57e3778f1c04a6514cf0a0e202cdbe5298bce4dbce3e8cffce76e57d4",
+      "cuda_dll_matches": 0,
+      "zero_cuda_verified": true
+    },
+    {
+      "name": "shz-rc-service",
+      "bytes": 2716160,
+      "sha256": "bcdade7fa15db4f98b2864ff0916c34131e7687547f60f2a49b8d2c289c43768",
+      "cuda_dll_matches": 0,
+      "zero_cuda_verified": true
+    },
+    {
+      "name": "shz-rc-cli",
+      "bytes": 1513472,
+      "sha256": "73eabb5486cbdbc8881dbeddd24eda8f1010c1f183fa6b485a959dd0d620c446",
+      "cuda_dll_matches": 0,
+      "zero_cuda_verified": true
+    },
+    {
+      "name": "shz-beta03",
+      "bytes": 4253696,
+      "sha256": "c9d6e31374193cd2320aeb979e6c4a21cf6a87e3dd06b214639cfbb0f6ed2938",
+      "cuda_dll_matches": 0,
+      "zero_cuda_verified": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "CONFIG_REGTEST_SPONSOR_LATENCY_FIRST",
+      "category": "sponsor_config",
+      "passed": true,
+      "detail": "regtest.sponsor_latency_first.json valid (network=regtest, profile=latency_first, rungs=[1], prewarm=2700 MiB <= 4096 MiB, csv=6, gate=REGTEST_LOCAL_ISOLATED)"
+    },
+    {
+      "id": "CONFIG_REGTEST_SPONSOR_BANDWIDTH_FIRST",
+      "category": "sponsor_config",
+      "passed": true,
+      "detail": "regtest.sponsor_bandwidth_first.json valid (network=regtest, profile=bandwidth_first, rungs=[1, 2, 4], prewarm=9050 MiB <= 10240 MiB, csv=6, gate=REGTEST_LOCAL_ISOLATED)"
+    },
+    {
+      "id": "CONFIG_TESTNET4_SPONSOR_LATENCY_FIRST",
+      "category": "sponsor_config",
+      "passed": true,
+      "detail": "testnet4.sponsor_latency_first.json valid (network=testnet4, profile=latency_first, rungs=[1], prewarm=2700 MiB <= 4096 MiB, csv=36, gate=LOCKED_PENDING_OPERATOR_APPROVAL)"
+    },
+    {
+      "id": "CONFIG_TESTNET4_SPONSOR_BANDWIDTH_FIRST",
+      "category": "sponsor_config",
+      "passed": true,
+      "detail": "testnet4.sponsor_bandwidth_first.json valid (network=testnet4, profile=bandwidth_first, rungs=[1, 2, 4], prewarm=9050 MiB <= 10240 MiB, csv=36, gate=LOCKED_PENDING_OPERATOR_APPROVAL)"
+    },
+    {
+      "id": "HOSTILE_MAINNET_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "mainnet rejected fail-closed with FORBIDDEN_NETWORK"
+    },
+    {
+      "id": "HOSTILE_TESTNET4_BROADCAST_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "testnet4_broadcast_enabled=true rejected fail-closed with TESTNET4_BROADCAST_LOCKED"
+    },
+    {
+      "id": "HOSTILE_RELAXED_WHIR_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "whir_profile_id='r2_f6_4_p24' rejected fail-closed with SOUNDNESS_RELAXATION_BLOCKED"
+    },
+    {
+      "id": "HOSTILE_K8_ZERO_SWAP_RSS_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "allowed_rungs=[1,2,4,8] under 10240 MiB rejected fail-closed with ZERO_SWAP_RSS_EXCEEDED"
+    },
+    {
+      "id": "HOSTILE_REAL_VALUE_SYNTHETIC_FALSE_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "synthetic_balances_only=false rejected fail-closed with REAL_VALUE_PROHIBITED"
+    },
+    {
+      "id": "HOSTILE_TESTNET4_SHORT_CSV_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "testnet4 dispute_csv_blocks=6 rejected fail-closed with TESTNET4_CSV_TOO_SHORT"
+    },
+    {
+      "id": "HOSTILE_OPERATOR_TOKEN_REJECTED",
+      "category": "hostile_config_gate",
+      "passed": true,
+      "detail": "non-null operator_approval_token rejected fail-closed with OPERATOR_APPROVAL_TOKEN_LOCKED"
+    },
+    {
+      "id": "BINARY_AUDIT_SHZ_BATCH01_WORKER",
+      "category": "binary_integrity",
+      "passed": true,
+      "detail": "shz-batch01-worker: bytes=3858432, sha256=71b348f2aac37c4328c2105fd70d2126d479b5809533c31cb6fcef8173a00ce3, cuda_dll_matches=0"
+    },
+    {
+      "id": "BINARY_AUDIT_SHZ_BATCH01_VERIFIER",
+      "category": "binary_integrity",
+      "passed": true,
+      "detail": "shz-batch01-verifier: bytes=2366976, sha256=d26e72c57e3778f1c04a6514cf0a0e202cdbe5298bce4dbce3e8cffce76e57d4, cuda_dll_matches=0"
+    },
+    {
+      "id": "BINARY_AUDIT_SHZ_RC_SERVICE",
+      "category": "binary_integrity",
+      "passed": true,
+      "detail": "shz-rc-service: bytes=2716160, sha256=bcdade7fa15db4f98b2864ff0916c34131e7687547f60f2a49b8d2c289c43768, cuda_dll_matches=0"
+    },
+    {
+      "id": "BINARY_AUDIT_SHZ_RC_CLI",
+      "category": "binary_integrity",
+      "passed": true,
+      "detail": "shz-rc-cli: bytes=1513472, sha256=73eabb5486cbdbc8881dbeddd24eda8f1010c1f183fa6b485a959dd0d620c446, cuda_dll_matches=0"
+    },
+    {
+      "id": "BINARY_AUDIT_SHZ_BETA03",
+      "category": "binary_integrity",
+      "passed": true,
+      "detail": "shz-beta03: bytes=4253696, sha256=c9d6e31374193cd2320aeb979e6c4a21cf6a87e3dd06b214639cfbb0f6ed2938, cuda_dll_matches=0"
+    },
+    {
+      "id": "BITCOIND_VERSION_31_1",
+      "category": "l1_runtime",
+      "passed": true,
+      "detail": "verified Bitcoin Core version: Bitcoin Core daemon version v31.1.0 bitcoind"
+    },
+    {
+      "id": "HOST_MEMORY_HEADROOM",
+      "category": "host_resources",
+      "passed": true,
+      "detail": "free_ram=771 MiB / total_ram=48248 MiB, free_commit=7617 MiB / total_commit=97400 MiB (latency_first_ready=true, bandwidth_first_ready=false)"
+    },
+    {
+      "id": "HISTORICAL_BETA02_MANIFEST",
+      "category": "historical_integrity",
+      "passed": true,
+      "detail": "verified 11 BETA-02 historical artifacts (SHA-256 & byte size exact)"
+    }
+  ],
+  "pinned_refs": {
+    "satshedgezero_main_baseline": "9e96ed39a5e96ffdb0e067a49f6c3435b56753d0",
+    "satshedgezero_pq01_commit": "72390d4004d141d9fa4d2bf202cbd76fea62317c",
+    "satshedgezero_pq02_commit": "3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8",
+    "satshedgezero_whir_batch01_commit": "c5671a89006cada8dfc0e0eb56a875d52d5598ec",
+    "satshedgezero_beta01_commit": "beb17f46c56cefab8d509496a1dad2bb52f80f50",
+    "satshedgezero_beta02_commit": "5a582f435108f3509ae14d2f73bb73d5804de43b",
+    "shrincvm09_sdk_guide_commit": "275fca7c9560cc8ab9f06f8c3a378562269c4290",
+    "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "plonky3_commit": "458ef546a251ab4d9d73c453d24a414334786ca0"
+  },
+  "boundary": {
+    "rc_custody_boundary": {
+      "pq_application_auth_suite": "ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum",
+      "whir_soundness_profile": "r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)",
+      "whir_layer1_interactive_min_bits": 100.36,
+      "whir_layer2_rom_pow_min_bits": 113.6,
+      "whir_layer3_quantum_bht_bits": 81.25,
+      "offchain_whir_is_not_bitcoin_consensus": true,
+      "stock_consensus_verifies_whir_proof": false,
+      "stock_consensus_verifies_pq_signatures": false,
+      "bitvm3_onchain_verified": false,
+      "custody_authorized": false,
+      "output_binding_under_ecc_compromise_solved": false,
+      "whir_poseidon2_meets_128bit_pq_collision_bound": false,
+      "relies_on_optimistic_challenger_liveness": true,
+      "mainnet_allowed": false,
+      "real_value_use_authorized": false,
+      "testnet4_broadcast_disabled_pending_approval": true
+    },
+    "target_ready_date": "2026-12-30",
+    "rehearsal_date": "2026-12-31",
+    "testnet4_broadcast_locked": true,
+    "operator_approval_granted": false,
+    "synthetic_or_testnet_balances_only": true,
+    "historical_bundles_preserved": true,
+    "cpu_only_zero_gpu_vram": true
+  }
+}

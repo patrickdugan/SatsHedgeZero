@@ -1,0 +1,143 @@
+{
+  "schema": "lightninger-beta-03/testnet4-dry-run/v1",
+  "classification": "CONTROLLED_TESTNET4_DRY_RUN_NO_BROADCAST",
+  "network": "testnet4",
+  "network_genesis_hash_hex": "00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043",
+  "dispute_csv_blocks": 36,
+  "synthetic_balances_only": true,
+  "broadcast_attempted": false,
+  "testnet4_broadcast_enabled": false,
+  "operator_approval_granted": false,
+  "service_gate_latency_first_exit_code": 4,
+  "service_gate_bandwidth_first_exit_code": 4,
+  "service_gate_refused_both_fail_closed": true,
+  "pq_mldsa44_cosigned": true,
+  "pq_oracle_3of5_verified": true,
+  "whir_profile_id": "r1_f6_4_p16",
+  "whir_batch_k": 2,
+  "whir_active_count": 2,
+  "whir_vk_sha256": "ef2a280bdc82fcb716a3aad5064ccea5a0ee6d5ed2c56bec8e3dad0a9b3149fd",
+  "whir_prove_ms": 7453.2416,
+  "whir_cold_verify_exit_code": 0,
+  "whir_cold_verify_accepted": true,
+  "whir_cold_verify_ms": 3911.7985,
+  "whir_envelope_bytes": 1098490,
+  "op_return_checkpoint_hex": "53485a5243303200010d2abd5a33f589a64e8d7a950cad2dc3f11425ed9825b43fb8387b7c2851c9",
+  "funding_p2wsh_script_bytes": 71,
+  "optimistic_challenge_script_bytes": 112,
+  "payout_conservation_exact": true,
+  "gpu_vram_used_mib": 0.0,
+  "live_network_gate_status": "LOCKED_FAIL_CLOSED_PENDING_OPERATOR_APPROVAL",
+  "live_network_gate_blockers": [
+    {
+      "blocker_id": "TN4-GATE-01",
+      "category": "governance_operator_approval",
+      "severity": "BLOCKER",
+      "description": "Explicit human operator deployment approval has not been granted; both testnet4_broadcast_enabled and testnet4_deployment_approved remain false and shz-rc-service fails closed with exit code 4 on network='testnet4'.",
+      "exit_criterion": "Recorded human operator sign-off authorizing controlled synthetic-balance Testnet4 rehearsal with explicit value caps (<= 5,000,000 sats) and rollback authority."
+    },
+    {
+      "blocker_id": "TN4-GATE-02",
+      "category": "bitcoin_core_infrastructure",
+      "severity": "BLOCKER",
+      "description": "Dedicated synced Bitcoin Core v31.1+ Testnet4 node (-testnet4 -txindex=1 -acceptnonstdtxn=0) with authenticated RPC credentials is not provisioned for this zero-broadcast dry run.",
+      "exit_criterion": "Fully synced Bitcoin Core v31.1+ Testnet4 node passing getblockchaininfo (chain='testnet4', initialblockdownload=false, blocks==headers) and verifychain checks over authenticated loopback/private RPC."
+    },
+    {
+      "blocker_id": "TN4-GATE-03",
+      "category": "funding_utxo_hygiene",
+      "severity": "BLOCKER",
+      "description": "Only synthetic unfunded outpoints were exercised in the dry run; no faucet-only Testnet4 tBTC funding UTXOs have been provisioned or isolated from real-value wallets.",
+      "exit_criterion": "Dedicated faucet-only Testnet4 wallet holding confirmed tBTC UTXOs strictly bounded below the 5,000,000 sat per-channel rehearsal cap (mainnet_allowed=false, real_value_use_authorized=false)."
+    },
+    {
+      "blocker_id": "TN4-GATE-04",
+      "category": "watchtower_liveness_and_cpfp",
+      "severity": "BLOCKER",
+      "description": "Optimistic disprove safety depends on active challenger/watchtower liveness (relies_on_optimistic_challenger_liveness=true); multi-host watchtower redundancy and CSV>=36 CPFP fee-bumping under Testnet4 mempool variance are not yet live-rehearsed.",
+      "exit_criterion": "At least two independent watchtower/challenger hosts verified against live Testnet4 CSV>=36 challenge escrows with successful CPFP anchor bumping and sub-window disprove slash confirmation."
+    },
+    {
+      "blocker_id": "TN4-GATE-05",
+      "category": "network_transport_security",
+      "severity": "BLOCKER",
+      "description": "shz-rc-service serves plaintext HTTP/1.1 strictly on 127.0.0.1 loopback; exposing operator or submission endpoints off-loopback without authenticated transport would allow MITM interception and submission flooding.",
+      "exit_criterion": "Keep service strictly loopback-bound or terminate non-loopback traffic behind a hardened hybrid PQ-TLS (X25519MLKEM768) mTLS reverse proxy with client certificate pinning and rate limits."
+    }
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "stage": "testnet4_config_audit_and_service_gate_exit4",
+      "passed": true,
+      "elapsed_ms": 69.4794,
+      "summary": "both testnet4 sponsor configs validated (broadcast_enabled=false, deployment_approved=false) | shz-rc-service refused both fail-closed (exit=4, exit=4)"
+    },
+    {
+      "step_number": 2,
+      "stage": "build_and_verify_testnet4_pq_contracts",
+      "passed": true,
+      "elapsed_ms": 12.7668,
+      "summary": "2 synthetic Testnet4 contracts (200,000 sats each <= 5,000,000 sat cap, CSV=36, genesis=00000000da84f2ba...) | ML-DSA-44 + 3-of-5 PQ oracle verified"
+    },
+    {
+      "step_number": 3,
+      "stage": "whir_k2_prove_and_cold_verify_testnet4_batch",
+      "passed": true,
+      "elapsed_ms": 21189.571699999997,
+      "summary": "r1_f6_4_p16 K=2 m=2 proved (7453.2 ms, 1098490 B SHZW01) & cold-verified (exit=0, accepted=true, applied=2, 3911.8 ms)"
+    },
+    {
+      "step_number": 4,
+      "stage": "build_testnet4_scripts_opreturn_and_verify_conservation",
+      "passed": true,
+      "elapsed_ms": 1.6367,
+      "summary": "OP_RETURN 40B (SHZRC02\\0 + ckpt) | funding P2WSH=71 B | CSV(36) challenge=112 B | payout conservation exact (delta=0 sats, broadcast_attempted=false)"
+    },
+    {
+      "step_number": 5,
+      "stage": "enumerate_testnet4_live_network_gate_blockers",
+      "passed": true,
+      "elapsed_ms": 0.2457,
+      "summary": "5 explicit live-network gate blockers recorded (TN4-GATE-01..TN4-GATE-05); live Testnet4 broadcast remains LOCKED"
+    }
+  ],
+  "pinned_refs": {
+    "satshedgezero_main_baseline": "9e96ed39a5e96ffdb0e067a49f6c3435b56753d0",
+    "satshedgezero_pq01_commit": "72390d4004d141d9fa4d2bf202cbd76fea62317c",
+    "satshedgezero_pq02_commit": "3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8",
+    "satshedgezero_whir_batch01_commit": "c5671a89006cada8dfc0e0eb56a875d52d5598ec",
+    "satshedgezero_beta01_commit": "beb17f46c56cefab8d509496a1dad2bb52f80f50",
+    "satshedgezero_beta02_commit": "5a582f435108f3509ae14d2f73bb73d5804de43b",
+    "shrincvm09_sdk_guide_commit": "275fca7c9560cc8ab9f06f8c3a378562269c4290",
+    "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "plonky3_commit": "458ef546a251ab4d9d73c453d24a414334786ca0"
+  },
+  "boundary": {
+    "rc_custody_boundary": {
+      "pq_application_auth_suite": "ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum",
+      "whir_soundness_profile": "r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)",
+      "whir_layer1_interactive_min_bits": 100.36,
+      "whir_layer2_rom_pow_min_bits": 113.6,
+      "whir_layer3_quantum_bht_bits": 81.25,
+      "offchain_whir_is_not_bitcoin_consensus": true,
+      "stock_consensus_verifies_whir_proof": false,
+      "stock_consensus_verifies_pq_signatures": false,
+      "bitvm3_onchain_verified": false,
+      "custody_authorized": false,
+      "output_binding_under_ecc_compromise_solved": false,
+      "whir_poseidon2_meets_128bit_pq_collision_bound": false,
+      "relies_on_optimistic_challenger_liveness": true,
+      "mainnet_allowed": false,
+      "real_value_use_authorized": false,
+      "testnet4_broadcast_disabled_pending_approval": true
+    },
+    "target_ready_date": "2026-12-30",
+    "rehearsal_date": "2026-12-31",
+    "testnet4_broadcast_locked": true,
+    "operator_approval_granted": false,
+    "synthetic_or_testnet_balances_only": true,
+    "historical_bundles_preserved": true,
+    "cpu_only_zero_gpu_vram": true
+  }
+}

@@ -1,0 +1,2197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIGHTNINGER-BETA-03 — Sponsor Qualification Dashboard</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 20px 48px 20px;
+  background: #0b0f14;
+  color: #e6edf3;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.48;
+}
+.wrap { max-width: 1220px; margin: 0 auto; }
+code, pre, .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+code {
+  background: #161d27;
+  border: 1px solid #263243;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #c9d9ec;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #222d3d;
+}
+.brand h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; color: #f4f8fc; }
+.brand .sub { margin-top: 4px; font-size: 13px; color: #95a4b8; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #2f3b4c;
+  background: #151c26;
+  color: #d2deec;
+  white-space: nowrap;
+}
+.pill-ok { background: #103220; border-color: #2ea043; color: #7ee787; }
+.pill-err { background: #461519; border-color: #f85149; color: #ffb3ad; }
+.pill-warn { background: #3b2a10; border-color: #d29922; color: #f2cc60; }
+.pill-accent { background: #132c4c; border-color: #58a6ff; color: #a5d6ff; }
+.pill-muted { background: #18202b; border-color: #3a4759; color: #b5c2d3; }
+
+.banner-danger {
+  background: linear-gradient(135deg, #3c1216 0%, #2a0d11 100%);
+  border: 2px solid #f85149;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(248, 81, 73, 0.14);
+}
+.banner-danger .title {
+  color: #ff8b83;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.banner-danger p { margin: 0 0 10px 0; color: #ffe1de; font-size: 13px; }
+.flag-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.flag-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(11, 15, 20, 0.72);
+  border: 1px solid #d4514b;
+  color: #ffd0cc;
+}
+
+.section {
+  background: #121821;
+  border: 1px solid #243041;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+.section-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #1e2836;
+}
+.section-hdr h2 { margin: 0; font-size: 17px; color: #f0f6fc; }
+.section-hdr .tag { font-size: 12px; color: #8b9bb0; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: #161f2b;
+  border: 1px solid #273447;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.kpi .label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8b9bb0;
+  margin-bottom: 5px;
+}
+.kpi .value { font-size: 19px; font-weight: 800; color: #f4f8fc; }
+.kpi .detail { margin-top: 5px; font-size: 12px; color: #9eb0c6; }
+
+.diagram-box {
+  background: #0e141c;
+  border: 1px solid #253347;
+  border-radius: 8px;
+  padding: 14px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+}
+.diagram-box svg { width: 100%; min-width: 860px; height: auto; display: block; }
+.state-node { transition: opacity 0.15s ease; }
+.state-node:hover { opacity: 0.9; }
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.ev-card {
+  background: #151e2a;
+  border: 1px solid #263345;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+.ev-card h4 {
+  margin: 0 0 6px 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #79b8ff;
+}
+.ev-card .row { margin: 3px 0; color: #c7d5e5; word-break: break-word; }
+.ev-card .k { color: #8c9db3; font-weight: 600; }
+
+.split-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.box-ok {
+  background: #102419;
+  border: 1px solid #25643b;
+  border-radius: 8px;
+  padding: 14px;
+}
+.box-warn {
+  background: #261b12;
+  border: 1px solid #7f531b;
+  border-radius: 8px;
+  padding: 14px;
+}
+.box-ok h3, .box-warn h3 { margin: 0 0 8px 0; font-size: 14px; }
+.box-ok h3 { color: #7ee787; }
+.box-warn h3 { color: #f2cc60; }
+.box-ok ul, .box-warn ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #d5e2f0; }
+.box-ok li, .box-warn li { margin-bottom: 5px; }
+
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #151d28;
+  border: 1px solid #263345;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 12px;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #202b3a;
+  vertical-align: top;
+}
+th {
+  background: #1b2533;
+  color: #97a8be;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+tr:last-child td { border-bottom: none; }
+.num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.muted { color: #8c9db3; }
+.bar-track {
+  width: 100%;
+  min-width: 72px;
+  height: 7px;
+  background: #232f40;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.bar-fill-blue { height: 100%; background: #58a6ff; }
+.bar-fill-green { height: 100%; background: #3fb950; }
+.bar-fill-amber { height: 100%; background: #d29922; }
+
+details {
+  background: #0f151e;
+  border: 1px solid #243041;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8ab4f8;
+}
+pre.json-dump {
+  background: #0a0e14;
+  border: 1px solid #1e2836;
+  padding: 12px;
+  border-radius: 6px;
+  overflow: auto;
+  max-height: 360px;
+  font-size: 11px;
+  color: #c5d4e6;
+  margin-top: 10px;
+}
+.footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #202b3a;
+  font-size: 11.5px;
+  color: #8899ae;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>LIGHTNINGER-BETA-03 &mdash; Sponsor-Ready Testnet4 Beta Dashboard</h1>
+      <div class="sub">v0.3.0-rc.1 &middot; Offline Zero-CDN Executive View &middot; Unmodified <code>shz-batch01-worker</code> &amp; <code>shz-batch01-verifier</code> &middot; <code>r1_f6_4_p16</code> (JohnsonBound, L1 &ge; 100.36 b)</div>
+    </div>
+    <div class="pills">
+      <span class="pill pill-accent">Ready Target: 2026-12-30 &middot; Rehearsal: 2026-12-31</span>
+      <span class="pill pill-ok">all_gates_passed = true (PASS)</span>
+      <span class="pill pill-ok">0 CUDA DLLs (Pure-CPU Verifier)</span>
+      <span class="pill pill-ok">0.0 MiB GPU VRAM</span>
+      <span class="pill pill-ok">runtime_cold_rung_swaps == 0</span>
+    </div>
+  </div>
+
+  <!-- 1. Red Non-Custodial & Testnet4 Broadcast-Locked Banner -->
+  <div class="banner-danger" role="alert">
+    <div class="title">NON-CUSTODIAL RESEARCH &amp; TEST-ONLY BETA &mdash; TESTNET4 LIVE BROADCAST HARD-LOCKED &mdash; MAINNET PERMANENTLY BLOCKED</div>
+    <p>Off-chain post-quantum application authorization (<strong>ML-DSA-44</strong> NIST FIPS 204 + <strong>3-of-5 PQ oracle quorum</strong>) and off-chain <strong>Spartan-WHIR</strong> proof verification (<code>r1_f6_4_p16</code>) are <strong>strictly separate from stock Bitcoin L1 consensus enforcement</strong>. No real BTC, no custody authorization, and no live Testnet4 broadcast are authorized without separate written human approval and upstream protocol prerequisites.</p>
+    <div class="flag-strip">
+      <span class="flag-chip">custody_authorized=false</span>
+      <span class="flag-chip">stock_consensus_verifies_whir_proof=false</span>
+      <span class="flag-chip">stock_consensus_verifies_pq_signatures=false</span>
+      <span class="flag-chip">bitvm3_onchain_verified=false</span>
+      <span class="flag-chip">output_binding_under_ecc_compromise_solved=false</span>
+      <span class="flag-chip">whir_poseidon2_meets_128bit_pq_collision_bound=false</span>
+      <span class="flag-chip">mainnet_allowed=false</span>
+      <span class="flag-chip">real_value_use_authorized=false</span>
+      <span class="flag-chip">testnet4_broadcast_locked=true</span>
+      <span class="flag-chip">operator_approval_granted=false</span>
+      <span class="flag-chip">testnet4_broadcast_disabled_pending_approval=true</span>
+    </div>
+  </div>
+
+  <!-- 2. Release-Gate & Preflight Summary Strip -->
+  <section class="section" id="release-gate">
+    <div class="section-hdr">
+      <h2>1. Release-Gate &amp; Preflight Readiness Summary</h2>
+      <span class="tag">Target Ready 2026-12-30 &middot; Sponsor Rehearsal 2026-12-31</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Release Gate Verdict</div>
+        <div class="value"><span class="pill pill-ok">all_gates_passed = true (PASS)</span></div>
+        <div class="detail">VK SHA-256 Pins Verified: <code>true</code></div>
+      </div>
+      <div class="kpi">
+        <div class="label">Historical BETA-02 Integrity</div>
+        <div class="value">11 files verified</div>
+        <div class="detail"><code>historical_beta02_files_verified=11</code> &middot; Zero-diff baseline &amp; prior bundles</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Verifier Binary &amp; GPU Isolation</div>
+        <div class="value">0 CUDA DLLs &middot; 0.0 MiB VRAM</div>
+        <div class="detail"><code>#![forbid(unsafe_code)]</code> &middot; Pure-CPU independent verifier</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Zero-Swap &amp; Soundness Pin</div>
+        <div class="value">0 cold rung swaps</div>
+        <div class="detail"><code>r1_f6_4_p16</code> &middot; JohnsonBound L1 &ge; 100.36 b &middot; L2 &ge; 113.60 b</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Host &amp; Bitcoin Core Node</div>
+        <div class="value" style="font-size:15px">Bitcoin Core daemon version v31.1.0 bitcoind</div>
+        <div class="detail">Free RAM: 771 MiB | Free Commit: 7617 MiB</div>
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Gate / Preflight Check</th><th>Status</th><th>Evidence</th></tr></thead><tbody><tr><td><code>GATE1_HISTORICAL_BETA02_MANIFEST</code></td><td><span class="pill pill-ok">PASS</span></td><td>verified 11 BETA-02 historical artifacts (SHA-256 &amp; byte size exact)</td></tr>
+<tr><td><code>GATE2_ZERO_CUDA_BINARIES</code></td><td><span class="pill pill-ok">PASS</span></td><td>verified 5/5 release binaries with 0 CUDA DLL imports</td></tr>
+<tr><td><code>GATE3_TESTNET4_SERVICE_EXIT4_TESTNET4_SPONSOR_LATENCY_FIRST</code></td><td><span class="pill pill-ok">PASS</span></td><td>testnet4.sponsor_latency_first.json: live shz-rc-service refused Testnet4 live broadcast fail-closed with exit=4</td></tr>
+<tr><td><code>GATE3_TESTNET4_SERVICE_EXIT4_TESTNET4_SPONSOR_BANDWIDTH_FIRST</code></td><td><span class="pill pill-ok">PASS</span></td><td>testnet4.sponsor_bandwidth_first.json: live shz-rc-service refused Testnet4 live broadcast fail-closed with exit=4</td></tr>
+<tr><td><code>GATE4_RECEIPT_BETA03_PREFLIGHT_RECEIPT</code></td><td><span class="pill pill-ok">PASS</span></td><td>beta03_preflight_receipt.json verified cleanly (boundaries intact, zero local paths)</td></tr>
+<tr><td><code>GATE4_RECEIPT_BETA03_SETTLEMENT_DEMO_REGTEST</code></td><td><span class="pill pill-ok">PASS</span></td><td>beta03_settlement_demo_regtest.json verified cleanly (boundaries intact, zero local paths)</td></tr>
+<tr><td><code>GATE4_RECEIPT_BETA03_SETTLEMENT_DEMO_TESTNET4_DRYRUN</code></td><td><span class="pill pill-ok">PASS</span></td><td>beta03_settlement_demo_testnet4_dryrun.json verified cleanly (boundaries intact, zero local paths)</td></tr>
+<tr><td><code>GATE4_RECEIPT_BETA03_PERF_FROZEN_RECEIPT</code></td><td><span class="pill pill-ok">PASS</span></td><td>beta03_perf_frozen_receipt.json verified cleanly (boundaries intact, zero local paths)</td></tr>
+<tr><td><code>GATE4_RECEIPT_BETA03_PERF_FROZEN_FRONTIER_CSV</code></td><td><span class="pill pill-ok">PASS</span></td><td>beta03_perf_frozen_frontier.csv verified cleanly (12 data rows, zero cold swaps, zero local paths)</td></tr>
+<tr><td><code>GATE4_RECEIPT_BETA03_SPONSOR_DASHBOARD_HTML</code></td><td><span class="pill pill-ok">PASS</span></td><td>beta03_sponsor_dashboard.html verified cleanly (128037 bytes, non-custodial boundary present, zero local paths)</td></tr>
+</tbody></table></div>
+  </section>
+
+  <!-- 3. Channel Lifecycle State Machine Diagram -->
+  <section class="section" id="channel-lifecycle">
+    <div class="section-hdr">
+      <h2>2. Regtest Channel Lifecycle State Machine &amp; Crash Recovery</h2>
+      <span class="tag">Channel <code>CH_BETA03_SPONSOR_01</code> &middot; Hover any state node for full hashes/txids</span>
+    </div>
+    <div class="diagram-box"><svg viewBox="0 0 1120 290" role="img" aria-label="Channel Lifecycle State Machine Diagram">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f85149"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950"/>
+    </marker>
+  </defs>
+
+  <!-- Main horizontal transitions -->
+  <line x1="168" y1="68" x2="196" y2="68" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="352" y1="68" x2="380" y2="68" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="536" y1="68" x2="564" y2="68" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="734" y1="68" x2="762" y2="68" stroke="#58a6ff" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="924" y1="68" x2="952" y2="68" stroke="#3fb950" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- Branch to Rollback K=1 -->
+  <path d="M 649 116 L 649 152 L 320 152 L 320 184" fill="none" stroke="#58a6ff" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-blue)"/>
+  <!-- Branch to Disproved Slash -->
+  <path d="M 843 116 L 843 152 L 770 152 L 770 184" fill="none" stroke="#f85149" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-red)"/>
+
+  <!-- Node 1: Funded -->
+  <g class="state-node">
+    <title>Funding Outpoint: e2bfe013dbdb73052869c25d3220a3c5432a58950b8240f463a96c42f07ad31e</title>
+    <rect x="12" y="20" width="156" height="96" rx="9" fill="#152130" stroke="#58a6ff" stroke-width="1.8"/>
+    <text x="90" y="42" text-anchor="middle" fill="#79b8ff" font-size="11" font-weight="700">1. FUNDED</text>
+    <text x="90" y="62" text-anchor="middle" fill="#f0f6fc" font-size="11" font-family="monospace">CH_BETA03_SPONSOR_01</text>
+    <text x="90" y="81" text-anchor="middle" fill="#9fb2c8" font-size="10">2-of-2 P2WSH Vault</text>
+    <text x="90" y="99" text-anchor="middle" fill="#9fb2c8" font-size="10">fsync WAL Genesis</text>
+  </g>
+
+  <!-- Node 2: ActiveSequential -->
+  <g class="state-node">
+    <title>Sequential Updates: 8 steps with ML-DSA-44 + 3/5 PQ Oracle</title>
+    <rect x="196" y="20" width="156" height="96" rx="9" fill="#152130" stroke="#58a6ff" stroke-width="1.8"/>
+    <text x="274" y="42" text-anchor="middle" fill="#79b8ff" font-size="11" font-weight="700">2. ACTIVE SEQUENTIAL</text>
+    <text x="274" y="62" text-anchor="middle" fill="#f0f6fc" font-size="11" font-family="monospace">steps=8 (seq 0-&gt;8)</text>
+    <text x="274" y="81" text-anchor="middle" fill="#9fb2c8" font-size="10">ML-DSA-44 Dual Auth</text>
+    <text x="274" y="99" text-anchor="middle" fill="#9fb2c8" font-size="10">3-of-5 PQ Oracle</text>
+  </g>
+
+  <!-- Node 3: BatchAnchored -->
+  <g class="state-node">
+    <title>Batches: 4 verified batch(es) (4 inde...</title>
+    <rect x="380" y="20" width="156" height="96" rx="9" fill="#152130" stroke="#58a6ff" stroke-width="1.8"/>
+    <text x="458" y="42" text-anchor="middle" fill="#79b8ff" font-size="11" font-weight="700">3. BATCH ANCHORED</text>
+    <text x="458" y="62" text-anchor="middle" fill="#f0f6fc" font-size="10" font-family="monospace">4 verified batch(es) (4 inde...</text>
+    <text x="458" y="81" text-anchor="middle" fill="#9fb2c8" font-size="10">WHIR r1_f6_4_p16</text>
+    <text x="458" y="99" text-anchor="middle" fill="#9fb2c8" font-size="10">40 B OP_RETURN L1</text>
+  </g>
+
+  <!-- Node 4: Crash & WAL Recovery -->
+  <g class="state-node">
+    <title>Abrupt Crash Recovery: WAL: 1 pending, replay_409=true, binding_422=true</title>
+    <rect x="564" y="20" width="170" height="96" rx="9" fill="#231d14" stroke="#d29922" stroke-width="1.8"/>
+    <text x="649" y="42" text-anchor="middle" fill="#f2cc60" font-size="11" font-weight="700">4. CRASH &amp; WAL RECOVERY</text>
+    <text x="649" y="62" text-anchor="middle" fill="#f0f6fc" font-size="11" font-family="monospace">WAL: 1 pending</text>
+    <text x="649" y="81" text-anchor="middle" fill="#d7c294" font-size="10">409 Replay / 422 Binding</text>
+    <text x="649" y="99" text-anchor="middle" fill="#d7c294" font-size="10">DA SHA-256 Verified</text>
+  </g>
+
+  <!-- Node 5: CSV(6) + Reorg -->
+  <g class="state-node">
+    <title>Assertion TX: e29e5c6f794b9552f2229114bbe55c59a4fd78d1fc45e6a4a3d2a2e5be7ca2f2 | Final Payout TX: de09db02aef1fd664ac3b0bc23c042191560080b08b2bfb937e8f5c9a8eeea21</title>
+    <rect x="762" y="20" width="162" height="96" rx="9" fill="#152130" stroke="#58a6ff" stroke-width="1.8"/>
+    <text x="843" y="42" text-anchor="middle" fill="#79b8ff" font-size="11" font-weight="700">5. CSV(6) + REORG</text>
+    <text x="843" y="62" text-anchor="middle" fill="#f0f6fc" font-size="10.5" font-family="monospace">CSV(6) 429 vB | reorg=true</text>
+    <text x="843" y="81" text-anchor="middle" fill="#9fb2c8" font-size="10">Early CSV Rejected</text>
+    <text x="843" y="99" text-anchor="middle" fill="#9fb2c8" font-size="10">Wrong Preimage Rej.</text>
+  </g>
+
+  <!-- Node 6: FinalSettled -->
+  <g class="state-node">
+    <title>Final State Root: f1ebf17e9b18a4fc3914c10e64309478e3dd0aac7491ffb78c7af643ebe54124 | Ledger Digest: 0859bb4afc1b7bbcba1ee6f987b4d24ae68b777729a38583e26e7394cea74114</title>
+    <rect x="952" y="20" width="156" height="96" rx="9" fill="#10291b" stroke="#3fb950" stroke-width="2"/>
+    <text x="1030" y="42" text-anchor="middle" fill="#7ee787" font-size="11" font-weight="700">6. FINAL SETTLED</text>
+    <text x="1030" y="62" text-anchor="middle" fill="#f0f6fc" font-size="10" font-family="monospace">root:f1ebf17e9b18a4...</text>
+    <text x="1030" y="81" text-anchor="middle" fill="#a9e5b7" font-size="10" font-family="monospace">ldg:0859bb4afc1b7b...</text>
+    <text x="1030" y="99" text-anchor="middle" fill="#7ee787" font-size="10" font-weight="700">delta = 0 sats</text>
+  </g>
+
+  <!-- Side Branch A: Rollback K=1 -->
+  <g class="state-node">
+    <title>Executable Rollback K=1: profile=fallback_single (K=1), exact_digest=true</title>
+    <rect x="135" y="184" width="370" height="86" rx="9" fill="#132234" stroke="#58a6ff" stroke-width="1.8"/>
+    <text x="320" y="206" text-anchor="middle" fill="#79b8ff" font-size="11.5" font-weight="700">BRANCH A: EXECUTABLE ROLLBACK K=1</text>
+    <text x="320" y="226" text-anchor="middle" fill="#f0f6fc" font-size="10.5" font-family="monospace">profile=fallback_single (K=1) | ready=true</text>
+    <text x="320" y="245" text-anchor="middle" fill="#9fb2c8" font-size="10.5">Verified WAL+DA+Receipts Archive | Exact Ledger Digest Match: true</text>
+  </g>
+
+  <!-- Side Branch B: Disproved Slash -->
+  <g class="state-node">
+    <title>Adversarial Disprove Slash TX: f207e5b68b132e33c023ba7113261560b69612650fd971a5924c5cc0df7d1cb7</title>
+    <rect x="585" y="184" width="370" height="86" rx="9" fill="#311316" stroke="#f85149" stroke-width="1.8"/>
+    <text x="770" y="206" text-anchor="middle" fill="#ff8b83" font-size="11.5" font-weight="700">BRANCH B: ADVERSARIAL DISPROVED SLASH</text>
+    <text x="770" y="226" text-anchor="middle" fill="#ffe1de" font-size="10.5" font-family="monospace">txid=f207e5b68b132e...</text>
+    <text x="770" y="245" text-anchor="middle" fill="#f5b7b1" font-size="10.5">OP_SHA256 Preimage &lt; CSV(6) | Slashed Asserter Rejected: true</text>
+  </g>
+</svg></div>
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <h4>Funding &amp; Sequential Batches</h4>
+        <div class="row"><span class="k">Channel:</span> <code>CH_BETA03_SPONSOR_01</code></div>
+        <div class="row"><span class="k">Funding Outpoint:</span> <code>e2bfe013dbdb73052869c25d3220a3c5432a58950b8240f463a96c42f07ad31e</code></div>
+        <div class="row"><span class="k">Steps Committed:</span> <code>8</code></div>
+        <div class="row"><span class="k">Batches:</span> <code>4 verified batch(es) (4 indep + 8 seq)</code></div>
+      </div>
+      <div class="ev-card">
+        <h4>Crash, WAL Recovery &amp; Replay Defense</h4>
+        <div class="row"><span class="k">Recovered Pending WAL Items:</span> <code>1</code></div>
+        <div class="row"><span class="k">Cross-Restart Replay (409):</span> <code>true</code></div>
+        <div class="row"><span class="k">Broken State Binding (422):</span> <code>true</code></div>
+        <div class="row"><span class="k">Rollback K=1:</span> <code>fallback_single (K=1)</code> (ready=<code>true</code>, exact_digest=<code>true</code>)</div>
+      </div>
+      <div class="ev-card">
+        <h4>Honest CSV(6) + Reorg &amp; Disprove Slash</h4>
+        <div class="row"><span class="k">Assertion TXID:</span> <code>e29e5c6f794b9552f2229114bbe55c59a4fd78d1fc45e6a4a3d2a2e5be7ca2f2</code></div>
+        <div class="row"><span class="k">Final Payout TXID:</span> <code>de09db02aef1fd664ac3b0bc23c042191560080b08b2bfb937e8f5c9a8eeea21</code> (<code>429 vB</code>)</div>
+        <div class="row"><span class="k">Reorg / Early CSV / Bad Preimage:</span> <code>true</code> / <code>true</code> / <code>true</code></div>
+        <div class="row"><span class="k">Disproved Slash TXID:</span> <code>f207e5b68b132e33c023ba7113261560b69612650fd971a5924c5cc0df7d1cb7</code> (slashed_rejected=<code>true</code>)</div>
+      </div>
+      <div class="ev-card">
+        <h4>Final State Root &amp; Payout Ledger Conservation</h4>
+        <div class="row"><span class="k">Final State Root:</span> <code>f1ebf17e9b18a4fc3914c10e64309478e3dd0aac7491ffb78c7af643ebe54124</code></div>
+        <div class="row"><span class="k">Payout Ledger Digest:</span> <code>0859bb4afc1b7bbcba1ee6f987b4d24ae68b777729a38583e26e7394cea74114</code></div>
+        <div class="row"><span class="k">Conservation / Protocol Fee:</span> <code>delta=0 sats</code> &middot; <code>protocol_fee=0 sats</code></div>
+        <div class="row"><span class="k">Totals (12 entries):</span> funded <code>0</code> = long <code>0</code> + short <code>0</code> + anchor <code>0</code> + fee <code>0</code> sats</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Head-to-Head Performance Scorecard -->
+  <section class="section" id="perf-scorecard">
+    <div class="section-hdr">
+      <h2>3. Head-to-Head Performance Scorecard (<code>latency_first</code> vs <code>bandwidth_first</code>)</h2>
+      <span class="tag">Frozen BETA-02 Workloads &middot; Full-Process-Tree RSS &amp; OS Private Commit MiB</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Bandwidth Compression (BW vs Latency)</div>
+        <div class="value" style="font-size:16px">1.84x lower WHIR B/settle</div>
+        <div class="detail">2.67x fewer L1 anchors (21 vs 56)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">latency_first Peak Process-Tree Memory</div>
+        <div class="value" style="font-size:16px">4967.9 MiB RSS</div>
+        <div class="detail">Private Commit: <code>3594.8 MiB</code> &middot; Optimized for low RAM &amp; low p50</div>
+      </div>
+      <div class="kpi">
+        <div class="label">bandwidth_first Peak Process-Tree Memory</div>
+        <div class="value" style="font-size:16px">8568.5 MiB RSS</div>
+        <div class="detail">Private Commit: <code>3440.0 MiB</code> &middot; Pre-warmed K=&#123;1,2,4&#125;, 0 swaps</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Zero-Swap &amp; GPU Invariant</div>
+        <div class="value" style="font-size:16px">0 Swaps &middot; 0.0 MiB GPU</div>
+        <div class="detail">Eliminates BETA-01 60.4 s mid-burst cold-swap regression</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Workload / Run</th>
+            <th>Profile</th>
+            <th>Topology</th>
+            <th class="num">Swaps</th>
+            <th class="num">p50 (ms)</th>
+            <th class="num">p95 (ms)</th>
+            <th class="num">Thruput (c/s)</th>
+            <th class="num">WHIR B/Settle</th>
+            <th class="num">L1 Anchors</th>
+            <th class="num">Tree RSS (MiB)</th>
+            <th class="num">Private Commit (MiB)</th>
+            <th class="num">CPU (h/1k)</th>
+          </tr>
+        </thead>
+        <tbody>
+<tr><td><strong>low_sparse_8tx</strong><div class="muted mono" style="font-size:11px">LOW_FALLBACK_K1</div></td><td><span class="pill pill-muted">fallback_single</span></td><td class="mono">1x16T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">9529.0</td><td class="num">10194.0</td><td class="num">0.230</td><td class="num">1020757 B (996.8 KB)<div class="bar-track"><div class="bar-fill-green" style="width:99.9%"></div></div></td><td class="num">8 (173.0 vB/s)</td><td class="num">1317.7 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:15.4%"></div></div></td><td class="num">829.5 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:9.7%"></div></div></td><td class="num">5.284</td></tr>
+<tr><td><strong>low_sparse_8tx</strong><div class="muted mono" style="font-size:11px">LOW_LATENCY_P2</div></td><td><span class="pill pill-accent">latency_first</span></td><td class="mono">2x8T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">5145.5</td><td class="num">7249.0</td><td class="num">0.256</td><td class="num">1020841 B (996.9 KB)<div class="bar-track"><div class="bar-fill-green" style="width:99.9%"></div></div></td><td class="num">8 (173.0 vB/s)</td><td class="num">2529.6 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:29.5%"></div></div></td><td class="num">1285.7 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:15.0%"></div></div></td><td class="num">5.373</td></tr>
+<tr><td><strong>low_sparse_8tx</strong><div class="muted mono" style="font-size:11px">LOW_BANDWIDTH_K124</div></td><td><span class="pill pill-ok">bandwidth_first</span></td><td class="mono">1x16T {1,2,4}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">6819.0</td><td class="num">10877.0</td><td class="num">0.232</td><td class="num">903829 B (882.6 KB)<div class="bar-track"><div class="bar-fill-green" style="width:88.5%"></div></div></td><td class="num">7 (151.4 vB/s)</td><td class="num">6195.3 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:72.3%"></div></div></td><td class="num">3309.5 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:38.6%"></div></div></td><td class="num">8.162</td></tr>
+<tr><td><strong>moderate_steady_12tx</strong><div class="muted mono" style="font-size:11px">MOD_FALLBACK_K1</div></td><td><span class="pill pill-muted">fallback_single</span></td><td class="mono">1x16T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">16822.0</td><td class="num">30982.0</td><td class="num">0.217</td><td class="num">1021672 B (997.7 KB)<div class="bar-track"><div class="bar-fill-green" style="width:100.0%"></div></div></td><td class="num">12 (173.0 vB/s)</td><td class="num">1322.1 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:15.4%"></div></div></td><td class="num">685.6 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:8.0%"></div></div></td><td class="num">5.225</td></tr>
+<tr><td><strong>moderate_steady_12tx</strong><div class="muted mono" style="font-size:11px">MOD_LATENCY_P2</div></td><td><span class="pill pill-accent">latency_first</span></td><td class="mono">2x8T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">7121.0</td><td class="num">10499.0</td><td class="num">0.352</td><td class="num">1020592 B (996.7 KB)<div class="bar-track"><div class="bar-fill-green" style="width:99.9%"></div></div></td><td class="num">12 (173.0 vB/s)</td><td class="num">2549.0 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:29.7%"></div></div></td><td class="num">1381.2 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:16.1%"></div></div></td><td class="num">5.148</td></tr>
+<tr><td><strong>moderate_steady_12tx</strong><div class="muted mono" style="font-size:11px">MOD_BANDWIDTH_K124</div></td><td><span class="pill pill-ok">bandwidth_first</span></td><td class="mono">1x16T {1,2,4}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">22815.0</td><td class="num">30153.0</td><td class="num">0.240</td><td class="num">460045 B (449.3 KB)<div class="bar-track"><div class="bar-fill-green" style="width:45.0%"></div></div></td><td class="num">5 (72.1 vB/s)</td><td class="num">8563.3 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:99.9%"></div></div></td><td class="num">3321.8 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:38.8%"></div></div></td><td class="num">7.759</td></tr>
+<tr><td><strong>bursty_12tx_8x10cps</strong><div class="muted mono" style="font-size:11px">BURST_FALLBACK_K1</div></td><td><span class="pill pill-muted">fallback_single</span></td><td class="mono">1x16T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">17356.5</td><td class="num">30893.0</td><td class="num">0.274</td><td class="num">1021170 B (997.2 KB)<div class="bar-track"><div class="bar-fill-green" style="width:99.9%"></div></div></td><td class="num">12 (173.0 vB/s)</td><td class="num">1331.7 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:15.5%"></div></div></td><td class="num">690.0 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:8.1%"></div></div></td><td class="num">5.081</td></tr>
+<tr><td><strong>bursty_12tx_8x10cps</strong><div class="muted mono" style="font-size:11px">BURST_LATENCY_P2</div></td><td><span class="pill pill-accent">latency_first</span></td><td class="mono">2x8T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">13486.5</td><td class="num">22708.0</td><td class="num">0.348</td><td class="num">1021701 B (997.8 KB)<div class="bar-track"><div class="bar-fill-green" style="width:100.0%"></div></div></td><td class="num">12 (173.0 vB/s)</td><td class="num">2543.7 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:29.7%"></div></div></td><td class="num">1814.1 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:21.2%"></div></div></td><td class="num">5.341</td></tr>
+<tr><td><strong>bursty_12tx_8x10cps</strong><div class="muted mono" style="font-size:11px">BURST_LATENCY_P4</div></td><td><span class="pill pill-accent">latency_first</span></td><td class="mono">4x4T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">16686.0</td><td class="num">23355.0</td><td class="num">0.363</td><td class="num">1021800 B (997.9 KB)<div class="bar-track"><div class="bar-fill-green" style="width:100.0%"></div></div></td><td class="num">12 (173.0 vB/s)</td><td class="num">4967.9 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:58.0%"></div></div></td><td class="num">3594.8 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:42.0%"></div></div></td><td class="num">5.986</td></tr>
+<tr><td><strong>bursty_12tx_8x10cps</strong><div class="muted mono" style="font-size:11px">BURST_BANDWIDTH_K124</div></td><td><span class="pill pill-ok">bandwidth_first</span></td><td class="mono">1x16T {1,2,4}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">29172.0</td><td class="num">40668.0</td><td class="num">0.232</td><td class="num">460834 B (450.0 KB)<div class="bar-track"><div class="bar-fill-green" style="width:45.1%"></div></div></td><td class="num">5 (72.1 vB/s)</td><td class="num">8568.5 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:100.0%"></div></div></td><td class="num">3110.7 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:36.3%"></div></div></td><td class="num">7.829</td></tr>
+<tr><td><strong>mixed_8ind_plus_4seq</strong><div class="muted mono" style="font-size:11px">MIXED_LATENCY_P2</div></td><td><span class="pill pill-accent">latency_first</span></td><td class="mono">2x8T {1}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">13970.0</td><td class="num">37733.0</td><td class="num">0.296</td><td class="num">1021112 B (997.2 KB)<div class="bar-track"><div class="bar-fill-green" style="width:99.9%"></div></div></td><td class="num">12 (173.0 vB/s)</td><td class="num">2543.1 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:29.7%"></div></div></td><td class="num">1062.1 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:12.4%"></div></div></td><td class="num">5.339</td></tr>
+<tr><td><strong>mixed_8ind_plus_4seq</strong><div class="muted mono" style="font-size:11px">MIXED_BANDWIDTH_K124</div></td><td><span class="pill pill-ok">bandwidth_first</span></td><td class="mono">1x16T {1,2,4}</td><td class="num"><span class="pill pill-ok">0</span></td><td class="num">23548.0</td><td class="num">41543.0</td><td class="num">0.272</td><td class="num">389936 B (380.8 KB)<div class="bar-track"><div class="bar-fill-green" style="width:38.2%"></div></div></td><td class="num">4 (57.7 vB/s)</td><td class="num">7978.1 MiB<div class="bar-track"><div class="bar-fill-blue" style="width:93.1%"></div></div></td><td class="num">3440.0 MiB<div class="bar-track"><div class="bar-fill-amber" style="width:40.1%"></div></div></td><td class="num">7.956</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Controlled Testnet4 Dry-Run & Live Network Gate Blockers -->
+  <section class="section" id="testnet4-dryrun">
+    <div class="section-hdr">
+      <h2>4. Controlled Testnet4 Dry-Run &amp; Live Network Gate Blockers</h2>
+      <span class="tag">Zero Live Broadcast &middot; Independent Cold WHIR Verify &middot; Fail-Closed Exit 4 Gate</span>
+    </div>
+    <div class="pills" style="margin-bottom:12px">
+      <span class="pill pill-ok">broadcast_attempted = false (LOCKED)</span>
+      <span class="pill pill-ok">whir_cold_verify_accepted = true</span>
+      <span class="pill pill-ok">service_gate_refused_both_fail_closed = true</span>
+    </div>
+    <div class="muted" style="font-size:12.5px; margin-bottom:12px">
+      Dry-Run Artifact Ref: <code>53485a5243303200010d2abd5a33f589a64e8d7a950cad2dc3f11425ed9825b43fb8387b7c2851c9</code> | Envelope: 1098490 B | Cold Verify: 3911.8 ms &middot; Live Testnet4 broadcast remains disabled pending separate human deployment approval.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Gate ID</th><th>Status</th><th>Required Condition / Blocker Detail</th></tr>
+        </thead>
+        <tbody>
+<tr><td><code>TN4-GATE-01</code></td><td><span class="pill pill-err">BLOCKER</span></td><td>Explicit human operator deployment approval has not been granted; both testnet4_broadcast_enabled and testnet4_deployment_approved remain false and shz-rc-service fails closed with exit code 4 on network=&#39;testnet4&#39;. [Exit criterion: Recorded human operator sign-off authorizing controlled synthetic-balance Testnet4 rehearsal with explicit value caps (&lt;= 5,000,000 sats) and rollback authority.]</td></tr>
+<tr><td><code>TN4-GATE-02</code></td><td><span class="pill pill-err">BLOCKER</span></td><td>Dedicated synced Bitcoin Core v31.1+ Testnet4 node (-testnet4 -txindex=1 -acceptnonstdtxn=0) with authenticated RPC credentials is not provisioned for this zero-broadcast dry run. [Exit criterion: Fully synced Bitcoin Core v31.1+ Testnet4 node passing getblockchaininfo (chain=&#39;testnet4&#39;, initialblockdownload=false, blocks==headers) and verifychain checks over authenticated loopback/private RPC.]</td></tr>
+<tr><td><code>TN4-GATE-03</code></td><td><span class="pill pill-err">BLOCKER</span></td><td>Only synthetic unfunded outpoints were exercised in the dry run; no faucet-only Testnet4 tBTC funding UTXOs have been provisioned or isolated from real-value wallets. [Exit criterion: Dedicated faucet-only Testnet4 wallet holding confirmed tBTC UTXOs strictly bounded below the 5,000,000 sat per-channel rehearsal cap (mainnet_allowed=false, real_value_use_authorized=false).]</td></tr>
+<tr><td><code>TN4-GATE-04</code></td><td><span class="pill pill-err">BLOCKER</span></td><td>Optimistic disprove safety depends on active challenger/watchtower liveness (relies_on_optimistic_challenger_liveness=true); multi-host watchtower redundancy and CSV&gt;=36 CPFP fee-bumping under Testnet4 mempool variance are not yet live-rehearsed. [Exit criterion: At least two independent watchtower/challenger hosts verified against live Testnet4 CSV&gt;=36 challenge escrows with successful CPFP anchor bumping and sub-window disprove slash confirmation.]</td></tr>
+<tr><td><code>TN4-GATE-05</code></td><td><span class="pill pill-err">BLOCKER</span></td><td>shz-rc-service serves plaintext HTTP/1.1 strictly on 127.0.0.1 loopback; exposing operator or submission endpoints off-loopback without authenticated transport would allow MITM interception and submission flooding. [Exit criterion: Keep service strictly loopback-bound or terminate non-loopback traffic behind a hardened hybrid PQ-TLS (X25519MLKEM768) mTLS reverse proxy with client certificate pinning and rate limits.]</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. Security Guarantees vs Remaining Classical Dependencies (CLS-01..CLS-08) -->
+  <section class="section" id="security-matrix">
+    <div class="section-hdr">
+      <h2>5. Security Guarantees vs. Remaining Classical Dependencies (<code>CLS-01..CLS-08</code>)</h2>
+      <span class="tag">Populated directly from <code>shz_beta_02_rc::assurance::residual_classical_dependency_catalog()</code> (8/8 cataloged)</span>
+    </div>
+    <div class="split-2">
+      <div class="box-ok">
+        <h3>Cryptographically Guaranteed Today (Off-Chain Verification Lane)</h3>
+        <ul>
+          <li><strong>ML-DSA-44 (NIST FIPS 204):</strong> Dual participant co-authorization (<code>pk=1,312 B</code>, <code>sig=2,420 B</code>); classical downgrade rejected fail-closed.</li>
+          <li><strong>3-of-5 PQ Oracle Quorum:</strong> Ascending distinct member IDs, bounded clock skew, and fail-closed equivocation halt.</li>
+          <li><strong>Spartan-WHIR <code>r1_f6_4_p16</code>:</strong> <code>JohnsonBound</code> Layer-1 interactive &ge; <code>100.36 b</code>, Layer-2 ROM+PoW &ge; <code>113.60 b</code>, pinned 64-hex VK SHA-256 digests.</li>
+          <li><strong>Independent Zero-CUDA Verifier:</strong> Unmodified <code>shz-batch01-verifier</code> (<code>0</code> CUDA DLLs, <code>#![forbid(unsafe_code)]</code>), atomic batch rejection, <code>conservation_delta_sats == 0</code>.</li>
+        </ul>
+      </div>
+      <div class="box-warn">
+        <h3>Stock Bitcoin Core v31.1.0 L1 Boundary (Explicit Non-Claims)</h3>
+        <ul>
+          <li><strong>Enforced on L1 Today:</strong> Standard <code>2-of-2</code> P2WSH UTXO single-spend exclusion, BIP-68 <code>CSV</code> relative timelock, <code>OP_SHA256</code> disprove hashlock, and <code>40 B</code> <code>OP_RETURN</code> relay.</li>
+          <li><strong>NOT Enforced on L1 Today:</strong> Stock Bitcoin Core does <em>not</em> verify WHIR proofs or ML-DSA-44 signatures (<code>stock_consensus_verifies_whir_proof=false</code>, <code>bitvm3_onchain_verified=false</code>).</li>
+          <li><strong>Banked Open Blockers:</strong> Output binding under full ECC compromise (<code>CLS-03</code> / <code>Probe L1</code>) remains unsolved without a Bitcoin soft fork; WHIR Layer-3 Poseidon2 BHT collision bound is <code>81.25&ndash;81.33 b &lt; 128 b</code> (<code>CLS-06</code>).</li>
+          <li><strong>Custody Policy:</strong> <code>custody_authorized=false</code>, <code>mainnet_allowed=false</code>, <code>real_value_use_authorized=false</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Component &amp; Layer</th>
+            <th>Classical / Residual Primitive</th>
+            <th>PQ Mitigation Status</th>
+            <th>Quantum Impact</th>
+            <th>Upstream Prerequisite to Retire</th>
+          </tr>
+        </thead>
+        <tbody>
+<tr><td><code>CLS-01</code></td><td><strong>Optimistic P2WSH Funding Vault, Assertion, CSV Timeout &amp; Disprove Slash Signing</strong><div class="muted" style="margin-top:3px">Bitcoin L1 Transaction Authorization &amp; Settlement Escrow</div></td><td>ECDSA over secp256k1 (low-S DER SIGHASH_ALL, 33-byte compressed pubkeys, BIP-143 P2WSH OP_CHECKMULTISIG and OP_CHECKSIG)</td><td>UNMITIGATED_ON_L1 (off-chain intent &amp; oracle authorization use NIST FIPS 204 ML-DSA-44, but L1 2-of-2 P2WSH funding, assertion, CSV timeout, and disprove slash spends still rely on secp256k1 ECDSA)</td><td><span class="pill pill-err">CRITICAL</span><div style="margin-top:4px">CRITICAL under a cryptographically relevant quantum computer (CRQC / Shor ECDLP): recovering secp256k1 private keys from exposed pubkeys allows forging funding or challenge-escrow spends on L1.</div></td><td>Bitcoin L1 consensus soft fork adding native post-quantum signature opcodes (e.g., SLH-DSA / ML-DSA) and/or covenant output binding.</td></tr>
+<tr><td><code>CLS-02</code></td><td><strong>Baseline DLC Adaptor Signatures, Taproot NUMS Funding, FROST Oracle &amp; Lightning Subchannel Engine</strong><div class="muted" style="margin-top:3px">Untouched Baseline SatsHedgeZero Workspace (read-only baseline; only BtcOutPoint data struct and optional disabled-by-default hybrid BIP-340 co-sign hook touch the PQ lane)</div></td><td>BIP-340 Schnorr, BIP-341 Taproot (P2TR), Schnorr adaptor signatures, 3-of-5 secp256k1 FROST, Ed25519 relay signatures, Curve25519/Ristretto255 Nova sketch</td><td>REPLACED_OFFCHAIN_ONLY (BETA-02 RC replaces DLC adaptors &amp; FROST on the proof-settlement path with ML-DSA-44 + 3/5 PQ oracle quorum + Spartan-WHIR while preserving baseline crates untouched; classical-only downgrade is rejected fail-closed)</td><td><span class="pill pill-err">CRITICAL</span><div style="margin-top:4px">CRITICAL on baseline classical DLC/FROST paths under CRQC (Shor breaks secp256k1 and Ed25519); insulated on BETA-02 off-chain verification while require_pq_mldsa44_auth=true.</div></td><td>Full migration of venue, LDK/Lightning peer transport, and L1 settlement paths off secp256k1/Ed25519 once PQ Bitcoin L1 and PQ Lightning standards mature.</td></tr>
+<tr><td><code>CLS-03</code></td><td><strong>Stock Bitcoin Core P2WSH Output Binding (QproofVM PR #13 Obstruction)</strong><div class="muted" style="margin-top:3px">Bitcoin L1 Consensus Enforcement Boundary</div></td><td>BIP-143 OP_CHECKSIG sighash output commitment vs. non-covenant hash-only P2WSH (OP_SHA256 &lt;H&gt; OP_EQUAL)</td><td>UNSOLVED_BLOCKER (output_binding_under_ecc_compromise_solved=false; empirically reproduced on Core v31.1.0 where an identical hash-only witness validates a 99,000-sat attacker redirection; BitVM3 garbled WHIR verifier remains open: bitvm3_onchain_verified=false)</td><td><span class="pill pill-err">CRITICAL</span><div style="margin-top:4px">CRITICAL under full ECC compromise: once OP_CHECKSIG fails, hash-only L1 scripts cannot bind payout outputs, permitting mempool front-running and arbitrary output redirection.</div></td><td>Bitcoin L1 covenant soft fork (e.g., OP_CTV / OP_TXHASH / OP_CAT+CSFS) or native L1 PQ signature verification, plus completed malicious-garbler-sound BitVM3 WHIR verifier compilation (EspressoVM PQGC-06-C).</td></tr>
+<tr><td><code>CLS-04</code></td><td><strong>Bitcoin Core Node Wallet Signing, RPC/P2P Transport &amp; L1 Block Consensus</strong><div class="muted" style="margin-top:3px">External Bitcoin Core Daemon &amp; L1 Network Infrastructure</div></td><td>Bitcoin Core descriptor wallet secp256k1 ECDSA/Taproot keys, BIP-324 v2 P2P (EllSwift secp256k1 + ChaCha20Poly1305) / local JSON-RPC, SHA-256d PoW consensus</td><td>EXTERNAL_STOCK_INFRASTRUCTURE (BETA-02 RC runs strictly on isolated regtest -connect=0 -acceptnonstdtxn=0; Testnet4 broadcast hard-locked off; mainnet permanently blocked)</td><td><span class="pill pill-warn">HIGH</span><div style="margin-top:4px">HIGH on public Bitcoin networks under CRQC (classical wallet UTXO keys and secp256k1 P2P key exchange broken by Shor; SHA-256d PoW subject to quadratic Grover speedup); LOW on isolated regtest.</div></td><td>Upstream Bitcoin Core post-quantum wallet/script support, PQ-authenticated P2P/RPC transport, and Bitcoin network-wide PQ migration.</td></tr>
+<tr><td><code>CLS-05</code></td><td><strong>SHA-256 / SHA-384 Statement Commitments, OP_SHA256 Disprove Hashlock, DA &amp; VK Pins</strong><div class="muted" style="margin-top:3px">Symmetric Hash Commitment, Script Hashlock &amp; Transcript Integrity</div></td><td>SHA-256 (256-bit) for OP_SHA256 disprove preimage, 40-byte OP_RETURN anchor, in-circuit R1CS transition digest, DA/VK integrity pins; SHA-384 (384-bit) wide statement digest</td><td>PARTIALLY_QUANTUM_RESISTANT (128-bit Grover preimage security on SHA-256; ~85.3-bit BHT quantum collision bound on 256-bit digests; SHA-384 provides 192-bit Grover / 128-bit BHT)</td><td><span class="pill pill-muted">LOW-MOD</span><div style="margin-top:4px">LOW_TO_MODERATE: immune to Shor&#39;s algorithm; SHA-256 keeps 128-bit preimage resistance while generic BHT collision finding on 256-bit hashes scales as ~2^85.3 quantum queries (with substantial qRAM overhead).</div></td><td>Preserve strict domain separation and unique funding outpoints/sequences; widen collision-sensitive off-chain commitment surfaces to SHA-384 where Bitcoin Script OP_SHA256/OP_RETURN constraints do not dictate 32 bytes.</td></tr>
+<tr><td><code>CLS-06</code></td><td><strong>Spartan-WHIR KoalaBear Poseidon2-16 Merkle Tree &amp; Fiat-Shamir Sponge</strong><div class="muted" style="margin-top:3px">WHIR Layer-3 Hash Commitment &amp; Layer-2 Fiat-Shamir ROM Sponge</div></td><td>Poseidon2-16 over KoalaBear prime (p = 2^31 - 2^24 + 1), 8-element Merkle digest (247.91 raw bits; ~120.05b composed classical; 81.25-81.33b composed BHT quantum collision)</td><td>EXPLICITLY_BANKED_BELOW_128B_PQ (whir_poseidon2_meets_128bit_pq_collision_bound=false; Layer-1 interactive &gt;= 100.36b and Layer-2 ROM+PoW &gt;= 113.60b pass JohnsonBound gate, but Layer-3 BHT quantum collision is 81.25-81.33b &lt; 128b)</td><td><span class="pill pill-warn">MODERATE</span><div style="margin-top:4px">MODERATE under a large-qRAM BHT collision adversary (81.25-81.33 bits composed quantum collision resistance across all WHIR commitment trees, plus ongoing algebraic cryptanalysis of Poseidon2 vs SHA-2/SHA-3).</div></td><td>Upstream spartan-whir / Plonky3 widening of KoalaBear Poseidon2 Merkle digests from 8 elements (247.91 raw bits) to &gt;= 13 elements (~403 raw bits) for &gt;= 128-bit BHT quantum collision resistance, plus QROM analysis.</td></tr>
+<tr><td><code>CLS-07</code></td><td><strong>Local Loopback HTTP/1.1 Control-Plane API &amp; Operator Dashboard</strong><div class="muted" style="margin-top:3px">Service Control-Plane &amp; Operator API Transport</div></td><td>Plaintext HTTP/1.1 bound to loopback (127.0.0.1) without native TLS, hybrid PQ key exchange (ML-KEM), or mTLS client authentication</td><td>LOOPBACK_ONLY_MITIGATION (bound to 127.0.0.1 by default; settlement payloads carry ML-DSA-44 intent &amp; oracle signatures, but control endpoints lack transport encryption/authentication off-host)</td><td><span class="pill pill-warn">MODERATE</span><div style="margin-top:4px">MODERATE if exposed beyond loopback: active MITM can tamper control calls or spoof status; classical TLS without hybrid ML-KEM remains exposed to harvest-now-decrypt-later eavesdropping.</div></td><td>Terminate external traffic behind a hardened TLS 1.3 + hybrid PQ-KEM (X25519MLKEM768) mTLS reverse proxy with authenticated operator roles before any non-loopback Testnet4 exposure.</td></tr>
+<tr><td><code>CLS-08</code></td><td><strong>Optimistic Challenger Liveness, Off-Chain Data Availability &amp; Mempool Fee-Market Confirmation</strong><div class="muted" style="margin-top:3px">Economic, Liveness &amp; Bitcoin Mempool Inclusion Layer</div></td><td>Non-cryptographic liveness &amp; game-theoretic security: 1-of-N honest online watchtower + off-chain DA availability + disprove confirmation prior to BIP-68 CSV timeout</td><td>NON_CRYPTOGRAPHIC_ASSUMPTION (relies_on_optimistic_challenger_liveness=true; regtest uses CSV=6 with zero fee congestion or pinning; DA currently resides on local fsync&#39;d da_store/ without multi-party DA proofs)</td><td><span class="pill pill-muted">LIVENESS</span><div style="margin-top:4px">INDEPENDENT_OF_QUANTUM (persists regardless of PQ signature strength: mempool congestion, RBF/CPFP transaction pinning, eclipse attacks, or watchtower outage during CSV window can allow dishonest settlement finalization).</div></td><td>Independent multi-host watchtower fleet, Testnet4 dispute_csv_blocks &gt;= 36-72, TRUC (v3) / package-relay CPFP fee-bumping under full-mempool stress, and replicated multi-party DA mirrors.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Inspect Full Escaped Sponsor Receipt Bundle (JSON)</summary>
+      <pre class="json-dump">{
+  &quot;perf_receipt&quot;: {
+    &quot;all_runs_cold_replay_passed&quot;: true,
+    &quot;all_runs_conservation_exact&quot;: true,
+    &quot;all_runs_zero_runtime_swap&quot;: true,
+    &quot;arms&quot;: [
+      {
+        &quot;batches_committed&quot;: 8,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 6914.305200000001,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.284288194444445,
+        &quot;engine_reported_peak_rss_mib&quot;: 1256.8519999999999,
+        &quot;finality_max_ms&quot;: 10194.0,
+        &quot;finality_p50_ms&quot;: 9529.0,
+        &quot;finality_p95_ms&quot;: 10194.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.016,
+          &quot;bitcoind_rss_mib&quot;: 63.227,
+          &quot;full_process_tree_commit_mib&quot;: 829.4689999999998,
+          &quot;full_process_tree_rss_mib&quot;: 1317.677,
+          &quot;service_peak_rss_mib&quot;: 28.953,
+          &quot;service_private_commit_mib&quot;: 3.055,
+          &quot;verifier_process_count&quot;: 1,
+          &quot;verifiers_combined_commit_mib&quot;: 81.449,
+          &quot;verifiers_combined_rss_mib&quot;: 280.145,
+          &quot;worker_process_count&quot;: 1,
+          &quot;workers_combined_commit_mib&quot;: 696.949,
+          &quot;workers_combined_rss_mib&quot;: 945.352
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 8,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.22959865492153597,
+        &quot;live_wall_secs&quot;: 34.8434097,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.04227430555555556,
+        &quot;measured_cpu_seconds&quot;: 152.1875,
+        &quot;operational_profile&quot;: &quot;fallback_single&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;eeaf9d6f429fe5c4df931734356f83db19ad88a8e02b89cda35f15997e6011e0&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;LOW_FALLBACK_K1&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 8,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 1032857.0,
+        &quot;whir_bytes_per_settlement&quot;: 1020757.0,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;low_sparse_8tx&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 8,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 13031.850199999999,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.372721354166667,
+        &quot;engine_reported_peak_rss_mib&quot;: 2466.449,
+        &quot;finality_max_ms&quot;: 7249.0,
+        &quot;finality_p50_ms&quot;: 5145.5,
+        &quot;finality_p95_ms&quot;: 7249.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 47.949,
+          &quot;bitcoind_rss_mib&quot;: 63.234,
+          &quot;full_process_tree_commit_mib&quot;: 1285.699,
+          &quot;full_process_tree_rss_mib&quot;: 2529.624,
+          &quot;service_peak_rss_mib&quot;: 31.355,
+          &quot;service_private_commit_mib&quot;: 3.258,
+          &quot;verifier_process_count&quot;: 2,
+          &quot;verifiers_combined_commit_mib&quot;: 162.219,
+          &quot;verifiers_combined_rss_mib&quot;: 560.527,
+          &quot;worker_process_count&quot;: 2,
+          &quot;workers_combined_commit_mib&quot;: 1072.273,
+          &quot;workers_combined_rss_mib&quot;: 1874.5079999999998
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 8,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.25603443151034955,
+        &quot;live_wall_secs&quot;: 31.2457975,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.042981770833333335,
+        &quot;measured_cpu_seconds&quot;: 154.734375,
+        &quot;operational_profile&quot;: &quot;latency_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;1446fd451fb07d5b565cf0f633ed7048df49d35bbdcfa57a863e7403affd6bf0&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;LOW_LATENCY_P2&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 8,
+        &quot;threads_per_worker&quot;: 8,
+        &quot;total_bytes_per_settlement&quot;: 1032941.0,
+        &quot;whir_bytes_per_settlement&quot;: 1020841.0,
+        &quot;workers_p&quot;: 2,
+        &quot;workload_label&quot;: &quot;low_sparse_8tx&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 7,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 49489.6782,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 8.162434895833332,
+        &quot;engine_reported_peak_rss_mib&quot;: 6131.942,
+        &quot;finality_max_ms&quot;: 10877.0,
+        &quot;finality_p50_ms&quot;: 6819.0,
+        &quot;finality_p95_ms&quot;: 10877.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 47.98,
+          &quot;bitcoind_rss_mib&quot;: 63.352,
+          &quot;full_process_tree_commit_mib&quot;: 3309.515,
+          &quot;full_process_tree_rss_mib&quot;: 6195.293999999999,
+          &quot;service_peak_rss_mib&quot;: 31.43,
+          &quot;service_private_commit_mib&quot;: 3.449,
+          &quot;verifier_process_count&quot;: 3,
+          &quot;verifiers_combined_commit_mib&quot;: 554.019,
+          &quot;verifiers_combined_rss_mib&quot;: 1937.3629999999998,
+          &quot;worker_process_count&quot;: 3,
+          &quot;workers_combined_commit_mib&quot;: 2704.067,
+          &quot;workers_combined_rss_mib&quot;: 4163.148999999999
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 7,
+        &quot;l1_vbytes_per_settlement&quot;: 151.375,
+        &quot;live_verified_throughput_cps&quot;: 0.23185514529837384,
+        &quot;live_wall_secs&quot;: 34.5043022,
+        &quot;mean_fill&quot;: 1.1428571428571428,
+        &quot;measured_cpu_hours&quot;: 0.06529947916666666,
+        &quot;measured_cpu_seconds&quot;: 235.078125,
+        &quot;operational_profile&quot;: &quot;bandwidth_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;8af01cbe867ec98002d769ae2d7fd97baed965d005806bfdee9f1f9c6b941275&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1,
+          2,
+          4
+        ],
+        &quot;run_id&quot;: &quot;LOW_BANDWIDTH_K124&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 8,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 915929.0,
+        &quot;whir_bytes_per_settlement&quot;: 903829.0,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;low_sparse_8tx&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 12,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 5125.8061,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.22533275462963,
+        &quot;engine_reported_peak_rss_mib&quot;: 1266.664,
+        &quot;finality_max_ms&quot;: 30982.0,
+        &quot;finality_p50_ms&quot;: 16822.0,
+        &quot;finality_p95_ms&quot;: 30982.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.016,
+          &quot;bitcoind_rss_mib&quot;: 63.605,
+          &quot;full_process_tree_commit_mib&quot;: 685.554,
+          &quot;full_process_tree_rss_mib&quot;: 1322.086,
+          &quot;service_peak_rss_mib&quot;: 31.43,
+          &quot;service_private_commit_mib&quot;: 3.441,
+          &quot;verifier_process_count&quot;: 1,
+          &quot;verifiers_combined_commit_mib&quot;: 81.32,
+          &quot;verifiers_combined_rss_mib&quot;: 280.297,
+          &quot;worker_process_count&quot;: 1,
+          &quot;workers_combined_commit_mib&quot;: 552.777,
+          &quot;workers_combined_rss_mib&quot;: 946.754
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 12,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.2171833257393072,
+        &quot;live_wall_secs&quot;: 55.2528605,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.06270399305555556,
+        &quot;measured_cpu_seconds&quot;: 225.734375,
+        &quot;operational_profile&quot;: &quot;fallback_single&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;746f5326152ff186393128f6285240e4612833be4536f82d670f1bd4a26870f9&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;MOD_FALLBACK_K1&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 1033771.6666666666,
+        &quot;whir_bytes_per_settlement&quot;: 1021671.6666666666,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;moderate_steady_12tx&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 12,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 10401.2016,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.147931134259259,
+        &quot;engine_reported_peak_rss_mib&quot;: 2485.3869999999997,
+        &quot;finality_max_ms&quot;: 10499.0,
+        &quot;finality_p50_ms&quot;: 7121.0,
+        &quot;finality_p95_ms&quot;: 10499.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.203,
+          &quot;bitcoind_rss_mib&quot;: 63.668,
+          &quot;full_process_tree_commit_mib&quot;: 1381.231,
+          &quot;full_process_tree_rss_mib&quot;: 2548.988,
+          &quot;service_peak_rss_mib&quot;: 39.613,
+          &quot;service_private_commit_mib&quot;: 3.93,
+          &quot;verifier_process_count&quot;: 2,
+          &quot;verifiers_combined_commit_mib&quot;: 162.551,
+          &quot;verifiers_combined_rss_mib&quot;: 560.692,
+          &quot;worker_process_count&quot;: 2,
+          &quot;workers_combined_commit_mib&quot;: 1166.547,
+          &quot;workers_combined_rss_mib&quot;: 1885.0149999999999
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 12,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.3522295949910016,
+        &quot;live_wall_secs&quot;: 34.0686875,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.06177517361111111,
+        &quot;measured_cpu_seconds&quot;: 222.390625,
+        &quot;operational_profile&quot;: &quot;latency_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;fed05e7a6c61ac290dcb0fa3584445388b54b6bbcb9efcb3f372079bfc6401e9&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;MOD_LATENCY_P2&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 8,
+        &quot;total_bytes_per_settlement&quot;: 1032691.6666666666,
+        &quot;whir_bytes_per_settlement&quot;: 1020591.6666666666,
+        &quot;workers_p&quot;: 2,
+        &quot;workload_label&quot;: &quot;moderate_steady_12tx&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 5,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 46534.6061,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 7.758608217592593,
+        &quot;engine_reported_peak_rss_mib&quot;: 8499.61,
+        &quot;finality_max_ms&quot;: 30153.0,
+        &quot;finality_p50_ms&quot;: 22815.0,
+        &quot;finality_p95_ms&quot;: 30153.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.203,
+          &quot;bitcoind_rss_mib&quot;: 63.672,
+          &quot;full_process_tree_commit_mib&quot;: 3321.761,
+          &quot;full_process_tree_rss_mib&quot;: 8563.282000000001,
+          &quot;service_peak_rss_mib&quot;: 39.742,
+          &quot;service_private_commit_mib&quot;: 5.023,
+          &quot;verifier_process_count&quot;: 3,
+          &quot;verifiers_combined_commit_mib&quot;: 553.2230000000001,
+          &quot;verifiers_combined_rss_mib&quot;: 1937.262,
+          &quot;worker_process_count&quot;: 3,
+          &quot;workers_combined_commit_mib&quot;: 2715.312,
+          &quot;workers_combined_rss_mib&quot;: 6522.606
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 5,
+        &quot;l1_vbytes_per_settlement&quot;: 72.08333333333333,
+        &quot;live_verified_throughput_cps&quot;: 0.2399226542145796,
+        &quot;live_wall_secs&quot;: 50.0161189,
+        &quot;mean_fill&quot;: 2.4,
+        &quot;measured_cpu_hours&quot;: 0.09310329861111111,
+        &quot;measured_cpu_seconds&quot;: 335.171875,
+        &quot;operational_profile&quot;: &quot;bandwidth_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;4ef7e8a767c57a374d69a7aa1c486fb51ad9eed65d416987b36833b3f33a2cf7&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1,
+          2,
+          4
+        ],
+        &quot;run_id&quot;: &quot;MOD_BANDWIDTH_K124&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 472145.0,
+        &quot;whir_bytes_per_settlement&quot;: 460045.0,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;moderate_steady_12tx&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 12,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 5662.2287,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.081018518518518,
+        &quot;engine_reported_peak_rss_mib&quot;: 1267.754,
+        &quot;finality_max_ms&quot;: 30893.0,
+        &quot;finality_p50_ms&quot;: 17356.5,
+        &quot;finality_p95_ms&quot;: 30893.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.266,
+          &quot;bitcoind_rss_mib&quot;: 64.012,
+          &quot;full_process_tree_commit_mib&quot;: 689.957,
+          &quot;full_process_tree_rss_mib&quot;: 1331.668,
+          &quot;service_peak_rss_mib&quot;: 39.742,
+          &quot;service_private_commit_mib&quot;: 4.105,
+          &quot;verifier_process_count&quot;: 1,
+          &quot;verifiers_combined_commit_mib&quot;: 81.414,
+          &quot;verifiers_combined_rss_mib&quot;: 280.234,
+          &quot;worker_process_count&quot;: 1,
+          &quot;workers_combined_commit_mib&quot;: 556.172,
+          &quot;workers_combined_rss_mib&quot;: 947.68
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 12,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.2738073093929091,
+        &quot;live_wall_secs&quot;: 43.8264414,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.06097222222222222,
+        &quot;measured_cpu_seconds&quot;: 219.5,
+        &quot;operational_profile&quot;: &quot;fallback_single&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;6eb1b5bc521bec48c5350e7952186fc557eb08e436c9c2f75ab36095c431c1aa&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;BURST_FALLBACK_K1&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 1033270.3333333334,
+        &quot;whir_bytes_per_settlement&quot;: 1021170.3333333334,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;bursty_12tx_8x10cps&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 12,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 11462.8367,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.34107349537037,
+        &quot;engine_reported_peak_rss_mib&quot;: 2479.407,
+        &quot;finality_max_ms&quot;: 22708.0,
+        &quot;finality_p50_ms&quot;: 13486.5,
+        &quot;finality_p95_ms&quot;: 22708.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.719,
+          &quot;bitcoind_rss_mib&quot;: 64.465,
+          &quot;full_process_tree_commit_mib&quot;: 1814.11,
+          &quot;full_process_tree_rss_mib&quot;: 2543.665,
+          &quot;service_peak_rss_mib&quot;: 39.84,
+          &quot;service_private_commit_mib&quot;: 5.605,
+          &quot;verifier_process_count&quot;: 2,
+          &quot;verifiers_combined_commit_mib&quot;: 163.184,
+          &quot;verifiers_combined_rss_mib&quot;: 560.555,
+          &quot;worker_process_count&quot;: 2,
+          &quot;workers_combined_commit_mib&quot;: 1596.6019999999999,
+          &quot;workers_combined_rss_mib&quot;: 1878.805
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 12,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.3482044448970586,
+        &quot;live_wall_secs&quot;: 34.4625124,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.06409288194444444,
+        &quot;measured_cpu_seconds&quot;: 230.734375,
+        &quot;operational_profile&quot;: &quot;latency_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;010c530ddef6d1b078bf67091e6a7125ba79c7f5a2cc3df5e0ad9f55b164882a&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;BURST_LATENCY_P2&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 8,
+        &quot;total_bytes_per_settlement&quot;: 1033801.0,
+        &quot;whir_bytes_per_settlement&quot;: 1021701.0,
+        &quot;workers_p&quot;: 2,
+        &quot;workload_label&quot;: &quot;bursty_12tx_8x10cps&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 12,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 26164.1764,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.985966435185185,
+        &quot;engine_reported_peak_rss_mib&quot;: 4903.243,
+        &quot;finality_max_ms&quot;: 23355.0,
+        &quot;finality_p50_ms&quot;: 16686.0,
+        &quot;finality_p95_ms&quot;: 23355.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.977,
+          &quot;bitcoind_rss_mib&quot;: 64.629,
+          &quot;full_process_tree_commit_mib&quot;: 3594.7780000000002,
+          &quot;full_process_tree_rss_mib&quot;: 4967.872,
+          &quot;service_peak_rss_mib&quot;: 40.047,
+          &quot;service_private_commit_mib&quot;: 5.664,
+          &quot;verifier_process_count&quot;: 4,
+          &quot;verifiers_combined_commit_mib&quot;: 326.798,
+          &quot;verifiers_combined_rss_mib&quot;: 1121.344,
+          &quot;worker_process_count&quot;: 4,
+          &quot;workers_combined_commit_mib&quot;: 3213.339,
+          &quot;workers_combined_rss_mib&quot;: 3741.852
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 12,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.3630883884399943,
+        &quot;live_wall_secs&quot;: 33.0498038,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.07183159722222222,
+        &quot;measured_cpu_seconds&quot;: 258.59375,
+        &quot;operational_profile&quot;: &quot;latency_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;dbad636f73bec05df25d72a22c755f1a58ee13e50e9ffc4d4c7730d531a10c7e&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;BURST_LATENCY_P4&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 4,
+        &quot;total_bytes_per_settlement&quot;: 1033899.6666666666,
+        &quot;whir_bytes_per_settlement&quot;: 1021799.6666666666,
+        &quot;workers_p&quot;: 4,
+        &quot;workload_label&quot;: &quot;bursty_12tx_8x10cps&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 5,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 51530.1726,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 7.829137731481481,
+        &quot;engine_reported_peak_rss_mib&quot;: 8503.707,
+        &quot;finality_max_ms&quot;: 40668.0,
+        &quot;finality_p50_ms&quot;: 29172.0,
+        &quot;finality_p95_ms&quot;: 40668.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 48.98,
+          &quot;bitcoind_rss_mib&quot;: 64.762,
+          &quot;full_process_tree_commit_mib&quot;: 3110.703,
+          &quot;full_process_tree_rss_mib&quot;: 8568.469000000001,
+          &quot;service_peak_rss_mib&quot;: 40.469,
+          &quot;service_private_commit_mib&quot;: 5.84,
+          &quot;verifier_process_count&quot;: 3,
+          &quot;verifiers_combined_commit_mib&quot;: 553.669,
+          &quot;verifiers_combined_rss_mib&quot;: 1937.2580000000003,
+          &quot;worker_process_count&quot;: 3,
+          &quot;workers_combined_commit_mib&quot;: 2502.214,
+          &quot;workers_combined_rss_mib&quot;: 6525.98
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 5,
+        &quot;l1_vbytes_per_settlement&quot;: 72.08333333333333,
+        &quot;live_verified_throughput_cps&quot;: 0.23206200266622995,
+        &quot;live_wall_secs&quot;: 51.7103182,
+        &quot;mean_fill&quot;: 2.4,
+        &quot;measured_cpu_hours&quot;: 0.09394965277777778,
+        &quot;measured_cpu_seconds&quot;: 338.21875,
+        &quot;operational_profile&quot;: &quot;bandwidth_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;7ec14b75130638bcf31ea0bb91503e5628efe853ae871bd40720e7f342947f2e&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1,
+          2,
+          4
+        ],
+        &quot;run_id&quot;: &quot;BURST_BANDWIDTH_K124&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 472934.3333333333,
+        &quot;whir_bytes_per_settlement&quot;: 460834.3333333333,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;bursty_12tx_8x10cps&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 12,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 12793.719,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 5.338903356481481,
+        &quot;engine_reported_peak_rss_mib&quot;: 2478.219,
+        &quot;finality_max_ms&quot;: 37733.0,
+        &quot;finality_p50_ms&quot;: 13970.0,
+        &quot;finality_p95_ms&quot;: 37733.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 49.27,
+          &quot;bitcoind_rss_mib&quot;: 64.855,
+          &quot;full_process_tree_commit_mib&quot;: 1062.0900000000001,
+          &quot;full_process_tree_rss_mib&quot;: 2543.066,
+          &quot;service_peak_rss_mib&quot;: 40.469,
+          &quot;service_private_commit_mib&quot;: 11.043,
+          &quot;verifier_process_count&quot;: 2,
+          &quot;verifiers_combined_commit_mib&quot;: 162.914,
+          &quot;verifiers_combined_rss_mib&quot;: 560.707,
+          &quot;worker_process_count&quot;: 2,
+          &quot;workers_combined_commit_mib&quot;: 838.863,
+          &quot;workers_combined_rss_mib&quot;: 1877.0349999999999
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 12,
+        &quot;l1_vbytes_per_settlement&quot;: 173.0,
+        &quot;live_verified_throughput_cps&quot;: 0.29562806445895995,
+        &quot;live_wall_secs&quot;: 40.5915454,
+        &quot;mean_fill&quot;: 1.0,
+        &quot;measured_cpu_hours&quot;: 0.06406684027777777,
+        &quot;measured_cpu_seconds&quot;: 230.640625,
+        &quot;operational_profile&quot;: &quot;latency_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;378fd920d0a2fae04de20d134b2a2927f2c03a3015021bccab725d447446bb46&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1
+        ],
+        &quot;run_id&quot;: &quot;MIXED_LATENCY_P2&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 8,
+        &quot;total_bytes_per_settlement&quot;: 1033211.6666666666,
+        &quot;whir_bytes_per_settlement&quot;: 1021111.6666666666,
+        &quot;workers_p&quot;: 2,
+        &quot;workload_label&quot;: &quot;mixed_8ind_plus_4seq&quot;
+      },
+      {
+        &quot;batches_committed&quot;: 4,
+        &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+        &quot;cold_boot_ms&quot;: 43557.388699999996,
+        &quot;cold_replay_all_passed&quot;: true,
+        &quot;conservation_exact&quot;: true,
+        &quot;cpu_hours_per_1k_settlements&quot;: 7.956452546296298,
+        &quot;engine_reported_peak_rss_mib&quot;: 7913.202,
+        &quot;finality_max_ms&quot;: 41543.0,
+        &quot;finality_p50_ms&quot;: 23548.0,
+        &quot;finality_p95_ms&quot;: 41543.0,
+        &quot;full_process_memory&quot;: {
+          &quot;bitcoind_private_commit_mib&quot;: 49.301,
+          &quot;bitcoind_rss_mib&quot;: 64.855,
+          &quot;full_process_tree_commit_mib&quot;: 3440.0009999999997,
+          &quot;full_process_tree_rss_mib&quot;: 7978.056999999999,
+          &quot;service_peak_rss_mib&quot;: 40.477,
+          &quot;service_private_commit_mib&quot;: 5.668,
+          &quot;verifier_process_count&quot;: 3,
+          &quot;verifiers_combined_commit_mib&quot;: 553.0899999999999,
+          &quot;verifiers_combined_rss_mib&quot;: 1937.837,
+          &quot;worker_process_count&quot;: 3,
+          &quot;workers_combined_commit_mib&quot;: 2831.942,
+          &quot;workers_combined_rss_mib&quot;: 5934.888
+        },
+        &quot;gpu_vram_mib&quot;: 0.0,
+        &quot;l1_anchors_confirmed&quot;: 4,
+        &quot;l1_vbytes_per_settlement&quot;: 57.666666666666664,
+        &quot;live_verified_throughput_cps&quot;: 0.27200155280246463,
+        &quot;live_wall_secs&quot;: 44.1173952,
+        &quot;mean_fill&quot;: 3.0,
+        &quot;measured_cpu_hours&quot;: 0.09547743055555556,
+        &quot;measured_cpu_seconds&quot;: 343.71875,
+        &quot;operational_profile&quot;: &quot;bandwidth_first&quot;,
+        &quot;payout_ledger_digest_sha256&quot;: &quot;f7f97fd70ca451a8141b75a6d074208100e196cf43b445e8de2e966b2c52267b&quot;,
+        &quot;prewarmed_rungs&quot;: [
+          1,
+          2,
+          4
+        ],
+        &quot;run_id&quot;: &quot;MIXED_BANDWIDTH_K124&quot;,
+        &quot;runtime_cold_rung_swaps&quot;: 0,
+        &quot;settlements&quot;: 12,
+        &quot;threads_per_worker&quot;: 16,
+        &quot;total_bytes_per_settlement&quot;: 402036.5,
+        &quot;whir_bytes_per_settlement&quot;: 389936.5,
+        &quot;workers_p&quot;: 1,
+        &quot;workload_label&quot;: &quot;mixed_8ind_plus_4seq&quot;
+      }
+    ],
+    &quot;bitcoin_core_version&quot;: &quot;Bitcoin Core daemon version v31.1.0 bitcoind&quot;,
+    &quot;boundary&quot;: {
+      &quot;cpu_only_zero_gpu_vram&quot;: true,
+      &quot;historical_bundles_preserved&quot;: true,
+      &quot;operator_approval_granted&quot;: false,
+      &quot;rc_custody_boundary&quot;: {
+        &quot;bitvm3_onchain_verified&quot;: false,
+        &quot;custody_authorized&quot;: false,
+        &quot;mainnet_allowed&quot;: false,
+        &quot;offchain_whir_is_not_bitcoin_consensus&quot;: true,
+        &quot;output_binding_under_ecc_compromise_solved&quot;: false,
+        &quot;pq_application_auth_suite&quot;: &quot;ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum&quot;,
+        &quot;real_value_use_authorized&quot;: false,
+        &quot;relies_on_optimistic_challenger_liveness&quot;: true,
+        &quot;stock_consensus_verifies_pq_signatures&quot;: false,
+        &quot;stock_consensus_verifies_whir_proof&quot;: false,
+        &quot;testnet4_broadcast_disabled_pending_approval&quot;: true,
+        &quot;whir_layer1_interactive_min_bits&quot;: 100.36,
+        &quot;whir_layer2_rom_pow_min_bits&quot;: 113.6,
+        &quot;whir_layer3_quantum_bht_bits&quot;: 81.25,
+        &quot;whir_poseidon2_meets_128bit_pq_collision_bound&quot;: false,
+        &quot;whir_soundness_profile&quot;: &quot;r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)&quot;
+      },
+      &quot;rehearsal_date&quot;: &quot;2026-12-31&quot;,
+      &quot;synthetic_or_testnet_balances_only&quot;: true,
+      &quot;target_ready_date&quot;: &quot;2026-12-30&quot;,
+      &quot;testnet4_broadcast_locked&quot;: true
+    },
+    &quot;classification&quot;: &quot;ACTUAL_LIVE_BETA03_FROZEN_REGTEST&quot;,
+    &quot;delta_vs_beta02_pinned&quot;: [
+      {
+        &quot;beta02_cps&quot;: 0.1747,
+        &quot;beta02_l1_anchors&quot;: 8,
+        &quot;beta02_p50_ms&quot;: 6283.0,
+        &quot;beta02_peak_rss_mib&quot;: 1257.3,
+        &quot;beta02_whir_bytes&quot;: 1021713.0,
+        &quot;beta03_cps&quot;: 0.22959865492153597,
+        &quot;beta03_full_tree_commit_mib&quot;: 829.4689999999998,
+        &quot;beta03_full_tree_rss_mib&quot;: 1317.677,
+        &quot;beta03_l1_anchors&quot;: 8,
+        &quot;beta03_p50_ms&quot;: 9529.0,
+        &quot;beta03_whir_bytes&quot;: 1020757.0,
+        &quot;run_id&quot;: &quot;LOW_FALLBACK_K1&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2668,
+        &quot;beta02_l1_anchors&quot;: 8,
+        &quot;beta02_p50_ms&quot;: 5646.0,
+        &quot;beta02_peak_rss_mib&quot;: 2464.1,
+        &quot;beta02_whir_bytes&quot;: 1020713.0,
+        &quot;beta03_cps&quot;: 0.25603443151034955,
+        &quot;beta03_full_tree_commit_mib&quot;: 1285.699,
+        &quot;beta03_full_tree_rss_mib&quot;: 2529.624,
+        &quot;beta03_l1_anchors&quot;: 8,
+        &quot;beta03_p50_ms&quot;: 5145.5,
+        &quot;beta03_whir_bytes&quot;: 1020841.0,
+        &quot;run_id&quot;: &quot;LOW_LATENCY_P2&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2463,
+        &quot;beta02_l1_anchors&quot;: 7,
+        &quot;beta02_p50_ms&quot;: 6263.5,
+        &quot;beta02_peak_rss_mib&quot;: 6131.3,
+        &quot;beta02_whir_bytes&quot;: 903041.0,
+        &quot;beta03_cps&quot;: 0.23185514529837384,
+        &quot;beta03_full_tree_commit_mib&quot;: 3309.515,
+        &quot;beta03_full_tree_rss_mib&quot;: 6195.293999999999,
+        &quot;beta03_l1_anchors&quot;: 7,
+        &quot;beta03_p50_ms&quot;: 6819.0,
+        &quot;beta03_whir_bytes&quot;: 903829.0,
+        &quot;run_id&quot;: &quot;LOW_BANDWIDTH_K124&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2425,
+        &quot;beta02_l1_anchors&quot;: 12,
+        &quot;beta02_p50_ms&quot;: 12310.5,
+        &quot;beta02_peak_rss_mib&quot;: 1267.2,
+        &quot;beta02_whir_bytes&quot;: 1020773.0,
+        &quot;beta03_cps&quot;: 0.2171833257393072,
+        &quot;beta03_full_tree_commit_mib&quot;: 685.554,
+        &quot;beta03_full_tree_rss_mib&quot;: 1322.086,
+        &quot;beta03_l1_anchors&quot;: 12,
+        &quot;beta03_p50_ms&quot;: 16822.0,
+        &quot;beta03_whir_bytes&quot;: 1021671.6666666666,
+        &quot;run_id&quot;: &quot;MOD_FALLBACK_K1&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2792,
+        &quot;beta02_l1_anchors&quot;: 12,
+        &quot;beta02_p50_ms&quot;: 13550.5,
+        &quot;beta02_peak_rss_mib&quot;: 2475.2,
+        &quot;beta02_whir_bytes&quot;: 1021023.7,
+        &quot;beta03_cps&quot;: 0.3522295949910016,
+        &quot;beta03_full_tree_commit_mib&quot;: 1381.231,
+        &quot;beta03_full_tree_rss_mib&quot;: 2548.988,
+        &quot;beta03_l1_anchors&quot;: 12,
+        &quot;beta03_p50_ms&quot;: 7121.0,
+        &quot;beta03_whir_bytes&quot;: 1020591.6666666666,
+        &quot;run_id&quot;: &quot;MOD_LATENCY_P2&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2491,
+        &quot;beta02_l1_anchors&quot;: 5,
+        &quot;beta02_p50_ms&quot;: 20261.5,
+        &quot;beta02_peak_rss_mib&quot;: 8501.0,
+        &quot;beta02_whir_bytes&quot;: 460189.0,
+        &quot;beta03_cps&quot;: 0.2399226542145796,
+        &quot;beta03_full_tree_commit_mib&quot;: 3321.761,
+        &quot;beta03_full_tree_rss_mib&quot;: 8563.282000000001,
+        &quot;beta03_l1_anchors&quot;: 5,
+        &quot;beta03_p50_ms&quot;: 22815.0,
+        &quot;beta03_whir_bytes&quot;: 460045.0,
+        &quot;run_id&quot;: &quot;MOD_BANDWIDTH_K124&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2117,
+        &quot;beta02_l1_anchors&quot;: 12,
+        &quot;beta02_p50_ms&quot;: 24134.5,
+        &quot;beta02_peak_rss_mib&quot;: 1266.7,
+        &quot;beta02_whir_bytes&quot;: 1020991.7,
+        &quot;beta03_cps&quot;: 0.2738073093929091,
+        &quot;beta03_full_tree_commit_mib&quot;: 689.957,
+        &quot;beta03_full_tree_rss_mib&quot;: 1331.668,
+        &quot;beta03_l1_anchors&quot;: 12,
+        &quot;beta03_p50_ms&quot;: 17356.5,
+        &quot;beta03_whir_bytes&quot;: 1021170.3333333334,
+        &quot;run_id&quot;: &quot;BURST_FALLBACK_K1&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2654,
+        &quot;beta02_l1_anchors&quot;: 12,
+        &quot;beta02_p50_ms&quot;: 20408.5,
+        &quot;beta02_peak_rss_mib&quot;: 2477.8,
+        &quot;beta02_whir_bytes&quot;: 1020519.7,
+        &quot;beta03_cps&quot;: 0.3482044448970586,
+        &quot;beta03_full_tree_commit_mib&quot;: 1814.11,
+        &quot;beta03_full_tree_rss_mib&quot;: 2543.665,
+        &quot;beta03_l1_anchors&quot;: 12,
+        &quot;beta03_p50_ms&quot;: 13486.5,
+        &quot;beta03_whir_bytes&quot;: 1021701.0,
+        &quot;run_id&quot;: &quot;BURST_LATENCY_P2&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.3053,
+        &quot;beta02_l1_anchors&quot;: 12,
+        &quot;beta02_p50_ms&quot;: 21200.5,
+        &quot;beta02_peak_rss_mib&quot;: 4900.3,
+        &quot;beta02_whir_bytes&quot;: 1021367.7,
+        &quot;beta03_cps&quot;: 0.3630883884399943,
+        &quot;beta03_full_tree_commit_mib&quot;: 3594.7780000000002,
+        &quot;beta03_full_tree_rss_mib&quot;: 4967.872,
+        &quot;beta03_l1_anchors&quot;: 12,
+        &quot;beta03_p50_ms&quot;: 16686.0,
+        &quot;beta03_whir_bytes&quot;: 1021799.6666666666,
+        &quot;run_id&quot;: &quot;BURST_LATENCY_P4&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2821,
+        &quot;beta02_l1_anchors&quot;: 5,
+        &quot;beta02_p50_ms&quot;: 21897.5,
+        &quot;beta02_peak_rss_mib&quot;: 8496.7,
+        &quot;beta02_whir_bytes&quot;: 460858.3,
+        &quot;beta03_cps&quot;: 0.23206200266622995,
+        &quot;beta03_full_tree_commit_mib&quot;: 3110.703,
+        &quot;beta03_full_tree_rss_mib&quot;: 8568.469000000001,
+        &quot;beta03_l1_anchors&quot;: 5,
+        &quot;beta03_p50_ms&quot;: 29172.0,
+        &quot;beta03_whir_bytes&quot;: 460834.3333333333,
+        &quot;run_id&quot;: &quot;BURST_BANDWIDTH_K124&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.2415,
+        &quot;beta02_l1_anchors&quot;: 12,
+        &quot;beta02_p50_ms&quot;: 18805.5,
+        &quot;beta02_peak_rss_mib&quot;: 2479.0,
+        &quot;beta02_whir_bytes&quot;: 1021055.7,
+        &quot;beta03_cps&quot;: 0.29562806445895995,
+        &quot;beta03_full_tree_commit_mib&quot;: 1062.0900000000001,
+        &quot;beta03_full_tree_rss_mib&quot;: 2543.066,
+        &quot;beta03_l1_anchors&quot;: 12,
+        &quot;beta03_p50_ms&quot;: 13970.0,
+        &quot;beta03_whir_bytes&quot;: 1021111.6666666666,
+        &quot;run_id&quot;: &quot;MIXED_LATENCY_P2&quot;
+      },
+      {
+        &quot;beta02_cps&quot;: 0.278,
+        &quot;beta02_l1_anchors&quot;: 4,
+        &quot;beta02_p50_ms&quot;: 23180.5,
+        &quot;beta02_peak_rss_mib&quot;: 7901.7,
+        &quot;beta02_whir_bytes&quot;: 382263.7,
+        &quot;beta03_cps&quot;: 0.27200155280246463,
+        &quot;beta03_full_tree_commit_mib&quot;: 3440.0009999999997,
+        &quot;beta03_full_tree_rss_mib&quot;: 7978.056999999999,
+        &quot;beta03_l1_anchors&quot;: 4,
+        &quot;beta03_p50_ms&quot;: 23548.0,
+        &quot;beta03_whir_bytes&quot;: 389936.5,
+        &quot;run_id&quot;: &quot;MIXED_BANDWIDTH_K124&quot;
+      }
+    ],
+    &quot;frozen_workload_source&quot;: &quot;LIGHTNINGER-BETA-02 @ 5a582f435108f3509ae14d2f73bb73d5804de43b (rc02_live_frontier.csv, 12 arms, 4 arrival schedules)&quot;,
+    &quot;gpu_vram_used_mib&quot;: 0.0,
+    &quot;head_to_head_latency_vs_bandwidth&quot;: [
+      {
+        &quot;bandwidth_cps&quot;: 0.23185514529837384,
+        &quot;bandwidth_first_run_id&quot;: &quot;LOW_BANDWIDTH_K124&quot;,
+        &quot;bandwidth_full_tree_commit_mib&quot;: 3309.515,
+        &quot;bandwidth_full_tree_rss_mib&quot;: 6195.293999999999,
+        &quot;bandwidth_l1_anchors&quot;: 7,
+        &quot;bandwidth_p50_ms&quot;: 6819.0,
+        &quot;bandwidth_p95_ms&quot;: 10877.0,
+        &quot;bandwidth_whir_kb&quot;: 882.6455078125,
+        &quot;l1_anchor_reduction_x&quot;: 1.1428571428571428,
+        &quot;latency_cps&quot;: 0.25603443151034955,
+        &quot;latency_first_run_id&quot;: &quot;LOW_LATENCY_P2&quot;,
+        &quot;latency_full_tree_commit_mib&quot;: 1285.699,
+        &quot;latency_full_tree_rss_mib&quot;: 2529.624,
+        &quot;latency_l1_anchors&quot;: 8,
+        &quot;latency_p50_ms&quot;: 5145.5,
+        &quot;latency_p95_ms&quot;: 7249.0,
+        &quot;latency_whir_kb&quot;: 996.9150390625,
+        &quot;whir_bandwidth_reduction_x&quot;: 1.1294625421401614,
+        &quot;workload_label&quot;: &quot;low_sparse_8tx&quot;
+      },
+      {
+        &quot;bandwidth_cps&quot;: 0.2399226542145796,
+        &quot;bandwidth_first_run_id&quot;: &quot;MOD_BANDWIDTH_K124&quot;,
+        &quot;bandwidth_full_tree_commit_mib&quot;: 3321.761,
+        &quot;bandwidth_full_tree_rss_mib&quot;: 8563.282000000001,
+        &quot;bandwidth_l1_anchors&quot;: 5,
+        &quot;bandwidth_p50_ms&quot;: 22815.0,
+        &quot;bandwidth_p95_ms&quot;: 30153.0,
+        &quot;bandwidth_whir_kb&quot;: 449.2626953125,
+        &quot;l1_anchor_reduction_x&quot;: 2.4,
+        &quot;latency_cps&quot;: 0.3522295949910016,
+        &quot;latency_first_run_id&quot;: &quot;MOD_LATENCY_P2&quot;,
+        &quot;latency_full_tree_commit_mib&quot;: 1381.231,
+        &quot;latency_full_tree_rss_mib&quot;: 2548.988,
+        &quot;latency_l1_anchors&quot;: 12,
+        &quot;latency_p50_ms&quot;: 7121.0,
+        &quot;latency_p95_ms&quot;: 10499.0,
+        &quot;latency_whir_kb&quot;: 996.6715494791666,
+        &quot;whir_bandwidth_reduction_x&quot;: 2.2184605129208372,
+        &quot;workload_label&quot;: &quot;moderate_steady_12tx&quot;
+      },
+      {
+        &quot;bandwidth_cps&quot;: 0.23206200266622995,
+        &quot;bandwidth_first_run_id&quot;: &quot;BURST_BANDWIDTH_K124&quot;,
+        &quot;bandwidth_full_tree_commit_mib&quot;: 3110.703,
+        &quot;bandwidth_full_tree_rss_mib&quot;: 8568.469000000001,
+        &quot;bandwidth_l1_anchors&quot;: 5,
+        &quot;bandwidth_p50_ms&quot;: 29172.0,
+        &quot;bandwidth_p95_ms&quot;: 40668.0,
+        &quot;bandwidth_whir_kb&quot;: 450.0335286458333,
+        &quot;l1_anchor_reduction_x&quot;: 2.4,
+        &quot;latency_cps&quot;: 0.3482044448970586,
+        &quot;latency_first_run_id&quot;: &quot;BURST_LATENCY_P2&quot;,
+        &quot;latency_full_tree_commit_mib&quot;: 1814.11,
+        &quot;latency_full_tree_rss_mib&quot;: 2543.665,
+        &quot;latency_l1_anchors&quot;: 12,
+        &quot;latency_p50_ms&quot;: 13486.5,
+        &quot;latency_p95_ms&quot;: 22708.0,
+        &quot;latency_whir_kb&quot;: 997.7548828125,
+        &quot;whir_bandwidth_reduction_x&quot;: 2.2170678833969983,
+        &quot;workload_label&quot;: &quot;bursty_12tx_8x10cps&quot;
+      },
+      {
+        &quot;bandwidth_cps&quot;: 0.23206200266622995,
+        &quot;bandwidth_first_run_id&quot;: &quot;BURST_BANDWIDTH_K124&quot;,
+        &quot;bandwidth_full_tree_commit_mib&quot;: 3110.703,
+        &quot;bandwidth_full_tree_rss_mib&quot;: 8568.469000000001,
+        &quot;bandwidth_l1_anchors&quot;: 5,
+        &quot;bandwidth_p50_ms&quot;: 29172.0,
+        &quot;bandwidth_p95_ms&quot;: 40668.0,
+        &quot;bandwidth_whir_kb&quot;: 450.0335286458333,
+        &quot;l1_anchor_reduction_x&quot;: 2.4,
+        &quot;latency_cps&quot;: 0.3630883884399943,
+        &quot;latency_first_run_id&quot;: &quot;BURST_LATENCY_P4&quot;,
+        &quot;latency_full_tree_commit_mib&quot;: 3594.7780000000002,
+        &quot;latency_full_tree_rss_mib&quot;: 4967.872,
+        &quot;latency_l1_anchors&quot;: 12,
+        &quot;latency_p50_ms&quot;: 16686.0,
+        &quot;latency_p95_ms&quot;: 23355.0,
+        &quot;latency_whir_kb&quot;: 997.8512369791666,
+        &quot;whir_bandwidth_reduction_x&quot;: 2.2172819878148546,
+        &quot;workload_label&quot;: &quot;bursty_12tx_8x10cps&quot;
+      },
+      {
+        &quot;bandwidth_cps&quot;: 0.27200155280246463,
+        &quot;bandwidth_first_run_id&quot;: &quot;MIXED_BANDWIDTH_K124&quot;,
+        &quot;bandwidth_full_tree_commit_mib&quot;: 3440.0009999999997,
+        &quot;bandwidth_full_tree_rss_mib&quot;: 7978.056999999999,
+        &quot;bandwidth_l1_anchors&quot;: 4,
+        &quot;bandwidth_p50_ms&quot;: 23548.0,
+        &quot;bandwidth_p95_ms&quot;: 41543.0,
+        &quot;bandwidth_whir_kb&quot;: 380.79736328125,
+        &quot;l1_anchor_reduction_x&quot;: 3.0,
+        &quot;latency_cps&quot;: 0.29562806445895995,
+        &quot;latency_first_run_id&quot;: &quot;MIXED_LATENCY_P2&quot;,
+        &quot;latency_full_tree_commit_mib&quot;: 1062.0900000000001,
+        &quot;latency_full_tree_rss_mib&quot;: 2543.066,
+        &quot;latency_l1_anchors&quot;: 12,
+        &quot;latency_p50_ms&quot;: 13970.0,
+        &quot;latency_p95_ms&quot;: 37733.0,
+        &quot;latency_whir_kb&quot;: 997.1793619791666,
+        &quot;whir_bandwidth_reduction_x&quot;: 2.6186614145294596,
+        &quot;workload_label&quot;: &quot;mixed_8ind_plus_4seq&quot;
+      }
+    ],
+    &quot;pinned_refs&quot;: {
+      &quot;plonky3_commit&quot;: &quot;458ef546a251ab4d9d73c453d24a414334786ca0&quot;,
+      &quot;satshedgezero_beta01_commit&quot;: &quot;beb17f46c56cefab8d509496a1dad2bb52f80f50&quot;,
+      &quot;satshedgezero_beta02_commit&quot;: &quot;5a582f435108f3509ae14d2f73bb73d5804de43b&quot;,
+      &quot;satshedgezero_main_baseline&quot;: &quot;9e96ed39a5e96ffdb0e067a49f6c3435b56753d0&quot;,
+      &quot;satshedgezero_pq01_commit&quot;: &quot;72390d4004d141d9fa4d2bf202cbd76fea62317c&quot;,
+      &quot;satshedgezero_pq02_commit&quot;: &quot;3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8&quot;,
+      &quot;satshedgezero_whir_batch01_commit&quot;: &quot;c5671a89006cada8dfc0e0eb56a875d52d5598ec&quot;,
+      &quot;shrincvm09_sdk_guide_commit&quot;: &quot;275fca7c9560cc8ab9f06f8c3a378562269c4290&quot;,
+      &quot;spartan_whir_commit&quot;: &quot;14d6da4211eda59e65cfd0af5e2dcd89d523edc3&quot;
+    },
+    &quot;schema&quot;: &quot;lightninger-beta-03/frozen-perf-suite/v1&quot;,
+    &quot;total_wall_secs&quot;: 1263.6372049,
+    &quot;verifychain_level4&quot;: &quot;true&quot;
+  },
+  &quot;preflight&quot;: {
+    &quot;all_passed&quot;: true,
+    &quot;binary_audits&quot;: [
+      {
+        &quot;bytes&quot;: 3858432,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-batch01-worker&quot;,
+        &quot;sha256&quot;: &quot;71b348f2aac37c4328c2105fd70d2126d479b5809533c31cb6fcef8173a00ce3&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 2366976,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-batch01-verifier&quot;,
+        &quot;sha256&quot;: &quot;d26e72c57e3778f1c04a6514cf0a0e202cdbe5298bce4dbce3e8cffce76e57d4&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 2716160,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-rc-service&quot;,
+        &quot;sha256&quot;: &quot;bcdade7fa15db4f98b2864ff0916c34131e7687547f60f2a49b8d2c289c43768&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 1513472,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-rc-cli&quot;,
+        &quot;sha256&quot;: &quot;73eabb5486cbdbc8881dbeddd24eda8f1010c1f183fa6b485a959dd0d620c446&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 4253696,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-beta03&quot;,
+        &quot;sha256&quot;: &quot;c9d6e31374193cd2320aeb979e6c4a21cf6a87e3dd06b214639cfbb0f6ed2938&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      }
+    ],
+    &quot;bitcoind_version&quot;: &quot;Bitcoin Core daemon version v31.1.0 bitcoind&quot;,
+    &quot;boundary&quot;: {
+      &quot;cpu_only_zero_gpu_vram&quot;: true,
+      &quot;historical_bundles_preserved&quot;: true,
+      &quot;operator_approval_granted&quot;: false,
+      &quot;rc_custody_boundary&quot;: {
+        &quot;bitvm3_onchain_verified&quot;: false,
+        &quot;custody_authorized&quot;: false,
+        &quot;mainnet_allowed&quot;: false,
+        &quot;offchain_whir_is_not_bitcoin_consensus&quot;: true,
+        &quot;output_binding_under_ecc_compromise_solved&quot;: false,
+        &quot;pq_application_auth_suite&quot;: &quot;ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum&quot;,
+        &quot;real_value_use_authorized&quot;: false,
+        &quot;relies_on_optimistic_challenger_liveness&quot;: true,
+        &quot;stock_consensus_verifies_pq_signatures&quot;: false,
+        &quot;stock_consensus_verifies_whir_proof&quot;: false,
+        &quot;testnet4_broadcast_disabled_pending_approval&quot;: true,
+        &quot;whir_layer1_interactive_min_bits&quot;: 100.36,
+        &quot;whir_layer2_rom_pow_min_bits&quot;: 113.6,
+        &quot;whir_layer3_quantum_bht_bits&quot;: 81.25,
+        &quot;whir_poseidon2_meets_128bit_pq_collision_bound&quot;: false,
+        &quot;whir_soundness_profile&quot;: &quot;r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)&quot;
+      },
+      &quot;rehearsal_date&quot;: &quot;2026-12-31&quot;,
+      &quot;synthetic_or_testnet_balances_only&quot;: true,
+      &quot;target_ready_date&quot;: &quot;2026-12-30&quot;,
+      &quot;testnet4_broadcast_locked&quot;: true
+    },
+    &quot;checks&quot;: [
+      {
+        &quot;category&quot;: &quot;sponsor_config&quot;,
+        &quot;detail&quot;: &quot;regtest.sponsor_latency_first.json valid (network=regtest, profile=latency_first, rungs=[1], prewarm=2700 MiB &lt;= 4096 MiB, csv=6, gate=REGTEST_LOCAL_ISOLATED)&quot;,
+        &quot;id&quot;: &quot;CONFIG_REGTEST_SPONSOR_LATENCY_FIRST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;sponsor_config&quot;,
+        &quot;detail&quot;: &quot;regtest.sponsor_bandwidth_first.json valid (network=regtest, profile=bandwidth_first, rungs=[1, 2, 4], prewarm=9050 MiB &lt;= 10240 MiB, csv=6, gate=REGTEST_LOCAL_ISOLATED)&quot;,
+        &quot;id&quot;: &quot;CONFIG_REGTEST_SPONSOR_BANDWIDTH_FIRST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;sponsor_config&quot;,
+        &quot;detail&quot;: &quot;testnet4.sponsor_latency_first.json valid (network=testnet4, profile=latency_first, rungs=[1], prewarm=2700 MiB &lt;= 4096 MiB, csv=36, gate=LOCKED_PENDING_OPERATOR_APPROVAL)&quot;,
+        &quot;id&quot;: &quot;CONFIG_TESTNET4_SPONSOR_LATENCY_FIRST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;sponsor_config&quot;,
+        &quot;detail&quot;: &quot;testnet4.sponsor_bandwidth_first.json valid (network=testnet4, profile=bandwidth_first, rungs=[1, 2, 4], prewarm=9050 MiB &lt;= 10240 MiB, csv=36, gate=LOCKED_PENDING_OPERATOR_APPROVAL)&quot;,
+        &quot;id&quot;: &quot;CONFIG_TESTNET4_SPONSOR_BANDWIDTH_FIRST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;mainnet rejected fail-closed with FORBIDDEN_NETWORK&quot;,
+        &quot;id&quot;: &quot;HOSTILE_MAINNET_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;testnet4_broadcast_enabled=true rejected fail-closed with TESTNET4_BROADCAST_LOCKED&quot;,
+        &quot;id&quot;: &quot;HOSTILE_TESTNET4_BROADCAST_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;whir_profile_id=&#39;r2_f6_4_p24&#39; rejected fail-closed with SOUNDNESS_RELAXATION_BLOCKED&quot;,
+        &quot;id&quot;: &quot;HOSTILE_RELAXED_WHIR_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;allowed_rungs=[1,2,4,8] under 10240 MiB rejected fail-closed with ZERO_SWAP_RSS_EXCEEDED&quot;,
+        &quot;id&quot;: &quot;HOSTILE_K8_ZERO_SWAP_RSS_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;synthetic_balances_only=false rejected fail-closed with REAL_VALUE_PROHIBITED&quot;,
+        &quot;id&quot;: &quot;HOSTILE_REAL_VALUE_SYNTHETIC_FALSE_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;testnet4 dispute_csv_blocks=6 rejected fail-closed with TESTNET4_CSV_TOO_SHORT&quot;,
+        &quot;id&quot;: &quot;HOSTILE_TESTNET4_SHORT_CSV_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;hostile_config_gate&quot;,
+        &quot;detail&quot;: &quot;non-null operator_approval_token rejected fail-closed with OPERATOR_APPROVAL_TOKEN_LOCKED&quot;,
+        &quot;id&quot;: &quot;HOSTILE_OPERATOR_TOKEN_REJECTED&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;binary_integrity&quot;,
+        &quot;detail&quot;: &quot;shz-batch01-worker: bytes=3858432, sha256=71b348f2aac37c4328c2105fd70d2126d479b5809533c31cb6fcef8173a00ce3, cuda_dll_matches=0&quot;,
+        &quot;id&quot;: &quot;BINARY_AUDIT_SHZ_BATCH01_WORKER&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;binary_integrity&quot;,
+        &quot;detail&quot;: &quot;shz-batch01-verifier: bytes=2366976, sha256=d26e72c57e3778f1c04a6514cf0a0e202cdbe5298bce4dbce3e8cffce76e57d4, cuda_dll_matches=0&quot;,
+        &quot;id&quot;: &quot;BINARY_AUDIT_SHZ_BATCH01_VERIFIER&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;binary_integrity&quot;,
+        &quot;detail&quot;: &quot;shz-rc-service: bytes=2716160, sha256=bcdade7fa15db4f98b2864ff0916c34131e7687547f60f2a49b8d2c289c43768, cuda_dll_matches=0&quot;,
+        &quot;id&quot;: &quot;BINARY_AUDIT_SHZ_RC_SERVICE&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;binary_integrity&quot;,
+        &quot;detail&quot;: &quot;shz-rc-cli: bytes=1513472, sha256=73eabb5486cbdbc8881dbeddd24eda8f1010c1f183fa6b485a959dd0d620c446, cuda_dll_matches=0&quot;,
+        &quot;id&quot;: &quot;BINARY_AUDIT_SHZ_RC_CLI&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;binary_integrity&quot;,
+        &quot;detail&quot;: &quot;shz-beta03: bytes=4253696, sha256=c9d6e31374193cd2320aeb979e6c4a21cf6a87e3dd06b214639cfbb0f6ed2938, cuda_dll_matches=0&quot;,
+        &quot;id&quot;: &quot;BINARY_AUDIT_SHZ_BETA03&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;l1_runtime&quot;,
+        &quot;detail&quot;: &quot;verified Bitcoin Core version: Bitcoin Core daemon version v31.1.0 bitcoind&quot;,
+        &quot;id&quot;: &quot;BITCOIND_VERSION_31_1&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;host_resources&quot;,
+        &quot;detail&quot;: &quot;free_ram=771 MiB / total_ram=48248 MiB, free_commit=7617 MiB / total_commit=97400 MiB (latency_first_ready=true, bandwidth_first_ready=false)&quot;,
+        &quot;id&quot;: &quot;HOST_MEMORY_HEADROOM&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;historical_integrity&quot;,
+        &quot;detail&quot;: &quot;verified 11 BETA-02 historical artifacts (SHA-256 &amp; byte size exact)&quot;,
+        &quot;id&quot;: &quot;HISTORICAL_BETA02_MANIFEST&quot;,
+        &quot;passed&quot;: true
+      }
+    ],
+    &quot;host_free_commit_mib&quot;: 7617,
+    &quot;host_free_ram_mib&quot;: 771,
+    &quot;pinned_refs&quot;: {
+      &quot;plonky3_commit&quot;: &quot;458ef546a251ab4d9d73c453d24a414334786ca0&quot;,
+      &quot;satshedgezero_beta01_commit&quot;: &quot;beb17f46c56cefab8d509496a1dad2bb52f80f50&quot;,
+      &quot;satshedgezero_beta02_commit&quot;: &quot;5a582f435108f3509ae14d2f73bb73d5804de43b&quot;,
+      &quot;satshedgezero_main_baseline&quot;: &quot;9e96ed39a5e96ffdb0e067a49f6c3435b56753d0&quot;,
+      &quot;satshedgezero_pq01_commit&quot;: &quot;72390d4004d141d9fa4d2bf202cbd76fea62317c&quot;,
+      &quot;satshedgezero_pq02_commit&quot;: &quot;3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8&quot;,
+      &quot;satshedgezero_whir_batch01_commit&quot;: &quot;c5671a89006cada8dfc0e0eb56a875d52d5598ec&quot;,
+      &quot;shrincvm09_sdk_guide_commit&quot;: &quot;275fca7c9560cc8ab9f06f8c3a378562269c4290&quot;,
+      &quot;spartan_whir_commit&quot;: &quot;14d6da4211eda59e65cfd0af5e2dcd89d523edc3&quot;
+    },
+    &quot;schema&quot;: &quot;lightninger-beta-03/preflight-report/v1&quot;
+  },
+  &quot;regtest_demo&quot;: {
+    &quot;adversarial_disprove_txid&quot;: &quot;f207e5b68b132e33c023ba7113261560b69612650fd971a5924c5cc0df7d1cb7&quot;,
+    &quot;adversarial_slashed_asserter_rejected&quot;: true,
+    &quot;bitcoin_core_version&quot;: &quot;Bitcoin Core daemon version v31.1.0 bitcoind&quot;,
+    &quot;boundary&quot;: {
+      &quot;cpu_only_zero_gpu_vram&quot;: true,
+      &quot;historical_bundles_preserved&quot;: true,
+      &quot;operator_approval_granted&quot;: false,
+      &quot;rc_custody_boundary&quot;: {
+        &quot;bitvm3_onchain_verified&quot;: false,
+        &quot;custody_authorized&quot;: false,
+        &quot;mainnet_allowed&quot;: false,
+        &quot;offchain_whir_is_not_bitcoin_consensus&quot;: true,
+        &quot;output_binding_under_ecc_compromise_solved&quot;: false,
+        &quot;pq_application_auth_suite&quot;: &quot;ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum&quot;,
+        &quot;real_value_use_authorized&quot;: false,
+        &quot;relies_on_optimistic_challenger_liveness&quot;: true,
+        &quot;stock_consensus_verifies_pq_signatures&quot;: false,
+        &quot;stock_consensus_verifies_whir_proof&quot;: false,
+        &quot;testnet4_broadcast_disabled_pending_approval&quot;: true,
+        &quot;whir_layer1_interactive_min_bits&quot;: 100.36,
+        &quot;whir_layer2_rom_pow_min_bits&quot;: 113.6,
+        &quot;whir_layer3_quantum_bht_bits&quot;: 81.25,
+        &quot;whir_poseidon2_meets_128bit_pq_collision_bound&quot;: false,
+        &quot;whir_soundness_profile&quot;: &quot;r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)&quot;
+      },
+      &quot;rehearsal_date&quot;: &quot;2026-12-31&quot;,
+      &quot;synthetic_or_testnet_balances_only&quot;: true,
+      &quot;target_ready_date&quot;: &quot;2026-12-30&quot;,
+      &quot;testnet4_broadcast_locked&quot;: true
+    },
+    &quot;broken_state_binding_rejected_422&quot;: true,
+    &quot;classification&quot;: &quot;ACTUAL_LIVE_REGTEST_SETTLEMENT_DEMO&quot;,
+    &quot;cli_replay_audit_passed&quot;: true,
+    &quot;cli_replay_batches_verified&quot;: 4,
+    &quot;cross_restart_replay_rejected_409&quot;: true,
+    &quot;final_seq8_state_root_hex&quot;: &quot;f1ebf17e9b18a4fc3914c10e64309478e3dd0aac7491ffb78c7af643ebe54124&quot;,
+    &quot;funding_txid&quot;: &quot;e2bfe013dbdb73052869c25d3220a3c5432a58950b8240f463a96c42f07ad31e&quot;,
+    &quot;gpu_vram_used_mib&quot;: 0.0,
+    &quot;honest_channel_id&quot;: &quot;CH_BETA03_SPONSOR_01&quot;,
+    &quot;honest_csv6_assertion_txid&quot;: &quot;e29e5c6f794b9552f2229114bbe55c59a4fd78d1fc45e6a4a3d2a2e5be7ca2f2&quot;,
+    &quot;honest_csv6_final_payout_txid&quot;: &quot;de09db02aef1fd664ac3b0bc23c042191560080b08b2bfb937e8f5c9a8eeea21&quot;,
+    &quot;honest_csv6_premature_rejected&quot;: true,
+    &quot;honest_csv6_reorg_recovered&quot;: true,
+    &quot;honest_csv6_total_vbytes&quot;: 429,
+    &quot;honest_csv6_wrong_preimage_rejected&quot;: true,
+    &quot;independent_batch_settlements&quot;: 4,
+    &quot;payout_ledger_conservation_exact&quot;: true,
+    &quot;payout_ledger_digest_sha256&quot;: &quot;0859bb4afc1b7bbcba1ee6f987b4d24ae68b777729a38583e26e7394cea74114&quot;,
+    &quot;payout_ledger_entries_count&quot;: 12,
+    &quot;payout_ledger_max_abs_delta_sats&quot;: 0,
+    &quot;pinned_refs&quot;: {
+      &quot;plonky3_commit&quot;: &quot;458ef546a251ab4d9d73c453d24a414334786ca0&quot;,
+      &quot;satshedgezero_beta01_commit&quot;: &quot;beb17f46c56cefab8d509496a1dad2bb52f80f50&quot;,
+      &quot;satshedgezero_beta02_commit&quot;: &quot;5a582f435108f3509ae14d2f73bb73d5804de43b&quot;,
+      &quot;satshedgezero_main_baseline&quot;: &quot;9e96ed39a5e96ffdb0e067a49f6c3435b56753d0&quot;,
+      &quot;satshedgezero_pq01_commit&quot;: &quot;72390d4004d141d9fa4d2bf202cbd76fea62317c&quot;,
+      &quot;satshedgezero_pq02_commit&quot;: &quot;3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8&quot;,
+      &quot;satshedgezero_whir_batch01_commit&quot;: &quot;c5671a89006cada8dfc0e0eb56a875d52d5598ec&quot;,
+      &quot;shrincvm09_sdk_guide_commit&quot;: &quot;275fca7c9560cc8ab9f06f8c3a378562269c4290&quot;,
+      &quot;spartan_whir_commit&quot;: &quot;14d6da4211eda59e65cfd0af5e2dcd89d523edc3&quot;
+    },
+    &quot;recovered_pending_wal_items&quot;: 1,
+    &quot;rollback_fallback_digest_exact&quot;: true,
+    &quot;rollback_ready&quot;: true,
+    &quot;runtime_cold_rung_swaps&quot;: 0,
+    &quot;schema&quot;: &quot;lightninger-beta-03/regtest-settlement-demo/v1&quot;,
+    &quot;sequential_steps_committed&quot;: 8,
+    &quot;steps&quot;: [
+      {
+        &quot;elapsed_ms&quot;: 95507.2374,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;boot_regtest_fund_channel_and_start_service&quot;,
+        &quot;step_number&quot;: 1,
+        &quot;summary&quot;: &quot;Bitcoin Core daemon version v31.1.0 bitcoind | funded CH_BETA03_SPONSOR_01 (200,000 sats, txid=e2bfe013dbdb7305...) | BandwidthFirst K=1/2/4 pre-warmed&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 42993.6023,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;settle_independent_k4_and_sequential_seq0_to_4&quot;,
+        &quot;step_number&quot;: 2,
+        &quot;summary&quot;: &quot;4 independent (IND_01..IND_04) + 4 sequential (seq 0-&gt;4) committed | swaps=0 | rungs={\&quot;4\&quot;:2}&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 70747.8681,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;crash_wal_recovery_replay_guards_and_seq5_to_8&quot;,
+        &quot;step_number&quot;: 3,
+        &quot;summary&quot;: &quot;recovered_pending=1 | 409 replay rejected | 422 tampered old_state_root rejected | seq 5-&gt;8 committed (root=f1ebf17e9b18a4fc...)&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 8200.6124,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;honest_csv6_optimistic_close_and_reorg_recovery&quot;,
+        &quot;step_number&quot;: 4,
+        &quot;summary&quot;: &quot;CSV(6) closed (429 vB, final_txid=de09db02aef1fd66...) | premature_rejected=true | wrong_preimage_rejected=true | reorg_recovered=true | phase=final_settled&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 1151.4481999999998,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;adversarial_disprove_slash_ch_beta03_disprove_02&quot;,
+        &quot;step_number&quot;: 5,
+        &quot;summary&quot;: &quot;CH_BETA03_DISPROVE_02 slashed (txid=f207e5b68b132e33..., 150 vB) | slashed_asserter_timeout_accepted=false&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 31046.7336,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;independent_offline_cli_replay_audit&quot;,
+        &quot;step_number&quot;: 6,
+        &quot;summary&quot;: &quot;4/4 batches cold-verified | DA blobs intact | ledger digest=0859bb4afc1b7bbc... (delta=0 sats)&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 39701.6193,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;executable_rollback_plan_and_k1_fallback_boot&quot;,
+        &quot;step_number&quot;: 7,
+        &quot;summary&quot;: &quot;rollback_ready=true | booted emergency_fallback.json (K=1) on archive | ledger digest bit-exact (0859bb4afc1b7bbc...)&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 279.325,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;bitcoin_core_verifychain_level4_both_nodes&quot;,
+        &quot;step_number&quot;: 8,
+        &quot;summary&quot;: &quot;verifychain(4, 0) anchors=true | csv6=true&quot;
+      }
+    ],
+    &quot;total_wall_secs&quot;: 290.0781489,
+    &quot;verifychain_level4_anchors&quot;: &quot;true&quot;,
+    &quot;verifychain_level4_csv6&quot;: &quot;true&quot;
+  },
+  &quot;release_boundary&quot;: {
+    &quot;cpu_only_zero_gpu_vram&quot;: true,
+    &quot;historical_bundles_preserved&quot;: true,
+    &quot;operator_approval_granted&quot;: false,
+    &quot;rc_custody_boundary&quot;: {
+      &quot;bitvm3_onchain_verified&quot;: false,
+      &quot;custody_authorized&quot;: false,
+      &quot;mainnet_allowed&quot;: false,
+      &quot;offchain_whir_is_not_bitcoin_consensus&quot;: true,
+      &quot;output_binding_under_ecc_compromise_solved&quot;: false,
+      &quot;pq_application_auth_suite&quot;: &quot;ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum&quot;,
+      &quot;real_value_use_authorized&quot;: false,
+      &quot;relies_on_optimistic_challenger_liveness&quot;: true,
+      &quot;stock_consensus_verifies_pq_signatures&quot;: false,
+      &quot;stock_consensus_verifies_whir_proof&quot;: false,
+      &quot;testnet4_broadcast_disabled_pending_approval&quot;: true,
+      &quot;whir_layer1_interactive_min_bits&quot;: 100.36,
+      &quot;whir_layer2_rom_pow_min_bits&quot;: 113.6,
+      &quot;whir_layer3_quantum_bht_bits&quot;: 81.25,
+      &quot;whir_poseidon2_meets_128bit_pq_collision_bound&quot;: false,
+      &quot;whir_soundness_profile&quot;: &quot;r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)&quot;
+    },
+    &quot;rehearsal_date&quot;: &quot;2026-12-31&quot;,
+    &quot;synthetic_or_testnet_balances_only&quot;: true,
+    &quot;target_ready_date&quot;: &quot;2026-12-30&quot;,
+    &quot;testnet4_broadcast_locked&quot;: true
+  },
+  &quot;release_gate&quot;: {
+    &quot;all_gates_passed&quot;: true,
+    &quot;binary_audits&quot;: [
+      {
+        &quot;bytes&quot;: 3858432,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-batch01-worker&quot;,
+        &quot;sha256&quot;: &quot;71b348f2aac37c4328c2105fd70d2126d479b5809533c31cb6fcef8173a00ce3&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 2366976,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-batch01-verifier&quot;,
+        &quot;sha256&quot;: &quot;d26e72c57e3778f1c04a6514cf0a0e202cdbe5298bce4dbce3e8cffce76e57d4&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 2716160,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-rc-service&quot;,
+        &quot;sha256&quot;: &quot;bcdade7fa15db4f98b2864ff0916c34131e7687547f60f2a49b8d2c289c43768&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 1513472,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-rc-cli&quot;,
+        &quot;sha256&quot;: &quot;73eabb5486cbdbc8881dbeddd24eda8f1010c1f183fa6b485a959dd0d620c446&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      },
+      {
+        &quot;bytes&quot;: 4253696,
+        &quot;cuda_dll_matches&quot;: 0,
+        &quot;name&quot;: &quot;shz-beta03&quot;,
+        &quot;sha256&quot;: &quot;c9d6e31374193cd2320aeb979e6c4a21cf6a87e3dd06b214639cfbb0f6ed2938&quot;,
+        &quot;zero_cuda_verified&quot;: true
+      }
+    ],
+    &quot;boundary&quot;: {
+      &quot;cpu_only_zero_gpu_vram&quot;: true,
+      &quot;historical_bundles_preserved&quot;: true,
+      &quot;operator_approval_granted&quot;: false,
+      &quot;rc_custody_boundary&quot;: {
+        &quot;bitvm3_onchain_verified&quot;: false,
+        &quot;custody_authorized&quot;: false,
+        &quot;mainnet_allowed&quot;: false,
+        &quot;offchain_whir_is_not_bitcoin_consensus&quot;: true,
+        &quot;output_binding_under_ecc_compromise_solved&quot;: false,
+        &quot;pq_application_auth_suite&quot;: &quot;ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum&quot;,
+        &quot;real_value_use_authorized&quot;: false,
+        &quot;relies_on_optimistic_challenger_liveness&quot;: true,
+        &quot;stock_consensus_verifies_pq_signatures&quot;: false,
+        &quot;stock_consensus_verifies_whir_proof&quot;: false,
+        &quot;testnet4_broadcast_disabled_pending_approval&quot;: true,
+        &quot;whir_layer1_interactive_min_bits&quot;: 100.36,
+        &quot;whir_layer2_rom_pow_min_bits&quot;: 113.6,
+        &quot;whir_layer3_quantum_bht_bits&quot;: 81.25,
+        &quot;whir_poseidon2_meets_128bit_pq_collision_bound&quot;: false,
+        &quot;whir_soundness_profile&quot;: &quot;r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)&quot;
+      },
+      &quot;rehearsal_date&quot;: &quot;2026-12-31&quot;,
+      &quot;synthetic_or_testnet_balances_only&quot;: true,
+      &quot;target_ready_date&quot;: &quot;2026-12-30&quot;,
+      &quot;testnet4_broadcast_locked&quot;: true
+    },
+    &quot;gates&quot;: [
+      {
+        &quot;category&quot;: &quot;historical_integrity&quot;,
+        &quot;detail&quot;: &quot;verified 11 BETA-02 historical artifacts (SHA-256 &amp; byte size exact)&quot;,
+        &quot;id&quot;: &quot;GATE1_HISTORICAL_BETA02_MANIFEST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;binary_integrity&quot;,
+        &quot;detail&quot;: &quot;verified 5/5 release binaries with 0 CUDA DLL imports&quot;,
+        &quot;id&quot;: &quot;GATE2_ZERO_CUDA_BINARIES&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;network_gate&quot;,
+        &quot;detail&quot;: &quot;testnet4.sponsor_latency_first.json: live shz-rc-service refused Testnet4 live broadcast fail-closed with exit=4&quot;,
+        &quot;id&quot;: &quot;GATE3_TESTNET4_SERVICE_EXIT4_TESTNET4_SPONSOR_LATENCY_FIRST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;network_gate&quot;,
+        &quot;detail&quot;: &quot;testnet4.sponsor_bandwidth_first.json: live shz-rc-service refused Testnet4 live broadcast fail-closed with exit=4&quot;,
+        &quot;id&quot;: &quot;GATE3_TESTNET4_SERVICE_EXIT4_TESTNET4_SPONSOR_BANDWIDTH_FIRST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;beta03_receipts&quot;,
+        &quot;detail&quot;: &quot;beta03_preflight_receipt.json verified cleanly (boundaries intact, zero local paths)&quot;,
+        &quot;id&quot;: &quot;GATE4_RECEIPT_BETA03_PREFLIGHT_RECEIPT&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;beta03_receipts&quot;,
+        &quot;detail&quot;: &quot;beta03_settlement_demo_regtest.json verified cleanly (boundaries intact, zero local paths)&quot;,
+        &quot;id&quot;: &quot;GATE4_RECEIPT_BETA03_SETTLEMENT_DEMO_REGTEST&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;beta03_receipts&quot;,
+        &quot;detail&quot;: &quot;beta03_settlement_demo_testnet4_dryrun.json verified cleanly (boundaries intact, zero local paths)&quot;,
+        &quot;id&quot;: &quot;GATE4_RECEIPT_BETA03_SETTLEMENT_DEMO_TESTNET4_DRYRUN&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;beta03_receipts&quot;,
+        &quot;detail&quot;: &quot;beta03_perf_frozen_receipt.json verified cleanly (boundaries intact, zero local paths)&quot;,
+        &quot;id&quot;: &quot;GATE4_RECEIPT_BETA03_PERF_FROZEN_RECEIPT&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;beta03_receipts&quot;,
+        &quot;detail&quot;: &quot;beta03_perf_frozen_frontier.csv verified cleanly (12 data rows, zero cold swaps, zero local paths)&quot;,
+        &quot;id&quot;: &quot;GATE4_RECEIPT_BETA03_PERF_FROZEN_FRONTIER_CSV&quot;,
+        &quot;passed&quot;: true
+      },
+      {
+        &quot;category&quot;: &quot;beta03_receipts&quot;,
+        &quot;detail&quot;: &quot;beta03_sponsor_dashboard.html verified cleanly (128037 bytes, non-custodial boundary present, zero local paths)&quot;,
+        &quot;id&quot;: &quot;GATE4_RECEIPT_BETA03_SPONSOR_DASHBOARD_HTML&quot;,
+        &quot;passed&quot;: true
+      }
+    ],
+    &quot;historical_beta02_files_verified&quot;: 11,
+    &quot;pinned_refs&quot;: {
+      &quot;plonky3_commit&quot;: &quot;458ef546a251ab4d9d73c453d24a414334786ca0&quot;,
+      &quot;satshedgezero_beta01_commit&quot;: &quot;beb17f46c56cefab8d509496a1dad2bb52f80f50&quot;,
+      &quot;satshedgezero_beta02_commit&quot;: &quot;5a582f435108f3509ae14d2f73bb73d5804de43b&quot;,
+      &quot;satshedgezero_main_baseline&quot;: &quot;9e96ed39a5e96ffdb0e067a49f6c3435b56753d0&quot;,
+      &quot;satshedgezero_pq01_commit&quot;: &quot;72390d4004d141d9fa4d2bf202cbd76fea62317c&quot;,
+      &quot;satshedgezero_pq02_commit&quot;: &quot;3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8&quot;,
+      &quot;satshedgezero_whir_batch01_commit&quot;: &quot;c5671a89006cada8dfc0e0eb56a875d52d5598ec&quot;,
+      &quot;shrincvm09_sdk_guide_commit&quot;: &quot;275fca7c9560cc8ab9f06f8c3a378562269c4290&quot;,
+      &quot;spartan_whir_commit&quot;: &quot;14d6da4211eda59e65cfd0af5e2dcd89d523edc3&quot;
+    },
+    &quot;schema&quot;: &quot;lightninger-beta-03/release-gate-report/v1&quot;,
+    &quot;testnet4_service_gate_exits&quot;: [
+      [
+        &quot;testnet4.sponsor_latency_first.json&quot;,
+        4
+      ],
+      [
+        &quot;testnet4.sponsor_bandwidth_first.json&quot;,
+        4
+      ]
+    ]
+  },
+  &quot;testnet4_dryrun&quot;: {
+    &quot;boundary&quot;: {
+      &quot;cpu_only_zero_gpu_vram&quot;: true,
+      &quot;historical_bundles_preserved&quot;: true,
+      &quot;operator_approval_granted&quot;: false,
+      &quot;rc_custody_boundary&quot;: {
+        &quot;bitvm3_onchain_verified&quot;: false,
+        &quot;custody_authorized&quot;: false,
+        &quot;mainnet_allowed&quot;: false,
+        &quot;offchain_whir_is_not_bitcoin_consensus&quot;: true,
+        &quot;output_binding_under_ecc_compromise_solved&quot;: false,
+        &quot;pq_application_auth_suite&quot;: &quot;ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum&quot;,
+        &quot;real_value_use_authorized&quot;: false,
+        &quot;relies_on_optimistic_challenger_liveness&quot;: true,
+        &quot;stock_consensus_verifies_pq_signatures&quot;: false,
+        &quot;stock_consensus_verifies_whir_proof&quot;: false,
+        &quot;testnet4_broadcast_disabled_pending_approval&quot;: true,
+        &quot;whir_layer1_interactive_min_bits&quot;: 100.36,
+        &quot;whir_layer2_rom_pow_min_bits&quot;: 113.6,
+        &quot;whir_layer3_quantum_bht_bits&quot;: 81.25,
+        &quot;whir_poseidon2_meets_128bit_pq_collision_bound&quot;: false,
+        &quot;whir_soundness_profile&quot;: &quot;r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)&quot;
+      },
+      &quot;rehearsal_date&quot;: &quot;2026-12-31&quot;,
+      &quot;synthetic_or_testnet_balances_only&quot;: true,
+      &quot;target_ready_date&quot;: &quot;2026-12-30&quot;,
+      &quot;testnet4_broadcast_locked&quot;: true
+    },
+    &quot;broadcast_attempted&quot;: false,
+    &quot;classification&quot;: &quot;CONTROLLED_TESTNET4_DRY_RUN_NO_BROADCAST&quot;,
+    &quot;dispute_csv_blocks&quot;: 36,
+    &quot;funding_p2wsh_script_bytes&quot;: 71,
+    &quot;gpu_vram_used_mib&quot;: 0.0,
+    &quot;live_network_gate_blockers&quot;: [
+      {
+        &quot;blocker_id&quot;: &quot;TN4-GATE-01&quot;,
+        &quot;category&quot;: &quot;governance_operator_approval&quot;,
+        &quot;description&quot;: &quot;Explicit human operator deployment approval has not been granted; both testnet4_broadcast_enabled and testnet4_deployment_approved remain false and shz-rc-service fails closed with exit code 4 on network=&#39;testnet4&#39;.&quot;,
+        &quot;exit_criterion&quot;: &quot;Recorded human operator sign-off authorizing controlled synthetic-balance Testnet4 rehearsal with explicit value caps (&lt;= 5,000,000 sats) and rollback authority.&quot;,
+        &quot;severity&quot;: &quot;BLOCKER&quot;
+      },
+      {
+        &quot;blocker_id&quot;: &quot;TN4-GATE-02&quot;,
+        &quot;category&quot;: &quot;bitcoin_core_infrastructure&quot;,
+        &quot;description&quot;: &quot;Dedicated synced Bitcoin Core v31.1+ Testnet4 node (-testnet4 -txindex=1 -acceptnonstdtxn=0) with authenticated RPC credentials is not provisioned for this zero-broadcast dry run.&quot;,
+        &quot;exit_criterion&quot;: &quot;Fully synced Bitcoin Core v31.1+ Testnet4 node passing getblockchaininfo (chain=&#39;testnet4&#39;, initialblockdownload=false, blocks==headers) and verifychain checks over authenticated loopback/private RPC.&quot;,
+        &quot;severity&quot;: &quot;BLOCKER&quot;
+      },
+      {
+        &quot;blocker_id&quot;: &quot;TN4-GATE-03&quot;,
+        &quot;category&quot;: &quot;funding_utxo_hygiene&quot;,
+        &quot;description&quot;: &quot;Only synthetic unfunded outpoints were exercised in the dry run; no faucet-only Testnet4 tBTC funding UTXOs have been provisioned or isolated from real-value wallets.&quot;,
+        &quot;exit_criterion&quot;: &quot;Dedicated faucet-only Testnet4 wallet holding confirmed tBTC UTXOs strictly bounded below the 5,000,000 sat per-channel rehearsal cap (mainnet_allowed=false, real_value_use_authorized=false).&quot;,
+        &quot;severity&quot;: &quot;BLOCKER&quot;
+      },
+      {
+        &quot;blocker_id&quot;: &quot;TN4-GATE-04&quot;,
+        &quot;category&quot;: &quot;watchtower_liveness_and_cpfp&quot;,
+        &quot;description&quot;: &quot;Optimistic disprove safety depends on active challenger/watchtower liveness (relies_on_optimistic_challenger_liveness=true); multi-host watchtower redundancy and CSV&gt;=36 CPFP fee-bumping under Testnet4 mempool variance are not yet live-rehearsed.&quot;,
+        &quot;exit_criterion&quot;: &quot;At least two independent watchtower/challenger hosts verified against live Testnet4 CSV&gt;=36 challenge escrows with successful CPFP anchor bumping and sub-window disprove slash confirmation.&quot;,
+        &quot;severity&quot;: &quot;BLOCKER&quot;
+      },
+      {
+        &quot;blocker_id&quot;: &quot;TN4-GATE-05&quot;,
+        &quot;category&quot;: &quot;network_transport_security&quot;,
+        &quot;description&quot;: &quot;shz-rc-service serves plaintext HTTP/1.1 strictly on 127.0.0.1 loopback; exposing operator or submission endpoints off-loopback without authenticated transport would allow MITM interception and submission flooding.&quot;,
+        &quot;exit_criterion&quot;: &quot;Keep service strictly loopback-bound or terminate non-loopback traffic behind a hardened hybrid PQ-TLS (X25519MLKEM768) mTLS reverse proxy with client certificate pinning and rate limits.&quot;,
+        &quot;severity&quot;: &quot;BLOCKER&quot;
+      }
+    ],
+    &quot;live_network_gate_status&quot;: &quot;LOCKED_FAIL_CLOSED_PENDING_OPERATOR_APPROVAL&quot;,
+    &quot;network&quot;: &quot;testnet4&quot;,
+    &quot;network_genesis_hash_hex&quot;: &quot;00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043&quot;,
+    &quot;op_return_checkpoint_hex&quot;: &quot;53485a5243303200010d2abd5a33f589a64e8d7a950cad2dc3f11425ed9825b43fb8387b7c2851c9&quot;,
+    &quot;operator_approval_granted&quot;: false,
+    &quot;optimistic_challenge_script_bytes&quot;: 112,
+    &quot;payout_conservation_exact&quot;: true,
+    &quot;pinned_refs&quot;: {
+      &quot;plonky3_commit&quot;: &quot;458ef546a251ab4d9d73c453d24a414334786ca0&quot;,
+      &quot;satshedgezero_beta01_commit&quot;: &quot;beb17f46c56cefab8d509496a1dad2bb52f80f50&quot;,
+      &quot;satshedgezero_beta02_commit&quot;: &quot;5a582f435108f3509ae14d2f73bb73d5804de43b&quot;,
+      &quot;satshedgezero_main_baseline&quot;: &quot;9e96ed39a5e96ffdb0e067a49f6c3435b56753d0&quot;,
+      &quot;satshedgezero_pq01_commit&quot;: &quot;72390d4004d141d9fa4d2bf202cbd76fea62317c&quot;,
+      &quot;satshedgezero_pq02_commit&quot;: &quot;3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8&quot;,
+      &quot;satshedgezero_whir_batch01_commit&quot;: &quot;c5671a89006cada8dfc0e0eb56a875d52d5598ec&quot;,
+      &quot;shrincvm09_sdk_guide_commit&quot;: &quot;275fca7c9560cc8ab9f06f8c3a378562269c4290&quot;,
+      &quot;spartan_whir_commit&quot;: &quot;14d6da4211eda59e65cfd0af5e2dcd89d523edc3&quot;
+    },
+    &quot;pq_mldsa44_cosigned&quot;: true,
+    &quot;pq_oracle_3of5_verified&quot;: true,
+    &quot;schema&quot;: &quot;lightninger-beta-03/testnet4-dry-run/v1&quot;,
+    &quot;service_gate_bandwidth_first_exit_code&quot;: 4,
+    &quot;service_gate_latency_first_exit_code&quot;: 4,
+    &quot;service_gate_refused_both_fail_closed&quot;: true,
+    &quot;steps&quot;: [
+      {
+        &quot;elapsed_ms&quot;: 69.4794,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;testnet4_config_audit_and_service_gate_exit4&quot;,
+        &quot;step_number&quot;: 1,
+        &quot;summary&quot;: &quot;both testnet4 sponsor configs validated (broadcast_enabled=false, deployment_approved=false) | shz-rc-service refused both fail-closed (exit=4, exit=4)&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 12.7668,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;build_and_verify_testnet4_pq_contracts&quot;,
+        &quot;step_number&quot;: 2,
+        &quot;summary&quot;: &quot;2 synthetic Testnet4 contracts (200,000 sats each &lt;= 5,000,000 sat cap, CSV=36, genesis=00000000da84f2ba...) | ML-DSA-44 + 3-of-5 PQ oracle verified&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 21189.571699999997,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;whir_k2_prove_and_cold_verify_testnet4_batch&quot;,
+        &quot;step_number&quot;: 3,
+        &quot;summary&quot;: &quot;r1_f6_4_p16 K=2 m=2 proved (7453.2 ms, 1098490 B SHZW01) &amp; cold-verified (exit=0, accepted=true, applied=2, 3911.8 ms)&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 1.6367,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;build_testnet4_scripts_opreturn_and_verify_conservation&quot;,
+        &quot;step_number&quot;: 4,
+        &quot;summary&quot;: &quot;OP_RETURN 40B (SHZRC02\\0 + ckpt) | funding P2WSH=71 B | CSV(36) challenge=112 B | payout conservation exact (delta=0 sats, broadcast_attempted=false)&quot;
+      },
+      {
+        &quot;elapsed_ms&quot;: 0.2457,
+        &quot;passed&quot;: true,
+        &quot;stage&quot;: &quot;enumerate_testnet4_live_network_gate_blockers&quot;,
+        &quot;step_number&quot;: 5,
+        &quot;summary&quot;: &quot;5 explicit live-network gate blockers recorded (TN4-GATE-01..TN4-GATE-05); live Testnet4 broadcast remains LOCKED&quot;
+      }
+    ],
+    &quot;synthetic_balances_only&quot;: true,
+    &quot;testnet4_broadcast_enabled&quot;: false,
+    &quot;whir_active_count&quot;: 2,
+    &quot;whir_batch_k&quot;: 2,
+    &quot;whir_cold_verify_accepted&quot;: true,
+    &quot;whir_cold_verify_exit_code&quot;: 0,
+    &quot;whir_cold_verify_ms&quot;: 3911.7985,
+    &quot;whir_envelope_bytes&quot;: 1098490,
+    &quot;whir_profile_id&quot;: &quot;r1_f6_4_p16&quot;,
+    &quot;whir_prove_ms&quot;: 7453.2416,
+    &quot;whir_vk_sha256&quot;: &quot;ef2a280bdc82fcb716a3aad5064ccea5a0ee6d5ed2c56bec8e3dad0a9b3149fd&quot;
+  }
+}</pre>
+    </details>
+  </section>
+
+  <div class="footer">
+    <span>Lineage Pins: <code>BETA-02@5a582f435108...</code> &middot; <code>SHRINCVM-09@275fca7c9560...</code> &middot; <code>spartan-whir@14d6da4211ed...</code> &middot; <code>Plonky3@458ef546a251...</code></span>
+    <span><code>LIGHTNINGER-BETA-03</code> &middot; Offline Sponsor Bundle &middot; Zero External Assets</span>
+  </div>
+</div>
+</body>
+</html>

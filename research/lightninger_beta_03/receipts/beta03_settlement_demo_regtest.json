@@ -1,0 +1,130 @@
+{
+  "schema": "lightninger-beta-03/regtest-settlement-demo/v1",
+  "classification": "ACTUAL_LIVE_REGTEST_SETTLEMENT_DEMO",
+  "bitcoin_core_version": "Bitcoin Core daemon version v31.1.0 bitcoind",
+  "verifychain_level4_anchors": "true",
+  "verifychain_level4_csv6": "true",
+  "honest_channel_id": "CH_BETA03_SPONSOR_01",
+  "funding_txid": "e2bfe013dbdb73052869c25d3220a3c5432a58950b8240f463a96c42f07ad31e",
+  "independent_batch_settlements": 4,
+  "sequential_steps_committed": 8,
+  "recovered_pending_wal_items": 1,
+  "cross_restart_replay_rejected_409": true,
+  "broken_state_binding_rejected_422": true,
+  "final_seq8_state_root_hex": "f1ebf17e9b18a4fc3914c10e64309478e3dd0aac7491ffb78c7af643ebe54124",
+  "honest_csv6_assertion_txid": "e29e5c6f794b9552f2229114bbe55c59a4fd78d1fc45e6a4a3d2a2e5be7ca2f2",
+  "honest_csv6_final_payout_txid": "de09db02aef1fd664ac3b0bc23c042191560080b08b2bfb937e8f5c9a8eeea21",
+  "honest_csv6_total_vbytes": 429,
+  "honest_csv6_reorg_recovered": true,
+  "honest_csv6_premature_rejected": true,
+  "honest_csv6_wrong_preimage_rejected": true,
+  "adversarial_disprove_txid": "f207e5b68b132e33c023ba7113261560b69612650fd971a5924c5cc0df7d1cb7",
+  "adversarial_slashed_asserter_rejected": true,
+  "payout_ledger_entries_count": 12,
+  "payout_ledger_conservation_exact": true,
+  "payout_ledger_max_abs_delta_sats": 0,
+  "payout_ledger_digest_sha256": "0859bb4afc1b7bbcba1ee6f987b4d24ae68b777729a38583e26e7394cea74114",
+  "cli_replay_audit_passed": true,
+  "cli_replay_batches_verified": 4,
+  "rollback_ready": true,
+  "rollback_fallback_digest_exact": true,
+  "runtime_cold_rung_swaps": 0,
+  "gpu_vram_used_mib": 0.0,
+  "total_wall_secs": 290.0781489,
+  "steps": [
+    {
+      "step_number": 1,
+      "stage": "boot_regtest_fund_channel_and_start_service",
+      "passed": true,
+      "elapsed_ms": 95507.2374,
+      "summary": "Bitcoin Core daemon version v31.1.0 bitcoind | funded CH_BETA03_SPONSOR_01 (200,000 sats, txid=e2bfe013dbdb7305...) | BandwidthFirst K=1/2/4 pre-warmed"
+    },
+    {
+      "step_number": 2,
+      "stage": "settle_independent_k4_and_sequential_seq0_to_4",
+      "passed": true,
+      "elapsed_ms": 42993.6023,
+      "summary": "4 independent (IND_01..IND_04) + 4 sequential (seq 0->4) committed | swaps=0 | rungs={\"4\":2}"
+    },
+    {
+      "step_number": 3,
+      "stage": "crash_wal_recovery_replay_guards_and_seq5_to_8",
+      "passed": true,
+      "elapsed_ms": 70747.8681,
+      "summary": "recovered_pending=1 | 409 replay rejected | 422 tampered old_state_root rejected | seq 5->8 committed (root=f1ebf17e9b18a4fc...)"
+    },
+    {
+      "step_number": 4,
+      "stage": "honest_csv6_optimistic_close_and_reorg_recovery",
+      "passed": true,
+      "elapsed_ms": 8200.6124,
+      "summary": "CSV(6) closed (429 vB, final_txid=de09db02aef1fd66...) | premature_rejected=true | wrong_preimage_rejected=true | reorg_recovered=true | phase=final_settled"
+    },
+    {
+      "step_number": 5,
+      "stage": "adversarial_disprove_slash_ch_beta03_disprove_02",
+      "passed": true,
+      "elapsed_ms": 1151.4481999999998,
+      "summary": "CH_BETA03_DISPROVE_02 slashed (txid=f207e5b68b132e33..., 150 vB) | slashed_asserter_timeout_accepted=false"
+    },
+    {
+      "step_number": 6,
+      "stage": "independent_offline_cli_replay_audit",
+      "passed": true,
+      "elapsed_ms": 31046.7336,
+      "summary": "4/4 batches cold-verified | DA blobs intact | ledger digest=0859bb4afc1b7bbc... (delta=0 sats)"
+    },
+    {
+      "step_number": 7,
+      "stage": "executable_rollback_plan_and_k1_fallback_boot",
+      "passed": true,
+      "elapsed_ms": 39701.6193,
+      "summary": "rollback_ready=true | booted emergency_fallback.json (K=1) on archive | ledger digest bit-exact (0859bb4afc1b7bbc...)"
+    },
+    {
+      "step_number": 8,
+      "stage": "bitcoin_core_verifychain_level4_both_nodes",
+      "passed": true,
+      "elapsed_ms": 279.325,
+      "summary": "verifychain(4, 0) anchors=true | csv6=true"
+    }
+  ],
+  "pinned_refs": {
+    "satshedgezero_main_baseline": "9e96ed39a5e96ffdb0e067a49f6c3435b56753d0",
+    "satshedgezero_pq01_commit": "72390d4004d141d9fa4d2bf202cbd76fea62317c",
+    "satshedgezero_pq02_commit": "3d99cefd8618d5b2297f5d5f5bfcf2c55b9be2d8",
+    "satshedgezero_whir_batch01_commit": "c5671a89006cada8dfc0e0eb56a875d52d5598ec",
+    "satshedgezero_beta01_commit": "beb17f46c56cefab8d509496a1dad2bb52f80f50",
+    "satshedgezero_beta02_commit": "5a582f435108f3509ae14d2f73bb73d5804de43b",
+    "shrincvm09_sdk_guide_commit": "275fca7c9560cc8ab9f06f8c3a378562269c4290",
+    "spartan_whir_commit": "14d6da4211eda59e65cfd0af5e2dcd89d523edc3",
+    "plonky3_commit": "458ef546a251ab4d9d73c453d24a414334786ca0"
+  },
+  "boundary": {
+    "rc_custody_boundary": {
+      "pq_application_auth_suite": "ML-DSA-44 (NIST FIPS 204) + 3-of-5 PQ Oracle Quorum",
+      "whir_soundness_profile": "r1_f6_4_p16 (JohnsonBound, folding 6/4, 16b PoW)",
+      "whir_layer1_interactive_min_bits": 100.36,
+      "whir_layer2_rom_pow_min_bits": 113.6,
+      "whir_layer3_quantum_bht_bits": 81.25,
+      "offchain_whir_is_not_bitcoin_consensus": true,
+      "stock_consensus_verifies_whir_proof": false,
+      "stock_consensus_verifies_pq_signatures": false,
+      "bitvm3_onchain_verified": false,
+      "custody_authorized": false,
+      "output_binding_under_ecc_compromise_solved": false,
+      "whir_poseidon2_meets_128bit_pq_collision_bound": false,
+      "relies_on_optimistic_challenger_liveness": true,
+      "mainnet_allowed": false,
+      "real_value_use_authorized": false,
+      "testnet4_broadcast_disabled_pending_approval": true
+    },
+    "target_ready_date": "2026-12-30",
+    "rehearsal_date": "2026-12-31",
+    "testnet4_broadcast_locked": true,
+    "operator_approval_granted": false,
+    "synthetic_or_testnet_balances_only": true,
+    "historical_bundles_preserved": true,
+    "cpu_only_zero_gpu_vram": true
+  }
+}

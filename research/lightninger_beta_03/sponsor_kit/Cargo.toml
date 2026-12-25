@@ -1,0 +1,33 @@
+[package]
+name = "shz-beta-03-sponsor"
+version = "0.3.0-rc.1"
+edition = "2024"
+license = "MIT"
+authors = ["Patrick Dugan"]
+repository = "https://github.com/patrickdugan/SatsHedgeZero"
+description = "LIGHTNINGER-BETA-03 Sponsor-Ready Testnet4 Beta Kit: deployment qualification, preflight & network gates, regtest & Testnet4 dry-run settlement demo, frozen BETA-02 full-process-memory performance comparator, sponsor dashboard/CLI, and independent release-gate verification."
+
+# Standalone workspace preserving baseline SatsHedgeZero, PQ-01, PQ-02, WHIR-BATCH-01, BETA-01, and BETA-02 untouched.
+[workspace]
+
+[[bin]]
+name = "shz-beta03"
+path = "src/bin/shz_beta03.rs"
+
+[dependencies]
+shz-beta-02-rc = { path = "../../lightninger_beta_02/rc_service" }
+shz-pq-proof-settlement = { path = "../../lightninger_pq_01/proof_settlement" }
+shz-whir-batch-01 = { path = "../../lightninger_whir_batch_01/batch_bench" }
+shz-margin = { path = "../../../crates/shz-margin" }
+shz-dlc = { path = "../../../crates/shz-dlc" }
+
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+
+[profile.test]
+opt-level = 3

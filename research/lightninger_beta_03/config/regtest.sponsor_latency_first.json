@@ -1,0 +1,48 @@
+{
+  "schema": "lightninger-beta-03/deployment-config/v1",
+  "sponsor_profile_tag": "sponsor-beta03-regtest-latency-first",
+  "synthetic_balances_only": true,
+  "max_demo_channels": 16,
+  "dispute_csv_blocks": 6,
+  "operator_approval_required": true,
+  "operator_approval_token": null,
+  "network_gate_status": "REGTEST_LOCAL_ISOLATED",
+  "health_slo": {
+    "max_queue_saturation_pct": 80.0,
+    "max_rss_mib_ceiling": 4096,
+    "require_zero_cold_swaps": true,
+    "require_conservation_exact": true
+  },
+  "service_config": {
+    "schema": "lightninger-beta-02-rc/service-config/v1",
+    "service_id": "lightninger-beta03-sponsor-regtest-latency-first",
+    "network": "regtest",
+    "testnet4_broadcast_enabled": false,
+    "testnet4_deployment_approved": false,
+    "listen_addr": "127.0.0.1:18449",
+    "profile": "latency_first",
+    "whir_profile_id": "r1_f6_4_p16",
+    "strict_interactive_soundness": true,
+    "require_pq_mldsa44_auth": true,
+    "require_independent_verifier": true,
+    "require_da_fsync": true,
+    "cpu_only_zero_gpu_vram": true,
+    "enforce_zero_runtime_swap": true,
+    "idle_window_ms": 0,
+    "allowed_rungs": [1],
+    "independent_workers_p": 2,
+    "threads_per_worker": 8,
+    "max_queue_depth": 32,
+    "max_sequential_queue_per_channel": 8,
+    "max_in_flight_batches": 2,
+    "max_rss_mib_ceiling": 4096,
+    "max_settlement_value_sats": 10000000,
+    "max_fee_sats": 10000,
+    "pinned_vk_sha256_by_k": {
+      "1": "630df71ad5281a1160f317519e87c8a72eba5f36ff99162b02c5eb44e8bf401e",
+      "2": "ef2a280bdc82fcb716a3aad5064ccea5a0ee6d5ed2c56bec8e3dad0a9b3149fd",
+      "4": "4e3554bee164d02d2f77fbd2998b2bbd497f03a98bb16bc3b43bc2be5e09b67f",
+      "8": "92eab159acb79fb2f2cac13c6bd82adeecb8e3a38d77b6da982aef50302dd375"
+    }
+  }
+}

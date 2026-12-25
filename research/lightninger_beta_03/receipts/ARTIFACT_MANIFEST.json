@@ -1,0 +1,122 @@
+﻿{
+    "schema":  "lightninger-beta-03/artifact-manifest/v1",
+    "branch":  "beta/lightninger-beta-03-sponsor-beta",
+    "base_commit":  "5a582f435108f3509ae14d2f73bb73d5804de43b",
+    "shrincvm09_sdk_guide_commit":  "275fca7c9560cc8ab9f06f8c3a378562269c4290",
+    "target_ready_date":  "2026-12-30",
+    "rehearsal_date":  "2026-12-31",
+    "total_bytes":  311026,
+    "published_in_git_repo":  true,
+    "custody_authorized":  false,
+    "stock_consensus_verifies_whir_proof":  false,
+    "mainnet_allowed":  false,
+    "testnet4_broadcast_locked":  true,
+    "operator_approval_granted":  false,
+    "artifacts":  [
+                      {
+                          "path":  "docs/LIGHTNINGER_BETA_03_SPONSOR_BETA_REPORT.md",
+                          "bytes":  21712,
+                          "sha256":  "1b68b47160d1fe4ae0eb40a1b851f6397d2201b8adaa05c3fba1bf11e3d8222b"
+                      },
+                      {
+                          "path":  "docs/sponsor_beta_03/ARCHITECTURE.md",
+                          "bytes":  14786,
+                          "sha256":  "2c35a550b5963da2d737bd6f8df1bf9c196ef34dc855e1a83a57366741933064"
+                      },
+                      {
+                          "path":  "docs/sponsor_beta_03/FIVE_MINUTE_DEMO_SCRIPT.md",
+                          "bytes":  13598,
+                          "sha256":  "7d2fac2c0080da03b1ed43e51f3ca19d3fc1f4629e1772ed1a5439115471f32e"
+                      },
+                      {
+                          "path":  "docs/sponsor_beta_03/RELEASE_NOTES_BETA_03.md",
+                          "bytes":  8224,
+                          "sha256":  "3345bde19fc7a36a8d7866245e9fb38062b572ef01c093eaea2b0de4973f3d38"
+                      },
+                      {
+                          "path":  "docs/sponsor_beta_03/SECURITY_ONE_PAGER.md",
+                          "bytes":  6369,
+                          "sha256":  "7ab2baf17a6ae1109e45fb97c1a87c54d49f33f45661720a6d83b384da44caff"
+                      },
+                      {
+                          "path":  "docs/sponsor_beta_03/DEPLOY_AND_ROLLBACK_RUNBOOK.md",
+                          "bytes":  22014,
+                          "sha256":  "bf153ca49db5cab724e63ab12ee89954231cd90ce9d6da030c55c584d245d367"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/sponsor_kit/README.md",
+                          "bytes":  4039,
+                          "sha256":  "62d303ab207f3132c2890720fc3b7e2570e10aa8eef8b2b85704e507e9df6a3a"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/sponsor_kit/Cargo.toml",
+                          "bytes":  1167,
+                          "sha256":  "ebee622e84ca3183439d237aba07e416d562604b6c0e5c2386530e33b234bec0"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/scripts/reproducible_build.ps1",
+                          "bytes":  6755,
+                          "sha256":  "d108d7f78816c220f57430431be64854cec2a8be6aa02acf19dc52532af8f9c4"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/scripts/reproducible_build.sh",
+                          "bytes":  5277,
+                          "sha256":  "cfab77dec7b90d88166d3a200db7b81c1c033531b35c8f571b3f7cc00cc73320"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/config/regtest.sponsor_latency_first.json",
+                          "bytes":  1775,
+                          "sha256":  "65d741023d1f12f7b258d555f7a95a38990fbae90f05768f7c5a7a643e8574c4"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/config/regtest.sponsor_bandwidth_first.json",
+                          "bytes":  1792,
+                          "sha256":  "c318a34977256461db358bf1886e413ea5d2730d12a0da219fe3517e0294e87c"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/config/testnet4.sponsor_latency_first.json",
+                          "bytes":  1788,
+                          "sha256":  "7a2ea135454d0e13736d79e7914d47d3480aabb7c6e996eb8da8a607e376dae8"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/config/testnet4.sponsor_bandwidth_first.json",
+                          "bytes":  1805,
+                          "sha256":  "f9ea4668293f05f38c2c47be11fdc087bb298f84654abd8f8f21c773b548c925"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_preflight_receipt.json",
+                          "bytes":  8012,
+                          "sha256":  "953079881016bf69138ebb1628265f69ee9aaf08d81df5456b0ad57a96f57ccd"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_settlement_demo_regtest.json",
+                          "bytes":  5889,
+                          "sha256":  "aa4f55d992b9df0b171efaf38fe7c123b0cb9fc4033c1f5335be0137229409dc"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_settlement_demo_testnet4_dryrun.json",
+                          "bytes":  7652,
+                          "sha256":  "702e3d15a0958b9f7755a2d4f6d37ad33c4ade50f177c2fc78900a56a90a88c7"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_perf_frozen_receipt.json",
+                          "bytes":  34009,
+                          "sha256":  "32dbfa6c6e1573121e1f54daa90b03ec12f0909e73ba97a2db6f7e3922baa047"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_perf_frozen_frontier.csv",
+                          "bytes":  5058,
+                          "sha256":  "8af480048abd545d24fb3d71a8c7e72abefdfce40bbc31ae2c58c5d3dc7ef6e1"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_release_gate_receipt.json",
+                          "bytes":  5756,
+                          "sha256":  "29acf97a59ab1b03540f72465fbdecdb7299d53b559ce1c1730136692499fd28"
+                      },
+                      {
+                          "path":  "research/lightninger_beta_03/receipts/beta03_sponsor_dashboard.html",
+                          "bytes":  133549,
+                          "sha256":  "fe6447add5e6375f848e704077c35e12d23763c25b4d0cbe57051bd34a77928a"
+                      }
+                  ]
+}
