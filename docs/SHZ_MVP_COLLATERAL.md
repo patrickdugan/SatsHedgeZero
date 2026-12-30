@@ -24,7 +24,7 @@ serves it. Demo registration is refused while the flag is on.
 
 1. **Deposit address.** `POST /api/collateral/address {owner}` issues `account(T, B, h)` with
    `T` = the owner key, `B` = `--batcher-key`, `h` = tip + `--refund-blocks` (journaled `coll_addr`;
-   reissued with a later `h` if it goes stale unfunded). The UI shows the address, a QR code, `h`, and
+   reissued with a later `h` if it goes stale unfunded). The UI initially masks the address and QR. Verify the native BTC deposit against an independently obtained network and batcher key to show the locally reconstructed address for up to 60 seconds. This pilot requires at least 12 blocks between the cutoff and refund and at least six blocks (or the confirmation count, if higher) before the cutoff. Mainnet Phantom BTC must not be sent here; testnet4 and testnet3 share a prefix. The UI also shows `h` and
    the last height a deposit is credited at (`h - --min-lock`).
 2. **Credit.** The watcher scans issued addresses with `scantxoutset` every new block. At
    `--min-conf` confirmations the owner signs a registration (`/api/register/draft {kind:

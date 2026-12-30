@@ -265,6 +265,14 @@ async fn api(app: &App, method: &str, path: &str, query: &str, head: &str, body:
                 _ => err(400, "owner and items required"),
             }
         }
+        (_, true, "/api/wallet/external/challenge") => match app.venue.lock().await.wallet_external_challenge(&jb) {
+            Ok(x) => (200, x),
+            Err(e) => err(400, e),
+        },
+        (_, true, "/api/wallet/external/link") => match app.venue.lock().await.wallet_external_link(&jb) {
+            Ok(x) => (200, x),
+            Err(e) => err(409, e),
+        },
         (_, true, "/api/wallet/nostr/challenge") => match (jb["wallet"].as_str().map(parse_key), jb["trade_key"].as_str().map(parse_key)) {
             (Some(Ok(w)), Some(Ok(t))) => match app.venue.lock().await.wallet_nostr_challenge(w, t) {
                 Ok(x) => (200, x),

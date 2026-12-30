@@ -1250,12 +1250,14 @@ dependencies = [
 name = "shz-venue"
 version = "0.2.0"
 dependencies = [
+ "ed25519-dalek",
  "futures-util",
  "hex",
  "k256",
  "serde",
  "serde_json",
  "sha2",
+ "sha3",
  "shz-dex",
  "shz-dlc",
  "shz-margin",

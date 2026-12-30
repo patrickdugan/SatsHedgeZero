@@ -15,6 +15,9 @@ use std::collections::BTreeMap;
 use k256::ecdsa::{Signature as EcdsaSig, VerifyingKey, signature::hazmat::PrehashVerifier};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use sha3::Keccak256;
+use k256::ecdsa::RecoveryId;
+use ed25519_dalek::{Signature as EdSig, VerifyingKey as EdKey};
 use shz_dlc::{bip340_verify, tagged_hash};
 
 use crate::core::{Key, Venue, h, now_us, parse_key, parse_sig};
@@ -258,13 +261,15 @@ pub struct Wallets {
     links: BTreeMap<Key, WalletLink>,
     /// Nostr challenge MACs already used, kept until the challenge expires.
     used: Bounded<u64>,
+    // External challenges fail closed at capacity; never evict an unexpired replay marker.
+    external_used: BTreeMap<Key, u64>,
     /// LNURL k1s a wallet has signed.
     lnurl: Bounded<LnurlSession>,
 }
 
 impl Default for Wallets {
     fn default() -> Self {
-        Self { secret: random32().expect("OS RNG"), links: BTreeMap::new(), used: Bounded::default(), lnurl: Bounded::default() }
+        Self { secret: random32().expect("OS RNG"), links: BTreeMap::new(), used: Bounded::default(), external_used: BTreeMap::new(), lnurl: Bounded::default() }
     }
 }
 
@@ -280,6 +285,57 @@ fn eq_ct(a: &[u8], b: &[u8]) -> bool {
 
 /// Challenge token: trade_key | link_expires_us | expires_us (both u64 BE) | mac.
 const TOKEN_LEN: usize = 32 + 8 + 8 + 32;
+
+// External wallet identities use canonical lowercase hex on the wire, not provider display strings.
+const EXTERNAL_TOKEN_LEN: usize = 112;
+fn external_wallet(kind: &str, wallet: &str) -> Result<Vec<u8>, String> {
+    let len = match kind { "solana" => 32, "evm" => 20, _ => return Err("unsupported wallet kind".into()) };
+    if wallet.len() != len * 2 || !wallet.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        return Err("invalid canonical wallet identity".into());
+    }
+    let bytes = hex::decode(wallet).map_err(|_| "invalid wallet identity")?;
+    if kind == "solana" {
+        let pk: [u8; 32] = bytes.as_slice().try_into().map_err(|_| "invalid Solana key")?;
+        let key = EdKey::from_bytes(&pk).map_err(|_| "invalid Solana key")?;
+        if key.is_weak() { return Err("weak Solana key".into()); }
+    }
+    Ok(bytes)
+}
+
+fn external_message(network: &Key, kind: &str, wallet: &[u8], trade_key: &Key, hash: &Key, expires_us: u64) -> String {
+    format!("Lightninger TESTNET wallet link v1\nVenue network: {}\nWallet type: {kind}\nWallet: {}\nOwner key: {}\nAuthorization expires (unix microseconds): {expires_us}\nChallenge: {}\nThis authorizes the separate browser owner key; no payment or withdrawal is requested.", h(network), h(wallet), h(trade_key), h(hash))
+}
+
+fn personal_digest(message: &[u8]) -> Key {
+    let mut hash = Keccak256::new();
+    hash.update(format!("\x19Ethereum Signed Message:\n{}", message.len()).as_bytes());
+    hash.update(message);
+    hash.finalize().into()
+}
+
+fn verify_external(kind: &str, wallet: &[u8], message: &[u8], signature: &[u8]) -> Result<(), String> {
+    match kind {
+        "solana" => {
+            let pk: [u8; 32] = wallet.try_into().map_err(|_| "bad Solana key")?;
+            let key = EdKey::from_bytes(&pk).map_err(|_| "bad Solana key")?;
+            let sig = EdSig::from_slice(signature).map_err(|_| "bad Ed25519 signature")?;
+            key.verify_strict(message, &sig).map_err(|_| "wallet signature does not verify".into())
+        }
+        "evm" => {
+            if signature.len() != 65 { return Err("expected 65-byte EOA signature; contract wallets unsupported".into()); }
+            let sig = EcdsaSig::from_slice(&signature[..64]).map_err(|_| "bad ECDSA signature")?;
+            if sig.normalize_s().is_some() { return Err("noncanonical ECDSA signature".into()); }
+            let v = match signature[64] { 0 | 1 => signature[64], 27 | 28 => signature[64] - 27, _ => return Err("invalid recovery id".into()) };
+            let recid = RecoveryId::from_byte(v).ok_or("invalid recovery id")?;
+            let vk = VerifyingKey::recover_from_prehash(&personal_digest(message), &sig, recid).map_err(|_| "wallet signature does not verify")?;
+            let point = vk.to_encoded_point(false);
+            let digest = Keccak256::digest(&point.as_bytes()[1..]);
+            if !eq_ct(wallet, &digest[12..]) { return Err("wallet signature does not verify".into()); }
+            Ok(())
+        }
+        _ => Err("unsupported wallet kind".into()),
+    }
+}
 
 impl Wallets {
     /// Keyed hash over fixed-length fields, secret first, so length extension yields no valid input.
@@ -321,6 +377,61 @@ impl Wallets {
         }
         self.links.insert(trade_key, link.clone());
         Ok(link)
+    }
+
+    // External challenge tokens are authenticated under a process-local secret. The nonce prevents
+    // identical challenges at the same clock tick. The venue lock serializes consume/install.
+    fn external_mac(&self, network: &Key, kind: &str, wallet: &[u8], token_prefix: &[u8]) -> Key {
+        self.mac(b"SHZ/VENUE/EXTERNAL-CHALLENGE/V1", &[network, kind.as_bytes(), wallet, token_prefix])
+    }
+
+    pub fn external_challenge(&self, network: &Key, body: &Value, now: u64) -> Result<Value, String> {
+        let kind = body["kind"].as_str().ok_or("wallet kind required")?;
+        let wallet = external_wallet(kind, body["wallet"].as_str().ok_or("wallet required")?)?;
+        let trade_key = parse_key(body["trade_key"].as_str().ok_or("trade_key required")?)?;
+        shz_dlc::lift_x_even(&trade_key).map_err(|_| "invalid owner key")?;
+        let exp = now.checked_add(CHALLENGE_TTL_US).ok_or("clock overflow")?;
+        let link_exp = now.checked_add(LINK_TTL_US).ok_or("clock overflow")?;
+        let mut token = Vec::with_capacity(EXTERNAL_TOKEN_LEN);
+        token.extend_from_slice(&trade_key);
+        token.extend_from_slice(&link_exp.to_be_bytes());
+        token.extend_from_slice(&exp.to_be_bytes());
+        token.extend_from_slice(&random32()?);
+        let mac = self.external_mac(network, kind, &wallet, &token);
+        token.extend_from_slice(&mac);
+        let hash = link_hash(network, kind, &wallet, &trade_key, &mac, link_exp);
+        let message = external_message(network, kind, &wallet, &trade_key, &hash, link_exp);
+        Ok(json!({"challenge": h(&token), "hash": h(&hash), "venue": h(network), "kind": kind,
+            "wallet": h(&wallet), "trade_key": h(&trade_key), "expires_us": exp, "link_expires_us": link_exp, "message": message}))
+    }
+
+    pub fn external_link(&mut self, network: &Key, body: &Value, now: u64) -> Result<(Key, WalletLink), String> {
+        let kind = body["kind"].as_str().ok_or("wallet kind required")?;
+        let wallet = external_wallet(kind, body["wallet"].as_str().ok_or("wallet required")?)?;
+        let raw = body["challenge"].as_str().ok_or("challenge required")?;
+        if raw.len() != EXTERNAL_TOKEN_LEN * 2 { return Err("bad challenge length".into()); }
+        let token = hex::decode(raw).map_err(|_| "bad challenge")?;
+        let trade_key: Key = token[..32].try_into().expect("32");
+        let link_exp = u64::from_be_bytes(token[32..40].try_into().expect("8"));
+        let exp = u64::from_be_bytes(token[40..48].try_into().expect("8"));
+        let mac: Key = token[80..].try_into().expect("32");
+        if exp <= now || link_exp <= now || !eq_ct(&mac, &self.external_mac(network, kind, &wallet, &token[..80])) {
+            return Err("challenge invalid or expired".into());
+        }
+        self.external_used.retain(|_, expiry| *expiry > now);
+        if self.external_used.contains_key(&mac) { return Err("challenge already used".into()); }
+        if self.external_used.len() >= MAX_ENTRIES { return Err("challenge replay table full; retry later".into()); }
+        let hash = link_hash(network, kind, &wallet, &trade_key, &mac, link_exp);
+        let message = external_message(network, kind, &wallet, &trade_key, &hash, link_exp);
+        let sig_hex = body["wallet_signature"].as_str().ok_or("wallet signature required")?;
+        if sig_hex.len() != if kind == "evm" { 130 } else { 128 } { return Err("bad wallet signature length".into()); }
+        let sig = hex::decode(sig_hex).map_err(|_| "bad wallet signature")?;
+        verify_external(kind, &wallet, message.as_bytes(), &sig)?;
+        let ssig = parse_sig(body["session_signature"].as_str().unwrap_or("")).map_err(|_| "session_signature required")?;
+        bip340_verify(&trade_key, &hash, &ssig).map_err(|_| "owner key signature does not verify")?;
+        let link = self.install(trade_key, WalletLink { kind: kind.into(), wallet: h(&wallet), issued_us: now, expires_us: link_exp })?;
+        self.external_used.insert(mac, exp);
+        Ok((trade_key, link))
     }
 
     // ---- nostr ----
@@ -471,6 +582,14 @@ impl Venue {
     pub fn wallet_link_view(&self, owner: &Key) -> Value {
         self.wallets.link(owner).map(WalletLink::json).unwrap_or(Value::Null)
     }
+    pub fn wallet_external_challenge(&self, body: &Value) -> Result<Value, String> {
+        self.wallets.external_challenge(&self.scope.network, body, now_us())
+    }
+    pub fn wallet_external_link(&mut self, body: &Value) -> Result<Value, String> {
+        let (k, l) = self.wallets.external_link(&self.scope.network, body, now_us())?;
+        self.persist_link(&k, &l);
+        Ok(json!({"trade_key": h(&k), "link": l.json()}))
+    }
     pub fn wallet_nostr_challenge(&mut self, wallet: Key, trade_key: Key) -> Result<Value, String> {
         let n = self.scope.network;
         self.wallets.nostr_challenge(&n, wallet, trade_key, now_us())
@@ -539,6 +658,93 @@ mod tests {
         let hash = parse_key(c["hash"].as_str().unwrap()).unwrap();
         let ev = event(wsk, now / 1_000_000, &h(&NET), "wallet-link", &hash, vec![vec!["shz-challenge".into(), c["challenge"].as_str().unwrap().into()]]);
         (ev, hash)
+    }
+
+    fn external_body(c: &Value, tsk: &Key, signature: &[u8]) -> Value {
+        let hash = parse_key(c["hash"].as_str().unwrap()).unwrap();
+        json!({"kind": c["kind"], "wallet": c["wallet"], "challenge": c["challenge"],
+            "wallet_signature": h(signature), "session_signature": h(&bip340_sign(tsk, &hash).unwrap().to_bytes())})
+    }
+
+    #[test]
+    fn external_solana_dual_consent_and_replay() {
+        use ed25519_dalek::{Signer, SigningKey as EdSigningKey};
+        let sk = EdSigningKey::from_bytes(&[11; 32]);
+        let tsk = [5; 32];
+        let mut wallets = Wallets::default();
+        let now = 1_000_000_000;
+        let req = json!({"kind":"solana","wallet":h(sk.verifying_key().as_bytes()),"trade_key":h(&xonly(&tsk))});
+        let c = wallets.external_challenge(&NET, &req, now).unwrap();
+        let other = wallets.external_challenge(&NET, &req, now).unwrap();
+        assert_ne!(c["challenge"], other["challenge"]);
+        let sig = sk.sign(c["message"].as_str().unwrap().as_bytes());
+        let b = external_body(&c, &tsk, &sig.to_bytes());
+        let wrong_owner = external_body(&c, &[6;32], &sig.to_bytes());
+        assert!(wallets.external_link(&NET, &wrong_owner, now).is_err());
+        assert!(wallets.external_link(&[8;32], &b, now).is_err());
+        assert!(wallets.external_link(&NET, &b, now + CHALLENGE_TTL_US).is_err());
+        let mut wrong_wallet = b.clone();
+        wrong_wallet["wallet"] = json!(h(EdSigningKey::from_bytes(&[12;32]).verifying_key().as_bytes()));
+        assert!(wallets.external_link(&NET, &wrong_wallet, now).is_err());
+        let mut wrong_sig = b.clone();
+        wrong_sig["wallet_signature"] = json!("00".repeat(64));
+        assert!(wallets.external_link(&NET, &wrong_sig, now).is_err());
+        let (key, link) = wallets.external_link(&NET, &b, now).unwrap();
+        assert_eq!(key,xonly(&tsk));
+        assert_eq!(link.wallet,req["wallet"].as_str().unwrap());
+        assert!(wallets.external_link(&NET,&b,now).is_err());
+        assert!(wallets.check(&key,now + LINK_TTL_US).is_err());
+        let other_sk = EdSigningKey::from_bytes(&[13;32]);
+        let other_req = json!({"kind":"solana","wallet":h(other_sk.verifying_key().as_bytes()),"trade_key":h(&key)});
+        let other_c = wallets.external_challenge(&NET,&other_req,now).unwrap();
+        let other_sig = other_sk.sign(other_c["message"].as_str().unwrap().as_bytes());
+        assert!(wallets.external_link(&NET,&external_body(&other_c,&tsk,&other_sig.to_bytes()),now).is_err());
+    }
+
+    #[test]
+    fn external_evm_personal_sign_recovery_and_mutations() {
+        let sk = SigningKey::from_bytes((&[13u8;32]).into()).unwrap();
+        let point = sk.verifying_key().to_encoded_point(false);
+        let addr = Keccak256::digest(&point.as_bytes()[1..]);
+        let tsk = [6;32];
+        let mut wallets = Wallets::default();
+        let now = 1_000_000_000;
+        let req = json!({"kind":"evm","wallet":h(&addr[12..]),"trade_key":h(&xonly(&tsk))});
+        let c = wallets.external_challenge(&NET,&req,now).unwrap();
+        let msg = c["message"].as_str().unwrap().as_bytes();
+        let (sig,recid) = sk.sign_prehash_recoverable(&personal_digest(msg)).unwrap();
+        let mut sig_bytes = sig.to_bytes().to_vec();
+        sig_bytes.push(recid.to_byte()+27);
+        let b = external_body(&c,&tsk,&sig_bytes);
+        let mut invalid = sig_bytes.clone();
+        invalid[64] = 37;
+        assert!(wallets.external_link(&NET,&external_body(&c,&tsk,&invalid),now).is_err());
+        let (bad_sig,bad_recid) = sk.sign_prehash_recoverable(&personal_digest(b"other message")).unwrap();
+        let mut bad = bad_sig.to_bytes().to_vec();
+        bad.push(bad_recid.to_byte()+27);
+        assert!(wallets.external_link(&NET,&external_body(&c,&tsk,&bad),now).is_err());
+        assert!(wallets.external_link(&NET,&b,now).is_ok());
+        assert!(wallets.external_link(&NET,&b,now).is_err());
+    }
+
+    #[test]
+    fn external_replay_capacity_fails_closed() {
+        use ed25519_dalek::{Signer, SigningKey as EdSigningKey};
+        let sk = EdSigningKey::from_bytes(&[11;32]);
+        let tsk = [5;32];
+        let mut wallets = Wallets::default();
+        let now = 1_000_000_000;
+        let req = json!({"kind":"solana","wallet":h(sk.verifying_key().as_bytes()),"trade_key":h(&xonly(&tsk))});
+        let c = wallets.external_challenge(&NET,&req,now).unwrap();
+        let sig=sk.sign(c["message"].as_str().unwrap().as_bytes());
+        let b=external_body(&c,&tsk,&sig.to_bytes());
+        for n in 0..MAX_ENTRIES {
+            let mut key = [0u8;32];
+            key[..8].copy_from_slice(&(n as u64).to_be_bytes());
+            wallets.external_used.insert(key,now+1);
+        }
+        assert!(wallets.external_link(&NET,&b,now).unwrap_err().contains("full"));
+        assert!(wallets.external_link(&NET,&b,now+1).is_ok());
     }
 
     #[test]
