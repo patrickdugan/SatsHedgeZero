@@ -145,6 +145,21 @@ class Confederation(unittest.TestCase):
             except Exception:
                 pass
 
+    def test_aggregate_rejects_unexpected_signer_index_without_stopiteration(self):
+        group, shares = frost.keygen(3, 5)
+        tmp = Path(tempfile.mkdtemp(prefix="shz-frost-idx-"))
+        states = [frost.SignerState(tmp / f"s{i}.json") for i in range(5)]
+        commits = []
+        nonces = {}
+        for i in (0, 1, 2):
+            d, e = states[i].commit(1)
+            nonces[i + 1] = (d, e)
+            commits.append({"index": i + 1, "D": frost.ser(frost._mul(frost.G, d)).hex(), "E": frost.ser(frost._mul(frost.G, e)).hex()})
+        msg = b"\x11" * 32
+        partials = {99: 1, 2: 2, 3: 3}
+        with self.assertRaises(ValueError):
+            frost.aggregate(group, msg, commits, partials)
+
 
 if __name__ == "__main__":
     unittest.main()

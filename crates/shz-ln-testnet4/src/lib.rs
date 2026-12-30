@@ -322,11 +322,23 @@ impl SubchannelCoalescer {
 
         let req_margin_sats = ((signed_usd_delta.unsigned_abs() as u128) * SATS_PER_BTC * 10_000)
             .div_ceil((fill_price_usd.max(1) as u128) * (leverage_bps.max(1_000) as u128))
-            as u64;
+            .min(u64::MAX as u128) as u64;
 
         // If increasing exposure in the same direction, lock incremental margin from `trader_free_sats`
-        let prev_net = ch.net_usd_delta + self.pending_notional_delta.get(channel_id).copied().unwrap_or(0);
-        let new_net = prev_net + signed_usd_delta;
+        let prev_pending = self.pending_notional_delta.get(channel_id).copied().unwrap_or(0);
+        let prev_net = ch
+            .net_usd_delta
+            .checked_add(prev_pending)
+            .ok_or(LnTestnet4Error::InsufficientLiquidity {
+                available_sats: ch.trader_free_sats,
+                required_sats: u64::MAX,
+            })?;
+        let new_net = prev_net
+            .checked_add(signed_usd_delta)
+            .ok_or(LnTestnet4Error::InsufficientLiquidity {
+                available_sats: ch.trader_free_sats,
+                required_sats: u64::MAX,
+            })?;
         if new_net.unsigned_abs() > prev_net.unsigned_abs() {
             if ch.trader_free_sats < req_margin_sats {
                 return Err(LnTestnet4Error::InsufficientLiquidity {
@@ -335,11 +347,11 @@ impl SubchannelCoalescer {
                 });
             }
             ch.trader_free_sats -= req_margin_sats;
-            ch.dlc_margin_locked_sats += req_margin_sats;
+            ch.dlc_margin_locked_sats = ch.dlc_margin_locked_sats.saturating_add(req_margin_sats);
         } else if ch.dlc_margin_locked_sats > 0 {
             let release = req_margin_sats.min(ch.dlc_margin_locked_sats / 2);
             ch.dlc_margin_locked_sats -= release;
-            ch.trader_free_sats += release;
+            ch.trader_free_sats = ch.trader_free_sats.saturating_add(release);
         }
 
         ch.pending_fills_count += 1;
@@ -464,8 +476,12 @@ impl SubchannelCoalescer {
         }
 
         self.swap_seq_global += 1;
-        let y_seed = sha256_bytes(format!("SHZ/PTLC_SWAP/{}:{}", channel_id, self.swap_seq_global).as_bytes());
-        let y_scalar = scalar_from_bytes(&y_seed)?;
+        let y_scalar = loop {
+            let seed = shz_dlc::random_bytes_32();
+            if let Ok(s) = scalar_from_bytes(&seed) {
+                break s;
+            }
+        };
         let y_point = ProjectivePoint::GENERATOR * y_scalar;
         let y_comp = encode_point_compressed(&y_point)?;
 
@@ -540,5 +556,21 @@ mod tests {
             .unwrap();
         assert!(swap.l1_reimbursement_unlocked);
         assert!(swap.bolt11_ptlc_tag.starts_with("lntb4"));
+    }
+
+    #[test]
+    fn test_margin_truncation_blocked_and_ptlc_adaptor_unpredictable() {
+        let mut mesh_a = SubchannelCoalescer::new_default_testnet4_mesh();
+        let mut mesh_b = SubchannelCoalescer::new_default_testnet4_mesh();
+
+        // Previously `((delta * 1e8 * 10_000) / (1 * 1_000)) as u64` could wrap mod 2^64 to a tiny value.
+        // Pick delta such that delta * 1_000_000_000 == 2^64 + 1_000_000_000 (~18_446_744_074).
+        let wrap_delta = 18_446_744_074i64;
+        assert!(mesh_a.stage_hft_fill("ch-taker-hft", wrap_delta, 1, 1_000).is_err());
+
+        // PTLC adaptor point Y must come from OS CSPRNG, not deterministic hash of (channel_id, seq).
+        let swap_a = mesh_a.execute_ptlc_instant_withdrawal("ch-maker-mm", 10_000).unwrap();
+        let swap_b = mesh_b.execute_ptlc_instant_withdrawal("ch-maker-mm", 10_000).unwrap();
+        assert_ne!(swap_a.ptlc_point_y_hex, swap_b.ptlc_point_y_hex);
     }
 }

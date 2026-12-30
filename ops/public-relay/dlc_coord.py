@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 import threading
 import time
 import urllib.error
@@ -346,7 +347,7 @@ class DlcCoordinator:
             return 200, {"oracle_pubkey_x": self.group["group_pubkey"], "events": out, "stats": self.stats}
         if path.startswith("/v1/dlc/event/"):
             eid = path.rsplit("/", 1)[1]
-            if not eid.startswith("SHZ-BTCUSD-") or "/" in eid or ".." in eid:
+            if not re.fullmatch(r"SHZ-BTCUSD-[A-Za-z0-9_-]+", eid):
                 return 400, {"error": "bad event id"}
             ev = self.load(eid)
             if ev is None:

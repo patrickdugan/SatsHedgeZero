@@ -23,8 +23,121 @@ use std::{
 
 use engine::{HftEngine, PlaceIntentWireParams};
 use serde::{Deserialize, Serialize};
+use shz_dlc::{Bip340Signature, bip340_sign, bip340_verify, pubkey_x_from_secret, tagged_hash};
 use shz_margin::InverseContractSpec;
 use ws::{WsOpcode, compute_websocket_accept, read_ws_frame, write_ws_frame};
+
+const MAX_HTTP_LINE_BYTES: usize = 8 * 1024;
+const MAX_HTTP_HEADERS: usize = 64;
+
+/// Domain-separated BIP-340 signing digest for authenticated WebSocket `private/*` control RPCs
+/// (`private/cancel`, `private/cancel_all`, `private/enable_cancel_on_disconnect`).
+pub fn ws_private_auth_digest(
+    method: &str,
+    trader_pubkey_x: &[u8; 32],
+    order_id: Option<&[u8; 32]>,
+    nonce: u64,
+) -> [u8; 32] {
+    let mut buf = Vec::with_capacity(4 + method.len() + 32 + 33 + 8);
+    buf.extend_from_slice(&(method.len() as u32).to_le_bytes());
+    buf.extend_from_slice(method.as_bytes());
+    buf.extend_from_slice(trader_pubkey_x);
+    match order_id {
+        Some(oid) => {
+            buf.push(1);
+            buf.extend_from_slice(oid);
+        }
+        None => buf.push(0),
+    }
+    buf.extend_from_slice(&nonce.to_le_bytes());
+    tagged_hash(b"SatsHedgeZero/WsPrivateAuth/v1", &buf)
+}
+
+/// Signs a WebSocket private control RPC request (`private/cancel`, `private/cancel_all`,
+/// `private/enable_cancel_on_disconnect`) using BIP-340 Schnorr.
+pub fn sign_ws_private_auth(
+    trader_secret: &[u8; 32],
+    method: &str,
+    order_id: Option<&[u8; 32]>,
+    nonce: u64,
+) -> Result<String, String> {
+    let pk = pubkey_x_from_secret(trader_secret).map_err(|e| e.to_string())?;
+    let digest = ws_private_auth_digest(method, &pk, order_id, nonce);
+    let sig = bip340_sign(trader_secret, &digest).map_err(|e| e.to_string())?;
+    Ok(hex::encode(sig.to_bytes()))
+}
+
+fn verify_ws_private_auth(
+    params: &serde_json::Value,
+    method: &str,
+    trader_pubkey_x: &[u8; 32],
+    order_id: Option<&[u8; 32]>,
+    engine: &Arc<Mutex<HftEngine>>,
+) -> Result<(), String> {
+    let nonce = params["nonce"]
+        .as_u64()
+        .filter(|&n| n > 0)
+        .ok_or_else(|| "missing or zero auth nonce".to_owned())?;
+    let sig_hex = params["signature_hex"]
+        .as_str()
+        .ok_or_else(|| "missing BIP-340 signature_hex".to_owned())?;
+    let sig_bytes: [u8; 64] = hex::decode(sig_hex)
+        .map_err(|_| "invalid signature_hex".to_owned())?
+        .try_into()
+        .map_err(|_| "signature_hex must be 64 bytes".to_owned())?;
+    let sig = Bip340Signature {
+        r_x: sig_bytes[..32].try_into().unwrap(),
+        s: sig_bytes[32..].try_into().unwrap(),
+    };
+    let digest = ws_private_auth_digest(method, trader_pubkey_x, order_id, nonce);
+    bip340_verify(trader_pubkey_x, &digest, &sig)
+        .map_err(|_| "invalid BIP-340 auth signature".to_owned())?;
+    let mut guard = engine.lock().unwrap();
+    let last = guard.ws_auth_nonces.get(trader_pubkey_x).copied().unwrap_or(0);
+    if nonce <= last {
+        return Err("replayed or non-monotonic auth nonce".to_owned());
+    }
+    guard.ws_auth_nonces.insert(*trader_pubkey_x, nonce);
+    Ok(())
+}
+
+fn read_bounded_line<R: BufRead>(reader: &mut R, max_bytes: usize) -> std::io::Result<Option<String>> {
+    let mut buf = Vec::with_capacity(256);
+    loop {
+        let avail = reader.fill_buf()?;
+        if avail.is_empty() {
+            if buf.is_empty() {
+                return Ok(None);
+            }
+            return String::from_utf8(buf)
+                .map(Some)
+                .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid utf-8"));
+        }
+        if let Some(pos) = avail.iter().position(|&b| b == b'\n') {
+            let take = pos + 1;
+            if buf.len().saturating_add(take) > max_bytes {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "http header line too long",
+                ));
+            }
+            buf.extend_from_slice(&avail[..take]);
+            reader.consume(take);
+            return String::from_utf8(buf)
+                .map(Some)
+                .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid utf-8"));
+        }
+        let n = avail.len();
+        if buf.len().saturating_add(n) > max_bytes {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "http header line too long",
+            ));
+        }
+        buf.extend_from_slice(avail);
+        reader.consume(n);
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct HftServerConfig {
@@ -214,6 +327,8 @@ fn handle_connection(
     stop_flag: Arc<AtomicBool>,
     ui_public_dir: &Path,
 ) -> std::io::Result<()> {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(15)));
     let mut writer = stream.try_clone()?;
     let mut reader = BufReader::new(stream);
 
@@ -221,11 +336,9 @@ fn handle_connection(
         if stop_flag.load(Ordering::Relaxed) {
             break;
         }
-        let mut req_line = String::new();
-        let n = reader.read_line(&mut req_line)?;
-        if n == 0 {
+        let Some(req_line) = read_bounded_line(&mut reader, MAX_HTTP_LINE_BYTES)? else {
             break;
-        }
+        };
         let req_trimmed = req_line.trim_end();
         if req_trimmed.is_empty() {
             continue;
@@ -237,10 +350,15 @@ fn handle_connection(
 
         let mut headers: HashMap<String, String> = HashMap::new();
         loop {
-            let mut hline = String::new();
-            let hn = reader.read_line(&mut hline)?;
-            if hn == 0 || hline == "\r\n" || hline == "\n" {
+            let Some(hline) = read_bounded_line(&mut reader, MAX_HTTP_LINE_BYTES)? else {
                 break;
+            };
+            if hline == "\r\n" || hline == "\n" {
+                break;
+            }
+            if headers.len() >= MAX_HTTP_HEADERS {
+                send_http_json(&mut writer, 431, &serde_json::json!({"error":"too many headers"}))?;
+                return Ok(());
             }
             if let Some((k, v)) = hline.split_once(':') {
                 headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_owned());
@@ -277,6 +395,7 @@ fn handle_connection(
             );
             writer.write_all(resp.as_bytes())?;
             writer.flush()?;
+            let _ = reader.get_ref().set_read_timeout(None);
             return run_websocket_session(&mut reader, &mut writer, engine, stop_flag);
         }
 
@@ -643,9 +762,10 @@ fn dispatch_ws_rpc(
                 .map_err(|_| "bad oid".to_owned())
                 .and_then(|v| <[u8; 32]>::try_from(v).map_err(|_| "bad oid len".into()));
             pk.and_then(|p| {
-                oid.map(|o| {
+                oid.and_then(|o| {
+                    verify_ws_private_auth(&req.params, "private/cancel", &p, Some(&o), engine)?;
                     let removed = engine.lock().unwrap().book.cancel_order(&p, &o);
-                    serde_json::json!({ "cancelled": removed })
+                    Ok(serde_json::json!({ "cancelled": removed }))
                 })
             })
         }
@@ -654,9 +774,10 @@ fn dispatch_ws_rpc(
             hex::decode(pk_hex)
                 .map_err(|_| "bad pk".to_owned())
                 .and_then(|v| <[u8; 32]>::try_from(v).map_err(|_| "bad pk len".into()))
-                .map(|p| {
+                .and_then(|p| {
+                    verify_ws_private_auth(&req.params, "private/cancel_all", &p, None, engine)?;
                     let n = engine.lock().unwrap().book.cancel_all_for_trader(&p);
-                    serde_json::json!({ "cancelled_count": n })
+                    Ok(serde_json::json!({ "cancelled_count": n }))
                 })
         }
         "private/enable_cancel_on_disconnect" => {
@@ -664,9 +785,16 @@ fn dispatch_ws_rpc(
             hex::decode(pk_hex)
                 .map_err(|_| "bad pk".to_owned())
                 .and_then(|v| <[u8; 32]>::try_from(v).map_err(|_| "bad pk len".into()))
-                .map(|p| {
+                .and_then(|p| {
+                    verify_ws_private_auth(
+                        &req.params,
+                        "private/enable_cancel_on_disconnect",
+                        &p,
+                        None,
+                        engine,
+                    )?;
                     *cancel_on_disconnect_pk = Some(p);
-                    serde_json::json!({ "cancel_on_disconnect": true })
+                    Ok(serde_json::json!({ "cancel_on_disconnect": true }))
                 })
         }
         "private/positions" => {
@@ -709,6 +837,7 @@ fn send_http_json<W: Write, T: Serialize>(
         400 => "Bad Request",
         404 => "Not Found",
         413 => "Payload Too Large",
+        431 => "Request Header Fields Too Large",
         _ => "OK",
     };
     let hdr = format!(
@@ -734,10 +863,25 @@ fn serve_static_ui<W: Write>(
         "/explorer" | "/explorer/" => "explorer.html",
         other => other.trim_start_matches('/'),
     };
-    if rel.contains("..") {
+    if rel.is_empty() || rel.contains('\0') || rel.contains('\\') || rel.contains(':') {
         return send_http_json(writer, 400, &serde_json::json!({"error":"invalid path"}));
     }
-    let full = ui_public_dir.join(rel);
+    let rel_path = Path::new(rel);
+    if !rel_path
+        .components()
+        .all(|c| matches!(c, std::path::Component::Normal(_)))
+    {
+        return send_http_json(writer, 400, &serde_json::json!({"error":"invalid path"}));
+    }
+    let Ok(base) = fs::canonicalize(ui_public_dir) else {
+        return send_http_json(writer, 404, &serde_json::json!({"error":"file not found"}));
+    };
+    let Ok(full) = fs::canonicalize(base.join(rel_path)) else {
+        return send_http_json(writer, 404, &serde_json::json!({"error":"file not found"}));
+    };
+    if !full.starts_with(&base) {
+        return send_http_json(writer, 400, &serde_json::json!({"error":"invalid path"}));
+    }
     let Ok(bytes) = fs::read(&full) else {
         return send_http_json(writer, 404, &serde_json::json!({"error":"file not found"}));
     };
@@ -1018,4 +1162,150 @@ fn build_terminal_compat_quote(v: &serde_json::Value) -> serde_json::Value {
         "payoffCurve": curve,
         "cetSamples": [],
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use shz_dex::{OracleSettlementPolicy, OrderSide, SignedOrderIntent};
+    use shz_dlc::BtcOutPoint;
+
+    #[test]
+    fn test_ws_private_control_rpcs_require_bip340_auth_and_reject_replay() {
+        let mut eng = HftEngine::new_bootstrapped();
+        eng.live_two_index = None;
+        eng.mark_price_usd = 100_110;
+        let victim_sk = [0x55u8; 32];
+        let attacker_sk = [0x66u8; 32];
+        let victim_pk = pubkey_x_from_secret(&victim_sk).unwrap();
+        let victim_pk_hex = hex::encode(victim_pk);
+
+        let order = SignedOrderIntent::new_signed_v0(
+            &victim_sk,
+            BtcOutPoint { txid: [0x55; 32], vout: 0 },
+            OrderSide::Long,
+            500,
+            1_000,
+            50_000,
+            OracleSettlementPolicy::FrostBondedWithFallback,
+            1,
+        )
+        .unwrap();
+        let oid = order.order_id;
+        let oid_hex = hex::encode(oid);
+        eng.place_signed_intent(order).unwrap();
+        let engine = Arc::new(Mutex::new(eng));
+        let mut cod = None;
+
+        // 1. Unauthenticated private/cancel, private/cancel_all, and enable_cancel_on_disconnect fail!
+        let r1 = dispatch_ws_rpc(
+            &serde_json::to_vec(&serde_json::json!({
+                "jsonrpc": "2.0", "id": 1, "method": "private/cancel",
+                "params": { "trader_pubkey_x_hex": victim_pk_hex, "order_id_hex": oid_hex }
+            }))
+            .unwrap(),
+            &engine,
+            &mut cod,
+        );
+        assert!(r1.error.is_some());
+
+        let r2 = dispatch_ws_rpc(
+            &serde_json::to_vec(&serde_json::json!({
+                "jsonrpc": "2.0", "id": 2, "method": "private/cancel_all",
+                "params": { "trader_pubkey_x_hex": victim_pk_hex }
+            }))
+            .unwrap(),
+            &engine,
+            &mut cod,
+        );
+        assert!(r2.error.is_some());
+
+        // 2. Attacker-signed request for victim's pubkey fails!
+        let bad_sig = sign_ws_private_auth(
+            &attacker_sk,
+            "private/enable_cancel_on_disconnect",
+            None,
+            1,
+        )
+        .unwrap();
+        let r3 = dispatch_ws_rpc(
+            &serde_json::to_vec(&serde_json::json!({
+                "jsonrpc": "2.0", "id": 3, "method": "private/enable_cancel_on_disconnect",
+                "params": { "trader_pubkey_x_hex": victim_pk_hex, "nonce": 1, "signature_hex": bad_sig }
+            }))
+            .unwrap(),
+            &engine,
+            &mut cod,
+        );
+        assert!(r3.error.is_some());
+        assert!(cod.is_none());
+
+        // 3. Victim-signed cancel_on_disconnect succeeds, and replay of same nonce fails!
+        let cod_sig = sign_ws_private_auth(
+            &victim_sk,
+            "private/enable_cancel_on_disconnect",
+            None,
+            10,
+        )
+        .unwrap();
+        let req_cod = serde_json::to_vec(&serde_json::json!({
+            "jsonrpc": "2.0", "id": 4, "method": "private/enable_cancel_on_disconnect",
+            "params": { "trader_pubkey_x_hex": victim_pk_hex, "nonce": 10, "signature_hex": cod_sig }
+        }))
+        .unwrap();
+        let r4 = dispatch_ws_rpc(&req_cod, &engine, &mut cod);
+        assert!(r4.error.is_none(), "err={:?}", r4.error);
+        assert_eq!(cod, Some(victim_pk));
+        let r4_replay = dispatch_ws_rpc(&req_cod, &engine, &mut cod);
+        assert!(r4_replay.error.is_some());
+
+        // 4. Victim-signed cancel with higher nonce succeeds!
+        let cancel_sig = sign_ws_private_auth(&victim_sk, "private/cancel", Some(&oid), 11).unwrap();
+        let r5 = dispatch_ws_rpc(
+            &serde_json::to_vec(&serde_json::json!({
+                "jsonrpc": "2.0", "id": 5, "method": "private/cancel",
+                "params": { "trader_pubkey_x_hex": victim_pk_hex, "order_id_hex": oid_hex, "nonce": 11, "signature_hex": cancel_sig }
+            }))
+            .unwrap(),
+            &engine,
+            &mut cod,
+        );
+        assert!(r5.error.is_none(), "err={:?}", r5.error);
+        assert_eq!(r5.result.unwrap()["cancelled"], serde_json::json!(true));
+    }
+
+    #[test]
+    fn test_static_ui_blocks_traversal_and_drive_paths() {
+        let dir = std::env::temp_dir().join(format!(
+            "shz-hftd-static-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("index.html"), b"<html>ok</html>").unwrap();
+
+        let mut out = Vec::new();
+        serve_static_ui(&mut out, &dir, "/").unwrap();
+        assert!(String::from_utf8_lossy(&out).starts_with("HTTP/1.1 200 OK"));
+
+        for bad in ["/../secret", "/C:/Windows/win.ini", "/\\Windows\\win.ini", "/sub/../../secret"] {
+            let mut resp = Vec::new();
+            serve_static_ui(&mut resp, &dir, bad).unwrap();
+            assert!(
+                String::from_utf8_lossy(&resp).starts_with("HTTP/1.1 400 Bad Request"),
+                "path `{bad}` was not rejected: {}",
+                String::from_utf8_lossy(&resp)
+            );
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_bounded_http_line_reader_rejects_oversized_line() {
+        let huge = format!("GET /{} HTTP/1.1\r\n", "a".repeat(MAX_HTTP_LINE_BYTES + 64));
+        let mut cursor = BufReader::new(huge.as_bytes());
+        assert!(read_bounded_line(&mut cursor, MAX_HTTP_LINE_BYTES).is_err());
+    }
 }

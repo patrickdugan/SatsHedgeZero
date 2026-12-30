@@ -51,10 +51,36 @@ fn split_url(url: &str) -> Result<(String, String), String> {
 }
 
 async fn get_json(host: &str, path: &str) -> Result<Value, String> {
-    let mut s = TcpStream::connect(host).await.map_err(|e| e.to_string())?;
-    s.write_all(format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n").as_bytes()).await.map_err(|e| e.to_string())?;
-    let mut buf = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut s, &mut buf).await.map_err(|e| e.to_string())?;
+    if host.bytes().any(|b| b <= b' ' || b == b'\r' || b == b'\n')
+        || path.bytes().any(|b| b <= b' ' || b == b'\r' || b == b'\n')
+    {
+        return Err("invalid relay host or path".into());
+    }
+    const MAX_RELAY_BODY: usize = 4 * 1024 * 1024;
+    let fut = async {
+        let mut s = TcpStream::connect(host).await.map_err(|e| e.to_string())?;
+        s.write_all(format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n").as_bytes())
+            .await
+            .map_err(|e| e.to_string())?;
+        let mut buf = Vec::new();
+        let mut chunk = [0u8; 8192];
+        loop {
+            let n = tokio::io::AsyncReadExt::read(&mut s, &mut chunk)
+                .await
+                .map_err(|e| e.to_string())?;
+            if n == 0 {
+                break;
+            }
+            if buf.len().saturating_add(n) > MAX_RELAY_BODY {
+                return Err("relay response exceeds 4 MiB limit".into());
+            }
+            buf.extend_from_slice(&chunk[..n]);
+        }
+        Ok::<_, String>(buf)
+    };
+    let buf = tokio::time::timeout(Duration::from_secs(15), fut)
+        .await
+        .map_err(|_| "relay request timed out".to_string())??;
     let text = String::from_utf8_lossy(&buf);
     let body = text.split_once("\r\n\r\n").map(|x| x.1).ok_or("bad response")?;
     serde_json::from_str(body).map_err(|e| e.to_string())

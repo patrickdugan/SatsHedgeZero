@@ -102,10 +102,18 @@ pub fn inverse_long_pnl_trunc_sats(
     entry_price_usd: u64,
     exit_price_usd: u64,
 ) -> i128 {
+    if entry_price_usd == 0 || exit_price_usd == 0 {
+        return 0;
+    }
     let n = (notional_usd as i128) * (SATS_PER_BTC as i128);
     let p0 = entry_price_usd as i128;
     let p2 = exit_price_usd as i128;
-    (n * (p2 - p0)) / (p0 * p2)
+    let den = p0 * p2;
+    let diff = p2 - p0;
+    match n.checked_mul(diff) {
+        Some(num) => num / den,
+        None => (n / p0).saturating_mul(diff) / p2,
+    }
 }
 
 /// Structured evaluation of all four `SHZ-MNR-02` candidate constructions.
@@ -607,10 +615,20 @@ pub fn build_origination_package(
         refund_delay_blocks,
     )?;
 
-    let funding_sats = alice_margin_sats + bob_margin_sats;
+    let funding_sats = alice_margin_sats
+        .checked_add(bob_margin_sats)
+        .ok_or(UtxoRefError::AccountingViolation("collateral sum overflow"))?;
+    let fee_plus_anchor = miner_fee_sats
+        .checked_add(DEFAULT_CPFP_ANCHOR_SATS)
+        .ok_or(UtxoRefError::AccountingViolation("fee + anchor overflow"))?;
     let distributable = funding_sats
-        .checked_sub(miner_fee_sats + DEFAULT_CPFP_ANCHOR_SATS)
+        .checked_sub(fee_plus_anchor)
         .ok_or(UtxoRefError::AccountingViolation("collateral < fee + anchor"))?;
+    if distributable < 2 * DEFAULT_CPFP_ANCHOR_SATS {
+        return Err(UtxoRefError::AccountingViolation(
+            "distributable collateral < 2 * dust floor",
+        ));
+    }
 
     let base_input = SegwitTxIn::from_display_txid(
         funding_txid_display,

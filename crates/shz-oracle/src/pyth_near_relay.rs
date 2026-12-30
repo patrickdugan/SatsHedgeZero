@@ -123,14 +123,16 @@ impl SignedFeedObservation {
             raw_u.saturating_mul(scale)
         } else {
             let scale = 10u128
-                .checked_pow((-self.expo) as u32)
+                .checked_pow(self.expo.unsigned_abs())
                 .ok_or(OracleError::InvalidObservation("exponent overflow"))?;
             (raw_u + (scale / 2)) / scale
         };
         if price_usd == 0 || price_usd > u64::MAX as u128 {
             return Err(OracleError::InvalidObservation("normalized USD out of range"));
         }
-        let conf_bps = ((self.conf as u128) * 10_000).div_ceil(raw_u) as u64;
+        let conf_bps = ((self.conf as u128) * 10_000)
+            .div_ceil(raw_u)
+            .min(u64::MAX as u128) as u64;
         Ok((price_usd as u64, conf_bps))
     }
 }
@@ -236,6 +238,12 @@ impl NearRelayEnvelope {
             });
         }
 
+        if valid_prices.is_empty() {
+            return Err(OracleError::InsufficientQuorum {
+                got: 0,
+                required: policy.min_distinct_providers.max(1),
+            });
+        }
         valid_prices.sort_by_key(|&(p, _)| p);
         let mid = valid_prices.len() / 2;
         let expected_median = if valid_prices.len() % 2 == 1 {

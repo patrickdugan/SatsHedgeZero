@@ -79,6 +79,9 @@ impl OptimisticCheckpointSession {
                 "insufficient proposer bond or zero chunks",
             ));
         }
+        let challenge_deadline_block = current_block
+            .checked_add(challenge_window_blocks)
+            .ok_or(OracleError::FraudProofRejected("challenge deadline overflow"))?;
         Ok(Self {
             epoch_start_hour,
             checkpoint_root32,
@@ -88,7 +91,7 @@ impl OptimisticCheckpointSession {
             total_chunks,
             trace_merkle_root,
             status: OptimisticSessionStatus::Proposed {
-                challenge_deadline_block: current_block + challenge_window_blocks,
+                challenge_deadline_block,
             },
         })
     }

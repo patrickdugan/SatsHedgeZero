@@ -68,8 +68,22 @@ async fn http(app: Arc<App>, mut s: TcpStream) {
         }
         if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
             let head = String::from_utf8_lossy(&buf[..p]).to_string();
-            let cl = head.lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap_or(0))).unwrap_or(0);
-            break (p + 4, cl.min(256 * 1024));
+            let cl = head
+                .lines()
+                .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().ok()))
+                .flatten()
+                .unwrap_or(0);
+            if cl > 256 * 1024 {
+                let body = br#"{"error":"payload too large"}"#;
+                let resp = format!(
+                    "HTTP/1.1 413 Payload Too Large\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = s.write_all(resp.as_bytes()).await;
+                let _ = s.write_all(body).await;
+                return;
+            }
+            break (p + 4, cl);
         }
     };
     while buf.len() < head_end + content_len {
@@ -144,10 +158,22 @@ async fn http(app: Arc<App>, mut s: TcpStream) {
 
 fn static_file(app: &App, path: &str) -> (u16, &'static str, Vec<u8>) {
     let rel = if path == "/" { "index.html" } else { path.trim_start_matches('/') };
-    if rel.contains("..") || rel.contains('\\') || rel.contains(':') {
+    if rel.is_empty() || rel.contains('\0') || rel.contains('\\') || rel.contains(':') {
         return (400, "text/plain", b"bad path".to_vec());
     }
-    let p = app.ui_dir.join(rel);
+    let rel_path = std::path::Path::new(rel);
+    if !rel_path.components().all(|c| matches!(c, std::path::Component::Normal(_))) {
+        return (400, "text/plain", b"bad path".to_vec());
+    }
+    let Ok(base) = std::fs::canonicalize(&app.ui_dir) else {
+        return (404, "text/plain", b"not found".to_vec());
+    };
+    let Ok(p) = std::fs::canonicalize(base.join(rel_path)) else {
+        return (404, "text/plain", b"not found".to_vec());
+    };
+    if !p.starts_with(&base) {
+        return (400, "text/plain", b"bad path".to_vec());
+    }
     match std::fs::read(&p) {
         Ok(b) => {
             let ct = match p.extension().and_then(|e| e.to_str()).unwrap_or("") {
@@ -510,8 +536,8 @@ async fn register_draft(app: &App, jb: &Value) -> (u16, Value) {
     let coll = app.venue.lock().await.coll.as_ref().map(|c| c.cfg.clone());
     if let (Some(cfg), "utxo") = (coll, kind.as_str()) {
         // --collateral-chain: the outpoint must pay account(owner, B, refund_height), checked on our node.
-        let rh = match jb["refund_height"].as_u64() {
-            Some(h) => h as u32,
+        let rh = match jb["refund_height"].as_u64().and_then(|h| u32::try_from(h).ok()) {
+            Some(h) => h,
             None => return err(400, "refund_height required (the outpoint pays account(owner, B, refund_height))"),
         };
         let (txid, vout) = match (jb["outpoint"]["txid"].as_str().map(parse_key), jb["outpoint"]["vout"].as_u64()) {
@@ -799,6 +825,11 @@ mod tests {
         let (_, body) = status(addr, get("/agent/v1/time", None)).await;
         assert!(String::from_utf8_lossy(&body).to_ascii_lowercase().contains("x-ratelimit-scope: local"));
         assert_eq!(status(addr, upgrade("/api/stream", None)).await.0, 101);
+        // Path traversal / drive prefix and oversized payloads are refused cleanly.
+        assert_eq!(status(addr, get("/../venue.seed", None)).await.0, 400);
+        assert_eq!(status(addr, get("/C:/Windows/win.ini", None)).await.0, 400);
+        let huge = "POST /api/status HTTP/1.1\r\nHost: venue\r\nContent-Length: 9999999\r\n\r\n".to_string();
+        assert_eq!(status(addr, huge).await.0, 413);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -358,7 +358,8 @@ impl OptionsDesk{
  pub fn list(&mut self,series:Series,announcement:OracleAnnouncement)->R<Key>{
   let id=series.id();
   if self.series.contains_key(&id)||announcement.oracle_pubkey_x!=self.oracle||announcement.event_id!=series.event_id||
-     announcement.num_bits()==0||PriceDomain::from_bits(announcement.num_bits().clamp(1,40))!=self.domain||
+     announcement.digit_nonces_x.is_empty()||announcement.digit_nonces_x.len()>40||
+     PriceDomain::from_bits(announcement.digit_nonces_x.len() as u8)!=self.domain||
      !(self.domain.p_min..=self.domain.p_max).contains(&series.strike_usd){return Err(Reject::Bounds)}
   if series.asset!=SettleAsset::Btc&&series.kind!=OptionKind::Put{return Err(Reject::Bounds)}
   if !self.registered(&series.asset){return Err(Reject::Scope)}
@@ -421,10 +422,18 @@ impl OptionsDesk{
   if l.settled.is_some(){return Err(Reject::Expired)}
   Ok(l)
  }
+ fn prune_expired_book(&mut self,series:Key,long:bool){
+  let now=self.clock;
+  if let Some(book)=self.books.get_mut(&(series,long)){
+   let expired:Vec<((i64,u64),Key)>=book.iter().filter(|(_,q)|q.intent.expires_us<=now).map(|(k,q)|(*k,q.intent.id())).collect();
+   for (k,id) in expired{book.remove(&k);self.locations.remove(&id);}
+  }
+ }
  fn post(&mut self,i:&IntentV7)->R<OptionOutcome>{
   let [leg]=i.legs.as_slice()else{return Err(Reject::Bounds)};
   self.open_series(&leg.series)?;
   if leg.qty==0||i.premium_milli<=0||!i.other_limits.is_empty(){return Err(Reject::Bounds)}
+  self.prune_expired_book(leg.series,!leg.long);
   // Post-only: a quote that would cross the best opposite quote is refused.
   if let Some(best)=self.books.get(&(leg.series,!leg.long)).and_then(|b|b.values().next()){
    let p=best.intent.premium_milli;
@@ -480,9 +489,11 @@ impl OptionsDesk{
   for l in &i.legs{
    let asset=self.series[&l.series].series.asset;
    let mut need=l.qty;
+   let now=self.clock;
    let book=self.books.entry((l.series,!l.long)).or_default();
    let mut done=Vec::new();
    for (key,q) in book.iter_mut(){
+    if q.intent.expires_us<=now{done.push((*key,q.intent.id()));continue}
     if need==0{break}
     if op(&q.intent.channel)==taker{continue}
     let n=need.min(q.remaining);
@@ -492,8 +503,8 @@ impl OptionsDesk{
     q.remaining-=n;need-=n;
     if q.remaining==0{done.push((*key,q.intent.id()))}
    }
-   if need>0{return Err(Reject::NoLiquidity)}
    for (key,id) in done{book.remove(&key);self.locations.remove(&id);}
+   if need>0{return Err(Reject::NoLiquidity)}
   }
   // Taker's net premium per asset against its limits (thousandths of a unit).
   for (asset,&limit) in limits{
@@ -504,11 +515,15 @@ impl OptionsDesk{
   // Cash per (account, asset), then legs and margin.
   let mut cash:BTreeMap<(SettleAsset,Outpoint),(BtcOutPoint,u64,u64)>=BTreeMap::new();
   for f in &fills{
-   cash.entry((f.asset,op(&f.long))).or_insert((f.long.clone(),0,0)).2+=f.premium;
-   cash.entry((f.asset,op(&f.short))).or_insert((f.short.clone(),0,0)).1+=f.premium;
+   let long_cash=cash.entry((f.asset,op(&f.long))).or_insert((f.long.clone(),0,0));
+   long_cash.2=long_cash.2.checked_add(f.premium).ok_or(Reject::Bounds)?;
+   let short_cash=cash.entry((f.asset,op(&f.short))).or_insert((f.short.clone(),0,0));
+   short_cash.1=short_cash.1.checked_add(f.premium).ok_or(Reject::Bounds)?;
    let units=s64(f.qty)?;
-   *self.accounts.entry(op(&f.long)).or_default().legs.entry(f.series).or_insert(0)+=units;
-   *self.accounts.entry(op(&f.short)).or_default().legs.entry(f.series).or_insert(0)-=units;
+   let ll=self.accounts.entry(op(&f.long)).or_default().legs.entry(f.series).or_insert(0);
+   *ll=ll.checked_add(units).ok_or(Reject::Bounds)?;
+   let sl=self.accounts.entry(op(&f.short)).or_default().legs.entry(f.series).or_insert(0);
+   *sl=sl.checked_sub(units).ok_or(Reject::Bounds)?;
   }
   let mut rows:BTreeMap<SettleAsset,Vec<ClearingRow>>=BTreeMap::new();
   for ((asset,k),(ch,received,paid)) in &cash{
@@ -517,8 +532,9 @@ impl OptionsDesk{
    let b=self.accounts[k].balance(asset);
    let avail=b.free as i128+b.locked as i128+*received as i128-*paid as i128-req as i128;
    if avail<0{return if *k==taker{Err(Reject::Capacity)}else{Ok(Err(*k))}}
+   let free=u64::try_from(avail).map_err(|_|Reject::Bounds)?;
    let realized=b.realized.checked_add(s64(*received)?-s64(*paid)?).ok_or(Reject::Bounds)?;
-   self.accounts.get_mut(k).unwrap().balances.insert(*asset,AssetBalance{free:avail as u64,locked:req,realized});
+   self.accounts.get_mut(k).unwrap().balances.insert(*asset,AssetBalance{free,locked:req,realized});
    let pool=if *asset==SettleAsset::Btc{clearing}else{&self.pools[asset]};
    rows.entry(*asset).or_default().push(row(pool,ch,s64(*received)?-s64(*paid)?,*paid,*received));
   }
@@ -592,8 +608,9 @@ impl OptionsDesk{
    let total=b.free as i128+b.locked as i128+paid as i128-collected as i128-req as i128;
    // Locked collateral covers each expiry's worst case on its own, so this cannot go negative.
    if total<0{return Err(Reject::Bounds)}
+   let free=u64::try_from(total).map_err(|_|Reject::Bounds)?;
    let realized=b.realized.checked_add(s64(paid)?-s64(collected)?).ok_or(Reject::Bounds)?;
-   work.accounts.get_mut(&k).unwrap().balances.insert(asset,AssetBalance{free:total as u64,locked:req,realized});
+   work.accounts.get_mut(&k).unwrap().balances.insert(asset,AssetBalance{free,locked:req,realized});
    let ch=BtcOutPoint{txid:k.0,vout:k.1};
    let pool=if asset==SettleAsset::Btc{&*clearing}else{&work.pools[&asset]};
    rows.entry(asset).or_default().push(row(pool,&ch,s64(paid)?-s64(collected)?,collected,paid));

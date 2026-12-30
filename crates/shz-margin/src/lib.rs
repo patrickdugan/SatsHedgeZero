@@ -250,7 +250,7 @@ impl InverseContractSpec {
     ///
     /// `PnL_long = round_half_even(Q_usd * 1e8 * (P_T - P_0) / (P_0 * P_T))`
     pub fn unclamped_long_pnl_sats(&self, settlement_price_usd: u64) -> i128 {
-        if settlement_price_usd == 0 {
+        if self.entry_price_usd == 0 || settlement_price_usd == 0 {
             return -(self.total_collateral_sats() as i128);
         }
         let q_sats_num = (self.usd_notional as u128) * SATS_PER_BTC;
@@ -258,13 +258,20 @@ impl InverseContractSpec {
         let pt = settlement_price_usd as u128;
         let den = p0 * pt;
 
-        if pt >= p0 {
-            let diff = pt - p0;
-            round_div_nearest_u128(q_sats_num * diff, den) as i128
+        let diff = pt.abs_diff(p0);
+        let mag = if let Some(prod) = q_sats_num.checked_mul(diff) {
+            round_div_nearest_u128(prod, den)
         } else {
-            let diff = p0 - pt;
-            -(round_div_nearest_u128(q_sats_num * diff, den) as i128)
-        }
+            // Exact fallback when `q_sats_num * diff` exceeds `u128::MAX`: split
+            // `q_sats_num / p0` + remainder so neither product overflows `u128`.
+            let q_div = q_sats_num / p0;
+            let q_rem = q_sats_num % p0;
+            let term1 = q_div.saturating_mul(diff) / pt;
+            let term2 = q_rem.saturating_mul(diff) / den;
+            term1.saturating_add(term2)
+        };
+        let signed = mag.min(i128::MAX as u128) as i128;
+        if pt >= p0 { signed } else { -signed }
     }
 
     /// Computes exact clamped DLC payouts `(long_sats, short_sats, 0)` at `settlement_price_usd`.
@@ -291,25 +298,36 @@ impl InverseContractSpec {
     /// Highest integer USD price at or below which Long margin reaches 0 sats:
     /// `P_liq_long = floor(P_0 * Q * 1e8 / (Q * 1e8 + M_long * P_0))`
     pub fn long_liquidation_price_usd(&self) -> u64 {
+        if self.entry_price_usd == 0 {
+            return 0;
+        }
         let q_sats = (self.usd_notional as u128) * SATS_PER_BTC;
         let p0 = self.entry_price_usd as u128;
-        let num = p0 * q_sats;
-        let den = q_sats + (self.long_margin_sats as u128) * p0;
-        (num / den) as u64
+        let den = q_sats.saturating_add((self.long_margin_sats as u128) * p0);
+        if den == 0 {
+            return 0;
+        }
+        match p0.checked_mul(q_sats) {
+            Some(num) => (num / den).min(u64::MAX as u128) as u64,
+            None => self.entry_price_usd,
+        }
     }
 
     /// Lowest integer USD price at or above which Short margin reaches 0 sats.
     /// Returns `None` if Short is <= 1.0x leveraged (covered synthetic-USD SatsHedge).
     pub fn short_liquidation_price_usd(&self) -> Option<u64> {
-        if self.is_covered_synthetic_usd_short() {
+        if self.entry_price_usd == 0 || self.is_covered_synthetic_usd_short() {
             return None;
         }
         let q_sats = (self.usd_notional as u128) * SATS_PER_BTC;
         let p0 = self.entry_price_usd as u128;
         let m_short_p0 = (self.short_margin_sats as u128) * p0;
-        let num = p0 * q_sats;
-        let den = q_sats - m_short_p0;
-        Some(num.div_ceil(den) as u64)
+        let den = q_sats.checked_sub(m_short_p0).filter(|&d| d > 0)?;
+        let liq = match p0.checked_mul(q_sats) {
+            Some(num) => num.div_ceil(den),
+            None => return Some(u64::MAX),
+        };
+        Some(liq.min(u64::MAX as u128) as u64)
     }
 }
 
@@ -342,11 +360,20 @@ pub struct CompressedCetRange {
     pub payout: PayoutSplit,
 }
 
+#[inline]
+fn max_domain_value(num_bits: u8) -> u64 {
+    match num_bits {
+        0 => 0,
+        1..=63 => (1u64 << num_bits) - 1,
+        _ => u64::MAX,
+    }
+}
+
 impl CompressedCetRange {
     /// Checks whether `price_usd` (decomposed into `num_bits` MSB-first binary digits)
     /// matches this CET's prefix.
     pub fn matches_price(&self, price_usd: u64, num_bits: u8) -> bool {
-        let clamped = price_usd.min((1u64 << num_bits) - 1);
+        let clamped = price_usd.min(max_domain_value(num_bits));
         clamped >= self.min_price_usd && clamped <= self.max_price_usd
     }
 }
@@ -437,11 +464,16 @@ fn compress_dyadic_node(
 
 /// Decomposes `price_usd` (clamped to `2^num_bits - 1`) into `num_bits` MSB-first binary digits (`0` or `1`).
 pub fn decompose_price_bits(price_usd: u64, num_bits: u8) -> Vec<u8> {
-    let max_val = (1u64 << num_bits) - 1;
-    let clamped = price_usd.min(max_val);
+    let clamped = price_usd.min(max_domain_value(num_bits));
     (0..num_bits)
         .rev()
-        .map(|shift| ((clamped >> shift) & 1) as u8)
+        .map(|shift| {
+            if shift >= 64 {
+                0
+            } else {
+                ((clamped >> shift) & 1) as u8
+            }
+        })
         .collect()
 }
 
@@ -451,8 +483,7 @@ pub fn lookup_cet_for_price(
     price_usd: u64,
     num_bits: u8,
 ) -> Option<&CompressedCetRange> {
-    let max_val = (1u64 << num_bits) - 1;
-    let clamped = price_usd.min(max_val);
+    let clamped = price_usd.min(max_domain_value(num_bits));
     let idx = cets
         .binary_search_by(|cet| {
             if clamped < cet.min_price_usd {
@@ -619,5 +650,67 @@ mod tests {
         assert!(plan.tranche_notional_usd > 0 && plan.tranche_notional_usd < 50_000);
         assert!(plan.remaining_notional_usd > 20_000);
         assert!(plan.post_tranche_margin_bps >= 650);
+    }
+
+    #[test]
+    fn test_overcollateralized_account_does_not_wrap_into_liquidation() {
+        use crate::liquidation_auction::compute_partial_liquidation_tranche;
+        // Previously `((equity_sats * 10_000) / pos_value_sats) as u32` wrapped mod 2^32
+        // around 4.295 BTC backing a $1 position, falsely triggering liquidation.
+        let plan = compute_partial_liquidation_tranche(
+            true,
+            1,
+            429_497_000,
+            100_000,
+            500,
+            650,
+            500,
+            1_000,
+            200,
+        )
+        .unwrap();
+        assert!(plan.healthy, "overcollateralized account must stay healthy");
+        assert_eq!(plan.tranche_notional_usd, 0);
+        assert_eq!(plan.current_margin_bps, u32::MAX);
+    }
+
+    #[test]
+    fn test_bit_width_and_extreme_portfolio_inputs_do_not_panic() {
+        use crate::portfolio_greeks::{
+            InverseOptionLeg, InverseSwapLeg, OptionKind, compute_portfolio_cross_margin,
+        };
+        assert!(decompose_price_bits(100_000, 0).is_empty());
+        assert_eq!(decompose_price_bits(100_000, 64).len(), 64);
+        assert_eq!(decompose_price_bits(100_000, 80).len(), 80);
+        assert!(lookup_cet_for_price(&[], 100_000, 64).is_none());
+
+        let zero_entry = InverseContractSpec {
+            usd_notional: 100,
+            entry_price_usd: 0,
+            long_margin_sats: 100,
+            short_margin_sats: 100,
+            collateral: CollateralAsset::VanillaBtc,
+            fee_policy: ZeroFeePolicy::ZERO,
+        };
+        assert_eq!(zero_entry.long_liquidation_price_usd(), 0);
+        assert_eq!(zero_entry.short_liquidation_price_usd(), None);
+        assert_eq!(zero_entry.unclamped_long_pnl_sats(100_000), -200);
+
+        let extreme_opt = vec![InverseOptionLeg {
+            instrument_id: "EXTREME".into(),
+            kind: OptionKind::Put,
+            signed_size_mbtc: i64::MIN,
+            strike_usd: u64::MAX,
+            days_to_expiry: 30,
+            iv_bps: u32::MAX,
+            entry_premium_sats: i64::MAX,
+        }];
+        let extreme_swap = vec![InverseSwapLeg {
+            instrument_id: "SWAP-EXTREME".into(),
+            signed_usd_notional: i64::MAX,
+            entry_price_usd: 1,
+        }];
+        let greeks = compute_portfolio_cross_margin(&extreme_swap, &extreme_opt, u64::MAX).unwrap();
+        assert!(greeks.isolated_initial_margin_sats > 0);
     }
 }

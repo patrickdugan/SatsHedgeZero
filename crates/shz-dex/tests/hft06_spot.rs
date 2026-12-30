@@ -89,7 +89,7 @@ impl Spot{
  fn intent(&self,n:u8,action:Action,buy:bool,qty_sats:u64,price:u64,cancel_target:Key)->SpotIntent{
   let c=cfg();self.seq.set(self.seq.get()+1);
   SpotIntent{version:SPOT_INTENT_VERSION,scope:c.scope,router:1,channel:channel(n),owner:[0;32],sequence:self.seq.get(),
-   expires_us:self.now.get()+5_000_000,action,pair:self.pair,buy,qty_sats,price,cancel_target,signature:ZSIG}.signed(&sk(n)).unwrap()
+   expires_us:self.now.get()+60_000_000,action,pair:self.pair,buy,qty_sats,price,cancel_target,signature:ZSIG}.signed(&sk(n)).unwrap()
  }
  fn send(&mut self,i:SpotIntent)->Result<OptionOutcome,TieredDurableError>{self.now.set(self.now.get()+1);let now=self.now.get();self.d.submit_spot(i,now)}
  fn post(&mut self,n:u8,buy:bool,qty:u64,price:u64)->Key{

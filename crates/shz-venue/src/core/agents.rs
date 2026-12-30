@@ -295,6 +295,16 @@ impl Venue {
     pub fn agent_grant_create(&mut self, j: &Value) -> AR<Value> {
         self.ag()?;
         let g = grant_from_json(&j["grant"], self.scope)?;
+        let c = &CEILING;
+        if g.limits.max_order_notional_usd > c.max_order_notional_usd
+            || g.limits.max_daily_notional_usd > c.max_daily_notional_usd
+            || g.limits.max_open_orders > c.max_open_orders
+            || g.limits.max_orders_per_minute > c.max_orders_per_minute
+            || g.limits.collar_bps > c.collar_bps
+        {
+            return Err(AgentError::new("grant.limits_too_high", "a limit is above the venue ceiling")
+                .with(json!({"ceiling": limits_json(c)})));
+        }
         if !self.accounts.contains_key(&g.owner) {
             return Err(AgentError::new("account.unknown", "no such account"));
         }
@@ -439,22 +449,25 @@ impl Venue {
     ///   × the higher of the strike and the mark (the cash-secured collateral basis).
     fn agent_notional(&self, o: &AgentOrder, mark_e8: u64) -> AR<u128> {
         let mark_micro = (mark_e8 as u128).div_ceil(100);
+        let ovf = || AgentError::new("limit.order_notional", "order notional overflows u128");
         Ok(match o {
-            AgentOrder::Perp(i) => i.quantity as u128 * MICRO as u128,
+            AgentOrder::Perp(i) => (i.quantity as u128).checked_mul(MICRO as u128).ok_or_else(ovf)?,
             AgentOrder::Spot(i) => {
                 let px = spot_price_micro(i.price, self.spot_decimals()).max(mark_micro);
-                (i.qty_sats as u128 * px).div_ceil(SATS_PER_BTC)
+                (i.qty_sats as u128).checked_mul(px).ok_or_else(ovf)?.div_ceil(SATS_PER_BTC)
             }
             AgentOrder::Option(i) => {
                 let desk = self.router.options().ok().flatten().ok_or_else(|| AgentError::new("instrument.off", "options are off"))?;
                 let mut n: u128 = 0;
                 for l in &i.legs {
                     let (s, _) = desk.series(&l.series).ok_or_else(|| AgentError::new("order.invalid", "unknown series"))?;
-                    n += if s.asset == SettleAsset::Btc {
-                        l.qty as u128 * MICRO as u128
+                    let leg_n = if s.asset == SettleAsset::Btc {
+                        (l.qty as u128).checked_mul(MICRO as u128).ok_or_else(ovf)?
                     } else {
-                        (l.qty as u128 * (s.strike_usd as u128 * MICRO as u128).max(mark_micro)).div_ceil(SATS_PER_BTC)
+                        let strike_micro = (s.strike_usd as u128).checked_mul(MICRO as u128).ok_or_else(ovf)?;
+                        (l.qty as u128).checked_mul(strike_micro.max(mark_micro)).ok_or_else(ovf)?.div_ceil(SATS_PER_BTC)
                     };
+                    n = n.checked_add(leg_n).ok_or_else(ovf)?;
                 }
                 n
             }
@@ -538,10 +551,24 @@ impl Venue {
         // Collar, exact: |price - mark| / mark <= collar_bps / 10^4, with the price as
         // `num / den` USD per BTC and the mark as mark_e8 / 10^8.
         let collar = |num: u128, den: u128| -> AR<()> {
-            let (p, m) = (num * 100_000_000, mark_e8 as u128 * den);
-            if p.abs_diff(m) * 10_000 > m * l.collar_bps as u128 {
+            let p = num.checked_mul(100_000_000);
+            let m = (mark_e8 as u128).checked_mul(den);
+            let exceeded = match (p, m) {
+                (Some(p), Some(m)) => {
+                    let lhs = p.abs_diff(m).checked_mul(10_000);
+                    let rhs = m.checked_mul(l.collar_bps as u128);
+                    match (lhs, rhs) {
+                        (Some(a), Some(b)) => a > b,
+                        (None, _) => true,
+                        (Some(_), None) => false,
+                    }
+                }
+                _ => true,
+            };
+            if exceeded {
+                let px_micro = num.saturating_mul(MICRO as u128) / den.max(1);
                 return Err(AgentError::new("limit.collar", "price is outside the grant's collar around the mark")
-                    .with(json!({"mark_usd": usd_str(mark_e8 as u128 / 100, 6), "mark_e8": mark_e8, "price_usd": usd_str(num * MICRO as u128 / den, 6), "collar_bps": l.collar_bps})));
+                    .with(json!({"mark_usd": usd_str(mark_e8 as u128 / 100, 6), "mark_e8": mark_e8, "price_usd": usd_str(px_micro, 6), "collar_bps": l.collar_bps})));
             }
             Ok(())
         };
@@ -919,6 +946,31 @@ mod tests {
             // Above the venue ceiling; withdraw is never grantable (a draft always says false).
             let huge = json!({"max_order_notional_usd": 10_000_000, "max_daily_notional_usd": 10_000_000, "max_open_orders": 1, "max_orders_per_minute": 1, "collar_bps": 1});
             assert_eq!(grant(&mut v, huge, 60).unwrap_err().code, "grant.limits_too_high");
+            // Directly submitting an out-of-band signed grant above the venue ceiling must also be refused.
+            let oob = AgentGrant {
+                version: AGENT_GRANT_VERSION,
+                scope: v.scope,
+                router: ROUTER_ID,
+                channel: v.accounts[&public(&OWNER)].outpoint.clone(),
+                owner: public(&OWNER),
+                agent: public(&AGENT),
+                nonce: 99,
+                issued_us: now_us(),
+                expires_us: now_us() + 60_000_000,
+                instruments: INSTRUMENT_PERPS,
+                may_withdraw: false,
+                limits: AgentLimits {
+                    max_order_notional_usd: CEILING.max_order_notional_usd + 1,
+                    max_daily_notional_usd: CEILING.max_daily_notional_usd,
+                    max_open_orders: 1,
+                    max_orders_per_minute: 1,
+                    collar_bps: 100,
+                },
+                signature: super::super::ZERO_SIG,
+            }
+            .signed(&OWNER)
+            .unwrap();
+            assert_eq!(v.agent_grant_create(&json!({"grant": grant_json(&oob)})).unwrap_err().code, "grant.limits_too_high");
             g = grant(&mut v, limits.clone(), 3_600).unwrap();
             let view = v.agent_grant_view(&g).unwrap();
             assert_eq!((view["status"].as_str(), view["grant"]["may_withdraw"].as_bool()), (Some("active"), Some(false)));

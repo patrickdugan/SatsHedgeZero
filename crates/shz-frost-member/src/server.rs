@@ -46,15 +46,25 @@ pub fn serve(m: Arc<Member>, listener: TcpListener) {
         }
         let (m, conns) = (m.clone(), conns.clone());
         std::thread::spawn(move || {
-            let _ = handle(&m, stream);
-            let mut c = conns.lock().unwrap();
-            c.total -= 1;
-            let n = c.per_ip.get(&ip).copied().unwrap_or(1) - 1;
-            if n == 0 {
-                c.per_ip.remove(&ip);
-            } else {
-                c.per_ip.insert(ip, n);
+            struct ConnGuard {
+                conns: Arc<Mutex<Conns>>,
+                ip: IpAddr,
             }
+            impl Drop for ConnGuard {
+                fn drop(&mut self) {
+                    if let Ok(mut c) = self.conns.lock() {
+                        c.total = c.total.saturating_sub(1);
+                        let n = c.per_ip.get(&self.ip).copied().unwrap_or(1).saturating_sub(1);
+                        if n == 0 {
+                            c.per_ip.remove(&self.ip);
+                        } else {
+                            c.per_ip.insert(self.ip, n);
+                        }
+                    }
+                }
+            }
+            let _guard = ConnGuard { conns, ip };
+            let _ = handle(&m, stream);
         });
     }
 }

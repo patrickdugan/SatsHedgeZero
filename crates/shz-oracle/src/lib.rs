@@ -465,4 +465,175 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn test_oracle_security_regressions() {
+        use super::frost::lagrange_coeff_at_zero;
+        use super::optimistic_near_verifier::OptimisticCheckpointSession;
+        use super::pyth_lazer::{PinnedPythSignerEntry, PinnedPythSignerRegistry};
+        use super::pyth_near_relay::{NearRelayEnvelope, RelayProviderKind, RelayQuorumPolicy, SignedFeedObservation};
+        use super::tradelayer::{TradeLayerVwapConfig, build_tradelayer_vwap_proof};
+        use ed25519_dalek::SigningKey;
+
+        // 1. FROST rejects duplicate signer IDs, OOB digit_idx, and non-binary bit_value
+        assert!(lagrange_coeff_at_zero(1, &[1, 1, 2]).is_err());
+        assert!(lagrange_coeff_at_zero(1, &[1, 2, 2]).is_err());
+        let frost = FrostConfederation::keygen_deterministic(3, 5, &[0x41; 32]).unwrap();
+        let ns = frost.announce_event("EVT-SEC", 1_700_000_000, 16, &[0x42; 32]).unwrap();
+        assert!(frost.threshold_sign_digit(&ns, &[1, 2, 2], 0, 0).is_err());
+        assert!(frost.threshold_sign_digit(&ns, &[1, 2, 3], 16, 0).is_err());
+        assert!(frost.threshold_sign_digit(&ns, &[1, 2, 3], 0, 2).is_err());
+
+        // 2. Relay confidence bps saturates rather than wrapping mod 2^64, and i32::MIN expo does not panic
+        let g_sk = [0x51; 32];
+        let obs_wrap = SignedFeedObservation::new_signed(
+            RelayProviderKind::Pyth,
+            [0x01; 32],
+            1,
+            (1u64 << 61) + 100, // conf * 10_000 > u64::MAX
+            0,
+            1,
+            1_700_000_000,
+            &g_sk,
+        )
+        .unwrap();
+        let (_, conf_bps) = obs_wrap.normalized_usd_and_conf_bps().unwrap();
+        assert_eq!(conf_bps, u64::MAX);
+
+        let obs_min_expo = SignedFeedObservation::new_signed(
+            RelayProviderKind::Pyth,
+            [0x01; 32],
+            100_000,
+            1,
+            i32::MIN,
+            100_000,
+            1_700_000_000,
+            &g_sk,
+        )
+        .unwrap();
+        assert!(obs_min_expo.normalized_usd_and_conf_bps().is_err());
+
+        let empty_env = NearRelayEnvelope {
+            borsh_schema_version: 1,
+            near_verifier_contract: "oracle.near".into(),
+            reference_timestamp_unix: 1_700_000_000,
+            median_price_usd: 0,
+            aggregate_conf_bps: 0,
+            observations: vec![],
+        };
+        let zero_policy = RelayQuorumPolicy {
+            min_distinct_providers: 0,
+            require_pyth_primary: false,
+            max_conf_bps: 100,
+            max_staleness_secs: 60,
+        };
+        assert!(empty_env.verify(&[], &zero_policy).is_err());
+
+        // 3. Duplicate governance guardians rejected in PinnedPythSignerRegistry::new_governed
+        let gk = SigningKey::from_bytes(&[0x61; 32]).verifying_key().to_bytes();
+        let sk = SigningKey::from_bytes(&[0x62; 32]).verifying_key().to_bytes();
+        assert!(PinnedPythSignerRegistry::new_governed(
+            2,
+            vec![gk, gk],
+            vec![PinnedPythSignerEntry {
+                pubkey: sk,
+                valid_from_us: 0,
+                valid_until_us: None,
+                revoked: false,
+            }],
+        )
+        .is_err());
+
+        // 4. TradeLayer VWAP rejects zero fills even if min_qualifying_fills == 0
+        let cfg = TradeLayerVwapConfig {
+            min_qualifying_fills: 0,
+            ..TradeLayerVwapConfig::default()
+        };
+        assert!(build_tradelayer_vwap_proof("TL-BTC/USD", 1, 10, 100, &[], &cfg, &[]).is_err());
+
+        // 5. Optimistic NEAR checkpoint deadline addition checks overflow
+        assert!(OptimisticCheckpointSession::propose(
+            1,
+            [0xaa; 32],
+            [0xbb; 32],
+            "p.near",
+            100,
+            10,
+            4,
+            [0xcc; 32],
+            u64::MAX - 5,
+            10,
+        )
+        .is_err());
+
+        // 6. Extreme attested price cannot wrap deviation_bps mod 2^64 to evade slashing
+        let oracle_sk = [0x71; 32];
+        let oracle_pk = shz_dlc::pubkey_x_from_secret(&oracle_sk).unwrap();
+        let maturity = 1_700_000_000u64;
+        // 1 + ceil(2^64 / 10_000) -> (diff * 10_000) mod 2^64 would wrap near 0 without u128 check!
+        let wrapped_price = 1_844_674_407_370_957u64;
+        let bits = shz_margin::decompose_price_bits(wrapped_price, 52);
+        let mut digit_nonces_x = Vec::with_capacity(52);
+        let mut digit_signatures = Vec::with_capacity(52);
+        for (j, &bit) in bits.iter().enumerate() {
+            let msg = shz_dlc::oracle_digit_message("EVT-WRAP", j as u8, bit);
+            let sig = shz_dlc::bip340_sign(&oracle_sk, &msg).unwrap();
+            digit_nonces_x.push(sig.r_x);
+            digit_signatures.push(sig);
+        }
+        let ann = shz_dlc::OracleAnnouncement {
+            event_id: "EVT-WRAP".into(),
+            maturity_unix: maturity,
+            oracle_pubkey_x: oracle_pk,
+            digit_nonces_x,
+        };
+        let att = shz_dlc::OracleAttestation {
+            event_id: "EVT-WRAP".into(),
+            attested_timestamp_unix: maturity,
+            price_usd: wrapped_price,
+            digit_bits: bits,
+            digit_signatures,
+        };
+        let g1_sk = [0x72; 32];
+        let g1_pk = shz_dlc::pubkey_x_from_secret(&g1_sk).unwrap();
+        let obs1 = SignedFeedObservation::new_signed(
+            RelayProviderKind::Pyth,
+            [0x01; 32],
+            1,
+            0,
+            0,
+            1,
+            maturity,
+            &g1_sk,
+        )
+        .unwrap();
+        let relay_policy = RelayQuorumPolicy {
+            min_distinct_providers: 1,
+            require_pyth_primary: true,
+            max_conf_bps: 100,
+            max_staleness_secs: 60,
+        };
+        let trusted = vec![(RelayProviderKind::Pyth, g1_pk)];
+        let env = super::pyth_near_relay::assemble_near_relay_envelope(
+            "oracle.near",
+            maturity,
+            vec![obs1],
+            &trusted,
+            &relay_policy,
+        )
+        .unwrap();
+        let proof = DeviationFraudProof {
+            announcement: ann,
+            dishonest_attestation: att,
+            reference_evidence: CanonicalReferenceEvidence::NearPythRelay(env),
+            challenger_near_account: "watchdog.near".into(),
+            victim_claim: None,
+        };
+        let mut vault = NearBondedOracleVault::new(oracle_pk, 1_000_000, 10_000, 150, 120, 1);
+        let verdict = vault
+            .submit_deviation_fraud_proof(&proof, &trusted, &relay_policy, &[], 0)
+            .unwrap();
+        assert!(vault.is_slashed);
+        assert_eq!(verdict.deviation_bps, u64::MAX);
+    }
 }

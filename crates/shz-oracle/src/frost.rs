@@ -86,6 +86,30 @@ fn derive_deterministic_scalar(seed: &[u8; 32], label: &[u8], idx_a: u32, idx_b:
 
 /// Computes the Lagrange interpolation coefficient `\lambda_i(0)` for `signer_id` inside `active_ids`.
 pub fn lagrange_coeff_at_zero(signer_id: u16, active_ids: &[u16]) -> Result<Scalar, OracleError> {
+    if signer_id == 0 || active_ids.is_empty() {
+        return Err(OracleError::InvalidFrostSigningSet(
+            "signer_id must be non-zero and quorum non-empty",
+        ));
+    }
+    let mut seen_self = false;
+    for (idx, &a) in active_ids.iter().enumerate() {
+        if a == 0 {
+            return Err(OracleError::InvalidFrostSigningSet("zero signer_id in quorum"));
+        }
+        if a == signer_id {
+            seen_self = true;
+        }
+        if active_ids[..idx].contains(&a) {
+            return Err(OracleError::InvalidFrostSigningSet(
+                "duplicate signer_id in quorum",
+            ));
+        }
+    }
+    if !seen_self {
+        return Err(OracleError::InvalidFrostSigningSet(
+            "signer_id not present in quorum",
+        ));
+    }
     let x_i = Scalar::from(signer_id as u64);
     let mut num = Scalar::ONE;
     let mut den = Scalar::ONE;
@@ -243,6 +267,11 @@ impl FrostConfederation {
         digit_idx: u8,
         bit_value: u8,
     ) -> Result<Bip340Signature, OracleError> {
+        if bit_value > 1 {
+            return Err(OracleError::InvalidFrostSigningSet(
+                "bit_value must be 0 or 1",
+            ));
+        }
         if participating_signer_ids.len() < self.threshold_t {
             return Err(OracleError::InsufficientQuorum {
                 got: participating_signer_ids.len(),
@@ -251,6 +280,13 @@ impl FrostConfederation {
         }
         let active_ids = &participating_signer_ids[..self.threshold_t];
         let j = digit_idx as usize;
+        if j >= nonce_state.announcement.digit_nonces_x.len()
+            || j >= nonce_state.nonce_negated.len()
+        {
+            return Err(OracleError::InvalidFrostSigningSet(
+                "digit_idx out of bounds",
+            ));
+        }
         let r_x = nonce_state.announcement.digit_nonces_x[j];
         let msg = oracle_digit_message(&nonce_state.announcement.event_id, digit_idx, bit_value);
         let e = bip340_challenge(&r_x, &self.group_pubkey_x, &msg);

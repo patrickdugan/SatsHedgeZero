@@ -349,6 +349,9 @@ pub fn partial_sig_verify(psig: &[u8; 32], pubnonces: &[[u8; 66]], pubkeys: &[[u
     if tweaks.len() != is_xonly.len() {
         return value("The `tweaks` and `is_xonly` arrays must have the same length.");
     }
+    if i >= pubkeys.len() {
+        return value("signer index `i` out of bounds");
+    }
     let aggnonce = nonce_agg(pubnonces)?;
     let s = Session { aggnonce, pubkeys: pubkeys.to_vec(), tweaks: tweaks.to_vec(), is_xonly: is_xonly.to_vec(), msg: msg.to_vec(), adaptor: None };
     partial_sig_verify_internal(psig, &pubnonces[i], &pubkeys[i], &s).map_err(|e| match e {
@@ -391,6 +394,9 @@ pub fn adaptor_complete(presig: &[u8; 64], t: &[u8; 32], negated: bool) -> R<[u8
 
 /// Recover `t` from a pre-signature and the completed signature.
 pub fn adaptor_extract(presig: &[u8; 64], sig: &[u8; 64], negated: bool) -> R<[u8; 32]> {
+    if presig[..32] != sig[..32] {
+        return value("pre-signature and completed signature nonce x-coordinates do not match");
+    }
     let s = scalar_lt_n(presig[32..].try_into().unwrap()).ok_or_else(|| MusigError::Value("pre-signature scalar out of range".into()))?;
     let f = scalar_lt_n(sig[32..].try_into().unwrap()).ok_or_else(|| MusigError::Value("signature scalar out of range".into()))?;
     Ok(scalar_bytes(&if negated { s - f } else { f - s }))
@@ -405,15 +411,31 @@ pub struct NonceStore {
 impl NonceStore {
     pub fn open(path: impl Into<PathBuf>) -> R<Self> {
         let path = path.into();
+        if path.is_dir() {
+            return Err(MusigError::Value("nonce store path is a directory".into()));
+        }
         let map = match std::fs::read_to_string(&path) {
             Ok(s) => serde_json_lite::parse(&s).map_err(MusigError::Value)?,
-            Err(_) => BTreeMap::new(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
+            Err(e) => return Err(MusigError::Value(format!("failed to read nonce store: {e}"))),
         };
         Ok(NonceStore { path, map })
     }
     fn save(&self) -> R<()> {
+        use std::io::Write as _;
         let tmp = self.path.with_extension("tmp");
-        std::fs::write(&tmp, serde_json_lite::dump(&self.map)).map_err(|e| MusigError::Value(e.to_string()))?;
+        let data = serde_json_lite::dump(&self.map);
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt as _;
+            opts.mode(0o600);
+        }
+        let mut f = opts.open(&tmp).map_err(|e| MusigError::Value(e.to_string()))?;
+        f.write_all(data.as_bytes()).map_err(|e| MusigError::Value(e.to_string()))?;
+        f.sync_all().map_err(|e| MusigError::Value(e.to_string()))?;
+        drop(f);
         std::fs::rename(&tmp, &self.path).map_err(|e| MusigError::Value(e.to_string()))
     }
     /// Store a fresh secret nonce for `id`. Refuses an id that already has one.

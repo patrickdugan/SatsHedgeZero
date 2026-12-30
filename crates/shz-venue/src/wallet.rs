@@ -446,9 +446,22 @@ pub fn verify_lnurl_sig(k1: &Key, der: &[u8], key: &[u8; 33]) -> Result<(), Stri
 
 // ----------------------------------------------------------------- venue ----
 
+fn is_local_http_origin(o: &str) -> bool {
+    let Some(rest) = o.strip_prefix("http://") else { return false };
+    let authority = rest.split('/').next().unwrap_or("");
+    let (host, port) = match authority.split_once(':') {
+        Some((h, p)) => (h, Some(p)),
+        None => (authority, None),
+    };
+    if host != "localhost" && host != "127.0.0.1" {
+        return false;
+    }
+    port.is_none_or(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) && p.parse::<u16>().is_ok())
+}
+
 fn session_url(origin: &str, k1: &Key, trade_key: &Key, exp: u64) -> Result<String, String> {
     let o = origin.trim_end_matches('/');
-    let local = o.starts_with("http://localhost") || o.starts_with("http://127.0.0.1");
+    let local = is_local_http_origin(o);
     if !(o.starts_with("https://") || local) || o.len() > 200 || o.bytes().any(|b| b <= b' ' || b == b'?' || b == b'#') {
         return Err("origin must be an https URL".into());
     }
@@ -753,6 +766,10 @@ mod tests {
     #[test]
     fn origin_must_be_https() {
         assert!(session_url("https://shz.example", &[1; 32], &[2; 32], 5).unwrap().starts_with("https://shz.example/api/wallet/lnurl/callback?tag=login"));
+        assert!(session_url("http://localhost:8095", &[1; 32], &[2; 32], 5).is_ok());
+        assert!(session_url("http://127.0.0.1:8095", &[1; 32], &[2; 32], 5).is_ok());
+        assert!(session_url("http://localhost.attacker.example", &[1; 32], &[2; 32], 5).is_err());
+        assert!(session_url("http://127.0.0.1.attacker.example", &[1; 32], &[2; 32], 5).is_err());
         assert!(session_url("http://evil.example", &[1; 32], &[2; 32], 5).is_err());
         assert!(session_url("https://a.example/?x=1", &[1; 32], &[2; 32], 5).is_err());
     }

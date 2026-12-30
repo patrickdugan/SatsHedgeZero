@@ -282,6 +282,20 @@ class DlcOracle(unittest.TestCase):
         m = dlc.digit_message("E", 2, 1)
         self.assertEqual(m, bip340.tagged_hash(b"SatsHedgeZero/DLC/DigitOutcome/v0", (1).to_bytes(4, "little") + b"E" + bytes([2, 1])))
 
+    def test_dlc_coord_rejects_backslash_and_bad_event_ids(self):
+        group, _ = frost.keygen(3, 5)
+        tmp = Path(tempfile.mkdtemp(prefix="shz-dlc-eid-"))
+        relay_stub = type("RelayStub", (), {"group": group})()
+        coord = dlc_coord.DlcCoordinator(relay_stub, tmp, every_min=60, ahead=1)
+        for bad in [
+            "/v1/dlc/event/SHZ-BTCUSD-..\\secret",
+            "/v1/dlc/event/SHZ-BTCUSD-foo%00bar",
+            "/v1/dlc/event/SHZ-BTCUSD-C:win",
+            "/v1/dlc/event/other",
+        ]:
+            code, _ = coord.extra_get(bad)
+            self.assertEqual(code, 400, f"expected 400 for {bad}")
+
 
 if __name__ == "__main__":
     unittest.main()

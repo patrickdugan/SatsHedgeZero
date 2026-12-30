@@ -31,7 +31,7 @@ use tokio::{
 };
 use tokio_tungstenite::tungstenite::{
     Message,
-    protocol::{CloseFrame, frame::coding::CloseCode},
+    protocol::{CloseFrame, WebSocketConfig, frame::coding::CloseCode},
 };
 
 use crate::{
@@ -272,7 +272,10 @@ fn text(m: &ServerMsg) -> Message {
 }
 
 async fn handle_ws(shared: Arc<Shared>, stream: TcpStream, _addr: SocketAddr) {
-    let Ok(ws) = tokio_tungstenite::accept_async(stream).await else { return };
+    let ws_cfg = WebSocketConfig::default()
+        .max_message_size(Some(64 * 1024))
+        .max_frame_size(Some(64 * 1024));
+    let Ok(ws) = tokio_tungstenite::accept_async_with_config(stream, Some(ws_cfg)).await else { return };
     let (mut tx, mut rx) = ws.split();
     let mut nonce = [0u8; 32];
     OsRng.fill_bytes(&mut nonce);
@@ -317,27 +320,44 @@ async fn handle_ws(shared: Arc<Shared>, stream: TcpStream, _addr: SocketAddr) {
         let _ = tx.send(text(&ServerMsg::Error { reason: "connection limit".into() })).await;
         return;
     }
-    let release_conn = |shared: &Shared, id: &str| {
-        if let Some(n) = shared.connections.lock().unwrap().get_mut(id) {
-            *n = n.saturating_sub(1);
+    struct ConnGuard {
+        shared: Arc<Shared>,
+        id: String,
+    }
+    impl Drop for ConnGuard {
+        fn drop(&mut self) {
+            if let Ok(mut conns) = self.shared.connections.lock()
+                && let Some(n) = conns.get_mut(&self.id)
+            {
+                *n = n.saturating_sub(1);
+            }
         }
-    };
+    }
+    let _conn_guard = ConnGuard { shared: shared.clone(), id: entry.id.clone() };
     let from_seq = match tokio::time::timeout(Duration::from_secs(5), rx.next()).await.ok().and_then(read) {
         Some(ClientMsg::Subscribe { from_seq }) => from_seq,
-        _ => {
-            release_conn(&shared, &entry.id);
-            return;
-        }
+        _ => return,
     };
     let sub = shared.hub.lock().unwrap().subscribe(entry.tier, shared.subscriber_queue, from_seq, shared.clock.now_us());
     let (sub_id, mut packets) = match sub {
         Ok(s) => s,
         Err(e) => {
             let _ = tx.send(text(&ServerMsg::Error { reason: e.to_string() })).await;
-            release_conn(&shared, &entry.id);
             return;
         }
     };
+    struct SubGuard {
+        shared: Arc<Shared>,
+        sub_id: u64,
+    }
+    impl Drop for SubGuard {
+        fn drop(&mut self) {
+            if let Ok(mut hub) = self.shared.hub.lock() {
+                hub.drop_sub(self.sub_id, false);
+            }
+        }
+    }
+    let _sub_guard = SubGuard { shared: shared.clone(), sub_id };
     let last_seq = shared.hub.lock().unwrap().last().map(|l| l.0);
     let mut stop = shared.shutdown.subscribe();
     if tx.send(text(&ServerMsg::Ready { tier: entry.tier, last_seq })).await.is_ok() {
@@ -373,8 +393,6 @@ async fn handle_ws(shared: Arc<Shared>, stream: TcpStream, _addr: SocketAddr) {
             }
         }
     }
-    shared.hub.lock().unwrap().drop_sub(sub_id, false);
-    release_conn(&shared, &entry.id);
 }
 
 /// Minimal read-only HTTP/1.1: `/healthz`, `/metrics`,

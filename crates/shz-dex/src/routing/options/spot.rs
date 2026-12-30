@@ -170,7 +170,16 @@ impl OptionsDesk{
   self.accounts.entry(k).or_default().last_sequence=i.sequence;
   Ok(out)
  }
+ fn prune_expired_spot(&mut self,pair:Key,buy:bool){
+  let now=self.clock;
+  let expired:Vec<Key>=self.spot.as_ref()
+   .and_then(|s|s.books.get(&(pair,buy)))
+   .map(|b|b.values().filter(|q|q.intent.expires_us<=now).map(|q|q.intent.id()).collect())
+   .unwrap_or_default();
+  for id in expired{self.spot_pull(&id);}
+ }
  fn spot_post(&mut self,i:&SpotIntent)->R<OptionOutcome>{
+  self.prune_expired_spot(i.pair,!i.buy);
   let s=self.spot.as_ref().ok_or(Reject::Scope)?;
   let pair=*s.pairs.get(&i.pair).ok_or(Reject::UnknownOrder)?;
   pair.check(i.qty_sats,i.price)?;
@@ -200,6 +209,7 @@ impl OptionsDesk{
   pair.check(i.qty_sats,i.price)?;
   let taker=op(&i.channel);let tid=i.id();
   let mut work=self.clone();
+  work.prune_expired_spot(i.pair,!i.buy);
   let s=work.spot.as_mut().unwrap();
   let book=s.books.entry((i.pair,!i.buy)).or_default();
   let (mut need,mut fills,mut done)=(i.qty_sats,Vec::new(),Vec::new());

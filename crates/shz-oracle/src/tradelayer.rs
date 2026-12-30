@@ -258,10 +258,11 @@ pub fn build_tradelayer_vwap_proof(
         })
         .collect();
 
-    if prefiltered.len() < cfg.min_qualifying_fills {
+    let min_fills = cfg.min_qualifying_fills.max(1);
+    if prefiltered.len() < min_fills {
         return Err(OracleError::InsufficientLiquidity {
             fills: prefiltered.len(),
-            required: cfg.min_qualifying_fills,
+            required: min_fills,
         });
     }
 
@@ -279,10 +280,10 @@ pub fn build_tradelayer_vwap_proof(
         })
         .collect();
 
-    if qualifying.len() < cfg.min_qualifying_fills {
+    if qualifying.len() < min_fills {
         return Err(OracleError::InsufficientLiquidity {
             fills: qualifying.len(),
-            required: cfg.min_qualifying_fills,
+            required: min_fills,
         });
     }
 
@@ -291,12 +292,32 @@ pub fn build_tradelayer_vwap_proof(
     let mut leaf_hashes = Vec::with_capacity(qualifying.len());
 
     for fill in &qualifying {
-        weighted_sum += (fill.price_usd as u128) * (fill.volume_sats as u128);
-        total_vol += fill.volume_sats as u128;
+        let term = (fill.price_usd as u128)
+            .checked_mul(fill.volume_sats as u128)
+            .ok_or(OracleError::InvalidObservation("TradeLayer VWAP weighted_sum mul overflow"))?;
+        weighted_sum = weighted_sum
+            .checked_add(term)
+            .ok_or(OracleError::InvalidObservation("TradeLayer VWAP weighted_sum overflow"))?;
+        total_vol = total_vol
+            .checked_add(fill.volume_sats as u128)
+            .ok_or(OracleError::InvalidObservation("TradeLayer VWAP total_vol overflow"))?;
         leaf_hashes.push(fill.leaf_hash());
     }
+    if total_vol == 0 {
+        return Err(OracleError::InvalidObservation("TradeLayer VWAP zero volume"));
+    }
+    let total_volume_sats = u64::try_from(total_vol)
+        .map_err(|_| OracleError::InvalidObservation("TradeLayer total_volume_sats u64 overflow"))?;
+    let qualifying_fill_count = u32::try_from(qualifying.len())
+        .map_err(|_| OracleError::InvalidObservation("TradeLayer fill count u32 overflow"))?;
 
-    let vwap_price_usd = ((weighted_sum + (total_vol / 2)) / total_vol) as u64;
+    let vwap_price_usd = u64::try_from(
+        weighted_sum
+            .checked_add(total_vol / 2)
+            .ok_or(OracleError::InvalidObservation("TradeLayer VWAP rounding overflow"))?
+            / total_vol,
+    )
+    .map_err(|_| OracleError::InvalidObservation("TradeLayer VWAP u64 overflow"))?;
     let (fills_merkle_root, inclusion_proofs) = compute_merkle_tree(&leaf_hashes);
 
     let mut proof = TradeLayerVwapProof {
@@ -305,8 +326,8 @@ pub fn build_tradelayer_vwap_proof(
         end_block,
         window_close_unix,
         vwap_price_usd,
-        total_volume_sats: total_vol as u64,
-        qualifying_fill_count: qualifying.len() as u32,
+        total_volume_sats,
+        qualifying_fill_count,
         fills_merkle_root,
         witness_pubkeys_x: Vec::with_capacity(witness_secrets.len()),
         witness_signatures: Vec::with_capacity(witness_secrets.len()),

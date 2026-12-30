@@ -40,7 +40,10 @@ fn parse_abi_word_u64(hex_no_0x: &str, word_index: usize) -> Option<u64> {
     let start = word_index.checked_mul(64)?;
     let end = start.checked_add(64)?;
     let word = hex_no_0x.get(start..end)?;
-    // Take low 8 bytes (last 16 hex chars) as big-endian u64:
+    // Reject negative two's-complement or >u64 values: upper 24 bytes (48 hex chars) must be zero.
+    if !word[0..48].bytes().all(|b| b == b'0') {
+        return None;
+    }
     u64::from_str_radix(&word[48..64], 16).ok()
 }
 
@@ -49,7 +52,12 @@ fn parse_abi_word_i32(hex_no_0x: &str, word_index: usize) -> Option<i32> {
     let end = start.checked_add(64)?;
     let word = hex_no_0x.get(start..end)?;
     let bits = u32::from_str_radix(&word[56..64], 16).ok()?;
-    Some(bits as i32)
+    let val = bits as i32;
+    let pad = if val < 0 { b'f' } else { b'0' };
+    if !word[0..56].bytes().all(|b| b.to_ascii_lowercase() == pad) {
+        return None;
+    }
+    Some(val)
 }
 
 fn decode_pyth_result(res_hex: &str) -> Option<(u64, u64, u64)> {
@@ -62,14 +70,14 @@ fn decode_pyth_result(res_hex: &str) -> Option<(u64, u64, u64)> {
     let expo = parse_abi_word_i32(clean, 2)?;
     let pub_ts = parse_abi_word_u64(clean, 3)?;
 
-    let scale_shift = 8i32 + expo;
+    let scale_shift = 8i32.checked_add(expo)?;
     let (px_e8, conf_e8) = if scale_shift == 0 {
         (raw_px, raw_conf)
     } else if scale_shift > 0 {
         let mul = 10u64.checked_pow(scale_shift as u32)?;
-        (raw_px.saturating_mul(mul), raw_conf.saturating_mul(mul))
+        (raw_px.checked_mul(mul)?, raw_conf.saturating_mul(mul))
     } else {
-        let div = 10u64.checked_pow((-scale_shift) as u32)?.max(1);
+        let div = 10u64.checked_pow(scale_shift.unsigned_abs())?.max(1);
         (raw_px / div, raw_conf / div)
     };
     if px_e8 < 10_000_000_000 {
@@ -201,5 +209,25 @@ mod tests {
         assert_eq!(rnd, "0x2000000000001b6a5");
         assert_eq!(cl_px, 0x0573_8ee9_089b);
         assert_eq!(cl_ts, 0x6b05_6188);
+
+        // Negative two's-complement int64/int256 price (-1) must be rejected, not parsed as u64::MAX!
+        let neg_pyth = format!(
+            "0x{}{}{}{}",
+            "f".repeat(64),
+            "0".repeat(64),
+            "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8",
+            "000000000000000000000000000000000000000000000000000000006b0560b1"
+        );
+        assert!(decode_pyth_result(&neg_pyth).is_none());
+
+        // Extreme i32::MIN exponent must return None instead of panicking on overflow.
+        let min_expo_pyth = format!(
+            "0x{}{}{}{}",
+            "00000000000000000000000000000000000000000000000000000572236c7540",
+            "000000000000000000000000000000000000000000000000000000011f129580",
+            "ffffffffffffffffffffffffffffffffffffffffffffffffffffffff80000000",
+            "000000000000000000000000000000000000000000000000000000006b0560b1"
+        );
+        assert!(decode_pyth_result(&min_expo_pyth).is_none());
     }
 }
