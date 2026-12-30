@@ -199,34 +199,55 @@ pub struct LdkSettlement {
 
 impl LdkSettlement {
     pub fn new(venue: Arc<LdkNode>, state: PathBuf) -> Self {
-        let mut salt = [0u8; 32];
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        salt.copy_from_slice(&tagged_hash(b"SHZ/HFT06/LDK-SALT/V1", &[&now.to_le_bytes()[..], venue.node_id().serialize().as_slice()].concat()));
+        let salt = shz_dlc::random_bytes_32();
         Self { venue, lanes: BTreeMap::new(), done: BTreeMap::new(), state, salt, timeout: TIMEOUT }
     }
 
     /// Reloads a venue's adapter after a restart; `owners` are the (possibly restarted)
     /// account nodes, matched to lanes by node id.
     pub fn load(venue: Arc<LdkNode>, owners: &[Arc<LdkNode>], state: PathBuf) -> std::io::Result<Self> {
+        let bad = |msg: &str| std::io::Error::new(std::io::ErrorKind::InvalidData, msg);
         let v: serde_json::Value = serde_json::from_slice(&std::fs::read(&state)?).map_err(std::io::Error::other)?;
-        let h32 = |x: &serde_json::Value| -> [u8; 32] { hex::decode(x.as_str().unwrap()).unwrap().try_into().unwrap() };
+        let h32 = |x: &serde_json::Value, name: &str| -> std::io::Result<[u8; 32]> {
+            let s = x.as_str().ok_or_else(|| bad(name))?;
+            let bytes = hex::decode(s).map_err(|_| bad(name))?;
+            bytes.try_into().map_err(|_| bad(name))
+        };
+        let u64f = |x: &serde_json::Value, name: &str| -> std::io::Result<u64> {
+            x.as_u64().ok_or_else(|| bad(name))
+        };
+        let u32f = |x: &serde_json::Value, name: &str| -> std::io::Result<u32> {
+            let n = x.as_u64().ok_or_else(|| bad(name))?;
+            u32::try_from(n).map_err(|_| bad(name))
+        };
         let mut s = Self::new(venue, state);
-        s.salt = h32(&v["salt"]);
-        for l in v["lanes"].as_array().unwrap() {
-            let owner_id = l["owner"].as_str().unwrap();
-            let owner = owners.iter().find(|o| hex::encode(o.node_id().serialize()) == owner_id).expect("owner node").clone();
-            let inflight = l["inflight"].as_array().map(|a| (a[0].as_u64().unwrap(), a[1].as_u64().unwrap() as u32, h32(&a[2])));
+        s.salt = h32(&v["salt"], "salt")?;
+        let lanes = v["lanes"].as_array().ok_or_else(|| bad("lanes"))?;
+        for l in lanes {
+            let owner_id = l["owner"].as_str().ok_or_else(|| bad("owner"))?;
+            let owner = owners
+                .iter()
+                .find(|o| hex::encode(o.node_id().serialize()) == owner_id)
+                .ok_or_else(|| bad("unknown owner node in adapter state"))?
+                .clone();
+            let inflight = match &l["inflight"] {
+                serde_json::Value::Null => None,
+                serde_json::Value::Array(a) if a.len() == 3 => {
+                    Some((u64f(&a[0], "inflight.seq")?, u32f(&a[1], "inflight.attempt")?, h32(&a[2], "inflight.hash")?))
+                }
+                _ => return Err(bad("inflight")),
+            };
             s.lanes.insert(
-                (h32(&l["txid"]), l["vout"].as_u64().unwrap() as u32),
+                (h32(&l["txid"], "txid")?, u32f(&l["vout"], "vout")?),
                 Lane {
                     owner,
-                    channel_id: h32(&l["channel_id"]),
-                    venue_base: l["venue_base"].as_u64().unwrap(),
-                    owner_base: l["owner_base"].as_u64().unwrap(),
-                    moved: l["moved"].as_i64().unwrap(),
-                    last_seq: l["last_seq"].as_u64().unwrap(),
-                    last_hash: h32(&l["last_hash"]),
-                    attempts: l["attempts"].as_u64().unwrap() as u32,
+                    channel_id: h32(&l["channel_id"], "channel_id")?,
+                    venue_base: u64f(&l["venue_base"], "venue_base")?,
+                    owner_base: u64f(&l["owner_base"], "owner_base")?,
+                    moved: l["moved"].as_i64().ok_or_else(|| bad("moved"))?,
+                    last_seq: u64f(&l["last_seq"], "last_seq")?,
+                    last_hash: h32(&l["last_hash"], "last_hash")?,
+                    attempts: u32f(&l["attempts"], "attempts")?,
                     inflight,
                 },
             );
@@ -374,7 +395,11 @@ impl LdkSettlement {
             return Ok(LaneSettlement { sequence, channel: channel.clone(), net, payment_hash: lane.last_hash, venue: v, owner: o, venue_expected: ve, owner_expected: oe });
         }
         let pre = at(lane.moved)?;
-        let post = at(lane.moved + net)?;
+        let next_moved = lane
+            .moved
+            .checked_add(net)
+            .ok_or_else(|| SettleError::Liquidity { channel: channel.clone(), net })?;
+        let post = at(next_moved)?;
         // Quiescent: nothing in flight on the channel or in either node's outbound payments.
         let mut state = Err(String::new());
         wait_until(timeout, || {
@@ -409,7 +434,11 @@ impl LdkSettlement {
             self.save()?;
             let (payer, payee) = if net > 0 { (&venue, &owner) } else { (&owner, &venue) };
             let fail = |reason: String| SettleError::Payment { channel: channel.clone(), reason };
-            let hash = payer.pay(payee.node_id(), net.unsigned_abs() * 1000, id, preimage).map_err(fail)?;
+            let amt_msat = net
+                .unsigned_abs()
+                .checked_mul(1000)
+                .ok_or_else(|| fail("payment amount msat overflow".into()))?;
+            let hash = payer.pay(payee.node_id(), amt_msat, id, preimage).map_err(fail)?;
             let mut outcome = None;
             wait_until(timeout, || {
                 outcome = payer.events().into_iter().find_map(|e| match e {

@@ -55,9 +55,10 @@ pub fn compute_partial_liquidation_tranche(
     }
 
     let pos_value_sats = ((total_notional_usd as u128) * SATS_PER_BTC).div_ceil(mark_price_usd as u128);
-    let current_margin_bps = (((equity_sats as u128) * 10_000) / pos_value_sats.max(1)) as u32;
+    let current_margin_bps_u128 = ((equity_sats as u128) * 10_000) / pos_value_sats.max(1);
+    let current_margin_bps = u32::try_from(current_margin_bps_u128).unwrap_or(u32::MAX);
 
-    if current_margin_bps >= maintenance_margin_bps {
+    if current_margin_bps_u128 >= u128::from(maintenance_margin_bps) {
         return Ok(PartialLiquidationPlan {
             healthy: true,
             current_margin_bps,
@@ -76,12 +77,15 @@ pub fn compute_partial_liquidation_tranche(
 
     let dur = auction_duration_ms.max(1);
     let clamped_ms = auction_elapsed_ms.min(dur);
-    let discount_bps = (((max_discount_bps as u128) * (clamped_ms as u128)) / (dur as u128)) as u32;
+    let discount_bps = u32::try_from(((max_discount_bps as u128) * (clamped_ms as u128)) / (dur as u128))
+        .unwrap_or(max_discount_bps);
 
     let fill_price_usd = if is_long {
-        ((mark_price_usd as u128 * (10_000 - u128::from(discount_bps))) / 10_000).max(1) as u64
+        let num = (mark_price_usd as u128).saturating_mul(10_000u128.saturating_sub(u128::from(discount_bps)));
+        u64::try_from((num / 10_000).max(1)).unwrap_or(u64::MAX)
     } else {
-        ((mark_price_usd as u128 * (10_000 + u128::from(discount_bps))).div_ceil(10_000)) as u64
+        let num = (mark_price_usd as u128).saturating_mul(10_000u128.saturating_add(u128::from(discount_bps)));
+        u64::try_from(num.div_ceil(10_000)).unwrap_or(u64::MAX)
     };
 
     // Solve for minimum closed notional `dQ` such that:
@@ -92,24 +96,30 @@ pub fn compute_partial_liquidation_tranche(
     let disc_u = u128::from(discount_bps);
     let denom_bps = target_u.saturating_sub(disc_u).max(1);
 
-    let required_sats_at_full = (pos_value_sats * target_u).div_ceil(10_000);
+    let required_sats_at_full = pos_value_sats.saturating_mul(target_u).div_ceil(10_000);
     let deficit_sats = required_sats_at_full.saturating_sub(equity_sats as u128);
 
     // `dQ_sats >= deficit_sats * 10_000 / (target_bps - discount_bps)`
-    let tranche_sats = (deficit_sats * 10_000).div_ceil(denom_bps);
-    let tranche_usd = ((tranche_sats * (mark_price_usd as u128)).div_ceil(SATS_PER_BTC) as u64)
+    let tranche_sats = deficit_sats.saturating_mul(10_000).div_ceil(denom_bps);
+    let tranche_usd_u128 = tranche_sats
+        .checked_mul(mark_price_usd as u128)
+        .map(|v| v.div_ceil(SATS_PER_BTC))
+        .unwrap_or(u128::from(total_notional_usd));
+    let tranche_usd = u64::try_from(tranche_usd_u128)
+        .unwrap_or(total_notional_usd)
         .clamp(1, total_notional_usd);
 
     let remaining_usd = total_notional_usd - tranche_usd;
     let closed_sats = ((tranche_usd as u128) * SATS_PER_BTC).div_ceil(mark_price_usd as u128);
-    let penalty_sats = ((closed_sats * disc_u).div_ceil(10_000)) as u64;
+    let penalty_sats = u64::try_from(closed_sats.saturating_mul(disc_u).div_ceil(10_000))
+        .unwrap_or(u64::MAX);
     let post_equity = equity_sats.saturating_sub(penalty_sats);
 
     let post_margin_bps = if remaining_usd == 0 {
         10_000
     } else {
         let rem_sats = ((remaining_usd as u128) * SATS_PER_BTC).div_ceil(mark_price_usd as u128);
-        (((post_equity as u128) * 10_000) / rem_sats.max(1)) as u32
+        u32::try_from(((post_equity as u128) * 10_000) / rem_sats.max(1)).unwrap_or(u32::MAX)
     };
 
     Ok(PartialLiquidationPlan {

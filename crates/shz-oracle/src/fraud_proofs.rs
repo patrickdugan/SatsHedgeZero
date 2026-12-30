@@ -164,7 +164,8 @@ impl NearBondedOracleVault {
         let near_equiv_sats = self
             .bonded_yocto_near
             .checked_div(self.yocto_near_per_sat)
-            .unwrap_or(0) as u64;
+            .unwrap_or(0)
+            .min(u64::MAX as u128) as u64;
         let total_stake_sats = near_equiv_sats.saturating_add(self.btc_slash_bond_sats);
         let max_tvl = total_stake_sats.saturating_mul(self.tvl_leverage_cap_x);
         let next_tvl = self.active_tvl_sats.saturating_add(collateral_sats);
@@ -326,14 +327,15 @@ impl NearBondedOracleVault {
 
         let attested_price_usd = proof.dishonest_attestation.price_usd;
         let diff = attested_price_usd.abs_diff(canonical_price_usd) as u128;
-        let deviation_bps = ((diff * 10_000) / (canonical_price_usd as u128)) as u64;
-        let threshold_bps = self.max_deviation_bps + extra_conf_bps;
+        let deviation_bps_u128 = (diff * 10_000) / (canonical_price_usd as u128);
+        let threshold_bps_u128 = u128::from(self.max_deviation_bps) + u128::from(extra_conf_bps);
 
-        if deviation_bps <= threshold_bps {
+        if deviation_bps_u128 <= threshold_bps_u128 {
             return Err(OracleError::FraudProofRejected(
                 "attested price is within tolerated deviation + confidence band",
             ));
         }
+        let deviation_bps = deviation_bps_u128.min(u64::MAX as u128) as u64;
 
         // 3. Compute exact DLC trader shortfall if a victim restitution claim is attached.
         let victim_shortfall_sats = if let Some(claim) = &proof.victim_claim {
@@ -357,7 +359,7 @@ impl NearBondedOracleVault {
         let slashed = self.bonded_yocto_near;
         let challenger_reward = slashed / 5; // 20% challenger bounty
         let remaining_after_bounty = slashed - challenger_reward;
-        let requested_restitution = (victim_shortfall_sats as u128) * self.yocto_near_per_sat;
+        let requested_restitution = (victim_shortfall_sats as u128).saturating_mul(self.yocto_near_per_sat);
         let victim_restitution = requested_restitution.min(remaining_after_bounty);
         let treasury_burn = remaining_after_bounty - victim_restitution;
 
@@ -441,7 +443,7 @@ impl NearBondedOracleVault {
             .whole_price_usd
             .abs_diff(tradelayer.vwap_price_usd) as u128;
         let src_denom = pyth_receipt.whole_price_usd.min(tradelayer.vwap_price_usd) as u128;
-        if src_denom == 0 || ((src_diff * 10_000) / src_denom) as u64 > max_source_disagreement_bps
+        if src_denom == 0 || (src_diff * 10_000) / src_denom > u128::from(max_source_disagreement_bps)
         {
             return Err(OracleError::FraudProofRejected(
                 "Pyth Pro and TradeLayer VWAP disagree beyond grace band; hold instead of slashing",
@@ -453,12 +455,15 @@ impl NearBondedOracleVault {
                 as u64;
         let attested_price_usd = proof.dishonest_attestation.price_usd;
         let diff = attested_price_usd.abs_diff(canonical_price_usd) as u128;
-        let deviation_bps = ((diff * 10_000) / (canonical_price_usd as u128)) as u64;
-        if deviation_bps <= self.max_deviation_bps + pyth_receipt.confidence_bps {
+        let deviation_bps_u128 = (diff * 10_000) / (canonical_price_usd as u128);
+        let threshold_bps_u128 =
+            u128::from(self.max_deviation_bps) + u128::from(pyth_receipt.confidence_bps);
+        if deviation_bps_u128 <= threshold_bps_u128 {
             return Err(OracleError::FraudProofRejected(
                 "attested price is within tolerated deviation + native Pyth confidence band",
             ));
         }
+        let deviation_bps = deviation_bps_u128.min(u64::MAX as u128) as u64;
 
         let victim_shortfall_sats = if let Some(claim) = &proof.victim_claim {
             claim
@@ -481,8 +486,9 @@ impl NearBondedOracleVault {
         let slashed = self.bonded_yocto_near;
         let challenger_reward = slashed / 5;
         let remaining = slashed - challenger_reward;
-        let victim_restitution =
-            ((victim_shortfall_sats as u128) * self.yocto_near_per_sat).min(remaining);
+        let victim_restitution = (victim_shortfall_sats as u128)
+            .saturating_mul(self.yocto_near_per_sat)
+            .min(remaining);
         let treasury_burn = remaining - victim_restitution;
 
         self.bonded_yocto_near = 0;

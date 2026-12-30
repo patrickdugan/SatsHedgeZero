@@ -106,6 +106,7 @@ pub fn pack_dynamic_n_party_clearing_tx(
 
     let mut inputs = Vec::with_capacity(vault_legs.len());
     let mut outputs = Vec::with_capacity(offline_legs.len() + extra_net_payouts.len() + 1);
+    let mut seen_outpoints = std::collections::BTreeSet::new();
     let mut total_in_sats = 0u64;
 
     for leg in &offline_legs {
@@ -125,15 +126,21 @@ pub fn pack_dynamic_n_party_clearing_tx(
             if *offline_pinned_sats < DEFAULT_CPFP_ANCHOR_SATS {
                 return Err(UtxoRefError::AccountingViolation("0x83 pinned output < 330 dust"));
             }
-            inputs.push(SegwitTxIn::from_display_txid(
+            let txin = SegwitTxIn::from_display_txid(
                 funding_txid_display,
                 *funding_vout,
                 0xffff_fffe,
                 *funding_sats,
                 tree.script_pubkey.clone(),
-            )?);
+            )?;
+            if !seen_outpoints.insert(txin.outpoint) {
+                return Err(UtxoRefError::AccountingViolation("duplicate input outpoint in N-party clearing"));
+            }
+            inputs.push(txin);
             outputs.push((*offline_pinned_sats, offline_pinned_spk.clone()));
-            total_in_sats = total_in_sats.saturating_add(*funding_sats);
+            total_in_sats = total_in_sats
+                .checked_add(*funding_sats)
+                .ok_or(UtxoRefError::AccountingViolation("input satoshi overflow"))?;
         }
     }
 
@@ -146,14 +153,20 @@ pub fn pack_dynamic_n_party_clearing_tx(
             ..
         } = leg
         {
-            inputs.push(SegwitTxIn::from_display_txid(
+            let txin = SegwitTxIn::from_display_txid(
                 funding_txid_display,
                 *funding_vout,
                 0xffff_fffe,
                 *funding_sats,
                 tree.script_pubkey.clone(),
-            )?);
-            total_in_sats = total_in_sats.saturating_add(*funding_sats);
+            )?;
+            if !seen_outpoints.insert(txin.outpoint) {
+                return Err(UtxoRefError::AccountingViolation("duplicate input outpoint in N-party clearing"));
+            }
+            inputs.push(txin);
+            total_in_sats = total_in_sats
+                .checked_add(*funding_sats)
+                .ok_or(UtxoRefError::AccountingViolation("input satoshi overflow"))?;
         }
     }
 
@@ -165,8 +178,16 @@ pub fn pack_dynamic_n_party_clearing_tx(
     }
     outputs.push((DEFAULT_CPFP_ANCHOR_SATS, anchor_spk));
 
-    let total_out_sats: u64 = outputs.iter().map(|(v, _)| *v).sum();
-    if total_in_sats != total_out_sats.saturating_add(miner_fee_sats) {
+    let mut total_out_sats = 0u64;
+    for &(v, _) in &outputs {
+        total_out_sats = total_out_sats
+            .checked_add(v)
+            .ok_or(UtxoRefError::AccountingViolation("output satoshi overflow"))?;
+    }
+    let total_out_plus_fee = total_out_sats
+        .checked_add(miner_fee_sats)
+        .ok_or(UtxoRefError::AccountingViolation("output + fee overflow"))?;
+    if total_in_sats != total_out_plus_fee {
         return Err(UtxoRefError::AccountingViolation(
             "dynamic N-party clearing failed exact satoshi conservation",
         ));
@@ -226,16 +247,24 @@ pub fn pack_dynamic_n_party_clearing_tx(
         {
             let pk_a =
                 pubkey_x_from_secret(party_a_sk).map_err(|_| UtxoRefError::InvalidCrypto("pk_a"))?;
+            let pk_b =
+                pubkey_x_from_secret(party_b_sk).map_err(|_| UtxoRefError::InvalidCrypto("pk_b"))?;
             let sh = tx.bip341_sighash(idx, SIGHASH_DEFAULT, Some(&tree.cet_leaf_hash))?;
             let sig_a =
                 bip340_sign(party_a_sk, &sh).map_err(|_| UtxoRefError::InvalidCrypto("sig_a"))?;
             let sig_b =
                 bip340_sign(party_b_sk, &sh).map_err(|_| UtxoRefError::InvalidCrypto("sig_b"))?;
-            let (sig0, sig1) = if tree.party_pubkeys_sorted[0] == pk_a {
+            let (sig0, sig1) = if tree.party_pubkeys_sorted == [pk_a, pk_b] {
                 (sig_a, sig_b)
-            } else {
+            } else if tree.party_pubkeys_sorted == [pk_b, pk_a] {
                 (sig_b, sig_a)
+            } else {
+                return Err(UtxoRefError::InvalidCrypto("bilateral party secret keys do not match Taproot tree"));
             };
+            bip340_verify(&tree.party_pubkeys_sorted[0], &sh, &sig0)
+                .map_err(|_| UtxoRefError::InvalidCrypto("verify bilateral sig0"))?;
+            bip340_verify(&tree.party_pubkeys_sorted[1], &sh, &sig1)
+                .map_err(|_| UtxoRefError::InvalidCrypto("verify bilateral sig1"))?;
 
             let mut cet_script = Vec::with_capacity(68);
             cet_script.push(0x20);
@@ -281,4 +310,109 @@ pub fn pack_dynamic_n_party_clearing_tx(
         vsize: tx.vsize(),
     };
     Ok((tx, receipt))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mnr02::inverse_long_pnl_trunc_sats;
+    use crate::signing_target::derive_utxoref_funding_output;
+
+    #[test]
+    fn test_n_party_packer_rejects_duplicates_overflow_and_key_mismatch() {
+        let a_sk = [0x11u8; 32];
+        let b_sk = [0x22u8; 32];
+        let c_sk = [0x33u8; 32];
+        let guard_sk = [0x44u8; 32];
+        let a_pk = pubkey_x_from_secret(&a_sk).unwrap();
+        let b_pk = pubkey_x_from_secret(&b_sk).unwrap();
+        let tree = derive_utxoref_funding_output(a_pk, b_pk, 144).unwrap();
+        let txid_hex = "11".repeat(32);
+        let spk = vec![0x51, 0x20, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa];
+
+        // 1. Duplicate input outpoint rejected
+        let leg_dup = DynamicVaultInputSpec::Bilateral0x00Leg {
+            label: "dup".into(),
+            tree: tree.clone(),
+            funding_txid_display: txid_hex.clone(),
+            funding_vout: 0,
+            funding_sats: 10_000,
+            party_a_sk: a_sk,
+            party_b_sk: b_sk,
+        };
+        assert!(pack_dynamic_n_party_clearing_tx(
+            &[leg_dup.clone(), leg_dup],
+            &[(19_000, spk.clone())],
+            spk.clone(),
+            670,
+            880_000,
+            &Scalar::ONE,
+            &guard_sk,
+        )
+        .is_err());
+
+        // 2. Wrong bilateral secret key (c_sk instead of b_sk) rejected
+        let leg_ok = DynamicVaultInputSpec::Bilateral0x00Leg {
+            label: "ok".into(),
+            tree: tree.clone(),
+            funding_txid_display: txid_hex.clone(),
+            funding_vout: 0,
+            funding_sats: 10_000,
+            party_a_sk: a_sk,
+            party_b_sk: b_sk,
+        };
+        let leg_bad_key = DynamicVaultInputSpec::Bilateral0x00Leg {
+            label: "bad".into(),
+            tree: tree.clone(),
+            funding_txid_display: "22".repeat(32),
+            funding_vout: 1,
+            funding_sats: 10_000,
+            party_a_sk: a_sk,
+            party_b_sk: c_sk,
+        };
+        assert!(pack_dynamic_n_party_clearing_tx(
+            &[leg_ok, leg_bad_key],
+            &[(19_000, spk.clone())],
+            spk.clone(),
+            670,
+            880_000,
+            &Scalar::ONE,
+            &guard_sk,
+        )
+        .is_err());
+
+        // 3. Input sum overflow rejected (not silently saturated to u64::MAX)
+        let leg_hi1 = DynamicVaultInputSpec::Bilateral0x00Leg {
+            label: "hi1".into(),
+            tree: tree.clone(),
+            funding_txid_display: txid_hex,
+            funding_vout: 0,
+            funding_sats: u64::MAX - 100,
+            party_a_sk: a_sk,
+            party_b_sk: b_sk,
+        };
+        let leg_hi2 = DynamicVaultInputSpec::Bilateral0x00Leg {
+            label: "hi2".into(),
+            tree,
+            funding_txid_display: "22".repeat(32),
+            funding_vout: 1,
+            funding_sats: 10_000,
+            party_a_sk: a_sk,
+            party_b_sk: b_sk,
+        };
+        assert!(pack_dynamic_n_party_clearing_tx(
+            &[leg_hi1, leg_hi2],
+            &[(u64::MAX - 1_000, spk.clone())],
+            spk,
+            670,
+            880_000,
+            &Scalar::ONE,
+            &guard_sk,
+        )
+        .is_err());
+
+        // 4. Zero-price guard in inverse_long_pnl_trunc_sats
+        assert_eq!(inverse_long_pnl_trunc_sats(10_000, 0, 100_000), 0);
+        assert_eq!(inverse_long_pnl_trunc_sats(10_000, 100_000, 0), 0);
+    }
 }

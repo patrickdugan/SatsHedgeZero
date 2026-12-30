@@ -25,6 +25,7 @@ use shz_dlc::{BtcOutPoint, pubkey_x_from_secret};
 use shz_hftd::{
     HftServerConfig,
     engine::PlaceIntentWireParams,
+    sign_ws_private_auth,
     spawn_hftd_server,
     ws::{WsOpcode, read_ws_frame, write_ws_frame},
 };
@@ -145,11 +146,26 @@ fn main() {
     let cod_pk_hex = hex::encode(pubkey_x_from_secret(&cod_sk).unwrap());
     {
         let (mut rdr, mut wr) = open_ws_client(&addr);
+        let cod_nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64;
+        let cod_sig_hex = sign_ws_private_auth(
+            &cod_sk,
+            "private/enable_cancel_on_disconnect",
+            None,
+            cod_nonce,
+        )
+        .unwrap();
         let enable_msg = serde_json::json!({
             "jsonrpc": "2.0",
             "id": 1,
             "method": "private/enable_cancel_on_disconnect",
-            "params": { "trader_pubkey_x_hex": cod_pk_hex }
+            "params": {
+                "trader_pubkey_x_hex": cod_pk_hex,
+                "nonce": cod_nonce,
+                "signature_hex": cod_sig_hex
+            }
         });
         write_ws_frame(
             &mut wr,

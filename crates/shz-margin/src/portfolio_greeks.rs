@@ -121,34 +121,48 @@ pub fn price_inverse_option_per_btc_sats(
     // Hyperbolic Bachelier/Black-76 option formula in USD cents (`e2` precision for sub-sat smoothness):
     // `Price_USD = 0.5 * ( ±(S - K) + sqrt((S - K)^2 + (2 * ATM_TV_USD)^2) )`
     // Guarantees strictly positive Gamma everywhere, exact Put-Call parity, positive Vega, and negative Theta!
-    let s_e2 = s * 100;
-    let k_e2 = k * 100;
+    let s_e2 = s.saturating_mul(100);
+    let k_e2 = k.saturating_mul(100);
     // `two_atm_tv_e2 = 2 * 0.398942 * sigma_sqrt_t * K_e2 = 797_885 * sigma_sqrt_t_e6 * k_e2 / 1e12`
-    let two_atm_tv_e2 = (797_885u128 * sigma_sqrt_t_e6 * k_e2) / 1_000_000_000_000u128;
+    let two_atm_tv_e2 = 797_885u128
+        .saturating_mul(sigma_sqrt_t_e6)
+        .saturating_mul(k_e2)
+        / 1_000_000_000_000u128;
     if two_atm_tv_e2 == 0 {
         return intrinsic_sats as u64;
     }
 
     let diff_e2 = s_e2.abs_diff(k_e2);
-    let rad_e2 = isqrt_u128(diff_e2 * diff_e2 + two_atm_tv_e2 * two_atm_tv_e2);
+    // Overflow-free integer hypot: shift down only if squaring could overflow `u128`.
+    let max_leg = diff_e2.max(two_atm_tv_e2);
+    let shift = if max_leg >= (1u128 << 63) {
+        (128 - max_leg.leading_zeros()).saturating_sub(63)
+    } else {
+        0
+    };
+    let a = diff_e2 >> shift;
+    let b = two_atm_tv_e2 >> shift;
+    let rad_e2 = isqrt_u128(a.saturating_mul(a).saturating_add(b.saturating_mul(b)))
+        .checked_shl(shift)
+        .unwrap_or(u128::MAX);
     let signed_sum_e2 = match kind {
         OptionKind::Call => {
             if s_e2 >= k_e2 {
-                rad_e2 + diff_e2
+                rad_e2.saturating_add(diff_e2)
             } else {
                 rad_e2.saturating_sub(diff_e2)
             }
         }
         OptionKind::Put => {
             if k_e2 >= s_e2 {
-                rad_e2 + diff_e2
+                rad_e2.saturating_add(diff_e2)
             } else {
                 rad_e2.saturating_sub(diff_e2)
             }
         }
     };
     let option_usd_e2 = signed_sum_e2 / 2;
-    let option_sats = (option_usd_e2 * SATS_PER_BTC) / s_e2;
+    let option_sats = option_usd_e2.saturating_mul(SATS_PER_BTC) / s_e2;
 
     option_sats.max(intrinsic_sats).min(SATS_PER_BTC) as u64
 }
@@ -167,23 +181,26 @@ fn mark_portfolio_pnl_sats(
         let p0 = sw.entry_price_usd.max(1) as i128;
         let q = i128::from(sw.signed_usd_notional);
         // Inverse PnL: `q * 1e8 * (s - p0) / (p0 * s)`
-        let pnl = (q * (SATS_PER_BTC as i128) * (s - p0)) / (p0 * s);
-        total_pnl += pnl;
+        let pnl = q
+            .saturating_mul(SATS_PER_BTC as i128)
+            .saturating_mul(s - p0)
+            / (p0 * s);
+        total_pnl = total_pnl.saturating_add(pnl);
     }
 
     for opt in options {
         let eff_days = opt.days_to_expiry.saturating_sub(day_decay);
-        let eff_iv = (opt.iv_bps as i32 + iv_shift_bps).clamp(500, 30_000) as u32;
+        let eff_iv = (i64::from(opt.iv_bps) + i64::from(iv_shift_bps)).clamp(500, 30_000) as u32;
         let mark_per_btc =
             price_inverse_option_per_btc_sats(opt.kind, spot_usd.max(1), opt.strike_usd, eff_days, eff_iv)
                 as i128;
-        let cur_val = (mark_per_btc * i128::from(opt.signed_size_mbtc.abs())) / 1_000;
+        let cur_val = mark_per_btc.saturating_mul(i128::from(opt.signed_size_mbtc.unsigned_abs())) / 1_000;
         let leg_pnl = if opt.signed_size_mbtc >= 0 {
-            cur_val - i128::from(opt.entry_premium_sats)
+            cur_val.saturating_sub(i128::from(opt.entry_premium_sats))
         } else {
-            i128::from(opt.entry_premium_sats) - cur_val
+            i128::from(opt.entry_premium_sats).saturating_sub(cur_val)
         };
-        total_pnl += leg_pnl;
+        total_pnl = total_pnl.saturating_add(leg_pnl);
     }
 
     total_pnl.clamp(i128::from(i64::MIN / 2), i128::from(i64::MAX / 2)) as i64
@@ -200,40 +217,47 @@ pub fn compute_portfolio_cross_margin(
         return Err(MarginError::InvalidParameter("spot_usd must be >= 100"));
     }
     let base_pnl = mark_portfolio_pnl_sats(swaps, options, spot_usd, 0, 0);
-    let up_1pct = (spot_usd * 101) / 100;
-    let dn_1pct = (spot_usd * 99) / 100;
+    let up_1pct = u64::try_from(((spot_usd as u128) * 101) / 100).unwrap_or(u64::MAX);
+    let dn_1pct = (((spot_usd as u128) * 99) / 100) as u64;
     let pnl_up = mark_portfolio_pnl_sats(swaps, options, up_1pct, 0, 0);
     let pnl_dn = mark_portfolio_pnl_sats(swaps, options, dn_1pct, 0, 0);
 
-    let net_delta = (pnl_up - pnl_dn) / 2;
-    let net_gamma = pnl_up - 2 * base_pnl + pnl_dn;
-    let net_vega = mark_portfolio_pnl_sats(swaps, options, spot_usd, 100, 0) - base_pnl;
-    let net_theta = mark_portfolio_pnl_sats(swaps, options, spot_usd, 0, 1) - base_pnl;
+    let net_delta = pnl_up.saturating_sub(pnl_dn) / 2;
+    let net_gamma = pnl_up
+        .saturating_sub(base_pnl.saturating_mul(2))
+        .saturating_add(pnl_dn);
+    let net_vega = mark_portfolio_pnl_sats(swaps, options, spot_usd, 100, 0).saturating_sub(base_pnl);
+    let net_theta = mark_portfolio_pnl_sats(swaps, options, spot_usd, 0, 1).saturating_sub(base_pnl);
 
     // Isolated initial margin sum (`15%` standard PM benchmark on swaps + `15%` naked short option or full premium on long option)
     let mut isolated_im: u64 = 0;
     let mut total_gross_notional_sats: u64 = 0;
     for sw in swaps {
-        let leg_sats = ((sw.signed_usd_notional.unsigned_abs() as u128) * SATS_PER_BTC)
-            .div_ceil(spot_usd as u128) as u64;
+        let leg_sats_u128 = ((sw.signed_usd_notional.unsigned_abs() as u128) * SATS_PER_BTC)
+            .div_ceil(spot_usd as u128);
+        let leg_sats = u64::try_from(leg_sats_u128).unwrap_or(u64::MAX);
         total_gross_notional_sats = total_gross_notional_sats.saturating_add(leg_sats);
-        isolated_im = isolated_im.saturating_add((leg_sats * 15).div_ceil(100));
+        let leg_im = u64::try_from(leg_sats_u128.saturating_mul(15).div_ceil(100)).unwrap_or(u64::MAX);
+        isolated_im = isolated_im.saturating_add(leg_im);
     }
     for opt in options {
-        let under_sats = (opt.signed_size_mbtc.unsigned_abs() * 100_000_000) / 1_000;
+        let size_abs = opt.signed_size_mbtc.unsigned_abs() as u128;
+        let under_sats_u128 = size_abs.saturating_mul(SATS_PER_BTC) / 1_000;
+        let under_sats = u64::try_from(under_sats_u128).unwrap_or(u64::MAX);
         total_gross_notional_sats = total_gross_notional_sats.saturating_add(under_sats);
-        let mark_sats = (price_inverse_option_per_btc_sats(
+        let mark_per_btc = price_inverse_option_per_btc_sats(
             opt.kind,
             spot_usd,
             opt.strike_usd,
             opt.days_to_expiry,
             opt.iv_bps,
-        ) * opt.signed_size_mbtc.unsigned_abs())
-            / 1_000;
+        ) as u128;
+        let mark_sats = u64::try_from(mark_per_btc.saturating_mul(size_abs) / 1_000).unwrap_or(u64::MAX);
         if opt.signed_size_mbtc >= 0 {
             isolated_im = isolated_im.saturating_add(mark_sats);
         } else {
-            isolated_im = isolated_im.saturating_add(mark_sats + (under_sats * 15) / 100);
+            let short_addon = u64::try_from(under_sats_u128.saturating_mul(15) / 100).unwrap_or(u64::MAX);
+            isolated_im = isolated_im.saturating_add(mark_sats.saturating_add(short_addon));
         }
     }
 
@@ -242,10 +266,10 @@ pub fn compute_portfolio_cross_margin(
     let vol_shocks_bps: [i32; 3] = [-1_000, 0, 1_000];
     let mut worst_loss_from_mark: i64 = 0;
     for &sm in &spot_mults_bps {
-        let shocked_spot = ((spot_usd as u128 * sm as u128) / 10_000) as u64;
+        let shocked_spot = u64::try_from((spot_usd as u128 * sm as u128) / 10_000).unwrap_or(u64::MAX);
         for &vs in &vol_shocks_bps {
             let scen_pnl = mark_portfolio_pnl_sats(swaps, options, shocked_spot, vs, 1);
-            let rel_loss = base_pnl - scen_pnl;
+            let rel_loss = base_pnl.saturating_sub(scen_pnl);
             if rel_loss > worst_loss_from_mark {
                 worst_loss_from_mark = rel_loss;
             }
@@ -253,14 +277,14 @@ pub fn compute_portfolio_cross_margin(
     }
 
     // Enforce a 0.75% gross-notional contingency floor so perfectly flat books still hold anti-basis reserve
-    let contingency_floor = (total_gross_notional_sats * 75) / 10_000;
+    let contingency_floor = u64::try_from(((total_gross_notional_sats as u128) * 75) / 10_000).unwrap_or(u64::MAX);
     let raw_cross = (worst_loss_from_mark.max(0) as u64).saturating_add(contingency_floor);
     let cross_im = if isolated_im == 0 {
         0
     } else {
         raw_cross.min(isolated_im).max(contingency_floor.min(isolated_im))
     };
-    let cross_mm = (cross_im * 75) / 100;
+    let cross_mm = u64::try_from(((cross_im as u128) * 75) / 100).unwrap_or(u64::MAX);
     let saved_bps = if isolated_im > 0 && cross_im < isolated_im {
         (((isolated_im - cross_im) as u128 * 10_000) / (isolated_im as u128)) as u32
     } else {

@@ -140,6 +140,21 @@ impl SignedOrderIntent {
 
     pub fn verify(&self) -> Result<(), DexError> {
         self.collateral.validate_v0_funding()?;
+        if self.usd_notional == 0 || self.limit_price_usd == 0 {
+            return Err(DexError::InvalidOrder(
+                "usd_notional and limit_price_usd must be > 0",
+            ));
+        }
+        if !(1_000..=1_000_000).contains(&self.leverage_bps) {
+            return Err(DexError::InvalidOrder(
+                "leverage_bps must be in 1_000..=1_000_000 (0.1x..=100x)",
+            ));
+        }
+        if self.open_usd_notional == 0 || self.open_usd_notional > self.usd_notional {
+            return Err(DexError::InvalidOrder(
+                "open_usd_notional must be in 1..=usd_notional",
+            ));
+        }
         let expected_id = Self::compute_order_id(
             &self.trader_pubkey_x,
             &self.channel_outpoint,
@@ -426,6 +441,13 @@ impl ZeroFeeOrderBook {
                 "mass_quote exceeds 40 two-sided levels (80 signed orders max)",
             ));
         }
+        for q in &quotes {
+            if q.trader_pubkey_x != *trader_pubkey_x {
+                return Err(DexError::InvalidOrder(
+                    "mass_quote contains order for mismatched trader_pubkey_x",
+                ));
+            }
+        }
         let cancelled = self.cancel_all_for_trader(trader_pubkey_x);
         let mut all_matches = Vec::new();
         for q in quotes {
@@ -566,5 +588,207 @@ mod tests {
         assert_eq!(split.total_sats(), subchannel.spec.total_collateral_sats());
         // Bob's exact payout is ~1,600,000 sats (within 1,000-sat CET quantization) = $2,000 @ $125k!
         assert!(split.short_sats.abs_diff(1_600_000) <= 1_000);
+    }
+
+    #[test]
+    fn test_order_intent_verify_and_mass_quote_owner_checks() {
+        let alice_sk = [0xA1u8; 32];
+        let bob_sk = [0xB2u8; 32];
+        let alice_pk = shz_dlc::pubkey_x_from_secret(&alice_sk).unwrap();
+
+        let mut order = SignedOrderIntent::new_signed_v0(
+            &alice_sk,
+            BtcOutPoint { txid: [1; 32], vout: 0 },
+            OrderSide::Long,
+            1_000,
+            100_000,
+            50_000,
+            OracleSettlementPolicy::FrostBondedWithFallback,
+            1,
+        )
+        .unwrap();
+        // Inflating unsigned open_usd_notional beyond signed usd_notional must fail verification.
+        order.open_usd_notional = 10_000_000;
+        assert!(order.verify().is_err());
+        order.open_usd_notional = 0;
+        assert!(order.verify().is_err());
+        order.open_usd_notional = 1_000;
+        assert!(order.verify().is_ok());
+
+        let mut book = ZeroFeeOrderBook::new();
+        book.submit_order(order).unwrap();
+        let bob_order = SignedOrderIntent::new_signed_v0(
+            &bob_sk,
+            BtcOutPoint { txid: [2; 32], vout: 0 },
+            OrderSide::Short,
+            1_000,
+            101_000,
+            50_000,
+            OracleSettlementPolicy::FrostBondedWithFallback,
+            1,
+        )
+        .unwrap();
+        // Mismatched trader quote in replace_verified_mass_quotes must fail without wiping Alice's book.
+        assert!(book.replace_verified_mass_quotes(&alice_pk, vec![bob_order]).is_err());
+        assert_eq!(book.bids.len(), 1);
+    }
+
+    #[test]
+    fn test_expired_option_and_spot_quotes_do_not_match() {
+        use crate::routing::{
+            Action, Balance, Scope,
+            clearing::ClearingState,
+            options::{
+                IntentV7, LegOrder, OPTION_INTENT_VERSION, OptionsDesk, SPOT_INTENT_VERSION,
+                Series, SettleAsset, SpotIntent, SpotPair, StableProtocol,
+            },
+        };
+        use shz_dlc::{OracleAnnouncement, bip340_sign, pubkey_x_from_secret};
+        use shz_margin::payoff::OptionKind;
+
+        let oracle_pk = pubkey_x_from_secret(&[0x99; 32]).unwrap();
+        let maker_sk = [0x11; 32];
+        let taker_sk = [0x22; 32];
+        let maker_pk = pubkey_x_from_secret(&maker_sk).unwrap();
+        let taker_pk = pubkey_x_from_secret(&taker_sk).unwrap();
+        let maker_ch = BtcOutPoint { txid: [0x11; 32], vout: 0 };
+        let taker_ch = BtcOutPoint { txid: [0x22; 32], vout: 0 };
+        let scope = Scope { network: [0xaa; 32], epoch: 1, policy: [0xbb; 32] };
+        let router = 1u32;
+
+        let mut desk = OptionsDesk::new(oracle_pk, 20).unwrap();
+        let usdt = SettleAsset::Stable { protocol: StableProtocol::Tap, id: [0x55; 32], decimals: 6 };
+        desk.register_stable(usdt).unwrap();
+        desk.enable_spot().unwrap();
+        let pair_id = desk.list_spot(SpotPair { quote: usdt, lot_sats: 1_000, tick: 100_000 }).unwrap();
+
+        let ann = OracleAnnouncement {
+            event_id: "EVT-EXP".into(),
+            maturity_unix: 2_000_000_000,
+            oracle_pubkey_x: oracle_pk,
+            digit_nonces_x: vec![[0x33; 32]; 20],
+        };
+        let series_id = desk
+            .list(
+                Series {
+                    kind: OptionKind::Call,
+                    asset: SettleAsset::Btc,
+                    strike_usd: 100_000,
+                    event_id: "EVT-EXP".into(),
+                },
+                ann,
+            )
+            .unwrap();
+
+        let mut bal_m = Balance {
+            free: 5_000_000,
+            cap: 5_000_000,
+            resting: 0,
+            pending: 0,
+            committed: 0,
+            paid_fees: 0,
+            realized_pnl: 0,
+        };
+        let mut bal_t = bal_m.clone();
+        desk.fund((maker_ch.txid, maker_ch.vout), &mut bal_m, 2_000_000, true).unwrap();
+        desk.fund((taker_ch.txid, taker_ch.vout), &mut bal_t, 2_000_000, true).unwrap();
+        desk.stable_transfer((maker_ch.txid, maker_ch.vout), usdt, 10_000_000_000, true).unwrap();
+        desk.stable_transfer((taker_ch.txid, taker_ch.vout), usdt, 10_000_000_000, true).unwrap();
+
+        let owner_of = |k: &([u8; 32], u32)| {
+            if *k == (maker_ch.txid, maker_ch.vout) {
+                Some(maker_pk)
+            } else if *k == (taker_ch.txid, taker_ch.vout) {
+                Some(taker_pk)
+            } else {
+                None
+            }
+        };
+        let mut clearing = ClearingState::open(0, std::iter::empty()).unwrap();
+        let zero_sig = shz_dlc::Bip340Signature { r_x: [0; 32], s: [0; 32] };
+
+        // Post option quote expiring at t=200
+        let mut opt_post = IntentV7 {
+            version: OPTION_INTENT_VERSION,
+            scope,
+            router,
+            channel: maker_ch.clone(),
+            owner: maker_pk,
+            sequence: 1,
+            expires_us: 200,
+            action: Action::Post,
+            legs: vec![LegOrder { series: series_id, long: false, qty: 100 }],
+            premium_milli: 10_000,
+            other_limits: vec![],
+            cancel_target: [0; 32],
+            signature: zero_sig,
+        };
+        opt_post.signature = bip340_sign(&maker_sk, &opt_post.id()).unwrap();
+        desk.submit(scope, router, &owner_of, &mut clearing, opt_post, 100).unwrap();
+
+        // Take at t=250 (after maker's expires_us=200) MUST fail with NoLiquidity!
+        let mut opt_take = IntentV7 {
+            version: OPTION_INTENT_VERSION,
+            scope,
+            router,
+            channel: taker_ch.clone(),
+            owner: taker_pk,
+            sequence: 1,
+            expires_us: 500,
+            action: Action::Take,
+            legs: vec![LegOrder { series: series_id, long: true, qty: 100 }],
+            premium_milli: 2_000_000,
+            other_limits: vec![],
+            cancel_target: [0; 32],
+            signature: zero_sig,
+        };
+        opt_take.signature = bip340_sign(&taker_sk, &opt_take.id()).unwrap();
+        assert_eq!(
+            desk.submit(scope, router, &owner_of, &mut clearing, opt_take, 250).unwrap_err(),
+            crate::routing::Reject::NoLiquidity
+        );
+
+        // Post spot sell quote expiring at t=300
+        let mut spot_post = SpotIntent {
+            version: SPOT_INTENT_VERSION,
+            scope,
+            router,
+            channel: maker_ch.clone(),
+            owner: maker_pk,
+            sequence: 2,
+            expires_us: 300,
+            action: Action::Post,
+            pair: pair_id,
+            buy: false,
+            qty_sats: 10_000,
+            price: 100_000_000_000,
+            cancel_target: [0; 32],
+            signature: zero_sig,
+        };
+        spot_post.signature = bip340_sign(&maker_sk, &spot_post.id()).unwrap();
+        desk.submit_spot(scope, router, &owner_of, &clearing, spot_post, 260).unwrap();
+
+        // Take spot at t=400 (after maker's expires_us=300) MUST fail with NoLiquidity!
+        let mut spot_take = SpotIntent {
+            version: SPOT_INTENT_VERSION,
+            scope,
+            router,
+            channel: taker_ch.clone(),
+            owner: taker_pk,
+            sequence: 2,
+            expires_us: 600,
+            action: Action::Take,
+            pair: pair_id,
+            buy: true,
+            qty_sats: 10_000,
+            price: 100_000_000_000,
+            cancel_target: [0; 32],
+            signature: zero_sig,
+        };
+        spot_take.signature = bip340_sign(&taker_sk, &spot_take.id()).unwrap();
+        assert_eq!(
+            desk.submit_spot(scope, router, &owner_of, &clearing, spot_take, 400).unwrap_err(),
+            crate::routing::Reject::NoLiquidity
+        );
     }
 }

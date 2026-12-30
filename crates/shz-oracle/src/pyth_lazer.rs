@@ -327,8 +327,13 @@ impl PinnedPythSignerRegistry {
                 "invalid Pyth signer registry governance threshold or empty signers",
             ));
         }
-        for g in &governance_guardians {
+        for (idx, g) in governance_guardians.iter().enumerate() {
             VerifyingKey::from_bytes(g).map_err(|_| OracleError::UntrustedFeedSigner)?;
+            if governance_guardians[..idx].contains(g) {
+                return Err(OracleError::InvalidObservation(
+                    "duplicate governance guardian pubkey",
+                ));
+            }
         }
         for s in &initial_signers {
             VerifyingKey::from_bytes(&s.pubkey).map_err(|_| OracleError::UntrustedFeedSigner)?;
@@ -579,7 +584,7 @@ pub fn verify_pyth_pro_btc_usd_solana_envelope(
         return Err(OracleError::InvalidObservation("Pyth price_e8 out of u64 range"));
     }
     let price_e8 = price_e8_u128 as u64;
-    let whole_price_usd = (price_e8 + 50_000_000) / 100_000_000;
+    let whole_price_usd = ((price_e8_u128 + 50_000_000) / 100_000_000) as u64;
 
     let conf_bps_u128 = (conf as u128)
         .checked_mul(10_000)

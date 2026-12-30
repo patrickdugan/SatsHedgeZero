@@ -179,6 +179,9 @@ impl Venue {
     pub fn spot_submit_with(&mut self, i: SpotIntent, grant: Option<Key>) -> Result<Value, String> {
         self.spot_st()?;
         self.wallet_check(&i.owner)?;
+        if i.action != Action::Cancel {
+            self.collateral_gate(&i.owner)?;
+        }
         let id = i.id();
         let now = now_us().max(self.router.options().ok().flatten().map(|d| d.clock()).unwrap_or(0));
         let out = match grant {

@@ -251,7 +251,16 @@ impl Venue {
         if !seed_path.exists() {
             let mut s = [0u8; 32];
             getrandom(&mut s)?;
-            std::fs::write(&seed_path, hex::encode(s)).map_err(|e| e.to_string())?;
+            let mut opts = std::fs::OpenOptions::new();
+            opts.write(true).create_new(true);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::OpenOptionsExt as _;
+                opts.mode(0o600);
+            }
+            let mut f = opts.open(&seed_path).map_err(|e| e.to_string())?;
+            f.write_all(hex::encode(s).as_bytes()).map_err(|e| e.to_string())?;
+            f.sync_all().map_err(|e| e.to_string())?;
         }
         let seed = parse_key(std::fs::read_to_string(&seed_path).map_err(|e| e.to_string())?.trim())?;
         let keys = Keys::new(seed);
@@ -619,6 +628,11 @@ impl Venue {
         let digest = allocation.digest().map_err(|e| format!("{e:?}"))?;
         let draft_id = h(&tagged_hash(b"SHZ/VENUE/DRAFT/V1", &[digest.as_slice(), &now_us().to_le_bytes()].concat()))[..24].to_string();
         let meta = AccountMeta { owner, outpoint: outpoint.clone(), kind: if kind == "collateral" { "utxo".into() } else { kind.into() }, cap_sats: cap, label: label.clone() };
+        const MAX_DRAFTS: usize = 1_024;
+        while self.drafts.len() >= MAX_DRAFTS {
+            let Some(oldest) = self.drafts.keys().next().cloned() else { break };
+            self.drafts.remove(&oldest);
+        }
         self.drafts.insert(draft_id.clone(), Draft { allocation, meta });
         Ok(json!({"allocation_digest": h(&digest), "draft_id": draft_id, "cap_sats": cap, "outpoint": outpoint_json(&outpoint), "label": label}))
     }
@@ -663,6 +677,12 @@ impl Venue {
         .signed(&self.keys.entitlement_sk)
         .map_err(|e| format!("{e:?}"))?;
         let d = e.digest();
+        self.entitlements.retain(|_, ent| ent.valid_until_us > now);
+        const MAX_ENTITLEMENTS: usize = 4_096;
+        while self.entitlements.len() >= MAX_ENTITLEMENTS {
+            let Some(oldest) = self.entitlements.keys().next().copied() else { break };
+            self.entitlements.remove(&oldest);
+        }
         self.entitlements.insert(d, e.clone());
         Ok(json!({"digest": h(&d), "tier": tier_name(tier), "valid_until_us": e.valid_until_us, "label": "TESTNET ENTITLEMENT"}))
     }
@@ -684,10 +704,15 @@ impl Venue {
         };
         let tier = parse_tier(s("tier")?)?;
         let zero = [0u8; 32];
+        let u32f = |k: &str| -> Result<u32, String> {
+            u32::try_from(u(k)?).map_err(|_| format!("{k} exceeds u32::MAX"))
+        };
+        let vout = u32::try_from(j["channel"]["vout"].as_u64().ok_or("missing vout")?)
+            .map_err(|_| "vout exceeds u32::MAX".to_string())?;
         Ok(IntentV6 {
             scope: self.scope,
             router: ROUTER_ID,
-            channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout: j["channel"]["vout"].as_u64().ok_or("missing vout")? as u32 },
+            channel: BtcOutPoint { txid: parse_key(j["channel"]["txid"].as_str().ok_or("missing channel")?)?, vout },
             owner: parse_key(s("owner")?)?,
             sequence: u("sequence")?,
             expires_us: u("expires_us")?,
@@ -699,8 +724,8 @@ impl Venue {
             execution_policy: self.router_policy_id(),
             quantity: u("quantity")?,
             limit_usd: u("limit_usd")?,
-            leverage_bps: u("leverage_bps")? as u32,
-            max_fee_ppm: u("max_fee_ppm")? as u32,
+            leverage_bps: u32f("leverage_bps")?,
+            max_fee_ppm: u32f("max_fee_ppm")?,
             max_fee_sats: u("max_fee_sats")?,
             max_mark_age_us: u("max_mark_age_us")?,
             early_window_opt_in: j["early_window_opt_in"].as_bool().unwrap_or(false),

@@ -367,6 +367,8 @@ pub struct HftEngine {
     pub user_wallet_sats: u64,
     pub user_positions: Vec<UserTerminalPosition>,
     pub user_pos_seq: u64,
+    /// Monotonic per-trader nonces for BIP-340 authenticated WebSocket `private/*` admin RPCs.
+    pub ws_auth_nonces: std::collections::HashMap<[u8; 32], u64>,
 }
 
 impl HftEngine {
@@ -448,6 +450,7 @@ impl HftEngine {
             user_wallet_sats: 250_000_000,
             user_positions: Vec::new(),
             user_pos_seq: 0,
+            ws_auth_nonces: std::collections::HashMap::new(),
         };
 
         // Try fetching live Pyth + Chainlink BTC/USD right at bootstrap so resting liquidity centers on real BTC!
@@ -593,7 +596,7 @@ impl HftEngine {
         let cid = self.ensure_trader_channel(&intent.trader_pubkey_x);
         let req_sats = ((intent.usd_notional as u128) * 100_000_000u128 * 10_000)
             .div_ceil((intent.limit_price_usd.max(1) as u128) * (intent.leverage_bps.max(1_000) as u128))
-            as u64;
+            .min(u64::MAX as u128) as u64;
         if let Some(ch) = self.ln_mesh.channels.get(&cid)
             && ch.trader_free_sats < req_sats
         {

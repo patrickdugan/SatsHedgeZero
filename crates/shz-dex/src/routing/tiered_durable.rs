@@ -350,7 +350,8 @@ impl State{
    },
    Event::SubmitOptionAgent{intent,now,grant}=>{
     let book=self.agents.as_ref().ok_or(TierReject::Scope)?;
-    let g=book.authorize(&grant,INSTRUMENT_OPTIONS,&intent.channel,&intent.owner,now)?.agent;
+    let auth_now=now.max(self.router.clock_us()).max(self.options.as_ref().map_or(0,|d|d.clock()));
+    let g=book.authorize(&grant,INSTRUMENT_OPTIONS,&intent.channel,&intent.owner,auth_now)?.agent;
     if intent.action==Action::Cancel{book.own_order(&grant,&intent.cancel_target)?}
     let (id,ch)=(intent.id(),intent.channel.clone());
     let mut desk=self.desk()?.clone();let mut clearing=self.clearing.clone().ok_or(TierReject::Scope)?;
@@ -365,7 +366,8 @@ impl State{
    },
    Event::SubmitSpotAgent{intent,now,grant}=>{
     let book=self.agents.as_ref().ok_or(TierReject::Scope)?;
-    let g=book.authorize(&grant,INSTRUMENT_SPOT,&intent.channel,&intent.owner,now)?.agent;
+    let auth_now=now.max(self.router.clock_us()).max(self.options.as_ref().map_or(0,|d|d.clock()));
+    let g=book.authorize(&grant,INSTRUMENT_SPOT,&intent.channel,&intent.owner,auth_now)?.agent;
     if intent.action==Action::Cancel{book.own_order(&grant,&intent.cancel_target)?}
     let (id,ch)=(intent.id(),intent.channel.clone());
     let mut desk=self.desk()?.clone();let clearing=self.clearing.as_ref().ok_or(TierReject::Scope)?;

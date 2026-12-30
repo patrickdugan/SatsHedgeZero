@@ -12,6 +12,7 @@ use k256::{
         sec1::{FromEncodedPoint, ToEncodedPoint},
     },
 };
+use rand_core::{OsRng, RngCore};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use shz_margin::{
@@ -395,6 +396,13 @@ pub fn adaptor_extract_secret(
     Ok(t)
 }
 
+/// Generates 32 cryptographically secure random bytes from the OS CSPRNG.
+pub fn random_bytes_32() -> [u8; 32] {
+    let mut out = [0u8; 32];
+    OsRng.fill_bytes(&mut out);
+    out
+}
+
 /// Canonical domain-separated message signed by a DLC oracle for digit index `digit_idx`
 /// and binary outcome `bit_value` (`0` or `1`).
 pub fn oracle_digit_message(event_id: &str, digit_idx: u8, bit_value: u8) -> [u8; 32] {
@@ -421,14 +429,20 @@ pub struct OracleAnnouncement {
 
 impl OracleAnnouncement {
     pub fn num_bits(&self) -> u8 {
-        self.digit_nonces_x.len() as u8
+        self.digit_nonces_x.len().min(u8::MAX as usize) as u8
     }
 
     /// Precomputes `[P_{j,0}, P_{j,1}]` (`R_j + e_{j,b} * X_oracle`) for every digit `j` once,
     /// reducing per-CET anticipation point derivation from `O(m)` scalar muls to `O(m)` point adds.
     pub fn precompute_digit_points(&self) -> Result<Vec<[ProjectivePoint; 2]>, DlcError> {
+        let n = self.digit_nonces_x.len();
+        if n == 0 || n > 63 {
+            return Err(DlcError::OracleMismatch(
+                "announcement digit count must be in 1..=63",
+            ));
+        }
         let x_oracle = lift_x_even(&self.oracle_pubkey_x)?;
-        let mut table = Vec::with_capacity(self.digit_nonces_x.len());
+        let mut table = Vec::with_capacity(n);
         for (idx, nonce_x) in self.digit_nonces_x.iter().enumerate() {
             let r_j = lift_x_even(nonce_x)?;
             let msg0 = oracle_digit_message(&self.event_id, idx as u8, 0);
@@ -490,6 +504,12 @@ impl OracleAttestation {
             return Err(DlcError::OracleMismatch("event_id mismatch"));
         }
         let n = announcement.digit_nonces_x.len();
+        if n == 0 || n > 63 {
+            return Err(DlcError::OracleMismatch(
+                "announcement digit count must be in 1..=63",
+            ));
+        }
+        lift_x_even(&announcement.oracle_pubkey_x)?;
         if self.digit_bits.len() != n || self.digit_signatures.len() != n {
             return Err(DlcError::OracleMismatch("digit length mismatch"));
         }
@@ -935,6 +955,65 @@ mod tests {
         }
 
         assert!(saw_negated_true && saw_negated_false);
+    }
+
+    #[test]
+    fn test_empty_and_oversized_oracle_announcements_rejected() {
+        let pk_x = pubkey_x_from_secret(&[0x22u8; 32]).unwrap();
+        let empty_ann = OracleAnnouncement {
+            event_id: "EVT-EMPTY".into(),
+            maturity_unix: 1_700_000_000,
+            oracle_pubkey_x: pk_x,
+            digit_nonces_x: vec![],
+        };
+        let forged_att = OracleAttestation {
+            event_id: "EVT-EMPTY".into(),
+            attested_timestamp_unix: 1_700_000_000,
+            price_usd: 999_999,
+            digit_bits: vec![],
+            digit_signatures: vec![],
+        };
+        assert!(forged_att.verify_against(&empty_ann).is_err());
+        assert!(empty_ann.precompute_digit_points().is_err());
+
+        let huge_ann = OracleAnnouncement {
+            event_id: "EVT-HUGE".into(),
+            maturity_unix: 1_700_000_000,
+            oracle_pubkey_x: pk_x,
+            digit_nonces_x: vec![[0x33; 32]; 276],
+        };
+        assert_eq!(huge_ann.num_bits(), u8::MAX);
+        assert!(huge_ann.precompute_digit_points().is_err());
+        let huge_att = OracleAttestation {
+            event_id: "EVT-HUGE".into(),
+            attested_timestamp_unix: 1_700_000_000,
+            price_usd: 100_000,
+            digit_bits: vec![0; 276],
+            digit_signatures: vec![Bip340Signature { r_x: [0; 32], s: [0; 32] }; 276],
+        };
+        assert!(huge_att.verify_against(&huge_ann).is_err());
+    }
+
+    #[test]
+    fn test_musig2_bounds_nonce_match_and_fail_closed_store() {
+        let mut presig = [0u8; 64];
+        presig[0] = 1;
+        presig[63] = 2;
+        let mut sig = [0u8; 64];
+        sig[0] = 9;
+        sig[63] = 3;
+        assert!(musig2::adaptor_extract(&presig, &sig, false).is_err());
+
+        assert!(musig2::partial_sig_verify(&[0u8; 32], &[], &[], &[], &[], b"m", 0).is_err());
+
+        // Passing an existing directory path or corrupt store file must fail closed.
+        let dir = std::env::temp_dir().join("shz-dlc-noncestore-dir-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(musig2::NonceStore::open(&dir).is_err());
+        let corrupt = dir.join("corrupt.json");
+        std::fs::write(&corrupt, b"{not-valid-json").unwrap();
+        assert!(musig2::NonceStore::open(&corrupt).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
 

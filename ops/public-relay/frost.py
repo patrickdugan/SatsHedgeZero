@@ -148,11 +148,11 @@ def aggregate(group: dict, msg: bytes, commits: list[dict], partials: dict[int, 
     """Check every partial (identifiable abort) and return a BIP340 signature."""
     ctx = _context(group, msg, commits)
     group_x, signers, r, _ = ctx
+    if sorted(partials) != signers:
+        raise ValueError("partials do not match the signing set")
     bad = [i for i, z in partials.items() if not verify_partial(group, i, z, msg, commits, ctx)]
     if bad:
         raise CheatingSigner(bad)
-    if sorted(partials) != signers:
-        raise ValueError("partials do not match the signing set")
     sig = r[0].to_bytes(32, "big") + (sum(partials.values()) % N).to_bytes(32, "big")
     if not bip340.verify(msg, group_x, sig):
         raise RuntimeError("aggregate does not verify")

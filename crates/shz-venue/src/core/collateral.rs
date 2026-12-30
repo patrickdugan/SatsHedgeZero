@@ -844,6 +844,29 @@ impl Venue {
         if self.intents.values().any(|r| r.intent.owner == owner && (r.status == "resting" || r.status == "queued")) {
             return Err("cancel resting orders before withdrawing".into());
         }
+        if self.opts.as_ref().is_some_and(|o| o.intents.values().any(|r| r.intent.owner == owner && (r.status == "resting" || r.status == "staged"))) {
+            return Err("cancel resting or wait for staged option orders before withdrawing".into());
+        }
+        if self.spot.as_ref().is_some_and(|s| s.intents.values().any(|r| r.intent.owner == owner && (r.status == "resting" || r.status == "staged"))) {
+            return Err("cancel resting or wait for staged spot orders before withdrawing".into());
+        }
+        if let Ok(Some(desk)) = self.router.options() {
+            let k = (a.channel.txid, a.channel.vout);
+            if let Some(acct) = desk.account(&k) {
+                if acct.legs.values().any(|&n| n != 0) {
+                    return Err("close every option position before withdrawing".into());
+                }
+                if acct.balances.values().any(|b| b.locked != 0) {
+                    return Err("release locked option collateral before withdrawing".into());
+                }
+                if acct.balance(&shz_dex::routing::options::SettleAsset::Btc).free != 0 {
+                    return Err("defund options BTC balance back to perpetuals before withdrawing".into());
+                }
+            }
+            if desk.spot().is_some_and(|s| s.locked(&k, &shz_dex::routing::options::SettleAsset::Btc) != 0) {
+                return Err("cancel resting spot orders locking BTC before withdrawing".into());
+            }
+        }
         let free = self.balance(&owner).map(|b| b.free).unwrap_or(0);
         if free > 0 {
             self.router.collateral_transfer(a.channel.clone(), free, false).map_err(|e| format!("withdraw: {e}"))?;
@@ -913,7 +936,10 @@ impl Venue {
         if last_seq > self.resolved_through() {
             return Err(format!("last_seq {last_seq} has not resolved (resolved through {})", self.resolved_through()));
         }
-        let (version, locktime) = (j["tx"]["version"].as_u64().unwrap_or(2) as u32, j["tx"]["locktime"].as_u64().unwrap_or(0) as u32);
+        let version = u32::try_from(j["tx"]["version"].as_u64().unwrap_or(2))
+            .map_err(|_| "tx.version exceeds u32::MAX".to_string())?;
+        let locktime = u32::try_from(j["tx"]["locktime"].as_u64().unwrap_or(0))
+            .map_err(|_| "tx.locktime exceeds u32::MAX".to_string())?;
         let mut derived = vec![];
         let mut owners = std::collections::BTreeSet::new();
         for e in j["accounts"].as_array().ok_or("accounts required")? {
@@ -927,7 +953,9 @@ impl Venue {
                 return Err(format!("{who}: closed ({why})"));
             }
             let i = &e["input"];
-            let (itxid, ivout, amount, ispk) = (parse_key(i["txid"].as_str().ok_or("input.txid")?)?, u(&i["vout"], "input.vout")? as u32, u(&i["amount"], "input.amount")?, hexv(&i["spk"])?);
+            let ivout = u32::try_from(u(&i["vout"], "input.vout")?)
+                .map_err(|_| format!("{who}: input.vout exceeds u32::MAX"))?;
+            let (itxid, amount, ispk) = (parse_key(i["txid"].as_str().ok_or("input.txid")?)?, u(&i["amount"], "input.amount")?, hexv(&i["spk"])?);
             // Base: the account's collateral, or the roll output of an earlier open package.
             let base = if (itxid, ivout) == (a.txid, a.vout) {
                 Some((a.value, a.refund_height, a.settled_through))
@@ -954,11 +982,13 @@ impl Venue {
             let (net, _) = self.collateral_net(&a.channel, from, last_seq);
             let o = &e["output"];
             let (ovalue, ospk) = (u(&o["value"], "output.value")?, hexv(&o["spk"])?);
-            let want = value as i64 + net;
-            if ovalue as i64 != want {
+            let want = (value as i128) + (net as i128);
+            if want < DUST as i128 || (ovalue as i128) != want {
                 return Err(format!("{who}: output pays {ovalue}; the venue's collateral {value} + net {net} over batches ({from}, {last_seq}] is {want}"));
             }
-            let theirs = e["collateral"].as_i64().unwrap_or(0) + e["carry_in"].as_i64().unwrap_or(0) + e["net"].as_i64().unwrap_or(0);
+            let theirs = i128::from(e["collateral"].as_i64().unwrap_or(0))
+                + i128::from(e["carry_in"].as_i64().unwrap_or(0))
+                + i128::from(e["net"].as_i64().unwrap_or(0));
             if theirs != want {
                 return Err(format!("{who}: collateral + carry_in + net = {theirs}, output {ovalue}"));
             }
@@ -967,10 +997,11 @@ impl Venue {
             }
             match o["kind"].as_str() {
                 Some("roll") => {
-                    let rh = u(&o["refund_height"], "output.refund_height")? as u32;
-                    let hi = c.tip + 2 * c.cfg.refund_blocks + 144;
-                    if rh <= c.tip + 6 || rh > hi {
-                        return Err(format!("{who}: roll refund height {rh} outside ({}, {hi}]", c.tip + 6));
+                    let rh = u32::try_from(u(&o["refund_height"], "output.refund_height")?)
+                        .map_err(|_| format!("{who}: output.refund_height exceeds u32::MAX"))?;
+                    let hi = c.tip.saturating_add(2u32.saturating_mul(c.cfg.refund_blocks)).saturating_add(144);
+                    if rh <= c.tip.saturating_add(6) || rh > hi {
+                        return Err(format!("{who}: roll refund height {rh} outside ({}, {hi}]", c.tip.saturating_add(6)));
                     }
                     if ospk != c.script(&owner, rh)?.spk() {
                         return Err(format!("{who}: roll output is not account(T, B, {rh})"));
@@ -1087,8 +1118,7 @@ impl Venue {
         rec["received_us"] = json!(now_us());
         // A staged result's broadcast command may carry bitcoin-cli credentials: never journal them.
         if let Some(cmd) = rec["broadcast_command"].as_str() {
-            let clean: Vec<&str> = cmd.split_whitespace().filter(|w| !w.starts_with("-rpcpassword") && !w.starts_with("-rpcuser") && !w.starts_with("-rpccookiefile")).collect();
-            rec["broadcast_command"] = json!(clean.join(" "));
+            rec["broadcast_command"] = json!(scrub_rpc_credentials(cmd));
         }
         self.coll_record(json!({"kind": "coll_result", "result": rec, "payouts": payouts}))?;
         self.emit(json!({"type": "settlement", "epoch": k.0, "segment": k.1, "phase": status}));
@@ -1127,6 +1157,30 @@ impl Venue {
     }
 }
 
+fn scrub_rpc_credentials(cmd: &str) -> String {
+    const FLAGS: [&str; 4] = ["-rpcpassword", "-rpcpass", "-rpcuser", "-rpccookiefile"];
+    let mut out = Vec::new();
+    let mut skip_next = false;
+    for tok in cmd.split_whitespace() {
+        if skip_next {
+            skip_next = false;
+            continue;
+        }
+        let lower = tok.to_ascii_lowercase();
+        let trimmed = lower.trim_start_matches('-');
+        let normalized = format!("-{trimmed}");
+        if FLAGS.iter().any(|f| normalized == *f) {
+            skip_next = true;
+            continue;
+        }
+        if FLAGS.iter().any(|f| normalized.starts_with(&format!("{f}="))) {
+            continue;
+        }
+        out.push(tok);
+    }
+    out.join(" ")
+}
+
 fn withdrawal_json(net: Net, w: &Withdrawal) -> Value {
     json!({"address": address(net, &w.spk).unwrap_or_else(|_| w.address.clone()), "spk": h(&w.spk), "time_us": w.time_us, "status": w.status, "txid": w.txid.map(|t| h(&t))})
 }
@@ -1147,7 +1201,7 @@ pub async fn check_outpoint(cfg: &ChainCfg, owner: &Key, refund_height: u32, txi
         return Err(format!("outpoint has {conf} of {} confirmations", cfg.min_conf));
     }
     let tip = rpc(cfg, "getblockcount", json!([])).await?.as_u64().unwrap_or(0) as u32;
-    Ok(Seen { txid: *txid, vout, value: btc_sats(&r["value"]), height: tip + 1 - conf })
+    Ok(Seen { txid: *txid, vout, value: btc_sats(&r["value"]), height: tip.saturating_add(1).saturating_sub(conf) })
 }
 
 // ------------------------------------------------------------ watcher ----
@@ -1230,9 +1284,10 @@ pub async fn watch_once(venue: &std::sync::Arc<tokio::sync::Mutex<Venue>>, cfg: 
                 continue;
             }
             if let Some(n) = r["confirmations"].as_u64()
-                && n as u32 >= cfg.min_conf
+                && n >= u64::from(cfg.min_conf)
             {
-                confirmed.push((p.clone(), vout, tip + 1 - n as u32));
+                let conf = u32::try_from(n).unwrap_or(u32::MAX);
+                confirmed.push((p.clone(), vout, tip.saturating_add(1).saturating_sub(conf)));
             }
             break;
         }
@@ -1290,6 +1345,42 @@ fn b64(b: &[u8]) -> String {
     s
 }
 
+fn decode_chunked_body(body: &[u8]) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < body.len() {
+        let Some(e) = body[i..].windows(2).position(|w| w == b"\r\n") else {
+            return Err("bitcoind: truncated chunk header".into());
+        };
+        let size_line = String::from_utf8_lossy(&body[i..i + e]);
+        let size_hex = size_line.split(';').next().unwrap_or("").trim();
+        let n = usize::from_str_radix(size_hex, 16)
+            .map_err(|_| "bitcoind: malformed chunk size".to_string())?;
+        let data_start = i
+            .checked_add(e)
+            .and_then(|v| v.checked_add(2))
+            .ok_or_else(|| "bitcoind: chunk offset overflow".to_string())?;
+        if n == 0 {
+            break;
+        }
+        let data_end = data_start
+            .checked_add(n)
+            .ok_or_else(|| "bitcoind: chunk length overflow".to_string())?;
+        if data_end > body.len() {
+            return Err("bitcoind: truncated chunk payload".into());
+        }
+        out.extend_from_slice(&body[data_start..data_end]);
+        let next = data_end
+            .checked_add(2)
+            .ok_or_else(|| "bitcoind: chunk trailer overflow".to_string())?;
+        if next > body.len() || &body[data_end..next] != b"\r\n" {
+            return Err("bitcoind: missing chunk CRLF terminator".into());
+        }
+        i = next;
+    }
+    Ok(out)
+}
+
 /// One bitcoind JSON-RPC call over plain HTTP (loopback node). Errors carry bitcoind's message.
 pub async fn rpc(cfg: &ChainCfg, method: &str, params: Value) -> Result<Value, String> {
     let url = cfg.rpc_url.strip_prefix("http://").ok_or("--bitcoind-rpc must be http://host:port[/wallet/name]")?;
@@ -1315,17 +1406,7 @@ pub async fn rpc(cfg: &ChainCfg, method: &str, params: Value) -> Result<Value, S
     }
     let mut body = buf[p + 4..].to_vec();
     if head.to_ascii_lowercase().contains("transfer-encoding: chunked") {
-        let mut out = vec![];
-        let mut i = 0;
-        while let Some(e) = body[i..].windows(2).position(|w| w == b"\r\n") {
-            let n = usize::from_str_radix(String::from_utf8_lossy(&body[i..i + e]).trim(), 16).unwrap_or(0);
-            if n == 0 {
-                break;
-            }
-            out.extend_from_slice(&body[i + e + 2..(i + e + 2 + n).min(body.len())]);
-            i += e + 2 + n + 2;
-        }
-        body = out;
+        body = decode_chunked_body(&body)?;
     }
     let v: Value = serde_json::from_slice(&body).map_err(|_| format!("bitcoind: {}", head.lines().next().unwrap_or("")))?;
     if !v["error"].is_null() {
@@ -1571,5 +1652,21 @@ mod tests {
         assert_eq!(v.balance(&t).unwrap().free, 0);
         assert_eq!(v.account_view(&t)["label"], "regtest collateral");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn scrub_credentials_and_chunked_decoder_defensive_cases() {
+        let cmd = "bitcoin-cli -regtest -rpcuser alice -rpcpassword secret123 -rpccookiefile=/var/.cookie --rpcpass=topsecret sendrawtransaction deadbeef";
+        let scrubbed = scrub_rpc_credentials(cmd);
+        assert!(!scrubbed.contains("alice"));
+        assert!(!scrubbed.contains("secret123"));
+        assert!(!scrubbed.contains(".cookie"));
+        assert!(!scrubbed.contains("topsecret"));
+        assert!(scrubbed.contains("sendrawtransaction deadbeef"));
+
+        // Truncated or malformed chunked HTTP body must return Err instead of panicking OOB.
+        assert_eq!(decode_chunked_body(b"5\r\nhello\r\n0\r\n\r\n").unwrap(), b"hello");
+        assert!(decode_chunked_body(b"ff\r\nhi").is_err());
+        assert!(decode_chunked_body(b"5\r\nhelloXX").is_err());
     }
 }

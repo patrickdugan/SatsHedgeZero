@@ -274,12 +274,22 @@ fn build_single_bob_leg_origination(
         refund_delay_blocks,
     )?;
 
-    let funding_sats = counterparty_margin_sats + bob_margin_sats;
+    let funding_sats = counterparty_margin_sats
+        .checked_add(bob_margin_sats)
+        .ok_or(UtxoRefError::AccountingViolation("collateral sum overflow"))?;
+    let fee_plus_anchor = unilateral_fee_sats
+        .checked_add(DEFAULT_CPFP_ANCHOR_SATS)
+        .ok_or(UtxoRefError::AccountingViolation("unilateral fee + anchor overflow"))?;
     let uni_distributable = funding_sats
-        .checked_sub(unilateral_fee_sats + DEFAULT_CPFP_ANCHOR_SATS)
+        .checked_sub(fee_plus_anchor)
         .ok_or(UtxoRefError::AccountingViolation(
             "leg collateral < unilateral fee + anchor",
         ))?;
+    if uni_distributable < 2 * DEFAULT_CPFP_ANCHOR_SATS {
+        return Err(UtxoRefError::AccountingViolation(
+            "distributable collateral < 2 * dust floor",
+        ));
+    }
 
     let base_input = SegwitTxIn::from_display_txid(
         funding_txid_display,

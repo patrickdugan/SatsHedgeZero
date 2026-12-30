@@ -548,7 +548,8 @@ def make_handler(relay: Relay):
                 except (BrokenPipeError, ConnectionResetError, OSError):
                     pass
                 finally:
-                    relay.subscribers.discard(q)
+                    with relay.lock:
+                        relay.subscribers.discard(q)
                 return
             return self._json(404, {"error": "not found"})
 

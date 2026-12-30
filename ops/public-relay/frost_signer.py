@@ -127,20 +127,24 @@ class Member:
         self.coord_auth = False
         self.dlc = dlc_oracle.DlcMember(share, state_dir / "dlc.json")
         self.dlc_lock = threading.Lock()
+        self.seen_lock = threading.Lock()
         # Earliest VALID group-signed packet seen per slot, for outcome selection.
         self.seen_valid: dict[int, dict] = {}
 
     def _observe(self, pkt: dict):
         """Remember group-signed VALID packets (verified by the caller)."""
         if pkt["body"].get("status") == "VALID":
-            self.seen_valid[pkt["body"]["slot_us"]] = pkt
-            if len(self.seen_valid) > 2_000:
-                self.seen_valid.pop(min(self.seen_valid))
+            with self.seen_lock:
+                self.seen_valid[pkt["body"]["slot_us"]] = pkt
+                if len(self.seen_valid) > 2_000:
+                    self.seen_valid.pop(min(self.seen_valid))
 
     def _window_clear(self, event_id: str):
         with self.dlc_lock:
             maturity_us = self.dlc._ev(event_id)["maturity_unix"] * 1_000_000
-        if any(maturity_us <= s < maturity_us + dlc_oracle.OUTCOME_WINDOW_US for s in self.seen_valid):
+        with self.seen_lock:
+            has_valid = any(maturity_us <= s < maturity_us + dlc_oracle.OUTCOME_WINDOW_US for s in self.seen_valid)
+        if has_valid:
             raise ValueError("a VALID packet in the outcome window exists")
 
     def dlc_lock_unattestable(self, req: dict) -> dict:
@@ -170,7 +174,9 @@ class Member:
             raise ValueError("outcome packet is not a VALID packet in the maturity window")
         if type(median) is not int or median <= 0:
             raise ValueError("outcome packet has no positive integer median")
-        if any(maturity_us <= s < slot for s in self.seen_valid):
+        with self.seen_lock:
+            earlier = any(maturity_us <= s < slot for s in self.seen_valid)
+        if earlier:
             raise ValueError("an earlier VALID packet at or after maturity exists")
         self._observe(pkt)
         return median // 100_000_000
@@ -299,7 +305,15 @@ def make_handler(m: Member, verifier):
 
         def do_POST(self):
             try:
-                raw = self.rfile.read(max(0, min(int(self.headers.get("Content-Length", 0)), 1_000_000)))
+                cl = int(self.headers.get("Content-Length", 0))
+            except ValueError:
+                return self._json(400, {"error": "invalid content-length"})
+            if cl < 0:
+                return self._json(400, {"error": "invalid content-length"})
+            if cl > 1_000_000:
+                return self._json(413, {"error": "payload too large"})
+            try:
+                raw = self.rfile.read(cl)
                 if verifier is not coord_auth.UNAUTHENTICATED:
                     verifier.check(self.path, raw, self.headers.get(coord_auth.HEADER))
             except (coord_auth.AuthError, ValueError) as e:

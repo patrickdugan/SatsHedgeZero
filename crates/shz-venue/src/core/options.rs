@@ -533,6 +533,9 @@ impl Venue {
     pub fn option_submit_with(&mut self, i: IntentV7, grant: Option<Key>) -> Result<Value, String> {
         self.opt()?;
         self.wallet_check(&i.owner)?;
+        if i.action != Action::Cancel {
+            self.collateral_gate(&i.owner)?;
+        }
         let id = i.id();
         let now = now_us().max(self.desk_clock());
         let series: Vec<Key> = i.legs.iter().map(|l| l.series).collect();
@@ -595,6 +598,7 @@ impl Venue {
         let digest = transfer_digest(op, &owner, &asset, amount, expires);
         bip340_verify(&owner, &digest, &sig).map_err(|_| "transfer signature does not verify")?;
         self.wallet_check(&owner)?;
+        self.collateral_gate(&owner)?;
         let ch = self.accounts.get(&owner).ok_or("no such account")?.outpoint.clone();
         // The nonce is durable (fsync) before the move: a crash after it can only burn the
         // nonce, never let the same signed transfer run twice.
